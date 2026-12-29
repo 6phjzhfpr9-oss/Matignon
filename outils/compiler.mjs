@@ -1,6 +1,7 @@
 // Lit contenu/ (YAML, tableaux, textes) et produit un seul fichier que le moteur charge.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { parse } from 'yaml'
+import { lireFiches } from './fiche.mjs'
 const R = new URL('../contenu/', import.meta.url)
 const lire = f => readFileSync(new URL(f, R), 'utf8')
 const yaml = f => { try { return parse(lire(f)) } catch (x) { throw new Error(`${f} : ${x.message}`) } }
@@ -14,8 +15,8 @@ const registre = reg.map(l => { const o = Object.fromEntries(tete.map((c, i) => 
 const nombre = (o, ...c) => { for (const k of c) o[k] = +o[k]; return o }
 // Un dossier par bloc ; ce qui n'est pas écrit prend ici sa valeur courante.
 const lien = x => /^\w\w:/.test(x) ? `https://${x.slice(0, 2)}.wikipedia.org/wiki/${encodeURIComponent(x.slice(3).replace(/ /g, '_')).replace(/%2C/g, ',').replace(/%3A/g, ':')}` : x
-const situations = readdirSync(new URL('dossiers/', R)).filter(f => f.endsWith('.yaml')).sort().flatMap(f => yaml('dossiers/' + f).map(s => ({
-  famille: f.replace('.yaml', ''), scene: 'palais', duree: 5, alertes: [], notes: [], ...s, sources: (s.sources ?? []).map(lien),
+const situations = readdirSync(new URL('dossiers/', R)).filter(f => /\.(yaml|txt)$/.test(f)).sort().flatMap(f => (f.endsWith('.txt') ? lireFiches(lire('dossiers/' + f), f) : yaml('dossiers/' + f)).map(s => ({
+  famille: f.replace(/\.\w+$/, ''), scene: 'palais', duree: 5, alertes: [], notes: [], ...s, sources: (s.sources ?? []).map(lien),
 })))
 const doublon = situations.map(s => s.id).find((x, i, a) => a.indexOf(x) !== i)
 if (doublon) throw new Error('Deux situations portent le nom ' + doublon)

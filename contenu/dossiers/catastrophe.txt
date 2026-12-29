@@ -1,0 +1,1604 @@
+// Catastrophes. Notation : docs/ajouter-du-contenu.md.
+
+### inondation : Crue
+theme: territoires
+scene: inondation
+ou: vallee
+de: Message du préfet, 4 h 40
+crise: 4
+duree: 9
+drame: true
+majeure: true
+poids: .25 + (en.climat-35)/45
+nombres: {communes: "9+7*k", maisons: "420*k", disparus: "3*k", fonds: "60*k"}
+etat: {retour: 0, colere: 0}
+titre: Crues {lieu.a} : {communes} communes sous l'eau
+enjeu: Mettre les gens à l'abri, puis décider où l'on reconstruit, et où l'on ne reconstruit pas.
+une: {Lieu} sous l'eau | La rivière à la fenêtre
+contexte:
+- La rivière est passée au-dessus du pont à 4 h 20. {disparus} personnes manquent à l'appel, {maisons} maisons sont touchées. L'eau monte encore dans deux vallées.
+- Deux temps se suivent. D'abord les secours, que commande le préfet. Ensuite l'argent : l'arrêté de catastrophe naturelle ouvre les assurances, et le fonds de prévention des risques permet de racheter les maisons les plus exposées.
+acteurs:
+prefet: la préfète | des ordres clairs et peu de visiteurs | qu'on lui reproche seule l'alerte | h=10 touche=renforts,enquete
+maires: les maires de la vallée | reconstruire vite, et garder leurs habitants | qu'on raye leur commune de la carte | h=0 touche=catnat,visite_faite,terrains
+sinistres: les sinistrés | de l'argent, un toit, une date | de remplir trois fois le même dossier | h=-5 touche=catnat,relogement
+assureurs: les assureurs | un arrêté précis, des limites claires | payer deux fois la même maison | h=5 touche=catnat
+deroules:
+digue 1 : Une digue a cédé. Un rapport de l'an dernier la disait fragile.
+lotissement 1 : Le quartier le plus touché a été construit il y a douze ans, malgré un avis défavorable.
+alerte 1 : L'alerte est arrivée sur les téléphones quarante minutes après l'eau.
+actions:
+images presence .2j t=1.5 p=36+renforts*24 : Aller sur place avec les caméras
+? crise
+! Vu trop tôt, vous gênez. Vu trop tard, vous étiez absent.
++ Vous avez porté une table avec un pompier. La table était lourde, cela se voyait. >> visite_faite h.maires+12 tension-5 // op.pop +.5*k, pm.reputation:ecoute +2
+- L'hélicoptère de presse a tourné au-dessus d'un toit où l'on attendait celui des secours. >> visite_faite h.prefet-14 tension+7 // op.pop -.6*k
+renforts @prefet autorite 1j a=.006 : Envoyer l'armée, ses camions et ses ponts
+? crise
++ Six cents militaires avant la nuit. Les pompiers dorment enfin par tranches de trois heures. >> renforts h.prefet+14 h.maires+8 tension-9 // op.ralliement +1.5
+evacuer @prefet autorite 0 p=66+renforts*12 : Faire évacuer les deux vallées encore menacées
+? crise
+! Quatre mille personnes sur les routes, pour une eau qui ne viendra peut-être pas.
++ L'eau est montée à 23 heures dans des rues vides. Personne ne saura jamais combien de gens cela fait. >> evacue tension-10 // op.pop +.4*k, op.confiance +.8
+- L'eau s'est arrêtée au bord. Quatre mille personnes ont dormi dans un gymnase, et l'ont mal pris. >> evacue h.maires-6 // op.confiance -.3
+promettre politique 0 : Promettre que tout sera reconstruit à l'identique
+? crise ou non carte
+! La phrase est facile. Dans certaines rues, elle est fausse.
++ La phrase est applaudie dans la salle des fêtes. Un ingénieur a baissé les yeux. >> identique h.maires+14 h.sinistres+10 tension-6
+catnat @sinistres technique 2s-3s : Signer l'arrêté de catastrophe naturelle en urgence
+? non crise
++ L'arrêté paraît. Les assurés ont trente jours pour écrire, les assureurs deux mois pour proposer. Les autres n'avaient pas d'assurance. >> catnat h.sinistres+12 h.maires+8 tension-8 // so.patronat +1
+relogement @sinistres argent 3s-5s a=.04 : Reloger ceux qui n'ont plus rien
+? non crise
++ Trois cents mobil-homes, un terrain de football et une assistante sociale. Il y a des rideaux aux fenêtres dès la deuxième semaine. >> relogement retour+20 h.sinistres+14 tension-6
+carte technique 4s-7s : Demander la carte des maisons à ne pas reconstruire
+? non crise
+! Une fois tracée, la ligne passera entre deux voisins.
++ (lotissement) La carte barre un quartier entier. Le maire qui l'avait autorisé siège toujours. >> carte h.maires-12 // en.prevention +2
++ La carte retient une rue sur cinq. Les habitants la connaissaient déjà, à peu près. >> carte h.maires-6 // en.prevention +2
+terrains @maires dialogue 3s-6s p=40+carte*14 : Trouver avec les maires des terrains plus hauts
+? non crise et carte :: On ne sait pas encore quelles maisons il faut déplacer.
++ Deux communes offrent des prés. Une troisième demande une école en échange, et elle a raison. >> terrains h.maires+16 retour+12
+- Les maires trouvent la carte trop large et leurs prés trop petits. >> h.maires-6
+rachat @sinistres argent 6s-10s p=22+terrains*34+h.sinistres*.2-identique*18 a=.12 : Racheter les maisons les plus exposées
+? carte :: Il faut d'abord savoir lesquelles.
+! On paie le prix d'avant la crue. C'est cher, et c'est la dernière fois.
++ Une famille sur deux signe, puis les voisins. Les maisons vides seront rasées. La rivière aura sa prairie. >> rachat retour+25 tension-6 // en.prevention +4, bu.promesses +.04*k
+- Les familles refusent. « On nous avait promis à l'identique. » Certaines n'ont encore aucun endroit où aller. >> h.sinistres-10 tension+5
+enquete @prefet verite 4s-7s : Faire examiner ce qui n'a pas marché
++ (digue) Le rapport d'alerte existait. Il avait été classé avec une cote que personne ne lit. L'inspection donne les noms des services, pas des gens. >> enquete su h.prefet-6 // op.confiance +1, me.credibilite +2, op.pop -.3*k
++ (lotissement) Le permis porte trois signatures. L'une est celle d'un ancien ministre de votre bord. >> enquete su // op.confiance +1, pa.gr.relation:cap -2
++ (alerte) Le message attendait une validation. Elle est arrivée à 5 h, avec le petit-déjeuner. >> enquete su h.prefet-6 // op.confiance +1, en.prevention +1.5
+defense technique 5m-7m a=.09 : Refaire les digues et l'alerte
+? enquete :: Personne ne sait encore ce qu'il faut réparer.
++ Des sirènes, trois capteurs, une digue reculée de quarante mètres. On inaugure un trou, avec sérieux. >> defense // en.prevention +5, id.infra +1
+alertes:
+2j (alerte et non enquete) : Un pompier volontaire raconte l'heure exacte du message. Il l'a gardé dans son téléphone. >> tension+9 // me.credibilite -1.5, op.confiance -.6 // « L'eau est arrivée avant l'alerte »
+5s (non catnat) : Un assureur répond à deux cents personnes que, sans arrêté, il ne peut rien. Il a joint un formulaire. >> tension+12 h.sinistres-14
+2m (digue et non enquete) : Un journal local publie le rapport sur la digue. Il est daté et signé. >> tension+14 fuite // me.credibilite -2.5, op.confiance -1 // Crue : le rapport était dans un tiroir
+3m (identique et carte) : Des habitants lisent votre promesse à voix haute devant la carte. >> h.sinistres-14 h.maires-8 tension+9 // pm.reputation:probite -3
+4m (non relogement) p=.7 : Une vieille dame passe Noël dans un gymnase. La photo est bonne. >> tension+13 h.sinistres-12
+6m (non rachat et non defense) p=.45 : La rivière remonte. Elle s'arrête à trente centimètres des fenêtres neuves. >> tension+14 // op.confiance -.8
+semaine: op.terr.periurbain -.02*k*tension/40, op.pop -.02*k*tension/50
+point:
+(crise et non renforts) Les secours manquent de bras.
+(crise et renforts) Les secours tiennent.
+(non crise et non catnat) Sans arrêté, les assurances ne paient pas.
+(non crise et catnat et non relogement) Les assurances paient. Ceux qui n'ont plus de toit attendent.
+(relogement) Les sinistrés sont relogés, provisoirement.
+(carte et non rachat) On sait quelles maisons ne devraient pas être reconstruites. Personne ne les a rachetées.
+(rachat) Les maisons les plus exposées seront rasées.
+(fuite) Un rapport ancien est public. On vous demande depuis quand vous l'aviez.
+notes:
+politique>renforts (crise et non renforts) Envoyez l'armée avant qu'on vous la demande. Après, elle ne compte plus.
+presse>images* (crise et non visite_faite) Une vidéo de vous en bottes, ce matin. Les autres y sont déjà.
+politique>promettre* (crise et non identique) Dites qu'on reconstruira tout. C'est ce qu'ils veulent entendre.
+social>evacuer (crise et non evacue) Si vous hésitez, évacuez. On pardonne une nuit au gymnase. Le contraire, non.
+social>catnat (non crise et non catnat) Signez l'arrêté. Chaque semaine perdue, c'est un hiver de plus pour quelqu'un.
+social>relogement (non crise et catnat et non relogement) Il fait froid dans les gymnases. Le reste peut attendre un mois, pas cela.
+budget>carte (non crise et non carte) On a indemnisé cette rue trois fois en vingt ans. Demandez une carte avant de payer une quatrième.
+parlement>terrains (carte et non terrains) Ne rachetez rien avant d'avoir trouvé où les mettre. Les maires ont des prés. Ils n'aiment pas qu'on les prenne.
+budget>rachat (terrains et non rachat) Racheter coûte cher une fois. Reconstruire coûte cher à chaque crue.
+politique>enquete (non crise et non enquete) On trouvera un rapport. Il y en a toujours un. Trouvez-le avant eux.
+social>defense (enquete et non defense) Vous savez maintenant ce qui a cédé. Il reste à le réparer.
+issues:
+reussite plus_haut (non crise et rachat et defense et non identique) Reconstruit plus haut :: Le bourg est revenu, soixante mètres au-dessus de la rivière. On y voit mieux. || Vous avez commencé par payer, puis par dire non. L'inverse ne marche pas. >> op.pop +.7*k, op.confiance +1.5, op.terr.periurbain +2, en.prevention +2 // {Lieu} : le village a déménagé
+compromis prairie (terme et rachat) La prairie et les sirènes en panne :: Les maisons les plus basses sont rasées. L'alerte, elle, n'a pas changé. || Vous avez déplacé les gens. Rien ne préviendra les suivants. >> op.pop +.2*k, en.prevention +1
+compromis digue_neuve (terme et defense) Une digue plus haute :: La digue est plus haute et les maisons sont au même endroit. Tout le monde est soulagé. || On a protégé des maisons qu'il aurait fallu déplacer. Cela tiendra le temps que cela tiendra. >> op.pop +.3*k, op.terr.periurbain +1
+echec rapport ((explose ou terme) et fuite) Le rapport dans le tiroir :: On se souvient d'une date sur un rapport, et du temps que vous avez mis à en parler. || Ce que l'administration savait finit toujours par se savoir. Il vaut mieux le dire soi-même. >> op.pop -.9*k, op.confiance -2, op.terr.periurbain -2
+echec colere (explose) La vallée en colère :: Les sinistrés campent devant la préfecture. Ils ont l'habitude des tentes. || Un sinistré supporte beaucoup de choses, sauf l'attente. >> op.pop -.8*k, op.terr.periurbain -3, op.colere +1.5*k
+pourrissement pareil (terme) Tout est comme avant :: On a reconstruit au même endroit, avec le même papier peint. La rivière aussi est au même endroit. || Une catastrophe oubliée est un rendez-vous. >> op.pop -.3*k, en.prevention -1 // // inondation .3 14-30
+reel:
+- Les 15 et 16 octobre 2018, des crues font quinze morts dans l'Aude. Des maisons ont ensuite été rachetées puis démolies avec le fonds de prévention des risques naturels majeurs.
+- Après la tempête Xynthia, en février 2010, l'État a racheté des centaines de maisons en Vendée et en Charente-Maritime. Le maire de La Faute-sur-Mer a été condamné.
+- Le régime des catastrophes naturelles date de la loi du 13 juillet 1982. Un arrêté interministériel est nécessaire pour l'appliquer.
+sources: fr:Tempête Xynthia; fr:Catastrophe naturelle; en:2024 Spanish floods
+
+### canicule : Vague de chaleur
+theme: sante
+scene: hopital
+ou: metropole
+de: Point quotidien de l'agence de santé
+crise: 4
+duree: 7
+poids: (en.climat-50)/14
+nombres: {degres: "39+k", morts: "300*k", lits: "900*k"}
+etat: {nuits: "30~8", compte: 0}
+titre: Canicule : {degres} degrés, et la nuit ne suffit plus
+enjeu: Trouver ceux qui meurent seuls chez eux, puis faire en sorte que l'été prochain soit moins meurtrier.
+une: {degres} degrés {lieu.a} | Il fait trop chaud pour attendre
+contexte:
+- {degres} degrés {lieu.a}, et presque autant la nuit. Les urgences comptent les malaises. Personne ne compte encore les morts.
+- Depuis 2003, il existe un plan national, une vigilance rouge et des registres de personnes fragiles tenus par les mairies. Tout dépend de qui est inscrit, et de qui appelle.
+acteurs:
+agence: l'agence de santé publique | publier un chiffre solide, donc plus tard | donner une estimation sous pression | h=5 touche=appel_fait
+hopital: les urgentistes | des lits ouverts et des bras rappelés | une visite sans moyens | h=-10 touche=blanc,lits_su
+maires: les maires | du personnel pour appeler et visiter | être tenus pour responsables | h=5 touche=appel_fait,agents
+patrons: les fédérations du bâtiment et des champs | finir les chantiers et les récoltes | un arrêt général | h=0 touche=horaires
+deroules:
+solitude 1.2 : Les pompiers forcent des portes. Derrière, il y a presque toujours quelqu'un de seul.
+ehpad 1 : Trois maisons de retraite n'ont pas de pièce fraîche. La règle en demande une.
+chantiers .9 : Deux ouvriers sont morts sur des chantiers, un troisième dans un champ de melons.
+actions:
+conseils politique 0 : Rappeler à la télévision qu'il faut boire de l'eau
+? crise
+! Tout le monde le sait. Ceux qui meurent n'ont pas allumé la télévision.
++ Vous avez bu un verre d'eau à l'antenne. Il a été très commenté, surtout le verre. >> // me.exposition +4, op.pop -.1*k
+registres @maires technique 1j : Faire appeler une par une les personnes inscrites en mairie
+? crise
++ (solitude) Quarante mille appels en deux jours. Onze mille personnes n'ont pas décroché. On sait maintenant à quelles portes frapper. >> appel_fait nuits-6 tension-4
++ Quarante mille appels en deux jours. La plupart vont bien et sont contents qu'on appelle. >> appel_fait tension-4
+porte @maires presence 1j a=.004 p=58+appel_fait*26 : Envoyer facteurs, pompiers et agents frapper aux portes
+? crise
++ (solitude) Neuf cents personnes trouvées à temps. Une factrice en a sauvé quatre et n'a pas voulu donner son nom. >> agents sauves nuits-10 h.maires+12 tension-12 // op.pop +.5*k, so.sante +.5
++ Les agents ont frappé partout. Peu de portes cachaient un drame. C'était ailleurs. >> agents nuits-3 tension-4
+- Sans liste à jour, les agents ont frappé au hasard. Beaucoup de portes, peu de noms. >> agents h.maires-5
+blanc @hopital autorite 1j a=.015 : Déclencher le plan blanc et rappeler les soignants
+? crise
+! Ils étaient en vacances. Ils viendront, et s'en souviendront en septembre.
++ {lits} lits rouverts en deux jours. Les couloirs se vident par le bon côté. >> blanc h.hopital+12 tension-10 // so.sante +.5
+fraiche @agence technique 1j-2j : Ouvrir la nuit les lieux frais : églises, musées, mairies
+? crise
++ Des gens dorment entre les statues. Le gardien fait sa ronde en chaussettes. >> frais nuits-6 tension-5 // op.terr.metropoles +.4
+horaires @patrons autorite 1j p=50+chantiers*22 : Arrêter le travail en plein soleil
+? crise
+! Les chantiers prendront du retard. La récolte n'attendra pas.
++ (chantiers) L'arrêté suspend le travail extérieur de midi à dix-sept heures. Les accidents s'arrêtent le lendemain. >> horaires sauves nuits-8 h.patrons-14 tension-12 // so.patronat -2, op.cat.ouvriers +1.2*k
++ L'arrêté suspend le travail de midi à dix-sept heures. Il était déjà suspendu presque partout. >> horaires h.patrons-12 // so.patronat -2, op.cat.ouvriers +.5*k
+- Les fédérations promettent des « aménagements ». Le mot fait beaucoup d'ombre à lui seul. >> h.patrons-5
+inspecter @agence autorite 1j-2j p=60+ehpad*20 : Faire inspecter toutes les maisons de retraite
+? crise
++ (ehpad) Une sur neuf n'a pas de pièce fraîche. On déplace six cents résidents dans la nuit, avec leurs photos. >> inspection sauves nuits-9 tension-12 // so.sante +.5
++ Presque toutes sont en règle. L'inspection a pris deux jours à des gens qui en avaient besoin. >> inspection
+- Les inspecteurs manquent. Ils sont trois, dont une en vacances. >> tension+4
+rassurer @agence politique 0 : Assurer que la situation est sous contrôle
+? crise
+! Le chiffre des morts viendra dans trois semaines. Votre phrase, elle, aura été enregistrée.
++ Vous avez dit « sous contrôle » en polo, devant un jardin. >> controle tension-6
+compter @agence verite 3s-4s p=78 : Demander le nombre des morts et le publier
+? non crise
+! Il est toujours plus élevé qu'on ne le croit.
++ (sauves) {morts} morts de plus que d'habitude. Moins que prévu, plus que supportable. Vous l'annoncez vous-même. >> compte=1 publie h.agence+6 // op.confiance +1.2, me.credibilite +2
++ {morts} morts de plus que d'habitude. Vous l'annoncez vous-même, sans adjectif. >> compte=1 publie tension+4 h.agence+6 // op.confiance +1, op.pop -.4*k, me.credibilite +2
+- L'agence demande dix jours de plus. Elle a raison, et cela ressemble à un retard. >> h.agence-6
+retour @hopital dialogue 2s-4s p=50+blanc*8+h.hopital*.3 : Écouter les soignants avant la rentrée
+? non crise
++ Ils demandent trois choses, dont deux gratuites. Personne ne les leur avait jamais demandées. >> lits_su h.hopital+14 tension-4
+- Ils n'ont pas envoyé de porte-parole. Ils dorment. >> h.hopital-4
+arbres @maires argent 5m-6m a=.15 : Financer l'ombre : arbres, cours d'école, toits clairs
+? non crise et publie :: Sans bilan, Bercy ne donnera rien.
++ Quatre cents cours d'école perdent leur goudron. Les enfants ont trouvé des vers de terre. >> ombre // en.climat -.4, en.prevention +3, op.terr.metropoles +1
+fichier @maires technique 6s-10s p=26+appel_fait*18+agents*18 : Refaire le registre des personnes isolées
+? non crise
+! Un fichier de personnes seules intéresse aussi ceux qui vendent des fenêtres.
++ Les médecins, les facteurs et les caisses de retraite croisent leurs listes. Le registre triple. >> fichier // en.prevention +3
+- La commission des libertés pose onze questions. Neuf sont bonnes. >> tension+2
+alertes:
+2j (ehpad et non inspection) : Un fils filme la chambre de sa mère. Le thermomètre est au premier plan. >> tension+10 // op.cat.inactifs -.8*k // 38 degrés dans la chambre de Mme V.
+3j (solitude et non agents) : Les pompes funèbres demandent un local réfrigéré. >> tension+11 // op.confiance -.8 // Les morts que personne n'a appelés
+3j (chantiers et non horaires) : Un troisième ouvrier meurt sur un toit. Il était intérimaire, et il venait de commencer. >> tension+10 // op.cat.ouvriers -1*k
+4s (controle) : L'agence publie son estimation. « Sous contrôle » est repris partout, entre guillemets. >> tension+16 dementi // me.credibilite -3, op.pop -.6*k
+3m (non publie) : Un démographe calcule lui-même le nombre des morts. Il est professeur de lycée. >> tension+5 // me.credibilite -1.5
+semaine: so.sante -.03*k*tension/40
+point:
+(crise et non appel_fait) Personne n'a encore vérifié comment vont ceux qui vivent seuls.
+(crise et non blanc) Les urgences tiennent avec l'effectif d'août.
+(crise et blanc) L'hôpital a rappelé du monde.
+(sauves) Des gens ont été trouvés à temps.
+(non crise et non publie) Le nombre des morts n'est pas public.
+(publie) Le bilan est public.
+(non crise et non ombre et non fichier) Rien n'est prêt pour l'été prochain.
+(ombre) Des villes plantent des arbres.
+notes:
+social>registres (crise et non appel_fait) Ils ne sont pas aux urgences. Ils sont chez eux, volets fermés. Faites-les appeler.
+social>porte (crise et appel_fait et non agents) On sait qui ne décroche pas. Il faut y aller, à pied.
+presse>rassurer* (crise et non controle) Rassurez. Une phrase courte, dehors, sans veste.
+politique>blanc (crise et non blanc) Rappelez les soignants maintenant. En 2003, on a attendu trois jours de trop.
+social>inspecter (crise et ehpad et non inspection) Je n'ai pas confiance dans les pièces fraîches. Allez les voir.
+social>horaires (crise et chantiers et non horaires) Les patrons aménageront. Les ouvriers tomberont. Arrêtez les chantiers à midi.
+politique>compter (non crise et non publie) Donnez le chiffre avant qu'un autre ne le calcule. Il sera mauvais dans les deux cas.
+budget>fichier (publie et non fichier) Le registre ne coûte presque rien. C'est rare, profitez-en.
+social>arbres (publie et non ombre) Une ville sans arbres perd sept degrés, la nuit. Il faut commencer cet automne.
+politique>retour (non crise et non lits_su) Voyez les soignants avant septembre. Après, ils auront une banderole.
+issues:
+reussite pret (non crise et publie et fichier et sauves et non controle) Un été qui servira :: L'été suivant, on a appelé avant de mourir. La phrase est maladroite, mais elle est d'une factrice. || Vous avez cherché les gens où ils étaient, puis dit combien étaient morts. >> op.pop +.7*k, op.confiance +1.5, en.prevention +3, so.sante +1
+echec dementi ((explose ou terme) et dementi) Sous contrôle :: On ne se souvient pas de la chaleur. On se souvient d'un polo et de deux mots. || Une phrase rassurante se mesure plus tard, au nombre des morts. >> op.pop -1*k, op.confiance -2, me.credibilite -3
+compromis verite (terme et publie) On sait ce que cela a coûté :: Le bilan est connu, commenté, puis rangé. Il fait frais. || Compter les morts est honnête. Cela n'en évite aucun. >> op.confiance +.8
+compromis ombre (terme et (ombre ou fichier)) Un peu plus d'ombre :: Des arbres poussent. Le bilan de l'été, lui, est toujours « en cours de consolidation ». || Agir sans dire combien cela a coûté laisse un doute. >> en.prevention +1, op.confiance -.4
+echec portes (explose) Les volets fermés :: On a ouvert des portes pendant trois semaines. || Les gens qui meurent de chaleur ne téléphonent pas. Il fallait les appeler. >> op.pop -1*k, op.confiance -1.5, so.sante -1
+pourrissement automne (terme) L'automne est arrivé :: Il a plu. On a parlé d'autre chose, avec un léger soulagement. || Une canicule finit toujours seule. La suivante aussi commence seule. >> op.confiance -.5, en.prevention -1 // // canicule .3 10-24
+reel:
+- En août 2003, la chaleur provoque environ 15 000 décès de plus que la normale en France. Le directeur général de la santé démissionne.
+- Le plan national canicule date de 2004. Les mairies tiennent un registre des personnes âgées ou handicapées isolées, sur inscription volontaire.
+- Depuis 2003, les maisons de retraite doivent disposer d'une pièce rafraîchie. Depuis le 1er juillet 2025, un décret renforce la protection des salariés pendant les vigilances de chaleur.
+sources: fr:Canicule européenne de 2003; fr:Plan blanc
+
+### incendie_foret : Feu de forêt
+theme: energie
+scene: crise
+ou: foret
+de: Poste de commandement des pompiers
+crise: 5
+duree: 8
+poids: (en.climat-46)/13
+nombres: {hectares: "4500*k", evacues: "6000*k", avions: "13-2*k"}
+etat: {feu: "55~8", bois: 0}
+titre: {Hectares} hectares brûlés, et le vent tourne {lieu.a}
+enjeu: Éteindre sans perdre personne, puis décider quelle forêt on replante, et qui l'entretient.
+une: Le feu {lieu.a} | {Evacues} personnes sur la plage
+contexte:
+- {hectares} hectares ont brûlé en trois jours {lieu.a}. {evacues} personnes ont quitté leur maison. {avions} avions sur vingt-deux peuvent voler.
+- Les pompiers décident au feu, pas vous. Vous décidez des renforts, des avions, des évacuations qui débordent d'un département, et de ce qui vient après. La plupart des feux partent d'un geste humain.
+acteurs:
+colonel: le colonel des pompiers | des avions et des relèves | une stratégie dictée de Paris | h=15 touche=avions_ue,releve
+elus: les maires de la côte | sauver la saison et leurs campings | une fermeture jusqu'en septembre | h=5 touche=saison
+sylviculteurs: les propriétaires forestiers | replanter les mêmes pins, vite | des règles et des trous dans leur forêt | h=0 touche=bois_vendu
+habitants: les évacués | rentrer | rentrer trop tôt | h=0 touche=retour_fait
+deroules:
+vent 1 : Le vent change deux fois par jour. Le feu a déjà sauté une autoroute.
+tourbe .8 : Le feu a gagné le sol. Il couve sous la mousse, à un mètre de profondeur.
+criminel .9 : Six départs en une nuit, sur une ligne droite. Les gendarmes ont ramassé un briquet.
+actions:
+durcir politique 0 : Promettre des peines plus lourdes pour les incendiaires
+! Cela n'éteint rien. Cela se dit très bien devant des arbres noirs.
++ (criminel) Vous promettez la fermeté. Le suspect est un pompier volontaire de dix-neuf ans. La salle s'est tue. >> peines h.colonel-14 // pm.reputation:fermete +1
++ Vous promettez la fermeté. Le feu était parti d'une roue de camion. >> peines // pm.reputation:fermete +.5, me.credibilite -.6
+avions @colonel diplomatie 1j-2j p=74+in.ue.credit*.2 : Demander des avions à l'Europe
+? crise
++ Deux avions italiens, deux grecs, et des pompiers roumains qui ne parlent que le feu. >> avions_ue feu-14 h.colonel+10 tension-7 // in.ue.credit +.5
+- Le Sud brûle aussi. L'Europe envoie une carte et ses regrets. >> tension+3
+releve @colonel technique 1j a=.008 : Faire venir des colonnes de pompiers du Nord et de l'Est
+? crise
++ Mille deux cents pompiers ont traversé la France de nuit. Des gens ont klaxonné sur les ponts. >> releve feu-12 h.colonel+10 tension-5 // op.ralliement +1
+contrefeu @colonel autorite 0 p=48+releve*22 : Couvrir le colonel s'il allume un contre-feu
+? crise et vent
+! On brûle deux cents hectares pour en sauver dix mille. Si le vent tourne, on en brûle dix mille deux cents.
++ Le contre-feu a tenu. On vous montre la ligne sur la carte. Elle passe à quatre cents mètres d'un village. >> ligne feu-24 h.colonel+14 tension-8
+- Le vent a tourné à 17 heures. Onze maisons. Le colonel l'a annoncé lui-même. >> maisons_perdues feu+10 tension+14 h.habitants-14
+noyer @colonel technique 2j-4j : Faire noyer le sol, mètre par mètre
+? crise et tourbe
+! C'est long, cher et invisible.
++ Des tuyaux partout, de la vapeur, aucune image. Le sol refroidit. >> ligne feu-22 h.colonel+8 tension-4
+nuit @colonel autorite 1j : Interdire la forêt et poster des patrouilles la nuit
+? crise
++ (criminel) Une patrouille arrête un homme à 2 heures. Les départs cessent. >> ligne arrete feu-20 tension-10 // so.securite +.4
++ La forêt est fermée. Quelques campeurs la quittent à regret, avec leur réchaud. >> feu-5 h.elus-6
+rester @elus politique 0 : Laisser ouverts les campings encore intacts
+? crise
+! La saison ou la prudence. Les maires ont déjà choisi.
++ Les campings restent ouverts. Le soir, le ciel est orange, et l'on photographie le ciel. >> saison h.elus+14
+evacuer_large autorite 1j ferme=rester : Faire évacuer toute la côte, y compris les campings
+? crise et non saison
+! Quinze mille vacanciers sur une seule route.
++ L'évacuation dure la nuit. Le matin, trois campings ont brûlé, vides. >> cote_vide h.elus-14 tension-6 // op.confiance +1, op.pop +.5*k
+retour @habitants dialogue 0 p=30+ligne*46 encore=ligne : Laisser les habitants rentrer
+! Rentrer trop tôt, c'est repartir la nuit suivante.
++ Les maisons sentent la fumée. Les chats sont revenus avant tout le monde. >> retour_fait h.habitants+14 tension-7
+- Une reprise à 22 heures. Il a fallu repartir, avec les enfants et moins de patience. >> h.habitants-16 tension+9
+expertise technique 4s-7s : Demander pourquoi cette forêt a brûlé si vite
+? non crise
++ L'office des forêts répond en trois mots : trop serrée, trop seule, trop sèche. Et les pistes n'étaient plus entretenues. >> cause_sue // en.prevention +1
+vendre_bois @sylviculteurs technique 3s-5s p=62 : Organiser la vente du bois brûlé avant qu'il ne pourrisse
+? non crise
+! Trop de bois d'un coup, et le prix tombe pour tout le monde.
++ Les scieries prennent la moitié. L'autre part en palettes. Le prix a tenu, de justesse. >> bois_vendu h.sylviculteurs+16 // id.agriculture +.4
+- Le bois arrive en masse. Le prix perd un tiers, les propriétaires perdent patience. >> h.sylviculteurs-12
+pins @sylviculteurs argent 4s-6s a=.08 ferme=melange : Payer la replantation à l'identique
+? non crise
+! On sait déjà comment elle brûlera.
++ Des pins, en lignes, comme avant. Les propriétaires sont soulagés. Dans vingt ans, on verra. >> replante h.sylviculteurs+18 tension-6 // bu.ponctuel +.05
+melange @sylviculteurs argent 7s-3m a=.12 p=20+cause_sue*26+bois_vendu*26 encore=bois_vendu ferme=pins : Ne payer que des forêts mêlées, coupées de pistes et de clairières
+? non crise
+! Cela pousse plus lentement et rapporte moins.
++ Ils acceptent des chênes entre les pins, et des bandes nues tous les quatre cents mètres. Vues d'avion, elles dessinent un damier. >> replante melange_fait h.sylviculteurs+4 // en.prevention +4, en.climat -.4, pa.gr.relation:ecolos +2
+- Les propriétaires vous rappellent que cette forêt est à eux. La propriété a de beaux restes. >> h.sylviculteurs-10
+flotte argent 5m-7m a=.4 : Commander de nouveaux avions
+? non crise
+! La chaîne de fabrication a rouvert récemment. Les premiers arriveront après vous.
++ Deux avions commandés avec quatre pays. Livraison dans quatre ans. Le colonel a souri sans montrer les dents. >> flotte h.colonel+12 // en.prevention +1.5, bu.promesses +.08
+debrouss @habitants autorite 3m-4m p=36+cause_sue*18 : Obliger chacun à débroussailler autour de chez soi
+? non crise
++ Les amendes tombent sur trois cents résidences secondaires. Les tondeuses démarrent partout. >> propre // en.prevention +3
+- L'obligation existait déjà. Elle continue d'exister. >> h.habitants-4
+alertes:
+3j (saison) p=.55 : Un camping brûle à 3 heures du matin. Tout le monde est sorti, en pyjama, par la plage. >> tension+16 h.elus-10 drame_evite // op.pop -.7*k, me.credibilite -1.5 // Il était resté ouvert
+3j (feu > 45) : Un village est encerclé trois heures. Les pompiers sont restés avec les habitants, dans l'église. >> tension+9 // op.ralliement +.6
+6s (criminel et non arrete) : Quatre nouveaux départs, sur la même ligne. >> tension+13 // so.securite -.6
+4m (non replante) p=.6 : Les pluies descendent les pentes nues et entrent dans deux écoles. La forêt retenait aussi l'eau. >> tension+11 // en.prevention -.5
+5m (replante et non melange_fait) : Un chercheur publie deux photographies de la même parcelle, en 1949 et aujourd'hui. Les pins sont au même endroit. Le feu aussi. >> // me.credibilite -.6
+semaine: en.climat +.01*k
+point:
+(crise et feu > 45) Le feu n'est pas fixé.
+(crise et feu <= 45 et feu > 20) Le feu recule.
+(feu <= 20) Le feu est fixé.
+(cote_vide) La côte est vide.
+(saison et crise) Des campings sont ouverts à six kilomètres des flammes.
+(non crise et non cause_sue) Personne n'a expliqué pourquoi la forêt a brûlé si vite.
+(non crise et non replante) La forêt brûlée attend.
+(melange_fait) La forêt replantée sera différente.
+notes:
+politique>avions (crise et non avions_ue) Demandez les avions européens. Si vous attendez d'en avoir besoin, ils seront ailleurs.
+social>releve (crise et non releve) Certains pompiers n'ont pas dormi depuis trente heures. Ils ne le diront pas.
+presse>durcir* (non peines) Parlez des incendiaires. On vous applaudira.
+politique>evacuer_large (crise et non cote_vide et non saison) Videz la côte. Les maires hurleront. Un camping vide brûle sans faire de mort.
+budget>rester* (crise et non saison et non cote_vide) La saison représente la moitié de l'année pour ces communes. Attendez encore un jour.
+politique>noyer (crise et tourbe et non ligne) Le feu est sous terre. Les avions n'y feront rien. Il faut de l'eau et de la patience.
+politique>nuit (crise et criminel et non arrete) Quelqu'un allume ces feux. Surveillez la nuit.
+politique>contrefeu (crise et vent et non ligne) Le colonel demande un contre-feu et quelqu'un pour le couvrir. C'est risqué. Attendre aussi.
+politique>vendre_bois (non crise et non bois_vendu) Le bois brûlé vaut encore quelque chose pendant quatre mois. Ensuite, rien.
+social>expertise (non crise et non cause_sue) Avant de replanter, demandez pourquoi cela a brûlé.
+budget>pins* (non crise et bois_vendu et non replante) Payez les pins. C'est moins cher, et tout le monde sera content jusqu'en 2050.
+social>retour (ligne et non retour_fait) Le feu est tenu. Laissez-les rentrer chez eux.
+budget>debrouss (cause_sue et non propre) Obligez chacun à débroussailler. Cela ne coûte rien et cela agace. C'est souvent bon signe.
+social>melange (cause_sue et bois_vendu et non replante) Ils ont vendu leur bois. C'est le moment de poser vos conditions.
+issues:
+reussite damier (non crise et melange_fait et retour_fait et (flotte ou propre)) Une autre forêt :: Elle repousse en damier. Les anciens la trouvent laide. Elle brûlera moins bien. || Vous avez aidé les propriétaires à vendre avant de leur demander de changer. >> op.pop +.6*k, en.prevention +3, op.confiance +1, op.terr.periurbain +1.5
+compromis damier_seul (terme et melange_fait) Le damier sans pompiers :: La forêt a changé. Les avions ont toujours cinquante ans. || La moitié du travail est faite, et c'était la plus difficile. >> en.prevention +1, op.pop +.2*k
+compromis pins (terme et replante) La même forêt :: Des pins, en lignes. L'inauguration a eu lieu à l'ombre, sous une tente. || Replanter vite rassure. On a replanté aussi le prochain incendie. >> op.terr.periurbain +1, en.prevention -1 // // incendie_foret .25 20-40
+echec camping ((explose ou terme) et drame_evite) Le camping :: On retient une plage à trois heures du matin, et des enfants enroulés dans des serviettes. || Quand un colonel dit « peut-être », il faut entendre « oui ». >> op.pop -1*k, op.confiance -1.5
+echec brule (explose) Tout a brûlé :: Le feu s'est arrêté à la mer, faute de mieux. || Les avions ne remplacent ni les pistes, ni les relèves, ni les décisions prises la veille. >> op.pop -1*k, op.terr.periurbain -2, en.climat +1
+pourrissement souches (terme) Les souches :: Quatre mille hectares de souches et une pancarte : « Ici, l'État reconstruit la forêt. » || Un feu éteint n'est que la moitié d'un incendie. >> op.pop -.4*k, en.prevention -1
+reel:
+- Pendant l'été 2022, deux grands incendies brûlent plus de 20 000 hectares en Gironde, à Landiras et à La Teste-de-Buch. Des dizaines de milliers de personnes sont évacuées, et cinq campings sont détruits.
+- L'incendie de Landiras a couvé sous terre et a repris en août.
+- Le mécanisme européen de protection civile permet d'emprunter des avions à d'autres pays. Les obligations légales de débroussaillement s'appliquent à proximité des bois.
+sources: fr:Feux de forêt de 2022 en Gironde; fr:Mécanisme européen de protection civile
+
+### accident_industriel : Explosion dans une usine
+theme: industrie
+scene: usine
+ou: raffinerie
+de: Appel du directeur, 2 h 50
+crise: 4
+duree: 10
+drame: true
+majeure: true
+poids: .7
+nombres: {blesses: "14*k", tonnes: "2600*k", communes: "60*k", emplois: "210*k"}
+etat: {doute: "30~8"}
+titre: Une usine brûle {lieu.a}, et l'on ne sait pas quoi
+enjeu: Dire ce qu'il y a dans la fumée avant que d'autres ne l'inventent, puis décider si l'usine rouvre.
+une: {Lieu} sous la fumée | Quelle est cette odeur ?
+contexte:
+- Un entrepôt classé à haut risque brûle {lieu.a} depuis 2 h 50. {blesses} blessés, une fumée noire de vingt kilomètres, une odeur d'œuf et de caoutchouc.
+- {tonnes} tonnes de produits étaient stockées. La liste exacte n'est pas disponible. La préfète commande les secours. L'usine relève de l'inspection des installations classées, donc de vous.
+acteurs:
+exploitant: le groupe Chimaral | rouvrir vite, avec ses assureurs | publier sa liste de produits | h=0 touche=liste_exigee,sanction
+riverains: les riverains | savoir ce qu'ils ont respiré | qu'on leur dise de se rassurer | h=-10 touche=analyses,liste,suivi_sante
+paysans: les éleveurs sous le nuage | être payés pour ce qu'ils jettent | attendre un an | h=0 touche=indemnise
+salaries: les salariés de l'usine | garder leur travail, et ne pas en mourir | un choix entre les deux | h=5 touche=garanties
+deroules:
+amiante 1 : Le toit de l'entrepôt était en fibrociment. Personne n'a encore prononcé le mot.
+soustraitance 1 : Deux des trois équipes de nuit travaillaient pour un sous-traitant. Elles n'avaient pas le plan de l'entrepôt.
+voisin .9 : Une partie des fûts était stockée chez le voisin, sans autorisation.
+actions:
+confine autorite 0 : Faire fermer écoles et fenêtres dans {communes} communes
+? crise
+! Trop large, vous affolez. Trop étroit, on vous le dira dans vingt ans.
++ Les sirènes sonnent pour la première fois depuis 1944. La moitié des gens sortent pour écouter. >> confine tension-7 h.riverains+4 // op.confiance +.5
+toxicite verite 0 ferme=ignorer : Assurer que la fumée n'est pas dangereuse
+? crise
+! On ne sait pas. Dire que l'on sait est une décision.
++ « Pas de toxicité aiguë. » Personne n'a retenu le deuxième adjectif. Ils ont eu raison. >> rassure tension-9 doute+12
+ignorer verite 0 ferme=toxicite : Dire publiquement ce que vous ne savez pas
+? crise
+! Ce n'est pas agréable à entendre. C'est encore moins agréable à dire.
++ Vous avez lu la liste de ce que l'on ignore. Elle tenait sur une page. Les riverains l'ont affichée dans l'escalier. >> franc doute-10 h.riverains+12 tension+2 // me.credibilite +2, op.confiance +1
+analyses @riverains technique 2j-3j a=.004 : Faire prélever l'air, l'eau et la suie par un laboratoire indépendant
++ (amiante) Des fibres d'amiante dans la suie, à quatre kilomètres. C'est le laboratoire qui a trouvé le mot. >> analyses amiante_su doute-8 h.riverains+10
++ Beaucoup d'hydrocarbures, peu de poison. Les résultats sont publiés bruts, avec un mode d'emploi. >> analyses doute-16 h.riverains+12 tension-6
+exiger @exploitant autorite 1j-2j p=46 : Exiger la liste des produits sous douze heures
+! La loi vous y autorise. Leurs avocats la connaissent aussi.
++ (voisin) La liste arrive, avec une seconde liste, celle du voisin. Il n'avait rien déclaré. >> liste cause_sue doute-14 h.exploitant-12
++ La liste arrive : quatre cents pages, sans numéros. Six fonctionnaires les classent par terre dans une salle de sport. >> liste doute-14 h.exploitant-10
+- Le groupe invoque le secret industriel. Il vous propose une réunion d'information. >> liste_exigee tension+5
+perquis @exploitant autorite 2j-4j : Envoyer l'inspection chercher la liste sur place
+? liste_exigee et non liste
++ L'inspection rentre avec la liste et des photographies de l'entrepôt. Sur l'une, on voit une porte de secours, derrière des palettes. >> liste doute-12 h.exploitant-20 // so.patronat -1
+paysans @paysans argent 2s-4s a=.05 : Bloquer les récoltes sous le nuage et les payer
+! On jette du lait bon à boire. Peut-être.
++ Le lait de deux cents fermes part à la fosse. Le chèque part aussi, pour une fois presque en même temps. >> indemnise h.paysans+20 tension-6 // op.cat.agriculteurs +.5*k
+sante @riverains technique 5s-8s a=.02 : Ouvrir un suivi médical sur dix ans
+? non crise et analyses :: Suivre quoi ? On ne sait pas encore ce qu'ils ont respiré.
++ Quatre mille personnes inscrites. On les appellera chaque année. Cela oblige aussi vos successeurs. >> suivi_sante h.riverains+18 doute-10 tension-7 // op.confiance +1
+enquete technique 7s-3m : Confier l'enquête technique à un bureau indépendant
+? non crise
++ (soustraitance) Le rapport décrit une nuit ordinaire : deux entreprises, trois langues, un seul plan, affiché dans un bureau fermé. >> cause_sue doute-8
++ Le rapport situe le premier feu à deux mètres d'une palette mal rangée. Il lui consacre soixante pages. >> cause_sue doute-8
+sanction @exploitant autorite 4s-6s : Suspendre l'autorisation d'exploiter
+? non crise
+! {emplois} personnes pointent à l'usine. Elles vous écriront.
++ L'usine est à l'arrêt. Le silence dure trois rues. >> sanction arret h.exploitant-14 h.salaries-14 h.riverains+8 // so.patronat -2, op.cat.ouvriers -.6*k
+rouvrir @exploitant politique 1s ferme=conditions : Laisser l'usine rouvrir rapidement
+? non crise
+! Les emplois sont sauvés, et le doute aussi.
++ La première cheminée refume un lundi. Les riverains ont fermé leurs volets, par habitude. >> rouverte h.exploitant+18 h.salaries+12 h.riverains-22 tension+8 // so.patronat +2
+conditions @exploitant autorite 6s-3m p=14+cause_sue*24+sanction*18 encore=cause_sue,sanction ferme=rouvrir : Négocier la réouverture : moins de stock, plus de murs
+? non crise et liste :: Il faut d'abord savoir ce que l'usine contient.
++ Le groupe accepte : moitié moins de stock, des salariés à la place des sous-traitants, et un plan d'évacuation que quelqu'un a lu. >> garanties rouverte h.salaries+16 h.riverains+8 tension-10 // en.prevention +2, op.cat.ouvriers +.4*k
+- Le groupe étudie « d'autres localisations ». Il cite deux pays et une prime. >> h.exploitant-6
+loi technique 4m-6m : Doubler les inspections dans toutes les usines à risque
+? cause_sue :: On vous demandera pourquoi. Il faut un rapport.
+! La France compte environ 1 300 sites à haut risque. Vos inspecteurs prennent aussi des vacances.
++ Deux cents inspecteurs de plus et des visites sans prévenir. La première visite tombe sur un pot de départ. >> controles // en.prevention +4, so.patronat -2, bu.promesses +.02
+alertes:
+2j (non analyses et non franc) : Une mère filme la suie sur le toboggan de l'école. Neuf millions de vues. >> tension+12 doute+12 // me.reseaux +6
+3j (amiante et rassure et non analyses) : Un pompier retraité reconnaît les plaques du toit. « C'est de l'amiante. J'en ai posé. » >> tension+18 dementi doute+20 // me.credibilite -3, op.confiance -1.5 // Le mot qu'on ne prononçait pas
+4s (non indemnise) : Des éleveurs vident leur lait devant la préfecture. Il est tout à fait blanc. >> tension+10 h.paysans-15 // op.cat.agriculteurs -.8*k
+2m (non liste) : La liste des produits paraît dans un hebdomadaire. Elle était dans le coffre de l'assureur. >> tension+14 dementi doute+15 // me.credibilite -2.5
+4m (rouverte et non garanties) p=.5 : Une cuve fuit. Vingt minutes, sans blessé. Les volets se ferment dans toute la rue. >> tension+18 h.riverains-15 // op.confiance -.8
+3m (arret et non rouverte) : Le groupe annonce que « toutes les options » sont ouvertes. Les salariés comprennent laquelle. >> h.salaries-12 tension+6 // op.cat.ouvriers -.6*k
+semaine: op.confiance -.02*k*tension/40
+point:
+(crise et non confine) Les fenêtres sont ouvertes sous le nuage.
+(non analyses) On ne sait pas ce que la fumée contenait.
+(amiante_su) Il y avait de l'amiante.
+(non liste) L'usine n'a pas donné sa liste de produits.
+(non indemnise) Le lait et les légumes sont bloqués, sans argent en face.
+(cause_sue) On sait comment le feu est parti.
+(arret et non rouverte) L'usine est arrêtée.
+(garanties) L'usine a rouvert, avec des conditions.
+(rouverte et non garanties) L'usine a rouvert comme avant.
+notes:
+politique>confine (crise et non confine) Fermez les fenêtres d'abord. On discutera du périmètre après.
+presse>toxicite* (crise et non rassure et non franc) Dites que ce n'est pas toxique. Sinon ils vont tous partir en voiture.
+social>ignorer (crise et non franc et non rassure) Dites ce que vous ignorez. Ils le savent déjà. Ils attendent de voir si vous le savez.
+social>analyses (non analyses) Prenez un laboratoire qui ne travaille pour personne. Il en reste.
+politique>exiger (non liste et non liste_exigee) La liste, tout de suite. Dans une semaine, elle sera propre.
+politique>perquis (liste_exigee et non liste) Ils refusent ? Envoyez l'inspection. Elle a des bottes et le droit.
+budget>paysans (analyses et non indemnise) Payez le lait cette semaine. Dans un mois, vous paierez aussi les tracteurs.
+budget>rouvrir* (non crise et non rouverte) {emplois} emplois. Rouvrez. Le reste est affaire de communication.
+social>enquete (non crise et non cause_sue) Avant de rouvrir, il faut savoir comment cela a brûlé.
+social>conditions (cause_sue et liste et non rouverte) C'est le moment. Ils veulent rouvrir, vous savez pourquoi cela a brûlé.
+social>sante (non crise et analyses et non suivi_sante) Ouvrez un suivi médical. On ne vous demandera pas s'il sert. On vous demandera s'il existe.
+issues:
+reussite voisins (non crise et garanties et suivi_sante et non dementi et indemnise) L'usine et ses voisins :: L'usine tourne, avec moitié moins de fûts. Les riverains ont une date chaque année, et un nom à appeler. || Vous avez dit ce que vous ignoriez. Cela vous a donné le droit d'être cru ensuite. >> op.pop +.7*k, op.confiance +2, op.cat.ouvriers +1*k, en.prevention +2
+echec fumee ((explose ou terme) et dementi) La fumée :: On vous rappellera cette phrase à chaque toux. || « Pas dangereux » est une phrase de laboratoire. Elle vient après les analyses. >> op.pop -1*k, op.confiance -2.5, me.credibilite -3
+compromis murs (terme et garanties) Des murs plus épais :: L'usine est plus sûre. Ceux qui ont respiré la fumée attendent toujours qu'on les appelle. || Vous avez traité l'usine, pas le nuage. >> op.cat.ouvriers +.6*k, en.prevention +1
+compromis fermee (terme et arret et non rouverte) L'usine ne rouvrira pas :: Le groupe s'installe ailleurs. L'air est très pur. || Fermer règle le risque. Il reste les gens. >> op.cat.ouvriers -1.2*k, id.emploi -.4*k, op.terr.periurbain -1 // // fermeture_usine .2 3-8
+echec rue (explose) Les volets fermés :: Une marche silencieuse, puis une autre, moins silencieuse. || Quand l'État ne dit rien, on écoute les autres. >> op.pop -.9*k, op.confiance -2
+pourrissement odeur (terme) L'odeur :: L'odeur est partie. Le doute s'est mieux accroché. || Personne n'a menti. Personne n'a répondu non plus. >> op.confiance -1, op.pop -.4*k
+reel:
+- Le 26 septembre 2019, l'incendie de l'usine Lubrizol et d'un entrepôt voisin détruit près de 10 000 tonnes de produits à Rouen. Le lait et les récoltes de plus de cent communes sont bloqués.
+- Le 21 septembre 2001, l'explosion de l'usine AZF fait 31 morts à Toulouse. Le site n'a pas rouvert.
+- Les usines les plus dangereuses relèvent du classement Seveso, du nom d'une catastrophe italienne de 1976.
+sources: fr:Incendie de l'usine Lubrizol à Rouen; fr:Explosion de l'usine AZF de Toulouse; fr:Directive Seveso
+
+### pont : Le pont
+theme: territoires
+scene: usine
+ou: vallee
+de: Appel du président du département
+crise: 3
+duree: 9
+drame: true
+poids: .35 + (52-id.infra)/40
+nombres: {morts: "3*k", ponts: "1100", douteux: "90*k"}
+etat: {connus: 0}
+titre: Un pont s'effondre {lieu.a}
+enjeu: Combien d'autres ponts sont dans le même état, et qui aura le courage d'en fermer.
+une: {morts} morts sur le pont | On l'empruntait tous les jours
+contexte:
+- Un pont routier est tombé {lieu.a} à 8 h 05. {morts} morts, un car scolaire arrêté à douze mètres du vide.
+- La France compte plus de 200 000 ponts routiers. L'État en gère une petite partie, les départements et les communes presque tout le reste. Beaucoup de petites communes ignorent la liste des leurs.
+acteurs:
+departement: le président du département | que l'État paie sa part | être seul au tribunal | h=0 touche=fonds
+ingenieurs: les ingénieurs des ouvrages d'art | des inspections et le droit de fermer | qu'on enterre leurs notes | h=10 touche=liste,fermes
+transporteurs: les transporteurs | des routes ouvertes | quarante kilomètres de détour | h=-5 touche=itineraires
+communes: les maires des petites communes | de l'argent et un ingénieur | une obligation sans moyens | h=0 touche=fonds
+deroules:
+surcharge 1 : Le camion pesait plus de quarante tonnes. Le panneau en autorisait dix-neuf.
+rouille 1 : Les câbles étaient rongés. Une inspection de 2024 recommandait une visite « à brève échéance ».
+inconnu .8 : Personne ne sait à qui appartient ce pont. Trois administrations ont trouvé que c'était l'une des deux autres.
+actions:
+place presence 0 t=2 : Aller voir les familles, puis le pont
+? crise
++ Vous avez vu les familles avant le pont. Quelqu'un l'a remarqué et ne l'a pas dit à la presse. >> venu tension-7 // op.pop +.3*k, pm.reputation:ecoute +2
+coupable @departement politique 0 : Désigner le département comme responsable
+? crise
+! C'est peut-être vrai. C'est surtout rapide.
++ Le président du département répond en lisant la courbe des dotations de l'État depuis dix ans. Il lit lentement. >> accuse h.departement-30 h.communes-14 // pa.senat -3
+milliard argent 0 : Annoncer un milliard pour les ponts
+? non plan
+! Un milliard pour quels ponts ? On vous posera la question avant ce soir.
++ Un milliard. Le chiffre est repris partout. La liste des ponts, elle, n'existe pas. >> milliard tension-6 // bu.promesses +.5, me.credibilite -.5
+liste @ingenieurs technique 5s-8s a=.02 p=62-accuse*20 : Faire recenser tous les ponts, communes comprises
+! On en trouvera que personne n'avait comptés.
++ {ponts} ponts sans propriétaire connu. L'un d'eux figure sur une carte postale. {douteux} sont jugés douteux. >> liste connus+50 h.ingenieurs+12 // id.infra +1
+- Les départements envoient des tableaux incompatibles. Un maire envoie une aquarelle. >> connus+10
+notes_ing @ingenieurs verite 2s-3s : Ouvrir les notes d'alerte des dix dernières années
++ (rouille) La note existait. Elle avait été transmise, puis retransmise, puis classée. Vous la publiez avec le reste. >> notes_pub connus+25 h.ingenieurs+16 tension+3 // op.confiance +1.5, me.credibilite +2
++ Quatre mille notes d'alerte. Une sur trois finit par « sans urgence », ajouté à la main. >> notes_pub connus+30 h.ingenieurs+16 // op.confiance +1, me.credibilite +1.5
+fermer @ingenieurs autorite 2s p=80 : Fermer tout de suite les ponts jugés douteux
+? liste ou notes_pub :: On ne sait pas encore lesquels.
+! Des villages à quarante minutes de leur boulanger. On ne vous remerciera jamais pour les ponts qui ne sont pas tombés.
++ {douteux} ponts fermés un mardi matin. Des barrières, des détours, des maires furieux. Rien ne tombe. >> fermes tension-8 h.communes-10 h.transporteurs-14 // op.terr.periurbain -1.2, en.prevention +2, op.pop -.3*k
+- Les préfets ferment la moitié et « surveillent » le reste. Le verbe est à l'étude. >> demi tension-3
+itineraires @transporteurs dialogue 3s-4s p=50+fermes*14 : Négocier des itinéraires pour les camions
++ Une carte des routes permises, une ristourne de péage, des balances aux carrefours. Les routiers râlent à voix normale. >> itineraires h.transporteurs+18 tension-5
+- Ils demandent qui paiera le gazole du détour. La question est posée sans agressivité, ce qui est mauvais signe. >> h.transporteurs-8
+fonds @departement argent 6s-9s p=34+connus*.3-accuse*22 encore=liste : Créer un fonds partagé avec les départements
+? non crise
+! Ils voudront que l'État paie la moitié, puis l'autre.
++ L'État paie quarante, les départements quarante, l'Europe le reste. Personne n'est content, donc le partage est juste. >> fonds h.departement+16 h.communes+18 // bu.promesses +.15*k, pa.senat +4, op.terr.periurbain +1
+- Les départements demandent d'abord des excuses, ensuite de l'argent. Ou l'inverse. >> h.departement-5
+bacs technique 3s-6s a=.03 : Faire poser des ponts provisoires par l'armée
+? fermes :: Il n'y a encore aucun pont à remplacer.
++ Le génie pose neuf ponts métalliques. Ils font un bruit de casserole et tiennent très bien. >> provisoires tension-9 h.communes+16 // op.terr.periurbain +1.2, op.pop +.2*k
+trier @ingenieurs technique 7s-3m : Classer les ponts : réparer, remplacer, abandonner
+? liste et fonds :: Il faut une liste et de l'argent, dans cet ordre.
+! « Abandonner » est le mot juste. Personne ne vous conseillera de l'employer.
++ Trois cents réparés d'abord, cent remplacés, quarante rendus à la rivière. Chaque commune a une date. >> plan h.ingenieurs+18 tension-10 // id.infra +4, en.prevention +2
+pesee autorite 3s p=66 : Contrôler le poids des camions à l'entrée des ponts
++ (surcharge) Un camion sur neuf dépasse. Les amendes paient les balances. >> pesee // en.prevention +1.5, op.cat.independants -.5
++ Un camion sur vingt dépasse. Ce n'était pas la question, mais c'est une réponse. >> pesee // en.prevention +.6
+- Les balances sont livrées à la mauvaise subdivision. >> tension+2
+alertes:
+2j (rouille et non notes_pub) : L'ingénieur qui avait écrit la note de 2024 a gardé son double. >> tension+13 fuite // me.credibilite -2, op.confiance -1 // « J'avais écrit : à brève échéance »
+6s (milliard et non liste) : Un comédien demande au milliard sur quel pont il se trouve. >> tension+6 // me.credibilite -1.5, op.pop -.3*k
+3m (non fermes et non demi) p=.55 : Un second pont s'affaisse, la nuit, sans personne dessus. >> tension+22 second // op.confiance -1.5, op.pop -.6*k // Encore un
+2m (fermes et non provisoires) : Une ambulance fait quarante kilomètres au lieu de deux. Le bébé va bien. On lui a donné le nom du chauffeur. >> tension+10 // op.terr.periurbain -.8
+5m (fonds et non plan) p=.5 : Trois élus se partagent l'argent des ponts selon une méthode plus ancienne que les ponts. >> tension+7 // me.credibilite -.8
+semaine: id.infra -.04*k
+point:
+(connus < 20) Personne ne connaît le nombre de ponts dangereux.
+(connus >= 20 et non liste) On a une idée des ponts dangereux. Pas de liste.
+(liste) On a la liste des ponts douteux.
+(liste et non fermes) Les ponts douteux sont toujours ouverts.
+(fermes et non provisoires) Des villages sont coupés de leur bourg.
+(fonds) L'argent est partagé avec les départements.
+(plan) Chaque pont a une date.
+(second) Un second pont a cédé.
+notes:
+politique>place (crise et non venu) Les familles d'abord. Le pont ne bougera plus.
+presse>coupable* (crise et non accuse) Ce pont est au département. Dites-le avant qu'il ne parle.
+budget>milliard* (non milliard) Un chiffre rond occupe un journal entier. Je préférerais que vous ne l'annonciez pas. Mais il l'occupe.
+politique>notes_ing (non notes_pub) Un ingénieur a forcément écrit quelque chose. Publiez avant lui.
+social>liste (non liste) On ne ferme pas « des ponts ». On ferme le pont de quelqu'un. Il faut la liste.
+politique>fermer ((liste ou notes_pub) et non fermes et non demi) Fermez. Vous serez détesté pendant trois mois. L'autre possibilité dure plus longtemps.
+social>bacs (fermes et non provisoires) L'armée sait poser un pont en trois jours. Les villages, eux, ne savent pas attendre.
+parlement>fonds (non crise et non fonds et (liste ou connus > 40)) Les départements paieront s'ils ont la moitié du mérite. Parlez-leur avec la liste.
+budget>trier (liste et fonds et non plan) On ne réparera pas tout. Dites lesquels, avant que ce ne soit la rivière.
+politique>itineraires (fermes et non itineraires) Les routiers font des détours. Donnez-leur une carte avant qu'ils n'en dessinent une.
+issues:
+reussite dates (non crise et plan et fermes et provisoires) Un pont, une date :: Chaque commune sait quand son pont sera réparé. Certaines savent qu'il ne le sera pas. || Vous avez fermé avant de payer. C'était l'ordre inconfortable. >> op.pop +.6*k, id.infra +2, op.confiance +1.5, op.terr.periurbain +2
+echec second_pont ((explose ou terme) et second) Le second pont :: Le premier était un accident. Le second est une politique. || Entre la liste et la barrière, il y avait une signature. >> op.pop -1.1*k, op.confiance -2, id.infra -1
+compromis argent (terme et fonds) De l'argent, pas de liste :: Le fonds est créé. On répare surtout les ponts dont le maire a insisté. || Sans classement, l'argent va au plus bruyant. >> id.infra +1, op.terr.periurbain +.5
+compromis barrieres (terme et fermes) Des barrières :: Les ponts dangereux sont fermés. Ils le resteront longtemps. || Fermer protège. Cela ne répare pas. >> op.terr.periurbain -2, en.prevention +1
+echec fureur (explose) Les maires sur le pont :: Deux cents maires, avec leur écharpe, bloquent un pont sain. || Personne ne savait, et personne n'a voulu apprendre. >> op.pop -.8*k, op.terr.periurbain -2, pa.senat -4
+pourrissement panneau (terme) Un panneau :: On a posé un panneau « prudence ». Il a coûté six cents euros. || Un pont ne prévient pas deux fois. >> op.pop -.3*k, id.infra -1 // // pont .3 16-32
+reel:
+- Le 18 novembre 2019, un pont suspendu s'effondre à Mirepoix-sur-Tarn au passage d'un camion en surcharge. Deux personnes meurent, dont une adolescente.
+- Le 14 août 2018, l'effondrement du viaduc de Gênes fait 43 morts. Des ingénieurs avaient signalé la corrosion.
+- Un rapport du Sénat de 2019 estimait qu'au moins 25 000 ponts étaient en mauvais état en France, et qu'on ignorait le nombre exact de ponts.
+sources: fr:Pont Morandi; https://www.senat.fr/rap/r18-609/r18-609.html
+
+### panne_electrique : La grande panne
+theme: energie
+scene: palais
+de: Salle de conduite du réseau
+crise: 3
+duree: 8
+poids: .3 + (52-id.energie)/40
+nombres: {foyers: "6+5*k", heures: "9+3*k", trains: "35*k"}
+etat: {reseau: "20~6"}
+titre: Il n'y a plus de courant
+enjeu: Rallumer le pays dans le bon ordre, sans inventer de coupable, puis décider ce que vaut une nuit de lumière.
+une: Le pays dans le noir | 17 h 12
+contexte:
+- À 17 h 12, {foyers} millions de foyers ont perdu le courant. {trains} trains sont arrêtés en pleine voie. Les hôpitaux tournent sur leurs groupes, qui ont du carburant pour une journée.
+- On ne rallume pas un pays d'un coup. On repart de quelques barrages, on accroche les villes une par une, et chaque erreur ramène au noir. L'opérateur du réseau estime la remise en route à {heures} heures.
+acteurs:
+reseau_op: le gestionnaire du réseau | qu'on le laisse rallumer dans l'ordre | recevoir des priorités par téléphone | h=10 touche=silence_radio,cause_sue
+hopitaux: les hôpitaux | du carburant pour les groupes | être rallumés en troisième | h=0 touche=camions
+industriels: les gros consommateurs | redémarrer sans casser leurs fours | payer pour les autres | h=0 touche=contrat_eff
+voisins: les réseaux voisins | comprendre avant de rouvrir les lignes | importer la panne | h=10 touche=cause_sue
+deroules:
+tension_reseau 1.1 : Une oscillation étrange a parcouru le réseau trente minutes avant la coupure. Les courbes ressemblent à un électrocardiogramme.
+ligne 1 : Une ligne à très haute tension a touché un arbre. Deux autres lignes ont pris sa charge, puis la suite.
+froid .7 : Le pays consommait plus que jamais. Trois centrales étaient en maintenance, prévue, signée.
+actions:
+hopital @reseau_op autorite 0 : Exiger que l'on rallume Paris en premier
+? crise
+! Le réseau ne fonctionne pas par ordre d'importance.
++ L'opérateur a obéi. Paris s'est rallumé onze minutes, puis tout est retombé. >> paris_dabord reseau-10 h.reseau_op-22 tension+16 // me.credibilite -1.5
+laisser @reseau_op autorite 0 ferme=hopital : Laisser les ingénieurs choisir l'ordre
+? crise
+! Vous passerez la nuit à attendre, et cela se verra.
++ Vous avez dit : « Dans l'ordre que vous voulez. » Il y a eu un silence, puis un merci. >> silence_radio reseau+25 h.reseau_op+18 tension-4
+camions @hopitaux technique 1j : Envoyer des camions de carburant aux hôpitaux
+? crise
++ Les gendarmes escortent quarante citernes. Aucun service n'a coupé. Un accouchement a eu lieu à la lampe, par goût de l'histoire. >> camions h.hopitaux+18 tension-9 // so.sante +.4, op.pop +.3*k
+trains presence 1j a=.003 : Sortir les voyageurs des trains arrêtés
+? crise
++ Des voyageurs marchent le long des voies, avec des poussettes. Un conducteur ferme la marche. >> sortis tension-8 // op.pop +.2*k
+cyber politique 0 : Évoquer une cyberattaque
+? crise
+! C'est possible. Tout est possible, à cette heure-là.
++ Le mot fait le tour du monde en neuf minutes. La Bourse ouvre dans le rouge, un pays voisin convoque votre ambassadeur. >> cyber tension+6 // se.cyber +2, ec.confiance_marches -1.5, op.ralliement +1
+radio verite 0 : Parler à la radio, chaque heure, sans rien inventer
+? crise
+! La moitié des gens n'ont plus de radio à piles. L'autre moitié l'a retrouvée.
++ Vous dites l'heure, ce qui est rallumé et ce qui ne l'est pas. Des gens écoutent dans leur voiture, moteur éteint, ensemble. >> radio tension-10 // op.confiance +1.5, op.pop +.4*k, pm.reputation:competence +2
+enquete @reseau_op technique 4s-7s : Faire reconstituer les quatre-vingt-dix secondes
+? non crise
++ (tension_reseau) Trop de soleil, pas assez de machines qui tournent pour amortir. Le réseau a tremblé, puis s'est protégé de lui-même. >> cause_sue h.voisins+10
++ (ligne) Un hêtre. Il avait poussé de quarante centimètres depuis la dernière coupe, reportée pour économie. >> cause_sue h.voisins+10
++ (froid) Personne n'a commis de faute. On avait seulement tout calculé au plus juste, partout, en même temps. >> cause_sue h.voisins+10
+nucleaire politique 1s : Annoncer deux réacteurs de plus
+? non crise et non reacteurs
+! Ils serviront dans quinze ans. La prochaine panne, non.
++ L'annonce plaît. Un ingénieur calcule l'âge qu'il aura à la mise en service. Il sera à la retraite. >> reacteurs // pa.gr.relation:conservateurs +2, pa.gr.relation:ecolos -4, bu.promesses +.8, id.energie +.3
+stabiliser @reseau_op argent 3m-4m a=.35 : Payer les machines qui stabilisent le réseau
+? cause_sue :: Personne ne sait encore ce qu'il faut stabiliser.
++ (tension_reseau) De gros volants d'acier tournent à vide, jour et nuit. C'est exactement ce qui manquait. >> solide reseau+35 // id.energie +5
++ De gros volants d'acier tournent à vide, jour et nuit. Cela aurait servi à éviter une autre panne. >> reseau+10 // id.energie +2
+elaguer @reseau_op technique 2m-4m a=.12 : Rattraper dix ans d'entretien des lignes
+? cause_sue :: On vous demandera lesquelles.
++ (ligne) On coupe sept mille arbres, et on répare le reste. Le voisin du hêtre a gardé une planche. >> solide reseau+35 // id.infra +2, id.energie +3
++ On élague partout. C'est utile, et ce n'était pas le sujet. >> reseau+10 // id.infra +1.5
+marge @industriels dialogue 2m-4m p=36+cause_sue*18+h.industriels*.3 : Payer les usines pour s'arrêter les soirs de pointe
+? non crise
++ (froid) Trois cents usines acceptent de s'éteindre sur un message. Leur silence vaut deux centrales. >> solide contrat_eff reseau+35 // id.energie +5, bu.promesses +.05
++ Trois cents usines acceptent de s'éteindre sur un message. On ne le leur a pas encore envoyé. >> contrat_eff reseau+12 // id.energie +2
+- Les industriels veulent être payés même quand on ne les éteint pas. Ils ont un mot pour cela, en anglais. >> h.industriels-5
+interco @voisins diplomatie 2m-3m p=26+cause_sue*16+in.ue.credit*.2 encore=cause_sue : Renforcer les lignes avec les voisins
+? non crise
++ Deux lignes de plus, un protocole commun, un exercice par an. Le prochain qui tombe sera rattrapé par les autres. >> maille reseau+18 h.voisins+12 // in.ue.credit +2, id.energie +2
+- Les voisins veulent d'abord savoir ce qui s'est passé. Vous aussi. >> h.voisins-3
+kits politique 3s-5s : Distribuer un guide : eau, lampe, radio à piles
+? non crise
++ Un livret de vingt pages. On s'en moque deux jours, puis on ne trouve plus de piles dans les magasins. >> guide tension-3 // en.prevention +3, op.confiance +.4
+alertes:
+2j (non camions) : Un hôpital transfère ses patients à la main, dans l'escalier. Onze étages. >> tension+16 // so.sante -1, op.pop -.6*k // Onze étages
+2j (non radio) : Une rumeur annonce trois semaines sans courant. Les distributeurs, qui ne marchent pas, ont une file d'attente. >> tension+10 // me.reseaux +8, op.confiance -.8
+4s (cyber) : L'enquête préliminaire ne trouve aucune attaque. Le pays voisin attend toujours vos explications. >> tension+12 cyber_faux // me.credibilite -3, op.pop -.5*k, in.ue.credit -2
+3m (non solide) p=.4 : Une seconde coupure, vingt minutes, dans trois régions. Les gens ont trouvé leurs bougies tout de suite. >> tension+18 // id.energie -1, ec.confiance_marches -1
+5m (reacteurs et non solide) : L'opérateur rappelle que la panne n'avait pas de rapport avec le nombre de réacteurs. Il le fait en page six. >> // me.credibilite -.6
+semaine: ec.confiance_marches -.02*k
+point:
+(crise et reseau < 30) Le pays est dans le noir.
+(crise et reseau >= 30) Les villes se rallument une par une.
+(crise et non camions) Les hôpitaux comptent leur carburant.
+(cyber et non cause_sue) Vous avez parlé d'une cyberattaque. Rien ne le confirme.
+(non crise et non cause_sue) Personne n'a expliqué la panne.
+(cause_sue et tension_reseau) Le réseau manque de machines qui le stabilisent.
+(cause_sue et ligne) L'entretien des lignes a été reporté trop longtemps.
+(cause_sue et froid) Les marges sont trop minces les soirs d'hiver.
+(solide) La faiblesse qui a causé la panne est corrigée.
+notes:
+politique>camions (crise et non camions) Les hôpitaux ont une journée de carburant. Commencez par là.
+politique>hopital* (crise et non silence_radio et non paris_dabord) Rallumez Paris. C'est là que se trouvent les caméras. Et nous.
+budget>laisser (crise et non silence_radio et non paris_dabord) Laissez-les choisir l'ordre. Sur un réseau, une mauvaise priorité coûte une nuit.
+presse>radio (crise et non radio) Parlez toutes les heures, même pour dire la même chose. C'est la seule voix qu'ils ont.
+politique>cyber* (crise et non cyber) L'hypothèse d'une attaque n'est pas exclue. On pourrait le dire.
+social>trains (crise et non sortis) Il y a des gens dans des trains, dans des tunnels. Il faut aller les chercher à pied.
+budget>enquete (non crise et non cause_sue) Avant de dépenser, sachez ce qui a lâché. Les remèdes ne se ressemblent pas du tout.
+budget>stabiliser (cause_sue et tension_reseau et non solide) Il faut des machines qui tournent à vide. C'est absurde, coûteux, et c'est la réponse.
+budget>elaguer (cause_sue et ligne et non solide) C'est un problème d'arbres. J'ai vérifié deux fois.
+budget>marge (cause_sue et froid et non solide) La centrale la moins chère est celle qu'on n'allume pas. Payez les usines pour s'arrêter.
+social>kits (non crise et non guide) Une lampe, de l'eau, une radio. Un petit livret fait sourire, puis il sert.
+diplomatie>interco (cause_sue et solide et non maille) Nos voisins ont eu peur aussi. C'est le moment de signer des lignes communes.
+issues:
+reussite tient (non crise et solide et (maille ou (guide et radio)) et non cyber_faux) La lumière tient :: L'hiver suivant, un soir de janvier, le réseau a tremblé puis s'est repris. Personne ne l'a su. || Vous avez cherché la cause avant de choisir le remède. >> op.pop +.7*k, op.confiance +1.5, id.energie +4, ec.confiance_marches +2
+echec hackers ((explose ou terme) et cyber_faux) L'attaque qui n'existait pas :: On a cherché l'ennemi pendant un mois. C'était nous. || Nommer un coupable avant l'enquête est une panne d'un autre genre. >> op.pop -.9*k, me.credibilite -3, op.confiance -1.5
+compromis repare (terme et solide) Réparé, seul :: Ce qui a cédé ne cédera plus. Le reste n'a pas été regardé. || Vous avez corrigé la dernière panne. >> op.pop +.2*k, id.energie +1.5
+echec bougies (explose) Les bougies :: Le prix des bougies a doublé. C'est le dernier indicateur que l'on suit. || Le courant est revenu. La confiance suit un autre réseau. >> op.pop -1*k, ec.confiance_marches -3, op.confiance -1.5
+compromis lignes (terme et (maille ou contrat_eff ou reacteurs)) Des annonces utiles :: On a investi beaucoup, à côté de ce qui avait lâché. || Un remède sans diagnostic fait parfois du bien à quelqu'un d'autre. >> id.energie +1
+pourrissement veilleuse (terme) La veilleuse :: Neuf mois plus tard, une hausse des naissances est signalée dans quatre départements. C'est le seul bilan de la panne. || Une nuit sans courant s'oublie au premier grille-pain. >> id.energie -1, op.confiance -.5
+reel:
+- Le 28 avril 2025, l'Espagne et le Portugal perdent le courant pendant une dizaine d'heures. Les enquêtes décrivent une montée de tension en cascade et écartent la cyberattaque.
+- Le 19 décembre 1978, la perte d'une ligne venue d'Allemagne prive de courant une grande partie de la France.
+- Le 4 novembre 2006, une manœuvre en Allemagne coupe environ quinze millions de foyers européens.
+sources: fr:Panne de courant de 2025 dans la péninsule Ibérique; fr:Liste des pannes de courant importantes; fr:Panne de courant européenne de novembre 2006
+
+### accident_train : Un train a déraillé
+theme: territoires
+scene: crise
+ou: rail
+de: Permanence des transports
+crise: 3
+duree: 9
+drame: true
+majeure: true
+poids: .3 + (52-id.infra)/50
+nombres: {morts: "4*k", blesses: "32*k", retard: "9"}
+etat: {confiance_rail: "50~5"}
+titre: Un train déraille {lieu.a} : {morts} morts
+enjeu: Savoir si le rail a tué par accident ou par économie, et ce que vous êtes prêt à payer pour le savoir.
+une: Voiture 4 | {morts} morts {lieu.a}
+contexte:
+- L'express de 17 h 14 a quitté les rails à 137 km/h, la vitesse autorisée. {morts} morts, {blesses} blessés. La voiture 4 est couchée.
+- Trois enquêtes s'ouvrent : la justice, l'entreprise et le bureau d'enquête sur les accidents de transport. Aucune ne travaille pour vous. Le réseau, lui, dépend de vos crédits : la moitié des aiguillages a plus de trente ans.
+acteurs:
+familles: les familles | des noms, puis des raisons | des excuses sans raisons | h=0 touche=rapport,vues
+cheminots: les cheminots | ne pas porter seuls la faute | un bouc émissaire en gilet orange | h=5 touche=regeneration,protege
+direction: la direction du rail | garder la main sur la communication | une démission sur commande | h=10 touche=rapport
+bureau: le bureau d'enquête | six mois de calme | qu'on commente ses hypothèses | h=0 muet
+deroules:
+boulon 1.1 : On a trouvé une pièce d'acier fichée dans l'aiguillage. Trois boulons sur quatre manquaient.
+conducteur .7 : L'enregistreur indique que le conducteur n'a pas répondu à deux signaux. Il est mort dans la cabine.
+chantier 1 : Une équipe avait travaillé sur cette voie la nuit précédente. Elle avait rendu la ligne avec dix minutes de retard.
+actions:
+gare presence 0 t=1.5 : Vous rendre sur les lieux
+? crise
++ Vous êtes resté vingt minutes. Un pompier vous a demandé de reculer d'un pas. Vous avez reculé. >> venu tension-6 // op.pop +.3*k
+humaine politique 0 : Évoquer une erreur humaine
+? crise
+! Un homme est plus facile à réparer qu'un réseau.
++ (conducteur) Les syndicats répondent dans l'heure : douze jours de travail d'affilée. Ils avaient le planning. >> humaine h.cheminots-28 tension+7
++ Les cheminots se taisent. Le lendemain, un train sur trois circule. >> humaine h.cheminots-30 tension+9 // so.blocage +3
+cellule @familles technique 1j : Ouvrir un numéro qui répond vraiment aux familles
+? crise
++ Quarante personnes au téléphone, qui rappellent quand elles ont dit qu'elles rappelleraient. >> cellule h.familles+14 tension-6
+proteger @cheminots dialogue 0 : Dire publiquement qu'on n'accusera personne avant l'enquête
+? non humaine
++ Un aiguilleur vous écrit. Il n'a pas dormi depuis l'accident. Il n'était pas de service. >> protege h.cheminots+18 // so.syndicats.relation:federation +3
+demission @direction autorite 0 : Obtenir la démission du président du rail
+! Il partira avec ses archives et ses souvenirs.
++ Il démissionne à 20 heures. À 20 h 30, on demande qui avait signé son budget. C'était votre prédécesseur, puis vous. >> tete h.direction-40 // op.pop +.3*k, me.agenda:budget +3
+ralentir @direction autorite 0 p=70 : Ralentir tous les trains sur les aiguillages semblables
+! Quarante minutes de plus sur certaines lignes, pendant des mois.
++ On roule à soixante sur {retard} lignes. Les voyageurs regardent le paysage, d'abord volontiers. >> ralenti confiance_rail+8 tension-6 // op.cat.intermediaires -.4*k, en.prevention +1
+- La direction assure que ce n'est « pas justifié à ce stade ». Le stade n'est pas précisé. >> h.direction-5
+audit technique 5s-8s a=.01 : Faire auditer toutes les voies par des ingénieurs étrangers
+? non crise
+! Des Suisses. Ils sont polis, et ils mesurent tout.
++ Les Suisses rendent un rapport de quarante pages. Le mot « vieillissement » y figure cinquante et une fois. >> audit confiance_rail+10 // me.credibilite +1, id.infra +.5
+rapport @bureau verite 3m-4m : Attendre le rapport du bureau d'enquête et le publier entier
+? non crise
+! Personne n'aime attendre. Les familles, moins que les autres.
++ (boulon) Le boulon manquait depuis des mois. Deux tournées l'avaient noté, avec le même crayon. Vous publiez tout. >> rapport h.familles+14 h.direction-8 // op.confiance +1.5
++ (conducteur) Le signal était au rouge et le conducteur au bout de sa semaine. Le rapport consacre une page à l'un et trente à l'autre. >> rapport h.familles+12 h.cheminots+10 // op.confiance +1.5
++ (chantier) L'équipe avait rendu la voie sans la dernière vérification : le premier train du matin attendait. Il attendait depuis dix minutes. >> rapport h.familles+12 // op.confiance +1.5
+recevoir @familles dialogue 0 t=1.5 p=16+cellule*18+rapport*34 encore=rapport : Recevoir les familles à Matignon
+? non crise
++ Elles posent une seule question. Vous avez la réponse, vous la donnez, et cela prend une heure. >> vues h.familles+18 tension-9 // pm.reputation:ecoute +3
+- Elles posent une seule question. Vous n'avez pas la réponse. Elles le savaient avant d'entrer. >> h.familles-10
+regeneration @cheminots argent 2m-3m p=4+audit*26+rapport*16+confiance_rail*.15 encore=audit,rapport a=.6 : Arracher à Bercy le renouvellement des voies
+! Chaque milliard ici manquera ailleurs. On vous dira où.
++ Un milliard de plus par an, écrit dans la loi, donc visible quand il disparaîtra. >> regeneration confiance_rail+22 h.cheminots+20 h.direction+12 // bu.promesses +.8, id.infra +5
+- Bercy propose un « redéploiement ». On déplace le même acier sur la carte. >> h.cheminots-5
+fermeture politique 5s-7s ferme=regeneration : Fermer les lignes les plus usées
+? audit :: On vous demandera sur quelle base.
+! Sûr, économique, et inoubliable pour ceux qui habitent au bout.
++ Quatre cents kilomètres fermés. On promet des cars. Les cars sont neufs. >> lignes_fermees confiance_rail+8 // op.terr.periurbain -3, op.pop -.6*k, bu.promesses -.1 dans 0..90, id.infra +1
+alertes:
+2j (boulon et non rapport) p=.8 : Un syndicat publie la photographie de l'aiguillage. On compte les trous. >> tension+12 h.direction-10 // me.agenda:budget +3 // Trois boulons
+6s (humaine et non rapport) : La veuve du conducteur parle à la radio. Elle lit son planning. >> tension+16 humaine_fausse // me.credibilite -2.5, op.cat.ouvriers -.8*k
+3m (non ralenti) p=.45 : Un autre train saute sur un aiguillage. Il retombe sur les rails. Trois minutes de silence dans la voiture. >> tension+18 // op.confiance -1.2
+3m (ralenti et non regeneration) : Les trains lents sont devenus le régime normal. Un abonné calcule qu'il aura perdu onze jours cette année. >> tension+7 // op.cat.intermediaires -.6*k
+4m (tete et non rapport) : L'ancien président du rail publie ses mémoires. Votre lettre de cadrage est en annexe. >> tension+9 // me.credibilite -1.5
+point:
+(non rapport) Trois enquêtes sont en cours. Aucune n'est finie.
+(humaine) Vous avez parlé d'erreur humaine.
+(ralenti) Les trains roulent au ralenti sur les aiguillages anciens.
+(non ralenti) Les trains roulent à pleine vitesse sur les mêmes aiguillages.
+(audit et non regeneration) On sait dans quel état sont les voies. On ne sait pas qui paiera.
+(rapport) La cause est publique.
+(regeneration) Le renouvellement des voies est financé.
+(lignes_fermees) Des lignes ont fermé.
+notes:
+social>cellule (crise et non cellule) Les familles appellent un standard commercial. On leur propose d'échanger leur billet.
+presse>humaine* (crise et non humaine et non protege) On parle du conducteur. Une phrase prudente suffirait à orienter.
+social>proteger (non humaine et non protege) Protégez les cheminots maintenant. Vous aurez besoin d'eux pour savoir ce qui s'est passé.
+politique>demission* (non tete) Une tête, ce soir. Cela donnerait une semaine.
+budget>ralentir (non ralenti) Ralentir ne coûte que du temps. C'est la seule chose que je sais vous vendre aujourd'hui.
+budget>audit (non crise et non audit) Je ne débloque rien sans audit. Prenez des Suisses.
+politique>rapport (non crise et non rapport) Attendez le rapport et publiez tout. Si vous triez, on publiera le reste.
+social>recevoir (rapport et non vues) Vous avez une réponse. Donnez-la-leur avant la presse.
+social>regeneration ((audit ou rapport) et non regeneration et non lignes_fermees) Le réseau est vieux et tout le monde l'a lu. C'est maintenant ou au prochain.
+budget>fermeture* (audit et non regeneration et non lignes_fermees) On peut aussi fermer ce qui coûte. Douze voyageurs par jour, monsieur.
+issues:
+reussite voie_neuve (non crise et rapport et vues et regeneration et non humaine) La voie neuve :: On change trois cents aiguillages par an. Le train de 17 h 14 a gardé son horaire et changé de numéro. || Vous n'avez accusé personne. On vous a donc tout dit. >> op.pop +.7*k, op.confiance +2, id.infra +3
+echec planning ((explose ou terme) et humaine_fausse) Le planning :: On retient une phrase sur un homme mort, et le planning qu'a lu sa femme. || L'erreur humaine existe. Elle commence rarement dans la cabine. >> op.pop -1*k, op.confiance -2, so.syndicats.relation -6
+compromis credits (terme et regeneration) Des crédits :: L'argent est voté. Les familles ont appris les causes par la presse. || On a réparé la voie. >> id.infra +2, op.pop +.2*k
+compromis verite (terme et rapport) La cause, et rien d'autre :: Tout est écrit dans le rapport, y compris ce qui se reproduira. || Savoir engage. Vous avez su. >> op.confiance +.5, id.infra -1 // // accident_train .2 16-34
+echec quais (explose) Les quais vides :: Les gens prennent la voiture. C'est bien plus dangereux. || Un réseau se répare avant, ou s'explique après. >> op.pop -.9*k, id.infra -1, op.confiance -1.5
+pourrissement minute (terme) Une minute de silence :: Une minute, chaque année, sur le quai 2. Le train part ensuite avec une minute de retard. || On a commémoré ce qu'il fallait réparer. >> op.pop -.4*k, id.infra -1
+reel:
+- Le 12 juillet 2013, un train Intercités déraille à Brétigny-sur-Orge. Une pièce d'aiguillage, une éclisse, s'était déplacée. Le bilan judiciaire est de sept morts.
+- La SNCF a été condamnée en 2022 pour homicides et blessures involontaires. Le procès a porté sur la maintenance.
+- Des audits confiés à l'École polytechnique de Lausanne, dès 2005, alertaient sur le vieillissement du réseau français.
+sources: fr:Accident ferroviaire de Brétigny-sur-Orge; fr:Bureau d'enquêtes sur les accidents de transport terrestre
+
+### cyclone : Cyclone
+theme: territoires
+scene: inondation
+ou: ile
+de: Préfecture, par téléphone satellite
+crise: 5
+duree: 10
+drame: true
+majeure: true
+poids: .3 + (en.climat-45)/50
+nombres: {vent: "215+10*k", abris: "18*k", tonnes: "120*k"}
+etat: {eau: "18~5", ordre: "50~8"}
+titre: Un cyclone a traversé {lieu}
+enjeu: Faire arriver l'eau avant la colère, puis reconstruire autre chose que ce que le vent a emporté.
+une: {Lieu}, le lendemain | {Vent} km/h
+contexte:
+- Des rafales à {vent} km/h ont traversé {lieu}. Le réseau est tombé, l'aéroport est couvert de tôles, l'hôpital a perdu un étage. Personne ne connaît le nombre des morts.
+- Tout vient par mer ou par avion. Le premier bateau met plusieurs jours. Ce que vous chargez aujourd'hui décide de ce qu'ils boiront dans une semaine.
+acteurs:
+prefet_om: le préfet {lieu.de} | des avions, de l'eau, de l'ordre | un ministre par jour | h=10 touche=pont
+elus_om: les élus {lieu.de} | décider sur place | qu'on reconstruise sans eux | h=-15 touche=loi_ecrite,eau_livree
+habitants: les habitants | de l'eau, un toit, des nouvelles | d'être comptés avant d'être secourus | h=-10 touche=eau_livree,baches
+armee: les armées | un ordre de priorité | trois ordres de priorité | h=15 touche=priorite
+deroules:
+bilan 1 : Beaucoup de gens vivaient dans des quartiers sans adresse. Personne ne peut dire combien ils étaient.
+penurie 1 : Les deux usines d'eau potable sont arrêtées. Il restait trois jours de réserves, il y a deux jours.
+hopital_casse .8 : L'hôpital opère dans un couloir. Le bloc a perdu son toit et gardé ses patients.
+actions:
+aller presence 0 t=3 : Partir sur place aujourd'hui
+? crise
+! Votre avion prend un créneau d'atterrissage. Il y en a neuf par jour.
++ Vous avez marché quatre heures. Une femme vous a tendu une bouteille vide, sans un mot. >> venu h.habitants+6 h.prefet_om-6 // op.pop +.2*k, me.exposition +4
+priorite @armee autorite 0 ferme=vivres : Donner tous les avions à l'eau et aux pastilles
+? crise
+! Le reste attendra : tentes, journalistes, ministres.
++ Quarante rotations, et rien que de l'eau. Les soldats la distribuent au lever du jour, devant les écoles. >> priorite pont eau+28 tension-9 h.habitants+8
+vivres @armee autorite 0 ferme=priorite : Partager les avions : eau, vivres, tentes, renforts
+? crise
+! Un peu de tout, donc assez de rien.
++ Les avions emportent de tout. Sur place, on trie sous la pluie. Il y a des skis dans un carton de dons. >> pont eau+12 ordre+8 tension-4
+bloc technique 2j-3j a=.02 p=62+pont*14 : Envoyer un hôpital de campagne
+? crise
++ (hopital_casse) Quatre-vingts tonnes de tentes et de scalpels. Le premier enfant y naît le soir même. >> hopital_ok tension-13 h.habitants+10 // op.terr.outremer +2, so.sante +.3
++ L'hôpital de campagne ouvre. Il sert surtout de pharmacie, ce qui n'est pas inutile. >> hopital_ok tension-5
+- L'hôpital est à l'aéroport, dans des caisses. La route n'existe plus. >> tension+4
+usine_eau technique 3j-1s a=.015 : Envoyer les techniciens réparer les usines d'eau
+? crise
++ (penurie) Neuf techniciens et des pièces de rechange dans leurs bagages. L'eau revient un jour sur trois, puis un sur deux. >> eau_livree eau+34 tension-12 h.habitants+12
++ Le réseau est réparé par endroits. L'eau coule, brune, puis claire. >> eau_livree eau+18 tension-5
+couvrefeu @prefet_om autorite 0 : Imposer un couvre-feu
+? crise
+! Il protège les magasins. Il n'y a plus rien dans les magasins.
++ Les rues sont vides après 22 heures. On entend les générateurs, puis plus rien. >> ordre+16 h.habitants-7 // se.outremer +1
+compter @prefet_om verite 1s-2s : Faire compter les morts, quartier par quartier
+! Certains ont été enterrés le jour même. D'autres n'avaient pas de papiers, et personne n'osera le dire.
++ (bilan) Des agents, des imams et des institutrices passent de case en case. Le chiffre est trois fois plus élevé que l'officiel. Vous le donnez. >> compte h.habitants+10 tension+3 // op.confiance +2, me.credibilite +2.5
++ Le bilan est plus bas que la rumeur. Vous donnez le chiffre et la méthode. >> compte h.habitants+5 tension-5 // op.confiance +1.2, me.credibilite +1.5
+baches @habitants argent 1s-2s a=.02 : Envoyer des bâches et des tôles
++ Quarante mille bâches bleues. Vue d'avion, l'île a changé de couleur. >> baches h.habitants+10 tension-7
+delai politique 0 : Promettre une île reconstruite en deux ans
+! Deux ans, c'est court pour une île et long pour une promesse.
++ Deux ans. Quelqu'un l'a peint sur un mur, avec la date. >> delai h.habitants+8 tension-5
+loi @elus_om dialogue 4s-6s p=40+h.elus_om*.4 : Écrire la loi de reconstruction avec les élus {lieu.de}
+? non crise
+! Ils demanderont ce qu'ils demandaient déjà avant le vent.
++ Onze réunions, la nuit, à cause du décalage horaire. La loi parle d'eau, d'écoles et de cadastre. Pour une fois, ils l'ont relue avant vous. >> loi_ecrite h.elus_om+24 tension-6 // pa.gr.relation:tl +3, op.terr.outremer +2
+- Les élus ont reçu un projet déjà rédigé. Il portait le nom d'une autre île dans l'en-tête. >> h.elus_om-14
+ordonnance autorite 2s ferme=loi : Tout décider depuis Paris, par ordonnance
+? non crise et non loi_ecrite
+! Rapide. On vous le reprochera lentement.
++ Un délégué est nommé, avec un plan. Il a un bureau, puis une voiture, puis des ennemis. >> ordonnance h.elus_om-24 // op.terr.outremer -1.5, pa.gr.relation:tl -3
+ecoles argent 3m-4m a=.1 p=50+loi_ecrite*24+ordonnance*12 : Rouvrir les écoles, solides, pour servir d'abri
+? non crise
++ Douze écoles rouvrent avec des toits en béton. Elles serviront d'abri. Les enfants l'ont compris les premiers. >> ecoles h.habitants+14 tension-9 // so.ecole +.5, en.prevention +2, op.terr.outremer +2
+- Le béton est au port. Le port est plein. Le béton prend dans les sacs. >> tension+5
+cadastre @elus_om technique 4m-6m p=24+loi_ecrite*34 : Donner une adresse et un sol solide aux quartiers de tôle
+? non crise et (loi_ecrite ou ordonnance) :: Il n'y a pas encore de texte pour le faire.
+! À qui est la terre ? La question a deux cents ans.
++ Trois mille parcelles, avec un robinet au bout. Le facteur a demandé une journée de repérage. >> cadastre h.habitants+18 tension-10 // op.terr.outremer +3, en.prevention +3
+- Quatre familles réclament le même terrain. Toutes ont un papier. >> h.elus_om-5
+raser autorite 3s-5s p=70 : Interdire la reconstruction des quartiers de tôle
+? non crise
+! Ils rebâtissent déjà, avec ce qu'ils ramassent.
++ Les bulldozers passent le matin. Le soir, on entend des marteaux. >> rase h.habitants-24 tension+10 // op.terr.outremer -2.5, pm.reputation:fermete +1.5
+- Les tôles étaient relevées avant la publication du décret. >> tension+4
+alertes:
+3j (eau < 30) : Des gens boivent l'eau d'un ruisseau. Un médecin écrit le mot « choléra » dans un rapport, puis le souligne. >> tension+16 h.habitants-12 // op.terr.outremer -2 // {Lieu} a soif
+4j (bilan et non compte) : Un imam lit une liste de noms à la radio. Elle dure quarante minutes. Le bilan officiel tenait en deux chiffres. >> tension+12 // me.credibilite -2.5, op.confiance -1
+5s (non baches) : Il pleut. >> tension+9 h.habitants-10
+3m (ordonnance) : Le délégué de Paris est reçu par quatre cents chaises vides. >> tension+9 // op.terr.outremer -1
+4m (delai et non ecoles) : Sur le mur, on a barré « deux ans ». On a écrit « lesquels ? ». >> tension+8 // me.credibilite -1
+5m (non cadastre) : La saison des pluies emporte cent maisons refaites au même endroit. >> tension+9
+semaine: op.terr.outremer -.05*k*tension/50, se.outremer -.04*k*tension/50
+point:
+(eau < 30) L'eau potable manque.
+(eau >= 30 et eau < 50) Il y a de l'eau, un jour sur trois.
+(eau >= 50) L'eau est revenue presque partout.
+(non compte) Le nombre des morts n'est pas établi.
+(non crise et non loi_ecrite et non ordonnance) Personne n'a décidé qui reconstruit, ni comment.
+(loi_ecrite) La loi de reconstruction a été écrite avec les élus.
+(ordonnance) La reconstruction se décide à Paris.
+(ecoles) Des écoles-abris ont rouvert.
+(cadastre) Des quartiers ont une adresse et de l'eau.
+notes:
+politique>priorite (crise et non priorite et non vivres) L'eau. Rien que l'eau. Les discours pèsent aussi, en soute.
+presse>aller* (crise et non venu) Partez ce soir. On vous comparera à ceux qui y sont allés.
+politique>usine_eau (crise et non eau_livree) Des bouteilles tiennent trois jours. Envoyez ceux qui réparent les pompes.
+social>bloc (crise et hopital_casse et non hopital_ok) L'hôpital n'a plus de toit. Les tentes sont prêtes à Istres.
+social>compter (non compte) Dites le vrai chiffre, même s'il n'a pas de papiers.
+presse>delai* (non delai) Donnez une date. Les gens s'accrochent à une date.
+social>baches (non baches) Il va pleuvoir. C'est la saison.
+parlement>loi (non crise et non loi_ecrite et non ordonnance) Écrivez la loi avec eux. Ce sera long. L'autre façon est plus rapide et ne marche pas.
+budget>ordonnance* (non crise et non loi_ecrite et non ordonnance) Une ordonnance, un préfet, un budget. Trois lignes. Je les ai déjà écrites.
+social>ecoles (non crise et non ecoles) Une école solide sert deux fois. Commencez par là.
+politique>cadastre (loi_ecrite et non cadastre) Sans adresse, on ne livre ni l'eau, ni les secours, ni le courrier. Faites le cadastre.
+issues:
+reussite debout (non crise et ecoles et cadastre et eau > 40) Debout :: Au cyclone suivant, les gens sont allés à l'école. Le toit a tenu. || L'eau d'abord, la loi avec eux, la terre ensuite. >> op.terr.outremer +6, op.pop +.5*k, se.outremer +5, en.prevention +2, op.confiance +1
+compromis ecoles_seules (terme et ecoles) Des écoles et des tôles :: Les écoles sont neuves. Autour, les tôles sont de retour, avec les mêmes clous. || On a bâti l'abri. Pas l'endroit où vivre le reste de l'année. >> op.terr.outremer +2, se.outremer +1
+compromis papier (terme et (loi_ecrite ou cadastre)) Une loi :: La loi est bonne. Elle est arrivée avant le ciment. || Un texte juste ne protège pas de la pluie. >> op.terr.outremer +.5
+echec soif (explose et eau < 45) La soif :: On a pillé un camion d'eau. Il était vide. || L'eau ne se rattrape pas. >> op.terr.outremer -7, op.pop -.9*k, se.outremer -6, op.confiance -1.5
+echec abandon (explose) L'île oubliée :: Une grève générale commence sous les bâches bleues. || À huit mille kilomètres, une promesse met du temps à arriver et plus encore à s'effacer. >> op.terr.outremer -6, op.pop -.6*k, se.outremer -6
+pourrissement bleu (terme) Le bleu des bâches :: Elles sont toujours là. Elles ont pâli. || Le provisoire est ce qui dure le plus longtemps outre-mer. >> op.terr.outremer -3, se.outremer -3 // // vie_chere .3 4-14
+reel:
+- Le 14 décembre 2024, le cyclone Chido dévaste Mayotte. Le bilan officiel, d'une quarantaine de morts, est resté discuté : beaucoup d'habitants vivaient dans des quartiers informels.
+- Une loi d'urgence pour Mayotte a été promulguée en février 2025, suivie d'une loi de programmation en août 2025.
+- En septembre 2017, l'ouragan Irma détruit ou abîme presque tous les bâtiments de Saint-Martin. Des pillages suivent.
+sources: fr:Cyclone Chido; fr:Ouragan Irma
+
+### secheresse : Sécheresse
+theme: agriculture
+scene: marche
+ou: culture
+de: Comité national de l'eau
+duree: 7
+poids: (en.climat-42)/12
+nombres: {deps: "28+14*k", communes: "60*k", nappes: "60+8*k"}
+etat: {reserve: "42~6"}
+titre: {Deps} départements manquent d'eau
+enjeu: Il n'y aura pas d'eau pour tout le monde. Il faut dire pour qui, et tenir jusqu'aux pluies.
+une: Le lac {lieu.de} montre son clocher | À qui l'eau ?
+contexte:
+- {nappes} % des nappes sont sous leur niveau habituel. {communes} communes sont ravitaillées par camion. En août, l'eau qui reste se partage entre les robinets, les champs, les centrales et les piscines.
+- Les restrictions sont prises par les préfets, département par département. Rien n'oblige deux voisins à avoir la même règle. Vous pouvez arbitrer, financer et anticiper. Vous ne pouvez pas faire pleuvoir.
+acteurs:
+irrigants: les irrigants | sauver le maïs et un accord pour l'an prochain | une coupure sans prévenir | h=-10 touche=compense,compteurs
+energeticien: l'électricien | rejeter de l'eau chaude dans le fleuve | arrêter des réacteurs en plein été | h=5 touche=derogation
+maires_eau: les maires sans eau | un tuyau, pas un camion | choisir entre l'école et les vaches | h=0 touche=tuyaux
+tourisme: les professionnels du tourisme | remplir les piscines jusqu'au 31 août | être montrés du doigt | h=0 touche=regle
+deroules:
+fuites 1 : Un litre sur cinq se perd dans les tuyaux avant d'arriver au robinet. Dans certaines communes, c'est un sur deux.
+fleuve .9 : Le fleuve est trop chaud et trop bas. Deux centrales vont devoir ralentir.
+forages 1 : Les forages déclarés n'expliquent pas la baisse de la nappe. Il manque un cinquième de l'eau.
+actions:
+sobriete politique 0 : Demander à chacun de prendre des douches plus courtes
+! Le robinet des ménages compte peu en août. Mais il est à portée de main.
++ Une ministre propose de se doucher à deux. On ne parle plus que de cela pendant quatre jours. >> reserve+1 // me.exposition +4, op.pop -.1*k
+regle @tourisme autorite 1s ferme=laisser : Imposer une règle unique : boire, soigner, éteindre, puis le reste
+! Tout le monde trouvera sa ligne trop basse.
++ La règle tient sur une affiche. Les golfs découvrent qu'ils sont à la dernière ligne. >> regle reserve+9 h.tourisme-14 h.irrigants-8 // op.injustice -1.5, op.confiance +.5
+laisser politique 0 ferme=regle : Laisser chaque préfet décider
++ D'une rive à l'autre du même ruisseau, on arrose ou l'on ne peut pas. Les enfants traversent. >> laisse // op.injustice +1
+compter_forages @irrigants technique 3s-5s p=58 : Faire survoler les champs et compter les forages
+! On sait déjà que tout n'est pas déclaré. Personne ne vous en a parlé.
++ (forages) Neuf cents forages non déclarés, vus d'avion. Deux appartiennent à des élus de la chambre d'agriculture. >> compteurs reserve+12 h.irrigants-8
++ Presque tout est déclaré. On a perdu trois semaines, on a gagné une carte. >> compteurs reserve+2
+- L'avion est cloué au sol. Il fait trop chaud pour ses instruments. >> tension+3
+reparer @maires_eau argent 6s-9s a=.12 : Payer des équipes pour boucher les fuites
++ (fuites) On bouche onze mille fuites avant septembre. Une rue découvre qu'elle avait une rivière. >> tuyaux reserve+18 h.maires_eau+16 tension-9 // id.infra +1.5
++ On bouche des fuites, il y en avait moins qu'ailleurs. Les trous dans la route, eux, sont neufs. >> tuyaux reserve+5 h.maires_eau+12 tension-4 // id.infra +1
+derogation @energeticien autorite 0 : Autoriser les rejets d'eau chaude dans le fleuve
+? fleuve
+! Les poissons ne votent pas. Les pêcheurs, oui.
++ Les réacteurs tournent. Des silures montent à la surface et respirent comme des gens. >> derogation h.energeticien+14 // id.energie +1, pa.gr.relation:ecolos -4, op.pop -.2*k
+ralentir @energeticien autorite 1s ferme=derogation : Faire ralentir les centrales et acheter du courant ailleurs
+? fleuve
+! Le courant importé est au prix du mois d'août.
++ Deux réacteurs réduisent. Le fleuve perd deux degrés. La facture en gagne davantage. >> ralenti reserve+14 h.energeticien-8 tension-4 // id.energie -1.5, bu.ponctuel +.12, pa.gr.relation:ecolos +2
+couper @irrigants autorite 0 p=62+regle*14 : Arrêter l'irrigation du maïs
+! La récolte est à trois semaines. Eux aussi savent compter.
++ Les canons à eau s'arrêtent un mardi. Le silence s'entend de loin. >> coupe reserve+18 h.irrigants-28 tension+4 // op.cat.agriculteurs -1.6*k, id.agriculture -1.2
+- L'arrêté est affiché en mairie. On arrose la nuit. >> h.irrigants-12 tension+5
+indemniser @irrigants argent 3s-4s a=.15 : Payer les récoltes sacrifiées
+? coupe ou regle :: Pour l'instant, personne n'a rien sacrifié.
++ L'indemnité couvre deux tiers. Le dernier tiers est couvert par la mauvaise humeur. >> compense h.irrigants+24 tension-7 // op.cat.agriculteurs +1*k, id.agriculture +.6
+accord @irrigants dialogue 6s-9s t=1.5 p=4+compteurs*22+compense*26+h.irrigants*.25 encore=compteurs,compense : Négocier un partage de l'eau pour les dix prochains étés
+? mois > 1 :: En pleine récolte, personne ne négocie.
+! Moins de maïs, plus de réserves, des compteurs partout. Chacun perdra ce à quoi il tient.
++ Signé dans une salle communale, volets fermés. Moins de maïs, trois réserves surveillées, un compteur par forage. On s'est serré la main sans la secouer. >> accord h.irrigants+10 tension-9 // en.climat -.6, en.prevention +3, id.agriculture +1.5, op.cat.agriculteurs +1*k
+- Les irrigants demandent des réserves, sans compteurs. Les associations, des compteurs, sans réserves. >> h.irrigants-5
+prix @maires_eau autorite 5s-8s : Faire payer plus cher les gros consommateurs d'eau
+? regle ou compteurs :: On ne facture pas ce qu'on ne mesure pas.
++ Les premiers mètres cubes sont presque gratuits. La piscine, non. Le nombre des bassins déclarés chute. >> tarif reserve+7 h.tourisme-10 // op.injustice -2, op.cat.cadres -.4*k
+alertes:
+1m (reserve < 48) : Une commune de deux mille habitants n'a plus rien au robinet. On distribue des packs devant l'église. >> tension+12 h.maires_eau-10 // op.terr.periurbain -1 // Un village à sec
+5s (laisse) : Un golf arrose sous les yeux d'un village rationné. On filme les deux en un seul plan. >> tension+14 // op.injustice +3, op.pop -.4*k // Le green est vert
+7s (derogation) : Dix tonnes de poissons morts. L'odeur a fait plus que toutes les associations. >> tension+11 // en.climat +.6, me.agenda:energie +4
+2m (coupe et non compense) : Des agriculteurs versent leur maïs sec devant la préfecture. Il fait beaucoup de bruit. >> tension+14 // op.cat.agriculteurs -1*k
+4m p=.6 : Il pleut enfin. En deux heures, tout ruisselle, rien n'entre dans le sol. >> reserve+8 tension-6
+point:
+(reserve < 40) Des communes vont manquer d'eau au robinet.
+(reserve >= 40 et reserve < 62) L'eau tient, semaine après semaine.
+(reserve >= 62) Les robinets sont assurés jusqu'aux pluies.
+(non regle et non laisse) Personne ne sait qui doit cesser d'arroser.
+(regle) Une règle unique fixe l'ordre des coupures.
+(compteurs) On sait qui pompe, et combien.
+(coupe et non compense) Le maïs est sacrifié sans contrepartie.
+(accord) Un partage est signé pour dix ans.
+notes:
+politique>regle (non regle et non laisse) Fixez un ordre : boire, soigner, éteindre. Les gens acceptent une règle dure. Pas deux règles différentes.
+presse>sobriete* (non sobriete) Parlez de la douche. Tout le monde a une douche.
+politique>laisser* (non regle et non laisse) Laissez faire les préfets. Ils sont là pour qu'on leur en veuille.
+social>compter_forages (non compteurs) Il manque un cinquième de l'eau quelque part. Quelqu'un l'a.
+budget>reparer (non tuyaux) L'eau la moins chère est celle que l'on ne perd pas. Bouchez les trous.
+budget>derogation* (fleuve et non derogation et non ralenti) Laissez les centrales tourner. Le courant importé coûte trois fois plus.
+social>ralentir (fleuve et non derogation et non ralenti) Le fleuve est à vingt-huit degrés. On peut acheter du courant, pas un fleuve.
+social>indemniser ((coupe ou regle) et non compense) Vous leur avez demandé de renoncer. Payez, puis parlez-leur.
+politique>accord (mois > 1 et compense et non accord) Ils ont été payés et ils ont eu peur. C'est le moment de négocier dix ans.
+parlement>couper* (non coupe et reserve < 50) Coupez l'irrigation. C'est la moitié de l'eau de l'été. Ils ne sont que cinq pour cent des votes, chez eux.
+issues:
+reussite partage (accord et regle et reserve > 60) L'eau partagée :: L'été suivant est aussi sec. On s'est disputé autour d'une table, avec des chiffres. || Vous avez compté, payé, puis demandé. Dans cet ordre, ils écoutent. >> op.pop +.6*k, op.cat.agriculteurs +1.5*k, en.climat -.8, op.confiance +1
+compromis passe (terme et reserve > 58) Passé juste :: Les robinets n'ont pas coupé. Les nappes, elles, n'ont rien retrouvé. || Vous avez tenu un été. Il y en a un par an. >> op.pop +.2*k // // secheresse .3 9-13
+compromis papier_eau (terme et accord et reserve >= 42) Un accord sans eau :: Le partage est signé. Il n'y avait presque plus rien à partager. || Un bon accord ne remplit pas une nappe. >> en.prevention +1
+echec robinets (explose ou (terme et reserve < 42)) Les robinets :: Cent communes ravitaillées par camion, trois manifestations, un arrosage de préfecture au lisier. || Quand on ne choisit pas qui se passe d'eau, ce sont les plus loin du tuyau. >> op.pop -.8*k, op.terr.periurbain -2, op.injustice +3, id.agriculture -1
+pourrissement pluie (terme) La pluie :: Il a plu. On a rangé le dossier, encore humide. || La pluie met fin à la sécheresse, jamais au problème. >> en.climat +.5 // // secheresse .35 9-13
+reel:
+- En 2022, la France connaît une sécheresse exceptionnelle. Plus de cent communes ont été privées d'eau potable au robinet pendant l'été.
+- Les préfets prennent les arrêtés de restriction, selon quatre niveaux : vigilance, alerte, alerte renforcée, crise.
+- Environ un litre d'eau potable sur cinq se perd dans les réseaux français, en moyenne. Des centrales nucléaires ont reçu des dérogations de température à l'été 2022.
+sources: fr:Sécheresse de 2022 en Europe; https://www.vie-publique.fr/eclairage/292377-leau-potable-en-france
+
+### projet_conteste : Un chantier occupé
+theme: energie
+scene: cortege
+ou: foret
+de: Rapport de gendarmerie
+duree: 11
+poids: .8
+objets: ["un barrage de retenue", "une autoroute de cinquante-trois kilomètres", "un centre de stockage", "une déviation à quatre voies", "un aéroport régional"]
+nombres: {occupants: "90*k", hectares: "110*k", cout: "160*k"}
+etat: {appui: "48~8", radical: "30~6"}
+titre: Une zone à défendre {lieu.a}
+enjeu: Faire {objet}, ou ne pas le faire. Mais le décider, sans qu'il y ait un mort.
+une: La forêt habitée | Ils ont construit une boulangerie
+contexte:
+- Il est question de bâtir {objet} {lieu.a}. Le projet a été déclaré d'utilité publique il y a onze ans. {occupants} personnes occupent {hectares} hectares, avec des cabanes, une boulangerie et une bibliothèque.
+- Les élus locaux veulent le chantier. Les recours sont presque épuisés. Une évacuation demande des centaines de gendarmes et ne se fait pas deux fois de la même façon.
+acteurs:
+elus_loc: les élus locaux | que l'État tienne sa parole | un nouveau rapport | h=10 touche=vote_fait,deplace
+occupants: les occupants | l'abandon | une négociation où tout est déjà décidé | h=-25 touche=mediation,gel
+paysans_loc: les paysans expropriés | garder leur terre, ou au moins le savoir | d'être utilisés par tout le monde | h=-5 touche=mediation,terres
+entreprise: le constructeur | commencer, ou être payé pour ne pas commencer | attendre encore | h=0 touche=gel
+deroules:
+depasse 1 : Les études datent de douze ans. Le trafic, l'eau et les prix prévus ne sont jamais venus.
+utile 1 : Le projet est meilleur que sa réputation. Personne ne l'a expliqué depuis dix ans.
+nature .9 : Les études avaient oublié une zone humide et trois espèces protégées. Un étudiant les a trouvées.
+actions:
+evacuer autorite 1s t=2 p=38+appui*.3-radical*.4 : Faire évacuer la zone
+! Deux mille gendarmes, six cents grenades, et une forêt la nuit.
++ Neuf heures d'opération. Des blessés légers des deux côtés, et une boulangerie en moins. >> evacue tension+6 radical+10 h.occupants-30 h.elus_loc+12 // so.ordre -4, pm.reputation:fermete +4, op.pop -.1*k
+- À l'aube, un garçon de vingt et un ans est retrouvé mort près d'une clairière. On ne sait pas encore pourquoi. Tout le monde croit savoir. >> evacue mort tension+38 radical+25 h.occupants-40 // op.pop -1*k, op.confiance -2, op.colere +2*k // Mort dans la forêt
+ignorer_z politique 0 : Assurer que le projet se fera, quoi qu'il arrive
+! On vous croira, des deux côtés.
++ La phrase plaît aux élus. Le lendemain, deux cents personnes de plus dans les cabanes. >> parole_dure radical+14 h.elus_loc+10 tension+7
+gel @occupants autorite 0 : Suspendre les travaux le temps d'y voir clair
+! Une suspension ressemble à un abandon timide.
++ Les pelleteuses repartent sur leurs remorques. Un écureuil occupe le terrain. >> gel radical-12 tension-10 h.elus_loc-12 h.occupants+10
+mediation @occupants dialogue 5s-8s t=1.5 p=34+gel*28-evacue*30-parole_dure*14 encore=gel : Nommer deux médiateurs que personne n'attend
++ Une juge à la retraite et un hydrologue. Ils dorment sur place, chez l'habitant, et écrivent peu. >> mediation radical-14 tension-8 h.paysans_loc+14 h.occupants+10
+- Les occupants ont reçu les médiateurs avec du café, et une banderole sur leur utilité. >> h.occupants-4
+etudes technique 2m-3m : Refaire toutes les études, par des gens d'ailleurs
+! Il se peut qu'elles vous donnent tort. Ou raison, ce qui n'est pas plus simple.
++ (depasse) Le besoin a disparu il y a huit ans. L'étude le dit au passé composé. >> etudes inutile appui-12 // me.credibilite +1
++ (utile) Le besoin est réel, et l'autre tracé coûterait le double. C'est écrit clairement, pour la première fois. >> etudes fonde appui+12 // me.credibilite +1
++ (nature) Le projet est utile. La zone humide aussi. Un autre tracé existe : onze kilomètres de plus. >> etudes fonde deplacable // me.credibilite +1
+expliquer presence 0 t=1.5 p=46+fonde*26 : Venir tenir une réunion publique sur place
+? mois > .5
+! Six heures dans une salle des fêtes. On vous posera la question de l'écureuil.
++ Six heures, debout. On vous a hué, puis interrompu, puis écouté. À minuit, une dame a dit « ah bon ». >> explique appui+16 tension-6 // pm.reputation:ecoute +3
+- La réunion s'est arrêtée au bout de vingt minutes. La sono était à eux. >> appui-4 tension+4
+vote @elus_loc politique 2m-3m p=appui+gel*4 : Organiser une consultation locale
+? etudes et non mort :: On ne fait pas voter les gens sur un dossier d'il y a douze ans.
+! Le périmètre décidera du résultat. Chacun a déjà sa carte.
++ Cinquante-six pour cent de oui. Les occupants contestent le périmètre, le bulletin et le papier du bulletin. >> vote_fait vote_oui h.elus_loc+18 radical-8 // op.confiance +1
+- Cinquante-trois pour cent de non. Les élus contestent le périmètre, le bulletin et le papier du bulletin. >> vote_fait vote_non h.elus_loc-20 radical-14 // op.confiance +1
+deplacer @entreprise technique 2m-3m p=60 : Changer le tracé pour contourner la zone humide
+? deplacable :: Aucune étude ne propose d'autre tracé.
+! Onze kilomètres et cent millions de plus. Et un nouvel opposant, au kilomètre neuf.
++ Le nouveau tracé contourne la zone humide. Les occupants se divisent en trois assemblées. L'une d'elles rentre chez elle. >> deplace radical-20 tension-12 h.occupants+12 h.elus_loc+6 // bu.promesses +.1, pa.gr.relation:ecolos +2
+- Le constructeur réclame un avenant. L'avenant réclame un juriste. >> h.entreprise-6
+abandon autorite 1s t=1.5 ferme=chantier : Abandonner le projet
+? gel ou etudes ou mort :: Trop tôt. On dirait que vous avez eu peur.
+! Il faudra payer le constructeur. Et regarder les élus dans les yeux.
++ (inutile) « Ce projet a été utile. Il ne l'est plus. » Vous avez lu les chiffres. Les élus sont furieux et n'ont rien trouvé à répondre. >> abandon tension-22 h.elus_loc-20 radical-24 // bu.ponctuel +.05*k, pa.gr.relation:ecolos +5, pa.senat -3
++ « La paix vaut mieux. » Dans trois autres forêts, on commence à construire des cabanes. >> abandon cede tension-18 h.elus_loc-32 radical-10 // bu.ponctuel +.05*k, pa.gr.relation:ecolos +4, pa.senat -7, op.terr.periurbain -2, pm.reputation:fermete -4
+chantier @entreprise autorite 3s-6s ferme=abandon p=30+vote_oui*36+deplace*34+evacue*22-radical*.2 : Lancer les travaux
+? (evacue ou vote_oui ou deplace) et non mort :: On ne pose pas une pelleteuse au milieu d'une bibliothèque.
++ La première pelleteuse entre à 7 heures, sans gyrophare. Il reste douze personnes dans un arbre. On les attend. >> chantier_lance h.elus_loc+20 h.entreprise+16 tension-4
+- Des tracteurs barrent la route. Les conducteurs ne sont pas des occupants. Ce sont les voisins. >> tension+12
+terres @paysans_loc argent 4s-7s a=.02 : Rendre ou échanger les terres des paysans
+? mois > 1
++ Des baux, des échanges, un notaire heureux. Trois fermiers cessent d'être un symbole. Ils semblent soulagés. >> terres h.paysans_loc+24 radical-8 tension-5 // op.cat.agriculteurs +.6*k
+alertes:
+6s (non gel et non evacue) : Un engin brûle dans la nuit. Personne n'a rien vu. Tout le monde a une photographie. >> tension+9 radical+8 // so.securite -.4
+2m (gel et non mediation et non etudes) : Une seconde boulangerie ouvre dans la forêt. Elle fait aussi des brioches. >> h.elus_loc-8 appui-3
+3m (parole_dure) p=.6 : Trois mille personnes marchent vers la zone. Vingt kilomètres de boue, des enfants, un orchestre. >> tension+12 radical+6
+4m (evacue et non chantier_lance) p=.7 : Les cabanes sont revenues. Elles sont mieux construites. >> tension+9 radical+8 // me.credibilite -1
+5m (h.elus_loc < -10) : Quarante maires plantent eux-mêmes un premier piquet. Il tient mal, mais il est filmé. >> tension+8 // pa.senat -3
+point:
+(mort) Un jeune homme est mort sur la zone.
+(non etudes) On discute d'un projet dont les chiffres ont douze ans.
+(inutile) Les études disent que le projet ne sert plus.
+(fonde et non deplacable) Les études disent que le projet est utile.
+(deplacable et non deplace) Un autre tracé est possible.
+(gel) Les travaux sont suspendus.
+(radical > 48) Les occupants se préparent à résister.
+(radical <= 25) Une partie des occupants accepte de parler.
+(vote_oui) La consultation a donné le oui.
+(vote_non) La consultation a donné le non.
+(evacue) La zone a été évacuée.
+notes:
+politique>etudes (non etudes) Je ne sais pas si ce projet est bon. Personne ne le sait, ils ont tous une opinion. Refaites les études.
+social>gel (non gel et non evacue) Arrêtez les pelleteuses. Cela ne décide rien et personne ne mourra cette semaine.
+politique>evacuer* (non evacue et non mort) L'État a l'air ridicule. Une nuit, deux mille hommes, et c'est fini.
+social>mediation (gel et non mediation) Envoyez quelqu'un qui sache dormir sur place. Pas un préfet.
+parlement>ignorer_z* (non parole_dure) Les élus locaux veulent une phrase. Donnez-la-leur, ils sont trois à l'Assemblée.
+budget>abandon (inutile et non abandon) L'étude est sans appel. Payer pour ne pas le faire coûte moins cher que de le faire.
+social>deplacer (deplacable et non deplace) Prenez l'autre tracé. C'est plus cher que la forêt et moins cher qu'un mort.
+politique>expliquer (fonde et non explique) Le projet est bon et personne ne le sait. Allez le leur dire. Prévoyez un manteau.
+parlement>vote (fonde et explique et non deplacable et non vote_fait) Faites voter maintenant. Vous avez une chance raisonnable, pas plus.
+politique>chantier ((vote_oui ou deplace) et non chantier_lance) Vous avez la légitimité. Entrez à sept heures, sans sirènes.
+issues:
+reussite tranche ((abandon et inutile) ou (chantier_lance et (vote_oui ou deplace))) Tranché, sans un mort :: La décision est prise, expliquée, et personne n'est mort. Dans cette forêt, c'est un résultat. || Vous avez cherché si le projet était bon avant de chercher comment l'imposer. >> op.pop +.7*k, op.confiance +2, pm.reputation:competence +2, ex.capital +3
+echec mort_ici ((explose ou terme) et mort) Un nom sur un arbre :: On vous demandera son nom longtemps. Vous le savez. || Il y a des chantiers que l'on perd la nuit où l'on décide de les gagner. >> op.pop -1.1*k, op.confiance -2.5, pa.gr.relation:ecolos -8, pa.gr.relation:riposte -6
+compromis force (chantier_lance) Construit sous garde :: Le chantier avance derrière des grilles. Il aura coûté plus cher à garder qu'à bâtir. || On peut avoir raison avec deux mille gendarmes. Il faut ensuite les loger. >> op.pop -.2*k, so.ordre -4, pa.senat +3, bu.ponctuel +.05
+compromis cede (abandon) La paix, à crédit :: La forêt est rendue. Quatre autres vous attendent. || Renoncer sans raison donne des raisons aux autres. >> op.pop -.1*k // // projet_conteste .3 14-26
+echec siege (explose) Le siège :: Il y a maintenant deux villages, dont un de gendarmes. || Attendre n'est pas une position. Ici, c'est même un camp. >> op.pop -.8*k, so.ordre -5, op.confiance -1
+pourrissement ecureuil (terme) La déclaration périmée :: La déclaration d'utilité publique a expiré, faute de travaux. L'administration l'a remarqué trois semaines après les occupants. || Un projet que personne ne décide finit par se décider seul. >> op.confiance -1, pa.senat -3, op.terr.periurbain -1
+reel:
+- Le 26 octobre 2014, Rémi Fraisse, 21 ans, est tué par une grenade offensive lors de heurts sur le chantier du barrage de Sivens. Le projet initial est abandonné en décembre 2015.
+- En juin 2016, 55 % des votants de Loire-Atlantique approuvent le transfert de l'aéroport à Notre-Dame-des-Landes. Le gouvernement l'abandonne en janvier 2018, après un rapport de médiateurs.
+- Une déclaration d'utilité publique a une durée limitée. Passé ce délai, les expropriations ne sont plus possibles sans prorogation.
+sources: fr:Barrage de Sivens; fr:Mort de Rémi Fraisse; fr:Projet d'aéroport du Grand Ouest
+
+### maree_noire : Un pétrolier en difficulté
+theme: energie
+scene: crise
+ou: port_peche
+de: Préfecture maritime, message de 5 h 15
+crise: 4
+duree: 10
+poids: .55
+nombres: {tonnes: "24*k", km: "110*k", creux: "7"}
+etat: {fuite_mer: "20~5", cote: 0}
+titre: Un pétrolier se casse au large {lieu.de}
+enjeu: Choisir où mettre un navire dont personne ne veut, puis faire payer celui à qui il appartient vraiment.
+une: Un navire que personne ne réclame | {Tonnes} 000 tonnes au large
+contexte:
+- Un pétrolier de vingt-six ans, {tonnes} 000 tonnes de fioul lourd, a une fissure de quinze mètres. Des creux de {creux} mètres. Vingt-six marins à bord.
+- Le navire bat pavillon d'un pays sans mer. Son propriétaire est une boîte aux lettres, son affréteur un grand groupe. Le préfet maritime commande, mais il vous demandera où l'abriter. Aucun port ne se propose.
+acteurs:
+prefet_mer: le préfet maritime | une décision avant la marée | qu'on lui réponde demain | h=15 touche=refuge
+maires_cote: les maires de la côte | que le navire aille ailleurs | que cet ailleurs soit chez eux | h=0 touche=barrages,benevoles
+affreteur: le groupe Hélion Énergies | rester « simple client » de ce navire | être nommé | h=5 touche=preuves,pression
+pecheurs: les pêcheurs | sauver la saison | une indemnité « en 2034 » | h=0 touche=avance
+deroules:
+calme 1 : La météo annonce une accalmie de douze heures, demain. Ensuite, plus rien avant cinq jours.
+coque 1 : La structure est corrodée. Un inspecteur l'avait écrit en italien, dans un rapport que personne n'a traduit.
+menteur .8 : Le commandant annonce vingt mille tonnes. Les ingénieurs trouvent que le navire est bien bas sur l'eau.
+actions:
+refuge @prefet_mer autorite 1j ferme=large p=52+calme*26-coque*16 : L'abriter dans une baie et pomper sa cargaison
+? crise
+! On choisit une baie. Elle a un nom, un maire et des huîtres.
++ Le navire entre au pas dans la baie. On pompe neuf jours. Des barrages flottent autour, comme un collier. >> refuge pompe fuite_mer-10 tension-10 h.maires_cote-16 // op.pop +.2*k, pm.reputation:audace +3
+- La coque s'ouvre dans la baie. Tout est resté au même endroit : c'est l'avantage et l'inconvénient. >> refuge casse fuite_mer+20 cote+35 tension+16 h.maires_cote-30 // op.pop -.5*k
+large @prefet_mer autorite 1j ferme=refuge : Le faire remorquer le plus loin possible
+? crise
+! Loin des caméras. Pas loin des courants.
++ Il casse en deux à deux cent soixante kilomètres et coule par trois mille mètres. Le fioul remonte, lentement, dans toutes les directions. >> large casse fuite_mer+40 cote+45 tension+8 h.maires_cote+8
+equipage @prefet_mer technique 0 : Faire hélitreuiller l'équipage
+? crise
++ Vingt-six marins posés sur un tarmac, avec un chat. Le chat est en règle. >> sauves tension-6 // op.pop +.3*k
+barrages @maires_cote technique 1j a=.012 : Déployer tous les barrages flottants disponibles
+? crise
++ Onze kilomètres de barrages pour {km} kilomètres de côte. Il a fallu choisir les estuaires. >> barrages cote-10 h.maires_cote+12 tension-5
+affirmer politique 0 : Annoncer que la pollution n'atteindra pas la côte
+? crise
+! Les courants ne lisent pas les communiqués.
++ Vous avez montré une carte avec une flèche. La flèche partait vers le large. >> affirme tension-8
+balayer @maires_cote technique 2s-3s a=.03 : Envoyer l'armée et des pelles, former les bénévoles
+? non crise
+! Le fioul est toxique. Les bénévoles viennent en jean.
++ Des combinaisons, des gants, un médecin par plage. Des lycéens ramassent trois tonnes et parlent d'autre chose. >> benevoles cote-25 h.maires_cote+16 tension-10 // op.pop +.3*k
+avance @pecheurs argent 2s-3s a=.04 : Avancer l'argent aux pêcheurs et aux ostréiculteurs
+? non crise
++ L'État paie d'abord et réclamera ensuite. Les pêcheurs lisent deux fois le chèque. >> avance h.pecheurs+24 tension-8 // id.agriculture +.4
+preuves technique 5s-8s : Chercher à qui appartient vraiment le navire
+? non crise
++ Quatre sociétés dans quatre îles, un seul fax. Au bout, une phrase de l'affréteur : « Il fera bien un dernier voyage. » >> preuves
+pression @affreteur dialogue 2s-3s p=28+preuves*30 encore=preuves : Demander à l'affréteur de payer sans attendre le procès
+? non crise
+! Il préférera un don à un aveu.
++ Il paie le pompage de l'épave et une partie du reste, « par solidarité ». Vous lui laissez le mot. >> paye pression h.affreteur-8 tension-6 // bu.ponctuel -.1 dans 0..90
+- Il rappelle qu'il n'est que le client. Il vous souhaite bon courage, sincèrement, semble-t-il. >> h.affreteur-4
+proces autorite 6m-7m : Se porter partie civile et viser le groupe entier
+? preuves :: Vous n'avez aucune preuve contre lui.
+! Sept ans, trois tribunaux. Vous ne serez plus là.
++ Le juge retient la plainte de l'État et ouvre une notion neuve : le dommage causé à la mer elle-même. >> proces // op.confiance +1.5, pa.gr.relation:ecolos +3, so.patronat -1
+europe_mer diplomatie 3m-5m p=36+in.ue.credit*.35+preuves*10 : Faire interdire les navires de cet âge en Europe
+? non crise
+! Les armateurs ont des amis dans quatre capitales, dont une très aimable.
++ L'Europe bannit les coques simples et tient une liste noire. Le pavillon du pays sans mer perd la moitié de sa flotte. >> regle_ue // in.ue.credit +2, en.prevention +4
+- Deux pays demandent une période de transition. Ils proposent dix-huit ans.
+epave argent 4m-6m a=.15 : Pomper le fioul resté dans l'épave
+? casse
+! Trois mille mètres de fond et un robot qui coûte un hôpital.
++ Le robot travaille soixante-douze jours. Il ramène du fioul et une casquette. >> epave fuite_mer-30 cote-8 tension-5 // en.climat -.2
+alertes:
+3j (affirme) : Le fioul arrive à marée haute, sur la plage de la flèche. >> tension+15 affirme_faux // me.credibilite -3, op.pop -.6*k // Il ne devait pas venir
+2s (casse et non benevoles) : Des bénévoles ramassent le fioul à mains nues, avec des cuillères. On achète toutes les cuillères de la région. >> tension+11 cote+6 // op.confiance -.6
+6s (casse et non avance) : Le marché aux poissons ferme. Une vieille pancarte ressort : « Poisson pêché avant. » >> tension+10 h.pecheurs-14 // op.cat.independants -.4*k
+2m (menteur) : Les ingénieurs avaient raison : il y avait un tiers de fioul en plus. >> fuite_mer+8 tension+6
+4m (casse et non epave) : Des galettes arrivent encore, chaque matin, avec la marée. Les enfants ont appris à les reconnaître. >> tension+7 cote+10
+semaine: en.climat +.03*k
+point:
+(crise et non refuge et non large) Le navire dérive. Personne n'a dit où il devait aller.
+(pompe) Le navire est vidé à l'abri.
+(casse) Le navire s'est brisé.
+(cote > 30) La côte est touchée sur des dizaines de kilomètres.
+(cote > 0 et cote <= 30) La côte est touchée par endroits.
+(non crise et non preuves) On ne sait pas qui est responsable.
+(preuves et non paye et non proces) On sait qui a choisi ce navire. Il n'a rien payé.
+(proces) L'affaire est devant les juges.
+(regle_ue) L'Europe a changé ses règles.
+notes:
+politique>equipage (crise et non sauves) Sortez les marins d'abord. Le reste est du pétrole.
+politique>refuge (crise et non refuge et non large) Il faut une baie. Une seule baie salie vaut mieux que trois cents kilomètres. Personne ne vous dira merci.
+parlement>large* (crise et non refuge et non large) Envoyez-le au large. Aucun député n'y est élu.
+presse>affirmer* (crise et non affirme) La carte montre un courant favorable. On peut l'annoncer.
+social>barrages (crise et non barrages) Protégez les estuaires. On ne nettoie pas une vase.
+social>balayer (non crise et cote > 0 et non benevoles) Ils viendront avec ou sans vous. Donnez-leur des gants.
+social>avance (non crise et non avance) Payez les pêcheurs maintenant. Le fonds international paie dans dix ans.
+budget>preuves (non crise et non preuves) Quelqu'un a choisi ce navire parce qu'il était moins cher. Cherchez qui.
+budget>pression (preuves et non paye) Montrez-leur la phrase. Ils paieront une partie pour qu'on ne la lise pas.
+diplomatie>europe_mer (non crise et preuves et non regle_ue) Après un naufrage, l'Europe bouge pendant six mois. Après, elle réfléchit.
+issues:
+reussite dernier (non crise et regle_ue et avance et (pompe ou (paye et cote < 35)) et non affirme_faux) Le dernier de sa sorte :: Ces navires n'entrent plus dans les ports européens. Celui-ci aura au moins servi à cela. || Vous avez pris une décision impopulaire avant la marée, et une décision utile après. >> op.pop +.7*k, en.prevention +3, in.ue.credit +2, op.confiance +1.5
+echec fleche ((explose ou terme) et affirme_faux) La flèche :: On vend des cartes postales avec votre carte et votre flèche. || La mer ne tient pas compte de ce qu'on annonce. >> op.pop -.9*k, me.credibilite -3
+compromis baie (terme et pompe) Une baie sauvée :: La baie est propre. Un autre navire du même âge est passé hier au large. || Vous avez bien géré celui-ci. >> op.pop +.3*k, op.confiance +.5
+compromis loi_mer (terme et (regle_ue ou proces)) Les juges et les galettes :: Le droit a progressé. La plage, un peu moins. || Le responsable paiera, plus tard, à quelqu'un d'autre. >> op.confiance +.6, en.climat +.3
+echec noir (explose) La mer noire :: Trente mille personnes en cirés jaunes défilent en silence. || Un navire sans port finit toujours sur une plage. >> op.pop -.9*k, en.climat +1, op.terr.periurbain -1.5
+pourrissement galettes (terme) Les galettes :: Elles arrivent encore, les jours d'ouest. Le dossier aussi. || Personne n'a payé. Tout le monde a ramassé. >> op.pop -.3*k, op.confiance -.6, en.climat +.4
+reel:
+- Le 12 décembre 1999, l'Erika se brise au large de la Bretagne avec environ 31 000 tonnes de fioul. En 2012, la Cour de cassation confirme la condamnation de Total et le préjudice écologique.
+- En novembre 2002, l'Espagne éloigne le Prestige au lieu de l'abriter. Il se casse à environ 270 kilomètres des côtes et souille le littoral jusqu'en France.
+- Après ces naufrages, l'Union européenne a accéléré le retrait des pétroliers à simple coque.
+sources: fr:Erika (pétrolier); fr:Prestige (pétrolier); fr:Amoco Cadiz
+
+### incident_nucleaire : Une centrale à l'arrêt
+theme: energie
+scene: usine
+ou: vallee
+de: Autorité de sûreté nucléaire
+crise: 3
+duree: 8
+poids: .4 + (50-id.energie)/60
+nombres: {rayon: "20", habitants: "38*k", reacteurs: "56"}
+etat: {peur: "40~8"}
+titre: Alerte à la centrale {lieu.de}
+enjeu: Protéger sans affoler, puis savoir si les autres réacteurs ont le même défaut.
+une: Une sirène {lieu.a} | Restez chez vous
+contexte:
+- À 3 h 40, une tuyauterie du circuit de secours a lâché {lieu.a}. Le réacteur s'est arrêté seul. Un rejet faible et bref a été mesuré près du site.
+- L'autorité de sûreté est indépendante : elle classe l'incident, ordonne et publie. L'exploitant pilote le réacteur. Le préfet protège la population. À vous de décider ce que l'on dit au pays, et si l'on arrête les autres.
+acteurs:
+asn: l'autorité de sûreté | son indépendance, et du temps | un appel de Matignon | h=5 muet
+edf: l'exploitant | éviter l'arrêt des autres réacteurs | une phrase définitive d'un ministre | h=10 touche=controles
+riverains: les habitants de la zone | savoir s'ils doivent partir | l'apprendre par les voisins | h=0 touche=iode,mesures
+voisins_ue: les voisins européens | des chiffres avant la presse | un nuage qui s'arrête à la frontière | h=5 touche=mesures,prevenus
+deroules:
+fissure 1.2 : La fissure ressemble à d'autres, trouvées ailleurs. Le mot « générique » a été prononcé, puis retiré du compte rendu.
+unique 1 : La pièce venait d'une série de quatre. Les trois autres sont dans un musée, un entrepôt et un réacteur.
+humain .8 : Une vanne avait été laissée fermée depuis la dernière maintenance. Le registre indique qu'elle était ouverte.
+actions:
+nuage politique 0 : Affirmer qu'il n'y a aucun risque
+? crise
+! En 1986, on a dit cela aussi. Tout le monde s'en souvient, y compris ceux qui n'étaient pas nés.
++ La phrase est exacte. Personne ne la croit, et elle fait peur. >> nuage peur+18 tension+5
+mesures verite 0 : Publier les mesures en direct, balise par balise
+? crise
++ Les gens regardent des chiffres qu'ils ne comprennent pas, et cela les rassure. Le plus élevé est celui d'un granit breton. >> mesures peur-14 h.riverains+10 h.voisins_ue+12 tension-6 // op.confiance +1.5, me.credibilite +1.5
+iode @riverains autorite 1j p=72 : Distribuer les pastilles d'iode dans la zone
+? crise
+! On les distribue pour rassurer. On les reçoit comme un aveu.
++ Des gendarmes passent de porte en porte, avec un mode d'emploi et beaucoup de patience. >> iode h.riverains+10 peur-4
+- Les pharmacies sont prises d'assaut à trois cents kilomètres de là. >> peur+10 tension+6
+partir autorite 0 p=30 : Faire évacuer {habitants} 000 personnes
+? crise
+! L'autorité de sûreté ne le demande pas. On meurt aussi sur les routes.
++ L'évacuation se fait dans l'ordre. Elle n'était pas nécessaire. On le découvre le soir. >> evacue peur+10 h.riverains-6 // op.pop -.2*k
+- Quarante kilomètres de bouchons, deux accidents, une crise cardiaque. Le rejet n'avait pas dépassé la clôture. >> evacue peur+22 tension+14 // op.pop -.8*k, op.confiance -1
+prevenir @voisins_ue diplomatie 0 : Prévenir les voisins avant la presse
+? crise
++ Berlin remercie, Bruxelles remercie, Berne remercie et demande autre chose. >> prevenus h.voisins_ue+14 // in.ue.credit +1.5, in.pays.relation:allemagne +2
+appel_asn autorite 0 : Appeler l'autorité de sûreté pour connaître le classement
+! C'est une question. Elle peut ressembler à une demande.
++ La présidente vous répond aimablement, puis publie l'heure, la durée et l'objet de votre appel. >> ingerence tension+10 // me.credibilite -3, op.confiance -1.5
+controles @edf autorite 4s-7s : Soutenir le contrôle de tous les réacteurs semblables
+? non crise
+! Une douzaine de réacteurs arrêtés avant l'hiver.
++ (fissure) Onze réacteurs portent la même fissure. On les arrête l'un après l'autre. Le pays achète son courant en Allemagne. >> controles defaut_su tension+3 // id.energie -6, op.confiance +1.5, bu.ponctuel +.4
++ Aucun autre réacteur n'est touché. Il a fallu trois semaines d'arrêt pour en être sûr, et l'hiver en a pris note. >> controles defaut_su peur-14 // id.energie -2, op.confiance +1.5
+reporter @edf politique 1s ferme=controles : Reporter les contrôles après l'hiver
+? non crise
+! Le courant d'abord. C'est un pari, et les parieurs habitent {lieu.a}.
++ Les réacteurs tournent. L'exploitant vous remercie par une lettre recommandée. >> report h.edf+14 // id.energie +1
+cause technique 5s-9s : Laisser l'exploitant et l'autorité chercher la cause
+? non crise
++ (humain) Une vanne fermée, un registre rempli d'avance. Un technicien s'est dénoncé lui-même : il croyait bien faire. >> cause_sue peur-6
++ (unique) Un défaut de forge, une pièce sur quatre. On en retrouve une autre en service, et on l'arrête. >> cause_sue peur-6
++ (fissure) La forme du tuyau fatigue le métal. C'est la conception, pas l'entretien. >> cause_sue peur-4
+reparer @edf argent 3m-4m a=.6 p=48+h.edf*.4 : Réparer, soudure par soudure
+? defaut_su et cause_sue :: On ne répare pas ce qu'on n'a pas compris.
+! Il n'y a que six cents soudeurs capables de le faire. La moitié est au Canada.
++ Les soudeurs viennent du Canada, dorment dans des caravanes et touchent plus que vous. Les réacteurs repartent un par un. >> repare // id.energie +7, id.emploi +.2
+- Les soudeurs ont signé ailleurs. L'exploitant propose de les former. Il faut trois ans. >> h.edf+12 tension+4
+facture argent 2s-3s a=1.2 : Protéger les ménages de la hausse du courant
+? non crise
+! Bercy vous a envoyé un graphique. Il monte.
++ La facture ne bouge pas. Le déficit, si. >> bouclier tension-6 // ec.pouvoir_achat +.2, op.cat.employes +.6*k
+delestage verite 3s-4s : Préparer le pays à des coupures possibles
+? controles :: Pour l'instant, rien ne manque.
+! Prévenir fait peur. Couper sans prévenir aussi, mais après.
++ Un calendrier, une application, des écoles prévenues. Il fait doux en janvier. Personne ne vous en sait gré. >> plan_hiver peur-6 // en.prevention +2, op.confiance +.6
+petits @asn verite 6s-9s : Donner à la sûreté cent inspecteurs de plus
+? non crise
++ Cent inspecteurs de plus. L'autorité vous remercie par un avis défavorable sur un autre dossier. C'est bon signe. >> inspecteurs // en.prevention +2, op.confiance +.8
+alertes:
+1j (non mesures) : Une association publie ses propres mesures. Elles sont justes, et sans unité. >> peur+12 tension+9 // me.reseaux +5
+2j (non prevenus) : La chancelière allemande apprend la nouvelle à la radio. Elle le dit à la même radio. >> tension+6 // in.pays.relation:allemagne -6, in.ue.credit -2
+2m (report et fissure) p=.6 : Un second tuyau se fend, dans une autre centrale. Le courrier du report est daté. >> tension+26 peur+22 second // op.confiance -2, op.pop -.8*k, id.energie -5 // La même fissure
+3m (controles et non plan_hiver et non repare) p=.5 : Deux heures sans courant dans trois départements, un soir de janvier. >> tension+13 // id.energie -1, op.pop -.4*k
+6s (nuage) : Quelqu'un a retrouvé l'enregistrement de 1986. Les deux phrases sont diffusées l'une après l'autre. >> tension+9 // me.credibilite -2
+point:
+(crise) Le réacteur est arrêté. La zone attend des consignes.
+(non mesures) Les mesures ne sont pas publiques.
+(peur > 55) Beaucoup de gens ne croient plus ce qu'on leur dit.
+(non crise et non defaut_su) Personne ne sait si les autres réacteurs ont le même défaut.
+(report) Les contrôles sont reportés après l'hiver.
+(defaut_su et fissure et non repare) Onze réacteurs sont arrêtés.
+(cause_sue) La cause est connue.
+(repare) Les réacteurs repartent.
+notes:
+social>mesures (crise et non mesures) Publiez les mesures brutes. Même les mauvaises. Surtout les mauvaises.
+presse>nuage* (crise et non nuage) Il n'y a aucun risque. C'est exact. Dites-le nettement.
+diplomatie>prevenir (crise et non prevenus) Appelez Berlin avant qu'une radio ne le fasse.
+politique>iode (crise et non iode) Les pastilles coûtent dix centimes. Leur absence coûte une carrière.
+politique>partir* (crise et peur > 45 et non evacue) Si l'on hésite, on évacue. C'est vrai pour l'eau, en tout cas.
+budget>reporter* (non crise et non controles et non report) Un réacteur arrêté coûte un million par jour. L'hiver arrive. Attendez avril.
+social>controles (non crise et non controles et non report) Contrôlez tout, maintenant. S'il y a un second tuyau, on saura que vous saviez.
+budget>cause (non crise et non cause_sue) Laissez-les chercher. N'appelez pas pour demander où ils en sont.
+politique>delestage (controles et non plan_hiver) Préparez les coupures. Si elles n'arrivent pas, on se moquera de vous. C'est le meilleur des cas.
+budget>reparer (defaut_su et cause_sue et non repare) On sait quoi réparer. Les soudeurs sont rares, réservez-les avant les Américains.
+issues:
+reussite surete (non crise et repare et (mesures ou inspecteurs) et non second et non ingerence) Sous contrôle, vraiment :: Le parc est réparé. On n'a jamais autant publié de chiffres ennuyeux. || Vous avez arrêté des réacteurs avant l'hiver. C'était la décision difficile. >> op.pop +.6*k, op.confiance +2, id.energie +3
+echec lettre ((explose ou terme) et second) La lettre de report :: Deux tuyaux, une lettre, votre signature. || On peut parier sur la météo. Pas sur une soudure. >> op.pop -1.1*k, op.confiance -3, id.energie -3
+compromis hiver (terme et controles) Un hiver sobre :: On a porté des pulls. Les réacteurs repartiront au printemps, si les soudeurs viennent. || La sûreté d'abord. Le reste a suivi en grelottant. >> op.confiance +1, id.energie -2
+echec panique (explose) Vingt kilomètres :: Dans la zone, les maisons sont à vendre. Toutes. || La peur ne se mesure pas en becquerels. >> op.pop -.9*k, op.confiance -2
+pourrissement cloture (terme) Derrière la clôture :: Le réacteur a redémarré. On n'a pas su pourquoi il s'était arrêté, et il ne l'a pas dit. || Un incident sans explication est un incident en cours. >> op.confiance -1, id.energie -1
+reel:
+- En 2022, la découverte de fissures de « corrosion sous contrainte » conduit EDF à arrêter une douzaine de réacteurs. La production nucléaire tombe à son plus bas niveau depuis plus de trente ans.
+- En mars 1979, l'accident de Three Mile Island ne fait pas de mort. La communication contradictoire provoque des départs massifs.
+- L'autorité de sûreté nucléaire est indépendante. Depuis le 1er janvier 2025, elle est unie à l'IRSN. Des pastilles d'iode sont distribuées autour des centrales, dans un rayon de vingt kilomètres.
+sources: fr:Accident nucléaire de Three Mile Island; fr:Autorité de sûreté nucléaire et de radioprotection; fr:Corrosion sous contrainte
+
+### barrage : Un barrage qui fuit
+theme: territoires
+scene: inondation
+ou: montagne
+de: Note confidentielle d'un ingénieur
+duree: 8
+poids: .3 + (54-id.infra)/40
+nombres: {aval: "4200*k", hauteur: "68", debit: "14"}
+etat: {risque: "36~10", pluie: 0}
+titre: Le barrage au-dessus {lieu.de}
+enjeu: Rien ne s'est passé. Il faut décider si l'on agit comme si quelque chose allait se passer.
+une: Une fissure dont on parle à voix basse | Que sait-on du barrage ?
+contexte:
+- Un ingénieur signale que le barrage au-dessus {lieu.de} bouge de {debit} millimètres par an, contre deux auparavant. {hauteur} mètres de haut, {aval} personnes en aval. Il ne parle pas de rupture. Il écrit que « l'hypothèse n'est plus théorique ».
+- Vider le lac prend des semaines. Cela prive la vallée d'eau, d'électricité et de touristes. Si l'on vide pour rien, on le saura. Si l'on ne vide pas, on le saura peut-être aussi.
+acteurs:
+ingenieur: l'ingénieur | qu'on lise sa note jusqu'au bout | qu'on l'appelle lanceur d'alerte | h=0 touche=expert,baisse
+exploitant_b: l'exploitant du barrage | des mesures de plus et un printemps normal | vider son lac | h=5 touche=expert,concession
+maire_b: la maire {lieu.de} | qu'on ne fasse pas peur à ses habitants | qu'on les prévienne trop tard | h=0 touche=expert,exercice
+bruxelles: Bruxelles | que les concessions soient mises en concurrence | encore dix ans d'attente | h=-10 touche=concession
+deroules:
+glisse 1 : Ce n'est pas le mur qui bouge. C'est la montagne, à gauche.
+capteur 1.1 : Deux capteurs sur neuf donnent des mesures étranges. Ils ont été remplacés l'an dernier.
+vieux .9 : Le béton gonfle. Il fait cela partout depuis soixante ans, un peu plus chaque été.
+actions:
+expert @ingenieur technique 3s-5s a=.004 : Faire vérifier la note par trois experts étrangers
+! Trois semaines. S'il pleut entre-temps, elles seront longues.
++ (glisse) Les trois sont d'accord : la rive gauche glisse. Ils ne sont pas d'accord sur la date. >> expert danger risque+14 h.ingenieur+16
++ (capteur) Les capteurs étaient mal posés. Le barrage bouge de trois millimètres. L'ingénieur relit sa note, puis s'excuse. Vous le remerciez. >> expert fausse_alerte risque-26 h.ingenieur+10
++ (vieux) Le barrage tiendra, si on lui coupe la tête : six mètres à scier avant deux ans. >> expert scie risque-4 h.ingenieur+12
+etouffer autorite 0 : Classer la note « confidentiel » et attendre le printemps
+! L'ingénieur en a gardé une copie. C'est un homme méthodique.
++ La note est classée. Trois personnes l'ont lue, puis cinq, puis onze. >> classe h.ingenieur-22
+dire @maire_b verite 1s : Dire aux habitants ce que l'on sait et ce que l'on ignore
+! On ne dort pas mieux quand on sait. On fait ses valises plus vite.
++ Huit cents personnes dans le gymnase. On répond à tout, sauf à « quand ». Il y a eu des larmes et une collecte de couvertures. >> dit h.maire_b+8 tension+4 // op.confiance +1.5, op.terr.periurbain -.4
+baisse @exploitant_b autorite 1s-2s ferme=vidange : Faire baisser le lac d'un tiers
+! Une demi-mesure. C'est parfois la bonne quantité.
++ Le lac baisse de vingt mètres. Un vieux moulin réapparaît, puis un vélo. >> baisse risque-16 h.exploitant_b-8 tension-5 // id.energie -1
+vidange @exploitant_b autorite 3s-4s ferme=baisse : Faire vider entièrement le lac
+! Plus de risque. Plus d'eau, plus de courant, plus de saison.
++ (glisse) Le lac est vide depuis neuf jours quand la rive gauche s'effondre dedans, à 4 heures du matin. Une vague de boue, et personne. >> vide sauve risque=0 tension-30 // op.pop +1.2*k, op.confiance +3, pm.reputation:audace +5, id.energie -2
++ Le lac est vide. Rien n'est tombé. La vallée compte ce qu'elle a perdu et vous envoie l'addition. >> vide pour_rien risque=0 tension+9 h.maire_b-16 // id.energie -2, op.terr.periurbain -1.5, op.pop -.3*k
+exercice @maire_b technique 3s-4s p=40+dit*34 : Faire répéter l'évacuation aux habitants
+! Personne n'aime courir vers une colline un mardi.
++ Onze minutes pour monter à l'école du haut. La maire a couru devant, en chaussures de ville. >> exercice h.maire_b+14 tension-6 // en.prevention +3
+- Personne ne comprend l'exercice, faute de savoir pourquoi on le fait. On répond : « par principe ». >> h.maire_b-8 tension+4
+scier @exploitant_b argent 3m-5m a=.09 : Couper six mètres de barrage
+? scie :: Aucun expert ne l'a demandé.
++ On scie un barrage au câble diamanté, comme un fromage. Le lac a perdu six mètres et une réputation. >> coupe risque-34 tension-10 // id.infra +2, en.prevention +2
+drains @exploitant_b technique 7s-3m a=.06 : Percer la montagne pour la drainer
+? danger :: Rien ne dit que la montagne bouge.
++ Quatre kilomètres de galeries. L'eau sort de la montagne, et la montagne ralentit. >> draine risque-30 // id.infra +1.5
+concession @bruxelles diplomatie 2m-4m p=20+in.ue.credit*.35 : Régler enfin le statut des barrages avec Bruxelles
+! L'exploitant n'investit plus, faute de savoir s'il gardera ses barrages. Cela dure depuis quinze ans.
++ Un régime d'autorisation remplace les concessions. L'exploitant retrouve un avenir, donc un budget de travaux. >> concession h.exploitant_b+20 h.bruxelles+18 // in.ue.credit +2, id.infra +2, id.energie +2
+- Bruxelles veut des enchères. L'exploitant préférerait des funérailles. >> h.bruxelles-6
+compens @maire_b argent 2s-4s a=.02 : Payer la saison perdue
+? vide ou baisse
++ Les hôteliers sont payés. L'un d'eux propose des visites du fond du lac, en bottes. Complet jusqu'en août. >> compens h.maire_b+20 tension-9 // op.terr.periurbain +1
+alertes:
+3s (classe) p=.8 : La note paraît, tampon « confidentiel » compris. La maire l'apprend en même temps que les habitants. >> tension+22 fuite h.maire_b-26 // me.credibilite -4, op.confiance -2, op.pop -.6*k // Le barrage dont on ne devait pas parler
+5s (non vide) : Il pleut depuis neuf jours. Le lac monte d'un mètre par nuit. >> risque+12 pluie+1 tension+8
+2m (non vide et non baisse et glisse) p=.6 : Des arbres se penchent sur la rive gauche. Un berger a déplacé son troupeau sans demander l'avis de personne. >> risque+18 tension+10
+3m (non vide et non draine et non baisse et glisse) p=.45 : À 4 heures, un pan de montagne tombe dans le lac. La vague passe par-dessus le mur. >> tension+60 rupture // op.pop -1.5*k, op.confiance -4, en.prevention -2 // La vague
+4m (vide et pour_rien et non compens) : Un hôtelier vous envoie une carte postale du lac vide, avec la mention « Bons baisers ». >> tension+6 // op.terr.periurbain -.6
+point:
+(rupture) La vague a emporté le bas de la vallée.
+(non expert) Un seul homme dit que le barrage bouge.
+(danger et non draine et non vide) Les experts confirment : la montagne glisse.
+(fausse_alerte) Les experts disent que le barrage est sain.
+(scie et non coupe) Il faut couper six mètres de barrage avant deux ans.
+(vide) Le lac est vide.
+(baisse) Le lac a baissé d'un tiers.
+(non dit et non fuite) Les habitants ne savent rien.
+(risque > 60) Votre cabinet ne dort plus très bien.
+notes:
+politique>expert (non expert) Un seul ingénieur ne suffit pas à vider une vallée. Ni à l'oublier. Faites vérifier.
+presse>etouffer* (non dit et non classe) Si cela sort, il y aura panique. Classez, le temps d'y voir clair.
+social>dire (non dit et non fuite) Ils habitent dessous. Dites-leur.
+politique>baisse (non expert et non baisse et non vide) Baissez le lac d'un tiers en attendant. C'est ce que font les gens qui hésitent intelligemment.
+politique>vidange (danger et non vide et non draine et non baisse) La montagne bouge et il pleut. Videz. Si vous avez tort, on vous le reprochera. Si vous avez raison, personne ne le saura.
+budget>vidange* (non expert et non vide) Videz tout, maintenant. Le principe de précaution est dans la Constitution, je crois.
+budget>scier (scie et non coupe) Six mètres de moins et trente ans de plus. C'est la meilleure affaire du dossier.
+budget>drains (danger et baisse et non draine) On peut percer et vider la montagne au lieu du lac. C'est long. Le lac est déjà bas.
+social>exercice (dit et non exercice) Faites-les répéter. Onze minutes, c'est ce qu'il leur faut. Il faut qu'ils le sachent.
+social>compens ((vide ou baisse) et non compens) Vous avez pris leur été. Payez-le.
+diplomatie>concession (fausse_alerte et non concession) Fausse alerte. Le vrai problème, c'est que plus personne n'entretient des barrages qu'il risque de perdre. Réglez-le à Bruxelles.
+issues:
+echec vague ((explose ou terme ou mois > 4) et rupture) La vague :: On connaissait la montagne, le mur, et la date de la note. || Il y a des décisions qu'on ne regrette que si on ne les prend pas. >> op.pop -.6*k, op.confiance -2 // {Lieu}, 4 heures du matin
+reussite rien (non rupture et non fuite et ((sauve et compens) ou (danger et draine et exercice) ou (coupe et exercice) ou (fausse_alerte et concession et dit et non vide))) Il ne s'est rien passé :: C'est le titre du dossier, et son résultat. Personne n'en parlera. || Prévenir ne se voit pas. C'est à cela qu'on le reconnaît. >> op.confiance +2, en.prevention +3, pm.reputation:competence +4, op.pop +.4*k
+compromis vide_rien (terme et vide) Un lac vide :: La vallée est en sécurité et ruinée, dans cet ordre. || On ne saura jamais si vous aviez raison. >> op.terr.periurbain -1, en.prevention +1
+compromis surveille (terme et (baisse ou expert)) Sous surveillance :: On mesure tous les jours. Les chiffres sont affichés à la mairie, entre le loto et la chasse. || Vous avez gagné du temps. La montagne aussi. >> en.prevention +1 // // barrage .3 16-30
+echec panique_b (explose) La vallée se vide seule :: Ils sont partis sans attendre l'arrêté, avec les matelas sur le toit. || Quand on cache un risque, il grandit tout seul. >> op.pop -.7*k, op.confiance -2.5, op.terr.periurbain -2
+pourrissement pari (terme) Un pari gagné :: Le barrage a tenu. Vous ne savez pas pourquoi. || C'est une manière de gouverner. Elle dépend de la pluie. >> op.confiance -.4 // // barrage .3 12-26
+reel:
+- Le 2 décembre 1959, le barrage de Malpasset cède au-dessus de Fréjus. Le bilan dépasse 420 morts. La cause est géologique : la rive gauche.
+- Le 9 octobre 1963, en Italie, un pan de montagne tombe dans le lac du Vajont. La vague fait près de 2 000 morts. Le barrage, lui, a tenu.
+- La Commission européenne reproche depuis des années à la France le renouvellement sans concurrence de ses concessions de barrages. Au Chambon, en Isère, un barrage atteint par le gonflement du béton a été scié et consolidé.
+sources: fr:Barrage de Malpasset; fr:Barrage de Vajont; fr:Barrage du Chambon
+
+### ciel_ferme : Le ciel est fermé
+theme: territoires
+scene: palais
+de: Direction de l'aviation civile
+crise: 5
+duree: 4
+poids: .35
+nombres: {bloques: "70*k", vols: "9*k", pertes: "120*k"}
+etat: {cendre: "62~8", files: 0}
+titre: Un volcan ferme le ciel français
+enjeu: {bloques} 000 Français sont loin de chez eux. Les avions volent peut-être. Le mot important est « peut-être ».
+une: Un nuage qu'on ne voit pas | Cloués au sol
+contexte:
+- Un volcan islandais envoie de la cendre à neuf kilomètres d'altitude. La cendre fond dans les moteurs et les arrête. {vols} 000 vols annulés par jour, {bloques} 000 Français bloqués à l'étranger.
+- La règle est simple : pas de vol dans la cendre. Personne n'a jamais défini à partir de quelle quantité. Les compagnies perdent {pertes} millions par jour et demandent un chiffre.
+acteurs:
+aviation: la direction de l'aviation civile | une règle qu'elle puisse signer | une règle qu'on lui dicte | h=10 touche=essais,seuil
+compagnies: les compagnies aériennes | voler demain | payer les hôtels | h=-5 touche=essais,aide
+bloques_a: les voyageurs bloqués | rentrer | un numéro surtaxé | h=-10 touche=cars,consuls
+europeens: les ministres européens | que quelqu'un décide en premier | que ce soit un autre pays | h=5 touche=essais
+deroules:
+court 1 : Les volcanologues parlent de quatre jours.
+long 1 : Les volcanologues parlent de trois semaines. L'un d'eux parle de 1821, quand cela avait duré quatorze mois.
+trou .9 : Les images montrent un couloir sans cendre, au sud. Il se déplace.
+actions:
+ouvrir @aviation autorite 0 p=40-cendre*.3+trou*14 ferme=attendre : Rouvrir le ciel sans attendre
+? crise
+! Deux avions ont déjà perdu tous leurs moteurs dans la cendre, dans les années quatre-vingt. Ils ont redémarré, de justesse.
++ Les avions décollent. Vous avez regardé le premier jusqu'à ce qu'il disparaisse. >> ouvert files-20 tension-14 // op.pop +.2*k, pm.reputation:audace +3
+- Un moteur s'arrête au-dessus de la Creuse. L'avion se pose avec l'autre. On referme tout, et l'on demande qui avait ouvert. >> ouvert_rate tension+22 h.aviation-20 // op.pop -.9*k, op.confiance -1.5 // Un moteur sur deux
+attendre verite 0 ferme=ouvrir : Assumer de garder les avions au sol
+? crise
+! On vous traitera de prudent, avec le ton qu'il faut.
++ « Je préfère des avions vides et entiers. » Les compagnies ont répondu par un tableau. >> prudent h.aviation+12 // pm.reputation:competence +1
+essais @aviation technique 2j : Envoyer des avions d'essai mesurer la cendre
+? crise
++ Six avions, six équipages, des filtres sur les ailes. On sait enfin où est la cendre, et combien. >> essais cendre-10 h.aviation+12 h.compagnies+10
+seuil @europeens diplomatie 1j-2j p=34+essais*34+in.ue.credit*.15 encore=essais : Faire adopter un seuil européen
+? crise
+! Vingt-sept ministres, un nuage, une visioconférence.
++ Trois zones : on vole, on vole en surveillant, on ne vole pas. Le ciel ressemble à une carte de métro. >> seuil files-18 tension-16 // in.ue.credit +2, op.pop +.4*k
+- Chacun préfère attendre la mesure du voisin. Le nuage, lui, passe les frontières. >> h.europeens-4
+cars @bloques_a technique 1j a=.01 : Affréter trains, cars et bateaux jusqu'aux frontières
+? crise
++ Des cars partent de Madrid, de Rome et de Varsovie. Vingt heures de route et des amitiés définitives. >> cars files-22 h.bloques_a+18 tension-10 // op.pop +.4*k
+consuls @bloques_a diplomatie 1j : Faire avancer de l'argent par les consulats
+? crise
++ Les consuls prêtent sur parole. À Bangkok, un consul loge onze personnes dans son salon. >> consuls files-8 h.bloques_a+14 tension-6
+marine politique 0 : Envoyer un navire de guerre chercher des vacanciers
+? crise
+! Un porte-hélicoptères coûte plus cher qu'un hôtel.
++ Le navire ramène huit cents personnes et une très bonne photographie. Un amiral a compté le gazole. >> marine files-3 // op.pop +.3*k, in.defense -.4, bu.ponctuel +.01
+fret technique 1j : Réserver les couloirs ouverts aux médicaments et aux greffes
+? crise
++ (trou) Les greffons passent par le sud, en hélicoptère puis en camion. Un cœur arrive à Lyon en moto. >> fret tension-6 // so.sante +.4, op.confiance +.5
++ On organise des relais routiers. Un seul greffon est perdu. Son destinataire a attendu le suivant. >> fret tension-3
+hotels @compagnies autorite 1j p=52 : Obliger les compagnies à payer hôtels et billets
+! C'est la règle européenne. Elles la connaissent, c'est bien le problème.
++ Elles paient. Elles vous enverront la note autrement. >> hotels h.bloques_a+12 h.compagnies-14 tension-5 // op.injustice -.5
+- Leurs avocats plaident la « force majeure ». Le volcan est cité à comparaître. >> h.compagnies-6
+aide @compagnies argent 3s-5s a=.4 : Aider les compagnies à passer le trimestre
+? non crise
+! Elles demanderont le double. Elles gagnaient de l'argent le mois d'avant.
++ Un report de charges, pas un cadeau. Le mot « cadeau » a tout de même été employé, par tout le monde. >> aide h.compagnies+18 // so.patronat +2, op.injustice +.8, id.emploi +.2
+plan_ciel @europeens technique 5s-8s p=14+essais*20+seuil*30 : Écrire la règle pour la prochaine éruption
+? non crise
++ Quarante pages, avec un chiffre dedans. Le prochain volcan trouvera quelqu'un. >> plan_ciel // en.prevention +2, in.ue.credit +1.5
+- Le nuage est parti, les ministres aussi. >> h.europeens-3
+alertes:
+2j (non cars et non consuls) : Une classe de CM2 dort depuis trois nuits à l'aéroport d'Athènes. L'institutrice fait l'école sur les valises. >> tension+12 files+15 h.bloques_a-10 // op.cat.intermediaires -.5*k // La classe de Mme Dorval
+3j (court) : Le volcan s'essouffle. Un peu plus tôt que prévu, sans prévenir personne. >> cendre-30 tension-5
+4j (long) : Une seconde éruption, plus haute. >> cendre+18 files+18 tension+10 // ec.croissance -.02
+4j (marine) : Un chroniqueur calcule le prix du kilo de vacancier. >> // me.credibilite -.8
+3s (non hotels) : Une famille présente à la télévision la facture de son attente. Elle avait pris les jus d'orange. >> tension+8 // op.cat.employes -.3*k
+point:
+(cendre > 60) Le nuage couvre presque tout le pays.
+(cendre <= 60 et cendre > 35) Le nuage se troue.
+(cendre <= 35) Le ciel se dégage.
+(non essais) Personne n'a mesuré la cendre.
+(seuil) Une règle européenne permet de voler par zones.
+(non cars et files >= 0) Des milliers de voyageurs attendent dans les aéroports.
+(cars) Des cars et des trains ramènent les voyageurs.
+(ouvert_rate) Un avion a perdu un moteur.
+(non crise et non plan_ciel) Rien n'est prévu pour la prochaine éruption.
+notes:
+politique>essais (crise et non essais) Personne ne sait combien il y a de cendre. Envoyez des avions vides avec des filtres.
+budget>ouvrir* (crise et non ouvert et non ouvert_rate et non prudent) {pertes} millions par jour. À ce prix, on peut accepter un risque théorique.
+social>cars (crise et non cars) Ils ne demandent pas un avion. Ils demandent à rentrer. Un car suffit.
+diplomatie>seuil (crise et essais et non seuil) Vous avez les mesures. Proposez un chiffre aux Vingt-Sept. Ils n'attendent que cela, chacun dans son coin.
+presse>marine* (crise et non marine) Un navire de guerre qui ramène des familles. Je n'ai rien d'autre à dire.
+social>consuls (crise et non consuls) Certains n'ont plus d'argent. Les consuls peuvent avancer.
+politique>hotels (non hotels et cars) Rappelez leurs obligations aux compagnies. Une fois.
+social>fret (crise et non fret) Il y a des greffons qui attendent un avion. Eux n'ont pas trois jours.
+diplomatie>plan_ciel (non crise et non plan_ciel) Écrivez la règle maintenant. Dans un mois, plus personne ne croira aux volcans.
+issues:
+reussite regle_ciel (non crise et plan_ciel et cars et seuil et non ouvert_rate) Une carte du ciel :: Au printemps suivant, un autre volcan. On a sorti la carte, et l'on a volé autour. || Vous avez mesuré avant de décider, et ramené les gens par la route. >> op.pop +.6*k, op.confiance +1, in.ue.credit +2, pm.reputation:competence +3
+echec moteur ((explose ou terme) et ouvert_rate) Un moteur sur deux :: On a gardé le moteur. Il est exposé, avec la date de votre décision. || Le ciel ne se négocie pas au téléphone. >> op.pop -.8*k, op.confiance -1.5
+compromis retour (terme et (cars ou seuil ou consuls)) Tout le monde est rentré :: Certains avec un bronzage, d'autres avec une facture. La règle, elle, n'existe toujours pas. || Bien géré, mal retenu. >> op.pop +.3*k
+echec terminal (explose) Le terminal 2 :: On y a dormi, mangé, et pour finir crié. || Un voyageur bloqué a un téléphone et du temps. >> op.pop -.6*k, op.cat.intermediaires -1*k, ec.croissance -.03
+pourrissement vent (terme) Le vent a tourné :: Le nuage est parti vers la Norvège. Elle a été prévenue par la radio. || Le vent a réglé la question. Il la reposera. >> op.pop -.2*k
+reel:
+- En avril 2010, l'éruption de l'Eyjafjöll ferme une grande partie du ciel européen pendant six jours. Environ dix millions de voyageurs sont touchés.
+- En 1982, un avion de British Airways perd ses quatre moteurs dans la cendre du Galunggung. Il les redémarre et se pose à Jakarta.
+- Depuis 2010, l'Europe distingue des zones selon la concentration de cendre. Le règlement européen de 2004 impose l'assistance aux passagers, même en cas de force majeure.
+sources: fr:Éruption de l'Eyjafjöll en 2010; fr:Vol British Airways 9
