@@ -45,9 +45,9 @@ describe('La logique des actions', () => {
     expect(gestesDuMois(e, s)).toBeLessThanOrEqual(GESTES_MAX); expect(libres(e, s).length).toBe(0); expect(statutDossier(e, s).id).toBe('en_attente')
   })
   test('deux appels au président ne règlent pas un contrat', () => {
-    for (let g = 1; g < 30; g++) { const { e, s } = ouvrir('contrat', 'doux', g); for (let m = 0; m < 14 && e.situations.includes(s); m++) { e.v['pm.temps'] = 20; agir(e, { type: 'dossier', no: s.no, act: 'president' }); for (let i = 0; i < 4 && e.situations.includes(s); i++) passer(e, s, 7) } const c = closDe(e, s.no); expect(c?.issue).not.toBe('reussite'); expect(c?.issue).not.toBe('compromis') }
+    for (let g = 1; g < 30; g++) { const { e, s } = ouvrir('contrat', 'doux', g); for (let m = 0; m < 14 && e.situations.includes(s); m++) { e.v['pm.temps'] = 20; agir(e, { type: 'dossier', no: s.no, act: 'president' }); for (let i = 0; i < 4 && e.situations.includes(s); i++) { e.semaine++; passer(e, s, 7) } } const c = closDe(e, s.no); expect(c?.issue).not.toBe('reussite'); expect(c?.issue).not.toBe('compromis') }
   })
-  test('ignorer un dossier ne le règle jamais bien', () => { for (const id of tous) for (let g = 1; g < 6; g++) { const { e, s } = ouvrir(id, 'doux', g); for (let i = 0; i < 90 && !closDe(e, s.no); i++) passer(e, s, 7); expect(closDe(e, s.no), id).toBeDefined(); expect(closDe(e, s.no)!.issue, id).not.toBe('reussite') } })
+  test('ignorer un dossier ne le règle jamais bien', () => { for (const id of tous) for (let g = 1; g < 6; g++) { const { e, s } = ouvrir(id, 'doux', g); for (let i = 0; i < 90 && !closDe(e, s.no); i++) { e.semaine++; passer(e, s, 7) }; expect(closDe(e, s.no), id).toBeDefined(); expect(closDe(e, s.no)!.issue, id).not.toBe('reussite') } })
   test('chaque dossier a sa note de conseillers, son point de situation et plusieurs fins', () => {
     for (const id of tous) for (const n of NIV) { const { e, s } = ouvrir(id, n); expect(noteCabinet(e, s).length, id).toBeGreaterThan(0); expect(pointDe(e, s).length, id).toBeGreaterThan(0); const T = new Set(modele(s).issues.map(x => x.type)); expect(T.has('reussite') && T.has('echec'), id).toBe(true) }
   })

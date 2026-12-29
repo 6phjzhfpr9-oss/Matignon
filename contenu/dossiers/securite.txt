@@ -1846,7 +1846,7 @@ de: Préfecture, louveterie
 duree: 5
 poids: .4
 nombres: {betes: "140*k", loups: "1000", tirs: "190"}
-etat: {paix_l: "26~6", troupeaux: "40~6"}
+etat: {paix_l: "30~6", troupeaux: "44~6"}
 titre: {Betes} brebis en une semaine
 enjeu: Une espèce protégée et un métier qui ne l'est pas. Les deux dorment mal.
 une: Cette nuit, {lieu.a} | {Betes} brebis
@@ -1892,10 +1892,10 @@ chiens_p technique 2s-4s p=64 : Obliger à attacher les chiens, et former les ch
 payer_l @bergers argent 1s : Mieux rembourser les brebis tuées
 ! C'est nécessaire. Ce n'est pas ce qu'ils élèvent des brebis pour faire.
 + Deux cents euros par bête. Il a dit merci. Il a aussi dit leurs noms. >> payer_l troupeaux+4 h.bergers+6 tension-3 // op.cat.agriculteurs +.3*k
-comite_l @naturalistes dialogue 5s-8s t=1 p=34+su_l*14+h.bergers*.2+h.naturalistes*.2 encore=compter_l,nuits_l : Réunir bergers et naturalistes, une fois par mois, sur un alpage
+comite_l @naturalistes dialogue 5s-8s t=1 p=46+su_l*14+h.bergers*.2+h.naturalistes*.2 encore=compter_l,nuits_l : Réunir bergers et naturalistes, une fois par mois, sur un alpage
 ? nuits_l ou compter_l
 ! Pas à la préfecture. Là-haut, avec du fromage. Le fromage compte.
-+ La première fois, on s'est insulté. La troisième, une naturaliste a gardé le troupeau un week-end, pour qu'il aille au mariage de sa sœur. Elle n'a pas dormi non plus. >> comite_l paix_l+34 tension-10 // op.confiance +1.5, en.climat -.1
++ La première fois, on s'est insulté. La troisième, une naturaliste a gardé le troupeau un week-end, pour qu'il aille au mariage de sa sœur. Elle n'a pas dormi non plus. >> comite_l paix_l+34 tension-13 // op.confiance +1.5, en.climat -.1
 - On a parlé du loup trois heures. Il écoutait, d'après les empreintes. >> tension+2 paix_l+3
 alertes:
 6j (non aide_l et non tir_l) : Le troupeau a paniqué et sauté dans le ravin. Deux cents d'un coup. Le loup n'en a mangé qu'une. >> tension+8 troupeaux-10 // op.cat.agriculteurs -.8*k // Deux cents d'un coup
@@ -1921,7 +1921,7 @@ social>aide_l (non aide_l) Il est seul avec huit cents brebis. Même sans loup, 
 politique>chiens_p (su_l et chiens_l et non chiens_p) Deux fois sur cinq, c'est un chien. Il va falloir le dire à quelqu'un qui l'appelle Pépite.
 social>comite_l (su_l et nuits_l et non comite_l) Mettez-les ensemble, là-haut, avec du fromage. Pas à la préfecture.
 issues:
-reussite jumelles (troupeaux >= 70 et paix_l >= 62 et non eradiquer) La même paire de jumelles :: Elle est restée à l'alpage. On se la passe. || Quelqu'un pour dormir, quelqu'un pour compter, un tir au bon endroit. >> op.cat.agriculteurs +2*k, op.confiance +2, id.agriculture +1.5, en.climat -.2, op.terr.periurbain +1.5
+reussite jumelles (troupeaux >= 66 et paix_l >= 60 et non eradiquer) La même paire de jumelles :: Elle est restée à l'alpage. On se la passe. || Quelqu'un pour dormir, quelqu'un pour compter, un tir au bon endroit. >> op.cat.agriculteurs +2*k, op.confiance +2, id.agriculture +1.5, en.climat -.2, op.terr.periurbain +1.5
 compromis cloture (terme et troupeaux >= 58) Des clôtures :: On dort une nuit sur deux. C'est une moyenne. || Les brebis vont mieux. On ne se parle pas. >> op.cat.agriculteurs +.5*k
 echec husky (explose ou (terme et eradiquer)) Le husky :: Il s'appelait Nanouk. Il avait un collier. || On a promis la mort d'un animal à des gens qui demandaient le sommeil. >> op.cat.agriculteurs -1.5*k, op.confiance -1.5, op.pop -.3*k, id.agriculture -1
 pourrissement douze_n (terme) Douze nuits :: Puis treize. Il a changé la voiture. || On a remboursé des brebis. >> op.cat.agriculteurs -.8*k, id.agriculture -.5

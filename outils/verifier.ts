@@ -16,7 +16,7 @@ export function etatNeuf(graine = 5, niveau: NiveauId = 'complet'): Etat {
 }
 export function verifier(): string[] {
   const F: string[] = [], base = etatNeuf(), essai = (ou: string, f: () => void) => { try { f() } catch (x) { F.push(`${ou} : ${(x as Error).message}`) } }
-  const locaux = { 'ministre.risque': 1, 'ministre.competence_min': 50, 'pm.risque': 1 }
+  const locaux: Record<string, number> = { 'ministre.risque': 1, 'ministre.competence_min': 50, 'pm.risque': 1 }
   const expr = (ou: string, t: string) => essai(ou, () => { const x = evaluer(base, t, { famille: 'x', locaux }); if (!Number.isFinite(x)) throw new Error('valeur non finie dans ' + t) })
   const effets = (ou: string, l: readonly string[] | undefined) => { for (const t of l ?? []) essai(ou, () => {
     const u = t.replace(/\{theme\}/g, THEMES[0]!).replace(/\{pays\}/g, C.pays[0]!.id).replace(/\{groupe\}/g, GROUPES[0]!).replace(/\{poste\}/g, 'economie')

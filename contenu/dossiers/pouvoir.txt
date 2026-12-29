@@ -141,13 +141,15 @@ police_c @equipe autorite 1j-3j ferme=confiance_c : Faire fouiller les ordinateu
 + (ministre_f) On trouve onze recherches d'emploi, deux idylles et aucune fuite. >> fouille suspicion+30 h.equipe-26 // pm.reseau:administration -4
 + (combattant) On trouve le nom. C'était votre meilleur conseiller. On trouve aussi que tout le monde le savait. >> fouille trouve suspicion+24 h.equipe-20
 + On trouve un billet de train pour Lille. >> fouille trouve suspicion+16 h.equipe-14
-confiance_c @equipe dialogue 1j t=1.5 ferme=police_c : Réunir le cabinet et parler franchement
+confiance_c @equipe dialogue 1j t=1.5 p=62 ferme=police_c : Réunir le cabinet et parler franchement
 + (combattant) Quelqu'un reste après les autres. Il dit que la note l'empêchait de dormir. Vous parlez deux heures. >> confiance_c trouve h.equipe+20 suspicion-10
 + (negligence) Une jeune conseillère lève la main. Elle cherchait son sac depuis neuf jours. >> confiance_c trouve h.equipe+18 suspicion-12
 + Personne ne dit rien. On a pourtant l'impression que l'air est meilleur. >> confiance_c h.equipe+16 suspicion-8
-filigrane technique 3j-1s : Marquer chaque copie d'un signe différent
+- Quatorze personnes regardent leurs chaussures. L'une d'elles a de très belles chaussures. >> tension+4 suspicion+6
+filigrane technique 3j-1s p=58 : Marquer chaque copie d'un signe différent
 + (ministre_f) La semaine suivante, une fausse note paraît, avec une faute qui n'existait que sur la copie n° 9. Le ministre la lit au petit déjeuner. >> filigrane trouve suspicion+6 // me.fuites -8
 + Les copies sont marquées. On n'en fait plus que trois. Il en circulait vraiment beaucoup. >> filigrane suspicion+4 // me.fuites -6
+- Le signe se voit à l'œil nu. Celui qui a parlé a donc recopié la note à la main. >> suspicion+8 tension+4
 source_j @redaction autorite 0 : Demander à la justice de chercher la source du journal
 ! La loi protège les sources. Toute la profession connaît l'article par cœur.
 + Onze rédactions publient la même page blanche. La vôtre comprise, si vous en aviez une. >> source_j tension+20 h.redaction-30 // me.couverture -4, op.confiance -1.5, pa.gr.relation:tl -2 // Une page blanche
@@ -1272,7 +1274,7 @@ sources: fr:Yannick Morez; https://www.vie-publique.fr/loi/290987-elus-locaux-lo
 theme: territoires
 scene: cortege
 de: Préfet de Corse
-duree: 9
+duree: 10
 poids: .55
 nombres: {nuits: "2*k+1", residences: "40", voix: "68"}
 etat: {confiance_co: "36~7", rue_co: "46~7"}
@@ -1317,7 +1319,7 @@ mafia_co autorite 5s-9s p=52 : Créer un parquet contre les mafias de l'île
 + (mafia) Neuf arrestations, un parking, un maire qui rouvre sa fenêtre. Des gens défilent contre la mafia, à visage découvert. C'est la nouvelle. >> mafia_co confiance_co+18 tension-10 // so.securite +1, op.confiance +1
 + Quelques arrestations. On découvre surtout des marchés publics très amicaux. >> mafia_co confiance_co+6 // so.securite +.5
 - Le témoin a changé d'avis. Il a aussi changé d'île. >> tension+5
-texte_co @elus_co politique 5s-9s t=2 p=20+confiance_co*.6 : Écrire avec eux une phrase pour la Constitution
+texte_co @elus_co politique 5s-9s t=2 p=30+confiance_co*.6 : Écrire avec eux une phrase pour la Constitution
 ? aller_co ou calme :: Personne n'écrit une phrase avec quelqu'un qu'il n'a pas rencontré.
 ! Trente-neuf mots. Trois mois. Le trente et unième posera problème.
 + « Une autonomie au sein de la République. » Trente-neuf mots, et « communauté » à la place de « peuple ». Chacun a l'air d'avoir perdu un mot. >> texte_co confiance_co+14 tension-10 // pa.gr.relation:tl +5
@@ -1326,15 +1328,15 @@ garde_fou @senat_co technique 3s-5s p=48+pa.senat*.2 : Ajouter ce qui rassure le
 ? texte_co
 + Toute loi corse passera devant le Conseil constitutionnel. Le Sénat a cessé de prononcer « domino ». >> garde_fou h.senat_co+22 // pa.senat +4
 - Le Sénat veut retirer « autonomie ». Il resterait trente-huit mots et aucune idée. >> h.senat_co-4
-vote_co @senat_co politique 2m-3m p=8+garde_fou*34+pa.senat*.24 : Faire voter la révision dans les mêmes termes par les deux chambres
+vote_co @senat_co politique 2m-3m p=20+garde_fou*42+pa.senat*.24 : Faire voter la révision dans les mêmes termes par les deux chambres
 ? texte_co :: Il n'y a pas encore de phrase.
 ! Mot pour mot. Une virgule changée renvoie tout.
 + Les deux chambres votent la même phrase, à la virgule. À Bastia, une cloche a sonné. On ne sait pas laquelle. >> vote_co tension-24 // pa.senat +2, ex.capital +5
 - Le Sénat change un mot. L'Assemblée change le changement. >> tension+11 confiance_co-8
 alertes:
-5j (non calme) : Une grenade blesse un lycéen. Il avait un cours de philosophie le lendemain, sur la justice. >> tension+17 rue_co+14 // op.confiance -1, so.ordre -1.5
-6s (terre et non logement_co) : Trois villas vides explosent, la nuit, avec un communiqué et une faute de grammaire. En corse, dit l'institutrice. >> tension+13 rue_co+7 // so.ordre -1.5 // Des volets bleus
-3m (non texte_co et confiance_co < 60) : Les élus autonomistes perdent une partielle. Le vainqueur est plus jeune et ne dit plus « autonomie ». >> tension+12 confiance_co-6
+5j (non calme) : Une grenade blesse un lycéen. Il avait un cours de philosophie le lendemain, sur la justice. >> tension+12 rue_co+12 // op.confiance -1, so.ordre -1.5
+6s (terre et non logement_co) : Trois villas vides explosent, la nuit, avec un communiqué et une faute de grammaire. En corse, dit l'institutrice. >> tension+8 rue_co+7 // so.ordre -1.5 // Des volets bleus
+3m (non texte_co et confiance_co < 60) : Les élus autonomistes perdent une partielle. Le vainqueur est plus jeune et ne dit plus « autonomie ». >> tension+7 confiance_co-6
 5m (texte_co et non vote_co) : L'Alsace, la Bretagne et le Pays basque demandent aussi une phrase. La Bretagne en a déjà écrit neuf. >> tension+7 // pa.senat -3
 point:
 (rue_co > 50) La rue est tendue.

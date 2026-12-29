@@ -1594,7 +1594,7 @@ politique>hotels (non hotels et cars) Rappelez leurs obligations aux compagnies.
 social>fret (crise et non fret) Il y a des greffons qui attendent un avion. Eux n'ont pas trois jours.
 diplomatie>plan_ciel (non crise et non plan_ciel) Écrivez la règle maintenant. Dans un mois, plus personne ne croira aux volcans.
 issues:
-reussite regle_ciel (non crise et plan_ciel et cars et seuil et non ouvert_rate) Une carte du ciel :: Au printemps suivant, un autre volcan. On a sorti la carte, et l'on a volé autour. || Vous avez mesuré avant de décider, et ramené les gens par la route. >> op.pop +.6*k, op.confiance +1, in.ue.credit +2, pm.reputation:competence +3
+reussite regle_ciel (non crise et plan_ciel et cars et seuil et hotels et non ouvert_rate et non ouvert et non marine) Une carte du ciel :: Au printemps suivant, un autre volcan. On a sorti la carte, et l'on a volé autour. || Vous avez mesuré avant de décider, et ramené les gens par la route. >> op.pop +.6*k, op.confiance +1, in.ue.credit +2, pm.reputation:competence +3
 echec moteur ((explose ou terme) et ouvert_rate) Un moteur sur deux :: On a gardé le moteur. Il est exposé, avec la date de votre décision. || Le ciel ne se négocie pas au téléphone. >> op.pop -.8*k, op.confiance -1.5
 compromis retour (terme et (cars ou seuil ou consuls)) Tout le monde est rentré :: Certains avec un bronzage, d'autres avec une facture. La règle, elle, n'existe toujours pas. || Bien géré, mal retenu. >> op.pop +.3*k
 echec terminal (explose) Le terminal 2 :: On y a dormi, mangé, et pour finir crié. || Un voyageur bloqué a un téléphone et du temps. >> op.pop -.6*k, op.cat.intermediaires -1*k, ec.croissance -.03

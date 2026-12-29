@@ -1,0 +1,1459 @@
+// Dossiers internationaux.
+
+### otage : Un Français détenu
+famille: international
+theme: international
+scene: crise
+pays: detention
+de: Ambassade de France
+duree: 8
+poids: .55
+repos: 140
+objets: un professeur en vacances | une chercheuse invitée à un colloque | un couple à vélo | un écrivain venu voir sa mère
+nombres: {annees: "8", cellule: "1", jours: "3"}
+etat: {ouverture: "24~6", sante_o: "68~6"}
+titre: Arrêtés {pays.a} : {objet}
+enjeu: Ils ne sont pas accusés d'avoir fait quelque chose. Ils sont détenus pour que vous fassiez quelque chose.
+une: {Objet} | Espionnage
+contexte:
+- {Pays} a arrêté {objet}. Le motif est l'espionnage. La peine peut aller jusqu'à la mort. Notre consul a pu les voir {jours} minutes, en présence de six personnes. On les a filmés en train d'avouer, dans un français qu'ils n'emploient pas.
+- Plusieurs États pratiquent la diplomatie des otages : ils arrêtent, puis attendent une offre. On échange parfois. Officiellement, on n'échange jamais. Un accord trop rapide désigne le prochain voyageur. Trop lent, il se négocie avec une famille au bord de l'épuisement.
+acteurs:
+regime: le pouvoir {pays.de} | un des siens, détenu chez nous | des leçons | h=in.pays.relation:{pays}*.5-25 ref=pays touche=echange,canal
+famille_o: la famille | des nouvelles, vraies | le silence « pour leur bien » | h=-5 touche=famille_ot
+detenu_o: {objet} | un signe que l'on n'oublie pas | signer | h=0 muet
+juges_o: nos juges | qu'on ne vende pas un verdict | être mis devant le fait | h=0 touche=justice_ot
+deroules:
+monnaie 1.1 : On détient chez nous une de leurs ressortissantes. Son procès est dans quatre mois. Ils ont la date.
+faction 1 : Un service les a arrêtés, sans prévenir l'autre. Le ministère des Affaires étrangères {pays.de} est embarrassé.
+malade_o .9 : Il faut un médicament tous les jours. On ne le lui donne qu'un jour sur deux.
+actions:
+bruit_o politique 0 : Exiger publiquement leur libération immédiate
+! Leur prix augmente avec votre voix.
++ (faction) Celui qui voulait les relâcher a été muté. C'est votre discours que l'on a cité. >> bruit_o ouverture-16 tension+10 // op.pop +.2*k, in.pays.relation:{pays} -6
++ L'ambassadeur {pays.de} vous écoute, puis il demande combien. Il l'a dit autrement. >> bruit_o ouverture-10 tension+7 // op.pop +.2*k, in.pays.relation:{pays} -5
+famille_ot @famille_o dialogue 0 t=1 : Donner à la famille un numéro qui répond, jour et nuit
+! Dites aussi ce que vous ne pouvez pas dire.
++ Une diplomate rappelle chaque soir à dix-neuf heures, même quand il n'y a rien. Surtout quand il n'y a rien. >> famille_ot h.famille_o+24 tension-8 // pm.reputation:ecoute +2.5
+canal @regime diplomatie 2s-4s t=1 p=58+faction*12-bruit_o*20 : Ouvrir un canal discret, par un pays tiers
+! Oman, la Suisse, le Qatar. On y boit beaucoup de thé.
++ (faction) L'intermédiaire a dîné avec les deux services, séparément. Ils ne s'aiment pas. C'est une porte. >> canal ouverture+30 // in.pays.relation:{pays} +2
++ (monnaie) On ne vous a pas parlé d'eux. On vous a parlé d'une femme, à Fresnes, et de la date de son procès. >> canal ouverture+26 veut_ech
++ Le thé était bon. Au quatrième verre, on vous a montré une photo du jour. Ils avaient l'air fatigués. Ils étaient deux. >> canal ouverture+22
+- L'intermédiaire « transmet ». Il transmet aussi à d'autres. >> tension+4
+sante_ot diplomatie 1s-3s p=56 : Obtenir un médecin, des livres, un appel
+? canal ou famille_ot
+! C'est petit. Dedans, c'est immense.
++ (malade_o) Le médicament passe, tous les jours. Il a écrit sur l'emballage. On a mis une semaine à déchiffrer : « Merci. Quel jour est-on ? » >> sante_ot sante_o+24 tension-8 h.famille_o+12
++ Un appel de quatre minutes. La fille a lu un poème appris à l'école. Il l'a corrigée, sur un vers. >> sante_ot sante_o+14 tension-7 h.famille_o+12
+- Les livres ont été refusés, sauf un. C'était un guide de voyage. >> tension+3
+prevenir_o technique 1s : Déconseiller formellement le voyage, avant le prochain
++ Quatre mille personnes ont annulé. Une cinquième mille est partie en disant qu'elle connaissait bien le pays. >> prevenir_o tension-3 // en.prevention +.6, in.pays.relation:{pays} -2
+allies_o @regime diplomatie 4s-7s p=52 : Agir avec les pays dont on détient aussi des citoyens
+! À onze, on n'est plus un client. On est un marché qui ferme.
++ Onze pays annoncent la même chose le même jour : pour chaque détenu, dix visas de dignitaires refusés. Des enfants de généraux ont raté leur rentrée à Londres. >> allies_o ouverture+22 tension-5 // in.ue.credit +3
+- Neuf pays signent. Le dixième négociait pour lui seul. Il a obtenu le sien. >> tension+5
+justice_ot @juges_o dialogue 2s-4s p=58 : Laisser juger la détenue réclamée, puis examiner son expulsion
+? veut_ech ou monnaie
+! Un juge n'est pas une monnaie. Il faut que cela reste vrai, y compris à la fin.
++ Elle est jugée, condamnée, puis libérable. L'administration peut l'expulser. Tout est légal. Personne n'est fier, et c'est sans doute bon signe. >> justice_ot monnaie_prete ouverture+16 h.juges_o+14
+- Les juges ont lu le journal. Ils ont renvoyé le procès au printemps. >> tension+6
+echange @regime diplomatie 2m-4m p=ouverture-14+monnaie_prete*18+allies_o*8 encore=justice_ot,allies_o,canal : Conclure : ils rentrent
+? canal :: Il n'y a personne à qui parler.
+! Il faut un avion, un pays neutre, et que personne ne parle avant le dernier mètre.
++ Un tarmac à Mascate, deux avions, soixante mètres. Ils ont marché les uns vers les autres sans se regarder. À bord, on lui a demandé ce qu'il voulait. Un fruit. >> echange tension-30 // op.pop +.6*k, op.confiance +1.5
+- L'avion a attendu neuf heures. On a rapporté les fruits. >> tension+11 ouverture-8
+payer_o argent 1s : Payer
+! Officiellement, la France ne paie jamais. Officiellement, c'est fréquent.
++ Onze millions, « au titre de la coopération ». Le mois suivant, on arrête deux randonneurs. >> payer_o ouverture+22 tension+4 paye // bu.ponctuel +.011, se.terrorisme +1, me.credibilite -1.5 // Deux randonneurs
+alertes:
+2s (non famille_ot) : La sœur a appris le transfert de prison par une dépêche. Elle l'a lue à voix haute, au journal de vingt heures, sans pleurer. >> tension+9 h.famille_o-14 // op.confiance -1.5, op.pop -.2*k
+2m (malade_o et non sante_ot) : Il a perdu vingt kilos et une partie de la vue. Il a signé. >> sante_o-26 tension+11 // op.confiance -1 // Vingt kilos
+3m : Une émission leur est consacrée, sur la télévision {pays.de}. On les y voit « bien traités ». Il y avait une plante, et elle était en plastique. >> tension+4 sante_o-8
+5m (non echange) : Mille jours, dit une banderole, avec un peu d'avance. La mairie l'a laissée. On passe dessous sans la lire. >> tension+6 sante_o-8
+point:
+(ouverture < 36) {Pays} ne montre aucune volonté de les libérer.
+(ouverture >= 36 et ouverture < 64) On se parle, discrètement.
+(ouverture >= 64) Un accord est possible.
+(sante_o < 46) Leur santé se dégrade dangereusement.
+(sante_o >= 78) Leurs conditions se sont améliorées.
+((veut_ech ou monnaie) et canal) On veut récupérer une détenue jugée en France.
+(echange) Ils sont rentrés.
+notes:
+presse>bruit_o* (non bruit_o et non echange) Exigez. Haut et fort. C'est ce que l'on attend de vous.
+social>famille_ot (non famille_ot) Rappelez la famille chaque soir, à heure fixe. Même pour dire : rien.
+diplomatie>canal (non canal) Par Mascate. On ne dira pas que nous y étions. On ne dira pas non plus que nous n'y étions pas.
+politique>prevenir_o (non prevenir_o) Dites aux gens de ne plus y aller. Il y a encore des agences qui affichent complet.
+social>sante_ot ((canal ou famille_ot) et non sante_ot) Un médecin, un livre, quatre minutes. Commencez par cela, on verra le reste.
+parlement>justice_ot (veut_ech et non justice_ot) Laissez juger. Ensuite seulement, l'expulsion. L'ordre fait toute la différence entre un droit et un prix.
+diplomatie>allies_o (canal et non allies_o) Onze pays ont quelqu'un là-bas. Refusons les visas de leurs enfants. À onze.
+budget>payer_o* (non payer_o et canal) On peut payer. Cela porte un joli nom, dans mes colonnes.
+diplomatie>echange (canal et ouverture >= 64 et non echange) C'est mûr. Un avion, un pays neutre, et plus un mot.
+issues:
+reussite fruit (echange et sante_o >= 54 et non payer_o) Un fruit :: Une orange. Il a mis longtemps à la peler. || Vous vous êtes tu, vous avez rappelé à dix-neuf heures, et vous n'avez rien payé. >> op.pop +.7*k, op.confiance +3, ex.capital +4, pm.reputation:competence +4, in.pays.relation:{pays} +4
+compromis rentres (terme et echange) Rentrés :: Ils sont là. Il ne supporte plus le bruit des clés. || Ils sont libres. Tout le monde n'en est pas ressorti entier. >> op.pop +.3*k, op.confiance +1
+echec prix_o (explose ou (terme et paye et non echange)) Le tarif :: Il est connu, désormais. Deux randonneurs, un professeur. || On a crié ou payé. Dans les deux cas, on a fixé un prix. >> op.pop -.6*k, op.confiance -3, in.pays.relation:{pays} -10
+pourrissement banderole (terme) La banderole :: On l'a changée. Elle était passée, au soleil. || Ils sont toujours là-bas. >> op.confiance -1.5, in.pays.relation:{pays} -3 // // otage .2 20-40
+reel:
+- Cécile Kohler et Jacques Paris, arrêtés en Iran en mai 2022, ont été libérés de prison en novembre 2025, puis retenus à l'ambassade de France. L'Iran demandait la libération d'une ressortissante jugée en France.
+- L'écrivain Boualem Sansal, arrêté à Alger en novembre 2024, a été gracié le 12 novembre 2025 après une demande de l'Allemagne.
+sources: fr:Cécile Kohler et Jacques Paris; fr:Boualem Sansal
+
+### incident_diplomatique : L'ambassadeur convoqué
+famille: international
+theme: international
+scene: sommet
+pays: tension
+de: Quai d'Orsay
+duree: 3.6
+poids: .6
+nombres: {diplomates: "12", visas: "60*k", entreprises: "450"}
+etat: {lien: "36~6", orgueil: "60~7"}
+titre: {Pays} expulse {diplomates} diplomates français
+enjeu: Personne ne veut la rupture. Chacun attend que l'autre fasse le geste qui n'aura pas l'air d'en être un.
+une: {Diplomates} valises | Quarante-huit heures
+contexte:
+- {Pays} donne quarante-huit heures à {diplomates} de nos agents pour partir. Le motif officiel est une enquête de police en France sur un employé consulaire. Le motif réel est une phrase, une carte ou un anniversaire.
+- {Entreprises} entreprises françaises travaillent {pays.a}. {Visas} 000 familles vivent entre les deux pays. La règle des ambassades est la réciprocité : douze contre douze. Ensuite, il ne reste plus personne pour se réconcilier.
+acteurs:
+president_p: {pays.titre} | que l'on reconnaisse l'offense | des excuses en public | h=in.pays.relation:{pays}*.6-15 ref=pays touche=lettre_i,visite_i
+quai: nos diplomates | qu'on leur laisse la main | un ministre au micro | h=10 touche=canal_i,mesure_i
+binationaux: les familles des deux pays | un visa pour l'enterrement | être un argument | h=-10 touche=familles_i
+surench: ceux qui gagnent à la dispute, des deux côtés | encore une phrase | un silence | h=-30 muet
+deroules:
+interne_i 1 : C'est une affaire intérieure {pays.de}. Une élection approche. On vous a choisi comme adversaire parce que vous n'êtes pas sur place.
+memoire_i 1 : Sous l'incident, il y a une histoire. Elle a une date. Quelqu'un, à Paris, l'a oubliée le jour même.
+espion_i .8 : L'employé consulaire n'était pas seulement employé consulaire.
+actions:
+douze @president_p autorite 0 ferme=mesure_i : Expulser {diplomates} des leurs, ce soir
+! C'est la règle. C'est aussi une marche d'escalier.
++ Douze partout. Le treizième, à l'ambassade, tient seul le standard et l'arrosage. >> douze orgueil+16 lien-14 tension+8 // in.pays.relation:{pays} -8, pm.reputation:fermete +3, op.pop +.2*k
+mesure_i @quai diplomatie 0 ferme=douze : Répondre plus bas : en expulser un, le bon
+? non bruit_i
++ (espion_i) Un seul, et tout le monde comprend pourquoi lui. En face, on a apprécié la précision. On a dit le contraire, ce qui était prévu. >> mesure_i lien+14 orgueil-10 tension-7 // in.pays.relation:{pays} -1
++ Un seul nom, le plus discret. On vous reproche d'être faible à Paris, et d'être poli là-bas. >> mesure_i lien+10 orgueil-6 tension-5 // op.pop -.1*k
+bruit_i politique 0 : Répondre à la télévision, avec une phrase
+! Une phrase traverse la mer plus vite qu'un ambassadeur, et ne revient jamais.
++ Elle a été traduite avec un mot plus dur que le vôtre. C'est celui-là qui est resté. >> bruit_i orgueil+20 lien-10 tension+13 // in.pays.relation:{pays} -7, op.pop +.1*k // Le mot traduit
+canal_i @quai diplomatie 4j-2s p=60-bruit_i*20 : Envoyer quelqu'un que personne ne verra partir
+! Un ancien ambassadeur, un ancien chef de service, un ancien ami. Quelqu'un qui n'a plus rien à gagner.
++ (interne_i) « Ne bougez pas avant notre élection. Après, on se reparlera. » Il l'a dit en resservant du poisson. >> canal_i cle_i lien+18 orgueil-8
++ (memoire_i) « Le 8, vous avez inauguré un rond-point. Le 8. » Il fallait regarder un autre calendrier. >> canal_i cle_i lien+16 orgueil-6
++ On sait enfin ce qu'ils veulent. Ce n'est ni dans leur communiqué, ni dans le nôtre. >> canal_i cle_i lien+18 orgueil-6
+- L'émissaire a été reconnu à l'aéroport, par un cousin. >> tension+6
+lettre_i @president_p diplomatie 1s-2s p=52+cle_i*20 encore=cle_i : Écrire une lettre où chacun trouve ce qu'il veut lire
+? canal_i ou mesure_i
+! Pas d'excuses : un regret. Pas un regret : une « conscience ». Prévoyez neuf brouillons.
++ (memoire_i) On y cite une date, un lieu et un nombre. Pas d'adjectif. La lettre a été lue là-bas debout, à voix haute, dans un bureau fermé. >> lettre_i orgueil-26 lien+20 h.president_p+18 tension-12 // in.pays.relation:{pays} +5
++ Elle contient la phrase « nos deux peuples ». Chacun y a vu le sien. >> lettre_i orgueil-18 lien+14 h.president_p+12 tension-9 // in.pays.relation:{pays} +4
+- Le mot « regretter » a deux traductions. On a choisi l'autre. >> orgueil+8 tension+7
+attendre_i diplomatie 1m-2m : Ne rien faire jusqu'à leur élection
+? cle_i et interne_i
+! Vous aurez l'air de subir. C'est un rôle. Il suffit de le tenir.
++ L'élection passe. On ne parle plus de vous. Le nouveau ministre {pays.de} appelle, pour se présenter. Il était déjà ministre. >> attendre_i orgueil-30 lien+18 tension-14 // in.pays.relation:{pays} +5
+familles_i @binationaux technique 3j-1s p=70 : Protéger les familles : visas d'urgence, malades, étudiants
+! Des deux côtés, on vous dira que c'est une faiblesse. Vérifiez qui le dit, et s'il a une mère là-bas.
++ Neuf cents visas pour des enterrements, des opérations, des naissances. Là-bas, on a fait pareil, sans l'annoncer. >> familles_i lien+14 h.binationaux+22 tension-6 // op.confiance +.8, in.pays.relation:{pays} +2
+- La plateforme demande un certificat délivré par le consulat fermé. >> tension+5
+visas_i autorite 0 ferme=familles_i : Couper les visas
+! Vous punirez surtout ceux qui vous aiment bien.
++ {Visas} 000 demandes refusées. Le président {pays.de} n'en avait pas demandé. >> visas_i lien-20 orgueil+10 h.binationaux-24 tension+9 // in.pays.relation:{pays} -8, pa.gr.relation:ap +4, pa.gr.relation:conservateurs +3, op.injustice +1
+affaires_i diplomatie 2s-4s p=54 : Laisser parler les entreprises et les maires jumelés
++ Onze maires et un fabricant de yaourts écrivent aux deux capitales. Le yaourt a été lu en premier. >> affaires_i lien+14 orgueil-6 tension-5 // so.patronat +2, in.pays.relation:{pays} +2
+- Une fédération patronale a publié votre note confidentielle, pour aider. >> tension+6 // me.fuites +4
+visite_i @president_p diplomatie 3s-6s t=1.5 p=lien+20-orgueil*.4 encore=lettre_i,attendre_i : Se voir, dans un lieu neutre
+? lettre_i ou attendre_i :: On ne se voit pas sans savoir d'avance ce que l'on se dira.
++ Quarante minutes en marge d'un sommet, sur deux chaises identiques. On avait mesuré les chaises. >> visite_i lien+22 orgueil-14 tension-16 // in.pays.relation:{pays} +10, pm.reputation:competence +2
+- Il est venu avec une heure de retard. Vous étiez parti depuis dix minutes. Chacun a une photo de lui, seul. >> tension+11 // Une chaise vide
+alertes:
+4j (non mesure_i et non douze) : Quarante-huit heures. {Diplomates} familles dans un avion, avec des cages à chat. >> tension+7 // op.confiance -.5
+2s (orgueil > 66) : Une chaîne {pays.a} raconte votre vie. Il y a une erreur sur votre lycée et une vérité sur votre oncle. >> tension+9 orgueil+5 // me.reseaux +4
+4s (non familles_i) : Une femme n'a pas pu enterrer son père. Elle a suivi la cérémonie sur un téléphone tenu par un voisin. >> tension+10 lien-6 // op.injustice +1 // Un téléphone tenu par un voisin
+2m (lien < 40) : Un contrat de blé part en Roumanie, un contrat de métro en Chine. Aucun lien n'est établi. Il est cité. >> tension+9 // ec.croissance -.02, so.patronat -2
+point:
+(lien < 34) Les deux pays ne se parlent presque plus.
+(lien >= 34 et lien < 64) Un fil tient encore.
+(lien >= 64) Les relations reprennent.
+(orgueil > 58) Chacun attend que l'autre s'excuse.
+(orgueil <= 30) Plus personne ne cherche à humilier l'autre.
+(cle_i et interne_i) C'est leur campagne électorale. Vous n'y êtes qu'un décor.
+(cle_i et memoire_i) Une date oubliée est à l'origine de la dispute.
+(non familles_i) Des familles sont prises au milieu.
+notes:
+politique>douze* (non douze et non mesure_i) Douze contre douze. C'est la règle, et c'est un beau chiffre.
+diplomatie>mesure_i (non mesure_i et non douze) Un seul. Le bon. Ils comprendront, et nous garderons onze personnes à qui parler.
+presse>bruit_i* (non bruit_i) Une phrase, ce soir. J'en ai trois. La troisième fait mal.
+diplomatie>canal_i (non canal_i) J'ai un ancien ambassadeur qui s'ennuie et parle leur langue. Il ne dira rien à personne, sauf à moi.
+diplomatie>lettre_i (cle_i et non lettre_i et non attendre_i) Il nous faut une lettre. J'ai commencé. J'en suis à « Monsieur ».
+politique>attendre_i (cle_i et interne_i et non attendre_i) Laissez passer leur élection. Je sais, cela se voit de l'extérieur comme de la mollesse.
+social>familles_i (non familles_i et non visas_i) Une femme attend un visa pour un enterrement. Il est jeudi.
+politique>visas_i* (non visas_i et non familles_i) Coupons les visas. Au moins, cela se compte.
+budget>affaires_i (non affaires_i) Il y a un fabricant de yaourts qui connaît tout le monde. Ne souriez pas : il vend plus que nous.
+diplomatie>visite_i ((lettre_i ou attendre_i) et lien >= 60 et non visite_i) Quarante minutes, un pays neutre. Je m'occupe des chaises.
+issues:
+reussite chaises_i (visite_i et orgueil <= 34 et non visas_i et non douze) Deux chaises identiques :: Elles sont au garde-meuble, avec une étiquette : « à conserver ». || Vous avez répondu plus bas, compris le motif, et attendu. >> in.pays.relation:{pays} +12, op.confiance +1.5, ex.capital +4, pm.reputation:competence +3
+compromis fil (terme et lien >= 54) Le fil tient :: L'ambassadeur est revenu. Il a retrouvé ses plantes, arrosées par le treizième. || On se reparle. On ne s'est pas compris. >> in.pays.relation:{pays} +4
+echec escalier (explose ou (terme et lien < 24)) En bas de l'escalier :: Les deux ambassades ont des volets fermés. Un chat est resté. || Chaque marche était justifiée. >> in.pays.relation:{pays} -14, op.pop -.3*k, ec.croissance -.03, op.terr.metropoles -1
+pourrissement brouille (terme) Une brouille :: On ne sait plus par quoi elle a commencé. Un rond-point, dit-on. || On ne se parle pas. On se surveille. >> in.pays.relation:{pays} -4 // // incident_diplomatique .25 12-24
+reel:
+- En avril 2025, l'Algérie expulse douze agents de l'ambassade de France après la mise en examen d'un employé consulaire algérien. La France en expulse douze à son tour.
+- La convention de Vienne de 1961 permet à un État de déclarer un diplomate persona non grata sans avoir à se justifier.
+sources: fr:Relations entre l'Algérie et la France; fr:Convention de Vienne sur les relations diplomatiques
+
+### droits_douane : Trente pour cent
+famille: international
+theme: international
+scene: sommet
+pays: etats_unis
+de: Un message, publié à 3 h 11
+duree: 5
+poids: .55
+nombres: {taux: "30", filieres: "4", jours: "21"}
+etat: {bloc: "42~6", rapport_d: "34~6"}
+titre: {Taux} % sur tout ce que nous vendons
+enjeu: Vous ne négociez pas : Bruxelles négocie pour vingt-sept. Il faut peser là-bas, et tenir ici.
+une: {Taux} % | 3 h 11
+contexte:
+- {Pays.titre} annonce, par message, {taux} % de droits de douane sur les produits européens dans {jours} jours. Vin, avions, fromages, parfums. Le calcul repose sur une formule que personne n'a comprise, y compris les îles inhabitées qu'elle vise.
+- Le commerce est une compétence de l'Union : la Commission négocie, les États donnent un mandat. L'Allemagne veut sauver ses voitures, l'Irlande ses médicaments, l'Italie son fromage. Il existe un instrument contre la contrainte économique, jamais utilisé. Il faut quinze pays pour l'ouvrir.
+acteurs:
+commission_dd: la Commission européenne | un mandat clair | vingt-sept mandats | h=in.ue.credit-50 touche=mandat_dd,preuves_dd
+berlin: le chancelier allemand | sauver ses voitures | une guerre pour du cognac | h=in.pays.relation:allemagne*.6 ref=allemagne touche=berlin_dd
+vignerons: les filières exportatrices | de l'argent, puis des clients | être le symbole | h=-10 touche=filieres_dd
+maison_b: {pays.titre} | annoncer une victoire | une réponse unie | h=in.pays.relation:etats_unis*.4-20 ref=etats_unis muet
+deroules:
+bluff_dd 1.1 : Il a déjà reculé trois fois, à chaque fois que les marchés ont baissé. On lui a donné un surnom.
+serieux_dd 1 : Cette fois, les recettes des douanes sont déjà inscrites à son budget.
+echange_dd .8 : Ce qu'il veut n'est pas dans le message : que l'Europe renonce à ses règles sur le numérique.
+actions:
+seul_dd politique 0 : Appeler {pays.titre} pour négocier une exception française
+! C'est ce qu'il attend : vingt-sept appels.
++ « Un homme formidable », a-t-il dit de vous. L'exception porte sur les truffes. Berlin l'a appris avant votre atterrissage. >> seul_dd bloc-26 rapport_d-8 tension+7 // in.ue.credit -8, in.pays.relation:allemagne -5, in.pays.relation:etats_unis +4 // Les truffes
+berlin_dd @berlin diplomatie 3j-2s t=1.5 p=50+h.berlin*.2 : Convaincre l'Allemagne de tenir avec vous
+! Elle vend quatre cent mille voitures là-bas. Parlez-lui de ses voitures, pas de votre cognac.
++ On vous a fait visiter une usine arrêtée. Vous avez parlé d'acier, de vis, et d'un ouvrier de Stuttgart qui s'appelait Dupont. Il a signé. >> berlin_dd bloc+26 h.berlin+16 tension-5 // in.pays.relation:allemagne +4, in.ue.credit +2
+- « Nous préférons une solution pragmatique. » C'est une très longue façon de dire oui à l'autre. >> tension+4
+preuves_dd @commission_dd technique 1s-2s p=72 : Chiffrer ce que perdraient leurs propres États
+! Chaque sénateur a un produit. Il faut trouver le produit de chaque sénateur.
++ (serieux_dd) Bourbon du Kentucky, motos du Wisconsin, soja de l'Iowa. Une liste de trois pages, avec des noms de villes. Elle a été lue dans le Kentucky. >> preuves_dd rapport_d+26 tension-3
++ Une liste ciblée et mesquine. On n'avait jamais vu des fonctionnaires européens aussi heureux. >> preuves_dd rapport_d+20 tension-3
+- La liste comprend du fil dentaire. On ne sait pas qui l'a ajouté. >> tension+2
+mandat_dd @commission_dd politique 1s-3s p=24+bloc*.7 encore=berlin_dd : Obtenir un mandat unique, avec une riposte prête
+? non seul_dd
++ Vingt-sept oui, dont un « oui, mais » et un « oui » en hongrois, à vérifier. La riposte est prête : quatre-vingt-dix milliards. >> mandat_dd bloc+18 rapport_d+22 tension-8 // in.ue.credit +4
+- Vingt-trois oui. Les quatre autres étaient au téléphone. >> tension+5 bloc-6
+instrument @commission_dd politique 2s-4s p=16+bloc*.5+echange_dd*14 : Ouvrir l'instrument que personne n'a jamais utilisé
+? mandat_dd
+! Il touche les services, le numérique, les brevets. C'est là qu'ils gagnent.
++ (echange_dd) Quinze pays lèvent la main. À trois heures onze, heure de là-bas, quelqu'un a relu ses comptes de publicité en Europe. >> instrument rapport_d+30 tension+3 // in.ue.credit +6, in.pays.relation:etats_unis -5
++ Quinze mains, exactement. On a compté deux fois celle du Portugais, qui remettait ses lunettes. >> instrument rapport_d+22 tension+4 // in.ue.credit +5, in.pays.relation:etats_unis -5
+- Treize. L'instrument est retourné dans son étui. Il est comme neuf. >> tension+5 rapport_d-6
+filieres_dd @vignerons argent 1s-3s a=.12 p=70 : Aider les filières touchées à tenir, et à vendre ailleurs
++ Des prêts, des salons à Séoul et à Bombay. Un vigneron de Cognac a vendu quatre palettes à un Coréen qui le boit avec des glaçons. Il n'a rien dit. >> filieres_dd h.vignerons+22 rapport_d+10 tension-8 // op.cat.independants +.6*k, op.cat.agriculteurs +.8*k, id.emploi +.05
+- L'aide exige une baisse de 30 % déjà constatée. On peut la demander une fois mort. >> tension+4
+ceder_dd @maison_b diplomatie 0 : Accepter quinze pour cent, et le présenter comme un succès
+! Quinze vaut mieux que trente. C'est exactement pour cela qu'il a dit trente.
++ On signe sur un terrain de golf. Vous êtes à gauche, un peu flou, près du drapeau du trou numéro 9. >> cede_dd bloc-14 tension-13 // in.ue.credit -5, op.confiance -1.5, op.cat.agriculteurs -.8*k, in.pays.relation:etats_unis +4 // Près du trou numéro 9
+attendre_dd diplomatie 2s-3s : Attendre que les marchés fassent le travail
+? bluff_dd ou mandat_dd
++ (bluff_dd) Les bourses baissent trois jours. Le quatrième, il annonce une « pause magnifique ». Son surnom circule. Ne le prononcez pas. >> attendre_dd rapport_d+30 tension-15
++ Les bourses baissent trois jours. Il a regardé un match. >> attendre_dd rapport_d+4 tension+5
+accord_dd @commission_dd diplomatie 5s-8s p=rapport_d-12 encore=mandat_dd,preuves_dd : Négocier à vingt-sept, avec la riposte sur la table
+? mandat_dd :: Personne ne négocie sans mandat.
++ Dix pour cent, zéro sur les avions, le vin et les médicaments, et pas une ligne sur nos règles. Il a parlé d'une « immense victoire ». On l'a félicité, chaleureusement. >> accord_dd tension-24 // in.ue.credit +6, ec.croissance +.05
+- Tout était prêt. À 3 h 11, un autre message. >> tension+9
+alertes:
+9j (non mandat_dd) : Dans son port, un exportateur a affrété onze avions de cognac, avant la date. Le ciel sentait bon. >> tension+6
+3s : {Jours} jours. Les droits s'appliquent, sauf aux produits qu'il a oubliés. Il a oublié les andouillettes. >> tension+10 // ec.croissance -.04, op.cat.agriculteurs -.6*k, op.cat.independants -.5*k
+2m (non filieres_dd) : Une fromagerie du Jura licencie quarante personnes. Leur client principal était dans le Vermont. Il a envoyé un mot, très gentil. >> tension+10 // id.emploi -.05, op.terr.periurbain -.8 // Le client du Vermont
+3m (bloc < 44) : L'Italie, l'Irlande et la Hongrie ont chacune leur accord. Chacune a le meilleur, d'après chacune. >> tension+11 rapport_d-10 // in.ue.credit -3
+point:
+(bloc < 40) Les Européens négocient chacun pour soi.
+(bloc >= 40 et bloc < 68) Les Européens hésitent.
+(bloc >= 68) Les Vingt-Sept tiennent ensemble.
+(rapport_d < 48) Vous n'avez rien pour faire reculer Washington.
+(rapport_d >= 70) L'Europe a de quoi se faire respecter.
+(non filieres_dd) Les exportateurs perdent des clients sans aide.
+(cede_dd) L'Europe a cédé.
+notes:
+presse>seul_dd* (non seul_dd et non mandat_dd) Appelez-le. Il vous aime bien. Il l'a dit de beaucoup de monde.
+diplomatie>berlin_dd (non berlin_dd) Berlin d'abord. Si l'Allemagne cède, tout le reste est du protocole.
+budget>preuves_dd (non preuves_dd) Bourbon, motos, soja. J'ai fait la carte des sénateurs. C'est petit, et cela marche.
+diplomatie>mandat_dd (berlin_dd et non mandat_dd) Un mandat, un seul négociateur, une riposte chargée. On ne tirera peut-être pas. Il faut qu'il l'ignore.
+budget>filieres_dd (non filieres_dd) Une fromagerie ne tient pas trois mois. Prêtez avant, pas après.
+politique>ceder_dd* (non cede_dd et non accord_dd) Quinze, c'est la moitié de trente. On peut le dire comme cela.
+politique>attendre_dd (bluff_dd et mandat_dd et non attendre_dd) Attendez les marchés. Le quatrième jour, d'habitude.
+diplomatie>instrument (mandat_dd et echange_dd et non instrument) Il veut nos règles sur le numérique. Sortons l'instrument. Même l'étui fait son effet.
+diplomatie>accord_dd (mandat_dd et rapport_d >= 68 et non accord_dd) Laissez la Commission conclure. Et laissez-lui dire qu'il a gagné, c'est gratuit.
+issues:
+reussite victoire (accord_dd et bloc >= 56 et filieres_dd et non seul_dd et non cede_dd) Une immense victoire :: Il l'a dit onze fois. On a vendu du vin. || À vingt-sept, avec une liste mesquine et un calme parfait. >> op.pop +.4*k, in.ue.credit +8, ec.croissance +.06, ex.capital +5, op.cat.agriculteurs +1*k, id.emploi +.05
+compromis quinze (terme et (accord_dd ou cede_dd)) Quinze pour cent :: On s'y habitue. C'est ce que l'on disait du climat. || On a évité trente. Il l'avait prévu. >> ec.croissance -.05, op.cat.agriculteurs -.4*k, in.ue.credit -1
+echec chacun (explose) Vingt-sept accords :: Le vôtre concerne les truffes. || Il n'a pas eu besoin de diviser. >> op.pop -.6*k, ec.croissance -.15, id.emploi -.12, in.ue.credit -8, op.cat.agriculteurs -2*k
+pourrissement treizeheures (terme) 3 h 11 :: On a pris l'habitude de se réveiller. || Rien n'est signé, tout est taxé. >> ec.croissance -.08, op.cat.independants -.8*k
+reel:
+- En avril 2025, les États-Unis annoncent des droits de douane « réciproques », y compris sur des îles inhabitées, puis les suspendent après une chute des marchés. En juillet, un accord fixe à 15 % le taux sur la plupart des produits européens.
+- L'instrument anti-coercition de l'Union, en vigueur depuis fin 2023, n'a jamais été utilisé.
+- En 2018, l'Europe avait riposté à des droits sur l'acier en taxant le bourbon, les motos et les jeans.
+sources: fr:Droits de douane de la seconde administration Trump; https://www.vie-publique.fr/eclairage/298193
+
+### conflit_petrole : Le détroit est fermé
+famille: international
+theme: energie
+scene: crise
+pays: mediterranee
+crise: 4
+majeure: true
+duree: 6
+repos: 300
+de: Conseil de défense
+poids: .35
+nombres: {part: "20", baril: "140", stocks: "90", petroliers: "26*k"}
+etat: {route_p: "18~5", reserve: "70~5"}
+effets: ec.petrole +22
+titre: Le baril à {baril} dollars
+enjeu: Tenir jusqu'à la réouverture, avec un stock qui se compte en jours et une patience qui se compte en pleins.
+une: Le détroit | {Baril} dollars
+contexte:
+- Des mines ont été posées dans un détroit par où passe {part} % du pétrole mondial. {Petroliers} pétroliers attendent, moteurs coupés. Le baril est monté à {baril} dollars en deux jours.
+- La France a {stocks} jours de stocks, dont une partie ne peut être libérée qu'avec trente autres pays. Déminer un détroit prend des semaines, sous la menace. En 1973, on avait éteint les enseignes et avancé l'heure. En 2022, on a mis des cols roulés. L'un des deux a laissé un meilleur souvenir.
+acteurs:
+allies_p: les alliés | des dragueurs de mines, et de la retenue | une aventure | h=5 touche=escorte,stock_p2
+belligerants: les deux camps du détroit | que l'autre cède d'abord | un arbitre | h=-30 muet
+producteurs: les pays producteurs | vendre cher, longtemps | que l'on s'en passe | h=0 touche=contrats_p
+menages_p: ceux qui roulent et se chauffent | tenir le mois | un conseil sur les pulls | h=-10 touche=aide_p
+deroules:
+long_p 1.1 : Personne ne veut vraiment la guerre, donc cela va durer.
+incident_p .9 : Un pétrolier français est parmi eux. Vingt-quatre marins, dont quatorze Philippins et un cuisinier breton.
+speculation .9 : La moitié de la hausse ne vient pas du détroit. Elle vient de gens qui parient dessus.
+actions:
+rassurer_p politique 0 : Assurer qu'il n'y aura aucune pénurie
+? crise
+! On fera le plein pour vérifier.
++ À midi, trois heures de queue. Un homme remplissait un arrosoir. >> rassurer_p reserve-16 tension+11 // me.credibilite -1.5, op.colere +.5 // L'arrosoir
+stock_p2 @allies_p diplomatie 0 p=70 : Libérer des stocks, avec trente pays, le même jour
+? crise
+! On ne le fait qu'une ou deux fois. Ensuite, il n'y a plus de stock.
++ Trente pays, soixante millions de barils, une heure précise. Le baril perd vingt dollars dans l'après-midi. Quelqu'un, à Genève, a perdu un bateau. Un petit. >> stock_p2 reserve-10 route_p+10 tension-12 // ec.petrole -14, in.ue.credit +3
+- Le Japon attendait l'Amérique, qui attendait le Japon. >> tension+5
+marins @menages_p diplomatie 0 p=52 : Faire sortir l'équipage du pétrolier français
+? crise et incident_p
++ Une vedette omanaise, une nuit sans lune. Vingt-quatre hommes, et la recette du cuisinier. >> marins route_p+4 tension-10 // op.pop +.3*k, op.confiance +1
+- Ils restent à bord. Le cuisinier a cessé d'écrire à sa mère que tout allait bien. >> tension+9
+escorte @allies_p diplomatie 2s-5s a=.05 p=48+stock_p2*10 : Envoyer des dragueurs de mines, avec les Européens
+? non crise
+! Déminer n'est pas faire la guerre. Il faut que les deux camps le comprennent avant la première mine.
++ Six pays, onze navires, des plongeurs de vingt-cinq ans. Ils ouvrent un couloir de deux kilomètres. Le premier pétrolier y passe au pas, comme dans une église. >> escorte route_p+38 tension-11 // in.defense +1, ec.petrole -10, in.ue.credit +4
+- Une mine a dérivé. Un plongeur belge a perdu un doigt et demandé à continuer. >> tension+6 route_p+6
+frappe diplomatie 0 : Participer aux frappes aux côtés des Américains
+! On sait par où l'on entre.
++ Trois nuits de frappes. Le détroit est toujours fermé, avec des épaves en plus. >> frappe route_p-14 tension+17 // ec.petrole +8, in.pays.relation:etats_unis +6, op.confiance -1.5, se.terrorisme +5, pa.gr.relation:riposte -5
+mediation @belligerants diplomatie 4s-8s t=1.5 p=26+escorte*18-frappe*30 : Proposer une médiation, avec Oman et l'Inde
+? non crise
++ (long_p) Personne n'a cédé. On a trouvé une date, et un mot : « modalités ». Les mines ont été retirées par ceux qui les avaient posées, la nuit, sans le reconnaître. >> mediation route_p+34 tension-16 // ec.petrole -14, pm.reputation:competence +4, ex.capital +4
++ Un cessez-le-feu de quarante jours, renouvelable. On respire par quarante. >> mediation route_p+26 tension-13 // ec.petrole -10, ex.capital +3
+- Ils sont venus, dans deux hôtels, et n'ont pas accepté le même étage. >> tension+4
+sobriete technique 1s-3s p=64-rassurer_p*24 : Organiser l'économie : vitesse, chauffage, télétravail, vous d'abord
+! « Vous d'abord » est la partie qui marche.
++ Cent dix sur l'autoroute, dix-huit degrés dans votre bureau. Astruc est venu avec une couverture. On a consommé neuf pour cent de moins, ce que personne n'avait prévu, surtout pas lui. >> sobriete reserve+22 tension-7 // en.climat -.5, op.confiance +1, id.energie +.5
+- On a baissé le chauffage dans les écoles et oublié de l'éteindre au ministère. >> tension+8 // op.injustice +1 // Vingt-trois degrés au ministère
+aide_p @menages_p argent 1s-3s a=.4 p=68 : Aider ceux qui ne peuvent ni moins rouler ni moins se chauffer
++ Cent euros, ciblés, versés avant le relevé. Une infirmière de nuit a répondu au message automatique : « Merci. » Il n'était pas prévu que l'on puisse répondre. >> aide_p h.menages_p+22 tension-9 // op.cat.employes +1*k, bu.promesses +.2
+- Versés aussi à quatre mille personnes décédées. Elles roulent peu. >> tension+4
+paris_p technique 2s-4s p=52+speculation*18 : Plafonner les marges et les paris, à l'échelle européenne
++ (speculation) On suspend trois types de contrats. Le baril perd dix-huit dollars en une heure, sans qu'un seul bateau n'ait bougé. >> paris_p route_p+8 tension-9 // ec.petrole -14, op.injustice -2, in.ue.credit +2
++ Un plafond, avec onze dérogations. Le Luxembourg en a écrit neuf. >> paris_p tension-3 // ec.petrole -4
+- « Il faut laisser fonctionner le marché. » Il fonctionne. C'est le problème. >> tension+3
+contrats_p @producteurs argent 5s-8s p=58 : Signer ailleurs, et accélérer le reste : pompes à chaleur, trains, voitures
+! On ne remplace pas un détroit en un hiver. On peut faire en sorte de ne pas le regretter au suivant.
++ La Norvège, le Brésil, et neuf cent mille chaudières en moins sur deux ans. On a planté le prochain détroit dans des toits. >> contrats_p reserve+16 route_p+12 tension-6 // id.energie +2.5, en.climat -.8, bu.promesses +.08
+- On a signé pour vingt-sept ans avec quelqu'un d'aussi fermé, mais plus loin. >> // id.dependance +1
+alertes:
+3j (non stock_p2) : Les stations se vident par le nord. Un hôpital envoie ses ambulances faire le plein en Belgique. >> tension+10 reserve-10
+4s (non aide_p) : Un pêcheur, un taxi et une aide à domicile font les comptes à la radio. C'est le même compte. >> tension+9 // op.cat.employes -.8*k, op.cat.independants -.8*k, op.colere +1
+3m (route_p < 50) : {Stocks} jours, disait-on. On en est au soixante-dixième. >> tension+13 reserve-18 // ec.croissance -.12, ec.inflation +.3 // Le soixante-dixième jour
+4m (frappe) : Un attentat à l'ambassade. Le communiqué cite la troisième nuit. >> tension+16 // se.terrorisme +5, op.confiance -1.5
+semaine: ec.croissance -.004*k, ec.inflation +.01*k
+point:
+(route_p < 36) Le détroit est fermé.
+(route_p >= 36 et route_p < 70) Quelques navires passent, sous escorte.
+(route_p >= 70) Le détroit est rouvert.
+(reserve < 46) Les stocks baissent dangereusement.
+(reserve >= 78) Le pays peut tenir longtemps.
+(incident_p et non marins) Un équipage français est toujours bloqué.
+(non aide_p) Les ménages modestes paient la crise de plein fouet.
+notes:
+presse>rassurer_p* (crise et non rassurer_p) Dites qu'il n'y aura pas de pénurie. Le mot « pénurie » rassure rarement, mais nous dirons « pas ».
+diplomatie>stock_p2 (crise et non stock_p2) Trente pays, la même heure. Une seule cartouche, donc tous ensemble.
+diplomatie>marins (crise et incident_p et non marins) Vingt-quatre marins. Oman peut aider, si on ne le remercie pas trop fort.
+politique>frappe* (non frappe et non mediation) Les Américains frappent cette nuit. Il y a une place à côté d'eux.
+diplomatie>escorte (non crise et non escorte et non frappe) Des dragueurs de mines. Pas des bombardiers. Un plongeur ne menace personne.
+budget>sobriete (non sobriete) Dix-huit degrés, à commencer par mon bureau. J'ai apporté une couverture. Elle est amortie.
+social>aide_p (non aide_p) Une aide pour celles qui n'ont pas le choix. Pas pour tout le monde, pas pour l'arrosoir.
+budget>paris_p (speculation et non paris_p) La moitié du prix, ce sont des paris. J'ai le détail. J'ai eu un peu honte pour nous tous.
+diplomatie>mediation (escorte et non frappe et non mediation) On a ouvert un couloir. Parlons, maintenant. Deux hôtels, le même étage.
+politique>contrats_p (non crise et non contrats_p) Le prochain détroit est déjà fermé, on ne sait pas lequel. Changez les chaudières.
+issues:
+reussite modalites (route_p >= 68 et reserve >= 56 et aide_p et non frappe et non rassurer_p) « Modalités » :: Le détroit est ouvert. Personne n'a jamais expliqué comment. C'était la condition. || Vous avez partagé les stocks, déminé, et baissé votre chauffage. >> op.pop +.8*k, ec.petrole -10, op.confiance +3, ec.croissance +.08, in.ue.credit +5, id.energie +1
+compromis tenu_p (terme et reserve >= 44) On a tenu :: On a gardé les cols roulés, et l'heure. || La crise est passée ailleurs. L'addition, ici. >> ec.croissance -.05
+echec epaves (explose) Les épaves :: On y plonge, paraît-il. L'eau est très claire. || On a manqué d'essence, puis de patience. >> op.pop -1.3*k, ec.croissance -.3, ec.inflation +.5, op.colere +4
+pourrissement quarante_p (terme) Par quarante jours :: La trêve est renouvelée. On fait le plein la veille. || On vit au rythme d'un couloir de deux kilomètres. >> ec.croissance -.1, ec.inflation +.15
+reel:
+- En 1973, le quadruplement du prix du pétrole conduit la France à limiter la vitesse et l'éclairage, puis à rétablir l'heure d'été en 1976.
+- Environ un cinquième du pétrole consommé dans le monde passe par le détroit d'Ormuz. Entre 1987 et 1988, la France et d'autres pays y ont escorté des navires et dragué des mines.
+- Les pays membres de l'Agence internationale de l'énergie doivent détenir au moins 90 jours d'importations nettes. En 2022, ils ont libéré ensemble plus de 180 millions de barils.
+sources: fr:Premier choc pétrolier; fr:Détroit d'Ormuz; fr:Agence internationale de l'énergie
+
+### frontiere_guerre : Un missile est tombé en Pologne
+famille: international
+theme: international
+scene: crise
+pays: pologne
+crise: 5
+majeure: true
+drame: true
+duree: 4
+repos: 400
+de: Ligne directe, 20 h 09
+poids: .3
+nombres: {morts: "2", drones: "21", heures: "9"}
+etat: {escalade: "62~7", front_n: "42~7"}
+titre: {Morts} morts dans un village polonais
+enjeu: Savoir si c'est une erreur, un essai ou un début. Et répondre à la bonne des trois.
+une: Un village à six kilomètres de la frontière | L'article 4
+contexte:
+- À 20 h 09, un missile a tué {morts} personnes dans un village polonais, à six kilomètres de l'Ukraine. La même nuit, {drones} drones ont franchi la frontière. Varsovie demande une réunion de l'OTAN.
+- L'article 4 du traité impose de se consulter. L'article 5 dit qu'une attaque contre l'un est une attaque contre tous ; chacun choisit ensuite ce qu'il fait. En 2022, un missile était tombé dans un village voisin : il était ukrainien, et cherchait à en abattre un autre. On l'a su en vingt heures. Le président de la République est le chef des armées. Vous êtes responsable de la défense nationale. La phrase est dans la Constitution, et personne n'en a jamais été tout à fait sûr.
+acteurs:
+varsovie: le Premier ministre polonais | ne pas être seul cette nuit | « des vérifications » | h=in.pays.relation:pologne*.6+5 ref=pologne touche=appel_f,avions_f
+president_f: l'Élysée | décider | apprendre que vous avez décidé | h=ex.president*.4 touche=elysee_f
+moscou: Moscou | voir ce que vous faites | un silence uni | h=-60 muet
+allies_f: les alliés | savoir avant de parler | un ministre au micro | h=5 touche=savoir_f,otan_f
+deroules:
+erreur_f 1.1 : C'est un missile de défense ukrainien, dévié. Kiev le sait et ne le dit pas encore.
+essai 1 : Les drones étaient vides. On voulait savoir en combien de temps vous décollez.
+debut_f .6 : Un régiment a changé de place. Il était en exercice. Il ne l'est plus.
+actions:
+guerre_f politique 0 : Déclarer que l'OTAN a été attaquée
+? crise
+! C'est une phrase que l'on ne prononce qu'une fois.
++ (erreur_f) Deux heures plus tard, le débris porte un numéro de série. Il est ukrainien. Votre phrase, elle, est française. >> guerre_f escalade+22 front_n-20 tension+17 // me.credibilite -6, op.confiance -2 // Le numéro de série
++ On vous a demandé : « Donc ? » Vous n'aviez pas la suite. >> guerre_f escalade+20 front_n-8 tension+12 // me.credibilite -2
+savoir_f @allies_f technique 0 p=76 : Demander les radars et les débris avant de parler
+? crise
++ (erreur_f) Le radar d'un avion américain suit la courbe à l'envers. Elle part d'Ukraine. Vous êtes neuf à le savoir. Il est une heure du matin. >> savoir_f su_f escalade-16 front_n+8 tension-6
++ (essai) Vingt et un drones, zéro explosif, une carte mémoire. Ils filmaient vos décollages. >> savoir_f su_f escalade-8 front_n+8 tension-4
++ (debut_f) La trajectoire était visée. Le régiment aussi est sur la photo. >> savoir_f su_f escalade+2 front_n+10
+- Trois alliés, trois trajectoires. L'une passe par la Suède. >> tension+4
+appel_f @varsovie dialogue 0 t=.5 : Appeler Varsovie, avant tout communiqué
+? crise
+! Ne dites pas « prudence ». Dites « on est là ».
++ Il parlait bas. Ses enfants dormaient à côté. Vous avez dit : « On est là. On vérifie. Dans cet ordre. » >> appel_f front_n+16 h.varsovie+22 tension-6 // in.pays.relation:pologne +8
+elysee_f @president_f dialogue 0 p=70+ex.president*.2 : Arrêter une position commune avec l'Élysée
+? crise
+! Une seule voix. Il préférerait que ce soit la sienne. C'est d'ailleurs l'usage.
++ Une phrase commune, relue deux fois. Il la dira. Vous la direz aussi, une heure plus tard, avec les mêmes virgules. >> elysee_f front_n+12 tension-5 // ex.president +4
+- Il a parlé avant vous. Autrement. Il a dit « gravité », vous « retenue ». On a comparé pendant deux jours. >> front_n-14 tension+9 // ex.president -4 // Gravité et retenue
+otan_f @allies_f diplomatie 1j-2j p=58+su_f*16 : Parler le même jour, à trente-deux
++ (erreur_f) « Ce n'est probablement pas un tir russe. Rien de tout cela ne serait arrivé sans la guerre russe. » Deux phrases, et l'on a dormi. >> otan_f escalade-18 front_n+20 tension-10 // in.defense +1
++ Trente-deux signatures sous une page. On y lit « chaque centimètre ». Quelqu'un avait proposé « pouce ». >> otan_f escalade-10 front_n+20 tension-7 // in.defense +1
+- Un allié a « des réserves ». Il en a toujours eu, de gaz surtout. >> front_n-8 tension+5
+avions_f @varsovie autorite 1j-3j a=.03 p=74 : Envoyer des avions et un radar en Pologne
++ (essai) Trois Rafale, un radar. La nuit suivante, neuf drones se présentent. Sept minutes. Ils ont cessé de filmer. >> avions_f escalade-12 front_n+18 h.varsovie+20 tension-8 // in.defense +2, in.pays.relation:pologne +8
++ Trois avions, deux cents hommes, une boulangerie de campagne. Le village leur a demandé la recette. >> avions_f escalade-6 front_n+16 h.varsovie+18 tension-6 // in.defense +2, in.pays.relation:pologne +7
+- Il manque une pièce. Elle est à Mont-de-Marsan. >> tension+4
+ligne_m @president_f diplomatie 0 p=50 : Laisser ouverte la ligne avec Moscou, sur le plan militaire
+! Pour dire ce que vous ferez, pas pour demander ce qu'ils pensent.
++ (debut_f) « Nous voyons le régiment. » Un silence. Le lendemain, on ne le voyait plus. >> ligne_m escalade-26 tension-10
++ Quatre minutes, deux généraux, aucun adjectif. C'est la conversation la plus utile de la semaine. >> ligne_m escalade-14 tension-6
+- La ligne sonne. Quelqu'un a décroché, a respiré, a raccroché. >> tension+4
+verite_f verite 1j-3j ferme=guerre_f : Dire aux Français exactement ce qui s'est passé
+? su_f
+! Même si c'est un missile ami. Surtout si c'est un missile ami.
++ (erreur_f) « C'était un missile ukrainien. Il cherchait à en arrêter un autre. Nous restons avec eux. » Kiev l'a mal pris, puis l'a reconnu, puis a remercié. >> verite_f front_n+12 tension-9 // me.credibilite +5, op.confiance +2, in.pays.relation:ukraine -2
++ Une carte, des heures, des minutes. On a compris, dans les cuisines, ce que voulait dire « tester ». >> verite_f front_n+12 tension-7 // me.credibilite +4, op.confiance +2
+bouclier @allies_f argent 2m-3m a=.18 p=60 : Monter une défense du ciel à l'est, partagée
+? non crise
++ Neuf pays, une seule alerte. Un drone franchit la frontière un mardi. Le mardi, il est tombé dans un champ de choux. On a remboursé les choux. >> bouclier escalade-16 front_n+14 tension-7 // in.defense +3, in.ue.credit +4
+- Chacun veut que l'on achète son missile. Il y en a sept modèles, aucun ne va dans l'autre. >> tension+3
+alertes:
+1j (non savoir_f) : À minuit, onze chefs d'État ont déjà parlé. Quatre se sont contredits. L'un s'est contredit seul. >> tension+11 front_n-10 // op.confiance -.8
+3j (escalade > 56) : Des supermarchés sont vidés, de Lille à Strasbourg. On a surtout acheté des pâtes. C'est toujours des pâtes. >> tension+9 // op.pop -.2*k, ec.confiance_marches -3
+2s (essai et non avions_f) : Quarante drones. L'un s'est posé sur le toit d'une école, à Lublin, proprement, comme un oiseau. >> escalade+14 tension+13 // in.defense -1 // Comme un oiseau
+5s (front_n < 46) : Un allié propose de « tourner la page ». On cherche de quel livre. >> tension+8 front_n-6 // in.ue.credit -2
+2m (escalade <= 24) : Le village a reposé une cloche. On y a gravé deux prénoms. >> tension-15
+point:
+(escalade > 60) Une guerre plus large est possible.
+(escalade <= 60 et escalade > 30) La tension reste forte.
+(escalade <= 30) Le danger immédiat recule.
+(front_n < 46) Les alliés se divisent.
+(front_n >= 74) Les alliés parlent d'une seule voix.
+(crise et non su_f) On ne sait pas d'où vient le missile.
+(su_f et erreur_f) Le missile était ukrainien, et accidentel.
+(su_f et essai) Les drones étaient vides : on teste vos réactions.
+(su_f et debut_f) Le tir était volontaire.
+notes:
+diplomatie>savoir_f (crise et non savoir_f) Les radars d'abord. En 2022, il a fallu vingt heures. Certains n'ont pas attendu, on se souvient de qui.
+diplomatie>appel_f (crise et non appel_f) Appelez Varsovie maintenant. Il y a deux morts, et ils nous regardent.
+politique>elysee_f (crise et non elysee_f) L'Élysée. Une seule phrase pour deux. Laissez-lui la virgule.
+presse>guerre_f* (crise et non guerre_f) « L'OTAN est attaquée. » C'est la première ligne de tous les journaux, si vous la dites.
+diplomatie>otan_f (appel_f et non otan_f) À trente-deux, le même jour. Même texte. Un seul adjectif, si possible aucun.
+politique>avions_f (non avions_f) Trois avions. Ils ne changent rien à la guerre. Ils changent le sommeil d'un village.
+diplomatie>ligne_m ((essai ou debut_f) et non ligne_m) Que les généraux se parlent. Quatre minutes, pour dire ce que l'on fera.
+parlement>verite_f (su_f et non verite_f et non guerre_f) Dites tout, même si c'est un missile ami. On nous a assez menti, en face, pour que cela se remarque.
+budget>bouclier (non crise et non bouclier) Un drone à dix mille euros, un missile à un million. Il faut autre chose, et à plusieurs. J'ai compté les choux.
+issues:
+reussite cloche_f (non crise et mois > 1 et escalade <= 24 et front_n >= 80 et verite_f et otan_f et bouclier et non guerre_f) La cloche du village :: On l'entend de l'autre côté de la frontière. C'est pour cela qu'on l'a choisie grande. || Vérifier, être là, parler ensemble. >> op.confiance +4, op.pop +.7*k, in.defense +3, in.ue.credit +4, in.pays.relation:pologne +8, ex.capital +5
+compromis garde (terme et escalade <= 48) On garde les avions :: Ils décollent deux fois par nuit. Le village s'est habitué au bruit, puis à eux. || Rien n'a débordé. Rien n'est fini. >> in.defense +1.5, op.confiance +.5
+echec suite_f (explose) « Donc ? » :: On vous pose encore la question. || On a parlé avant de savoir, et l'on a compté nos amis après. >> op.pop -1.2*k, op.confiance -4, in.ue.credit -6, in.defense -2, ec.confiance_marches -6
+pourrissement livre (terme) On a tourné la page :: On ne sait toujours pas de quel livre. || Ils savent maintenant en combien de temps vous décollez. >> in.defense -1.5, in.pays.relation:pologne -5, op.confiance -1
+reel:
+- Le 15 novembre 2022, un missile tue deux personnes à Przewodów, en Pologne. Il s'agissait très probablement d'un missile de défense ukrainien.
+- Dans la nuit du 9 au 10 septembre 2025, une vingtaine de drones russes entrent dans l'espace aérien polonais. La Pologne invoque l'article 4 ; la France envoie trois Rafale.
+- Selon la Constitution, le président est le chef des armées (article 15) et le Premier ministre est responsable de la défense nationale (article 21).
+sources: fr:Explosion à Przewodów en 2022; fr:Traité de l'Atlantique nord; fr:Incursion de drones russes en Pologne en 2025
+
+### base_sahel : Nos soldats doivent partir
+famille: international
+theme: international
+scene: crise
+pays: sahel
+de: Chef d'état-major des armées
+duree: 4.6
+poids: .45
+repos: 200
+nombres: {soldats: "1100+100*k", jours: "30", annees: "9"}
+etat: {depart_b: "20~5", influence: "46~7"}
+titre: Un coup d'État {pays.a}, et {jours} jours pour partir
+enjeu: Sortir {soldats} hommes d'un pays qui ne vous veut plus, sans perdre un soldat ni tous vos amis.
+une: Trente jours | {Annees} ans et un drapeau plié
+contexte:
+- Des colonels ont pris le pouvoir {pays.a} et exigent le départ des {soldats} soldats français sous {jours} jours. Le président renversé est retenu dans sa propre cave. Devant l'ambassade, on brandit des drapeaux qui ne sont pas les nôtres. Certains sont neufs, avec les plis.
+- L'armée est là depuis {annees} ans, contre des groupes qui tuent toujours. Sept mille kilomètres carrés de matériel. Une seule route sûre. Les soldats sont venus à la demande d'un gouvernement qui n'existe plus : rester sans accord serait une occupation.
+acteurs:
+junte: les colonels | votre départ, en images | que vous partiez trop dignement | h=-35 ref=pays touche=negocier_b
+armee_b: l'état-major | sortir en ordre, par la route | une date politique | h=5 touche=convoi,negocier_b
+voisins_b: les pays voisins | ne pas être les suivants | une base de plus chez eux | h=10 touche=voisins_ba
+societe_b: les gens {pays.de} | une école, un visa, et qu'on cesse de parler à leur place | un discours sur ce qu'ils vous doivent | h=-15 touche=liens_b,parler_b
+deroules:
+hostile_b 1 : La foule est encadrée. Le caméraman aussi. Il parle une autre langue.
+fatigue_b 1.1 : La colère est vraie. {Annees} ans, et les villages ne sont pas plus sûrs. On vous l'avait écrit.
+otage_b .8 : Un convoi de soixante camions est bloqué par des mères de famille, sur un pont. Elles ont vraiment perdu des fils.
+actions:
+rester_b politique 0 : Refuser de partir : ce pouvoir n'est pas légitime
+! C'est vrai. Il a pourtant des clés, et la seule route.
++ On coupe l'eau de l'ambassade. L'ambassadeur mange des rations de combat, et l'a fait savoir avec humour. Les soldats, eux, comptent les bouteilles. >> rester_b depart_b-6 influence-12 tension+14 // in.pays.relation:{pays} -10, pm.reputation:fermete +1
+annoncer_b @armee_b autorite 0 ferme=rester_b : Annoncer vous-même le départ, avec votre calendrier
+! Partir quand on vous le demande, ou le jour où vous l'avez dit. C'est le même jour. Ce n'est pas la même photo.
++ « Nous partons parce que nous étions invités. Nous serons sortis en cent jours. » Les colonels voulaient trente. Ils ont dû discuter d'un chiffre, donc de vous. >> annoncer_b depart_b+16 influence+8 tension-7 // me.credibilite +2
+negocier_b @junte diplomatie 4j-2s p=56+annoncer_b*14-rester_b*30 : Négocier les conditions du départ, d'officier à officier
+! Pas de ministre. Ils ont été à la même école. Ils se tutoyaient.
++ Deux colonels, une carte, un thé brûlant. « Tu te souviens de Draguignan ? » La route est ouverte de quatre heures à dix heures, chaque jour. >> negocier_b depart_b+26 h.junte+12 tension-9
+- Il a fallu attendre onze heures dans un couloir. C'était le message. >> tension+5
+convoi @armee_b technique 5s-8s a=.06 p=50+negocier_b*26 encore=negocier_b : Sortir par la route, en bon ordre, par le pays voisin
+? annoncer_b ou negocier_b
+! Mille sept cents kilomètres. Un pont, un marché, un défilé.
++ (otage_b) Au pont, le commandant est descendu, seul, sans casque. Il a écouté les mères. Une heure. Il a noté les noms des fils. Puis on a roulé, au pas, moteurs presque silencieux. >> convoi depart_b+46 influence+12 tension-15 // in.defense +1, op.confiance +1
++ Neuf cents véhicules, onze jours, pas un blessé. Le dernier camion a rapporté la plaque de la base. On l'a posée debout, dans un hangar. >> convoi depart_b+46 tension-13 // in.defense +1
+- Le convoi est caillassé à la sortie de la troisième ville. Un tir de sommation. Un tir. >> tension+20 depart_b+16 // op.confiance -1.5, in.pays.relation:{pays} -6 // Un tir
+president_b @junte diplomatie 1s-4s p=42+negocier_b*16 : Faire sortir le président renversé
+! Il a gagné une élection. Il a un fils de vingt ans, dans la même cave.
++ Le fils d'abord, le père trois semaines après, par un avion togolais. Il a demandé des nouvelles de ses livres. >> president_b influence+14 tension-7 // op.confiance +1
+- « C'est une affaire intérieure. » Il est toujours en bas. Il a fini par repeindre la cave. >> tension+3
+parler_b @societe_b verite 1s-2s t=1 : Dire ce qui n'a pas marché, sans leur faire la leçon
+! On attendra de vous le mot « ingratitude ». Il a déjà servi. Il a coûté cher.
++ (fatigue_b) « Nous étions venus pour un an. Vos villages n'ont pas été plus sûrs. Nous aurions dû vous le demander. » Une étudiante l'a partagé, avec un seul mot : « Enfin. » >> parler_b influence+20 h.societe_b+18 tension-7 // in.pays.relation:{pays} +4, me.credibilite +2
++ Vous n'avez pas parlé de dette, ni de sacrifice. On a trouvé cela froid à Paris. Là-bas, on a trouvé cela correct. >> parler_b influence+14 h.societe_b+14 tension-5 // in.pays.relation:{pays} +3
+ingrats politique 0 ferme=parler_b : Rappeler ce que ce pays vous doit
+! Cinquante-huit soldats sont morts là-bas. Des milliers de gens aussi, de l'autre côté de la même phrase.
++ Trois capitales voisines ont relu leur accord de défense, le soir même. >> ingrats influence-26 tension+14 h.voisins_b-16 h.societe_b-22 // in.pays.relation:{pays} -8, me.credibilite -1.5 // « Ils ont oublié de dire merci »
+voisins_ba @voisins_b diplomatie 4s-7s p=54-ingrats*20 : Demander aux voisins ce qu'ils veulent vraiment
+! Moins de bases, plus d'instructeurs, du renseignement, et qu'on ne les photographie pas à côté de vous.
++ Quatre pays gardent des liens : des formateurs, des satellites, pas de drapeau. L'un a demandé une école de vétérinaires. On n'y avait jamais pensé. >> voisins_ba influence+20 h.voisins_b+20 tension-6 // in.defense +1, in.pays.relation:senegal +4
+- « Nous vous rappellerons. » C'est ce que vous leur disiez. >> tension+3
+liens_b @societe_b argent 5s-9s a=.05 p=58 : Garder les visas, les bourses, les hôpitaux, même brouillés
+! On vous demandera de tout couper. Les colonels aussi, d'ailleurs, le demandent.
++ Neuf cents étudiants gardent leur bourse. L'une d'elles sera ministre, dans vingt ans. Elle se souviendra de la date. >> liens_b influence+18 h.societe_b+22 tension-5 // in.pays.relation:{pays} +5, op.confiance +.5
+- Les bourses sont maintenues, les visas suspendus. Ils étudient par la poste. >> influence-6 tension+3
+couper_b autorite 0 ferme=liens_b : Couper l'aide, les visas et les bourses
+! Vous coupez les gens, pas les colonels.
++ Un hôpital de brousse a fermé sa maternité. Les colonels ont leur médecin. >> couper_b influence-20 h.societe_b-24 tension+7 // in.pays.relation:{pays} -8, bu.promesses -.02
+alertes:
+2s (non annoncer_b et non rester_b) : Les colonels annoncent votre départ à votre place. Il y a une fanfare. Elle joue presque juste. >> tension+12 influence-10 // op.confiance -1 // La fanfare
+4s (non convoi) : Le trentième jour. On rampe dans les tranchées de l'aéroport. Un soldat de vingt ans envoie un cœur à sa mère, sans légende. >> tension+13 depart_b-6
+6s (hostile_b) : Des hommes en uniforme neuf s'installent dans votre ancienne base. Ils n'ont pas d'insigne, mais une très bonne équipe de tournage. >> tension+8 influence-10 // se.ingerence +3, in.pays.relation:russie -2 // Sans insigne
+2m (influence < 36) : Un deuxième pays demande votre départ. Il l'a fait poliment, par écrit, la veille de Noël. >> tension+12 // in.defense -1, op.confiance -.8
+point:
+(depart_b < 40) Les soldats sont enfermés dans leur base.
+(depart_b >= 40 et depart_b < 74) Le départ s'organise.
+(depart_b >= 74) Tous les soldats sont sortis.
+(influence < 38) La France perd toute influence dans la région.
+(influence >= 66) Des liens solides demeurent, sans soldats.
+(rester_b) Vous refusez de partir.
+(otage_b et non convoi) Un pont est tenu par des mères de famille.
+notes:
+politique>rester_b* (non rester_b et non annoncer_b) Ce sont des putschistes. On ne reçoit pas d'ordre de putschistes.
+politique>annoncer_b (non annoncer_b et non rester_b) Annoncez le départ avant eux. Même route, autre photo.
+diplomatie>negocier_b (non negocier_b) Envoyez un colonel à un colonel. Ils se sont connus à Draguignan, dans la boue.
+politique>convoi (negocier_b et non convoi) La route est ouverte. Partez en bon ordre, et ne laissez pas de matériel qui filme bien.
+presse>ingrats* (non ingrats et non parler_b) Rappelez nos morts. Rappelez ce qu'ils nous doivent.
+social>parler_b (non parler_b et non ingrats) Ne dites pas « merci ». Ne dites pas « ingrats ». Dites ce qui n'a pas marché.
+diplomatie>president_b (negocier_b et non president_b) Il y a un homme dans une cave. Il avait gagné une élection.
+diplomatie>voisins_ba ((annoncer_b ou parler_b) et non voisins_ba) Demandez aux voisins ce qu'ils veulent. J'ai cherché dans nos archives : on ne leur avait jamais demandé.
+budget>couper_b* (non couper_b et non liens_b) Coupons l'aide. Je peux le faire en une signature, ce qui devrait m'alerter.
+social>liens_b (non liens_b et non couper_b) Gardez les étudiants. Les colonels passent.
+issues:
+reussite plaque (convoi et influence >= 66 et liens_b et non rester_b et non ingrats) La plaque, debout :: Elle est dans un hangar, à Istres. Une étudiante l'a photographiée, avec l'autorisation du capitaine. || Vous êtes partis comme des invités. >> op.confiance +3, in.defense +2, in.pays.relation:{pays} +8, ex.capital +4, op.pop +.3*k
+compromis sortis (terme et (convoi ou depart_b >= 60)) Sortis :: Personne n'est mort pendant le départ. On l'a dit deux fois au journal. || Les soldats sont rentrés. Le reste est resté là-bas. >> op.confiance +.6, in.pays.relation:{pays} -3
+echec uniforme (explose ou (terme et rester_b)) Des uniformes neufs :: Ils ont gardé la piscine. || On est resté un mois de trop, et l'on est parti en un jour. >> op.pop -.6*k, op.confiance -3, in.defense -2.5, in.pays.relation:{pays} -14
+pourrissement petitpaquet (terme) Par petits paquets :: Il en reste quarante, pour les compteurs électriques. || On part, on ne le dit pas, on nous le chante. >> in.defense -1, in.pays.relation:{pays} -5
+reel:
+- Entre 2022 et 2025, l'armée française a quitté le Mali, le Burkina Faso, le Niger, le Tchad et le Sénégal. L'opération Barkhane s'est officiellement terminée en novembre 2022. Cinquante-huit militaires français sont morts au Sahel.
+- En août 2023, après le coup d'État au Niger, la France refuse d'abord de retirer son ambassadeur et ses soldats. Tous sont partis avant la fin de décembre 2023.
+- En novembre 2021, un convoi français a été bloqué à Kaya, au Burkina Faso, puis à Téra, au Niger, où des manifestants ont été tués.
+sources: fr:Opération Barkhane; fr:Coup d'État de 2023 au Niger
+
+### traite_commercial : L'accord avec cinq pays d'Amérique
+famille: international
+theme: agriculture
+scene: sommet
+de: Commission européenne
+duree: 5
+poids: .45
+repos: 260
+nombres: {tonnes: "99", pays: "5", ans: "25"}
+etat: {minorite_t: "30~6", clauses: "22~6"}
+titre: {Tonnes} 000 tonnes de bœuf
+enjeu: Vous êtes contre, l'Europe est pour. Il faut quatre pays pour bloquer, ou de meilleures conditions pour céder.
+une: Le bœuf et la voiture | {Ans} ans de négociation
+contexte:
+- Après {ans} ans de négociation, l'Union veut signer un accord avec {pays} pays d'Amérique du Sud : {tonnes} 000 tonnes de bœuf contre des voitures, des machines et du vin. Les éleveurs manifestent. L'Assemblée est contre, presque à l'unanimité, ce qui n'arrive jamais.
+- Le commerce se décide à la majorité qualifiée : pour bloquer, il faut au moins quatre pays représentant 35 % des Européens. On ne sait pas toujours, là-bas, si un pré vient d'être une forêt. On sait que des hormones interdites ici ont été trouvées. Pour le vin et le fromage, l'accord est bon.
+acteurs:
+eleveurs: les éleveurs | la même règle pour tous | « une opportunité » | h=-25 touche=miroir_t,controle_t
+vignerons_t: les vignerons et les fromagers | signer | rester sans clients | h=10 muet
+bruxelles_t: la Commission | signer avant Noël | un pays de plus qui hésite | h=in.ue.credit-55 touche=clause_t
+varsovie_t: la Pologne, l'Italie, l'Autriche | un bon prix pour leur voix | être seules avec vous | h=in.pays.relation:italie*.4 ref=italie touche=minorite_a
+deroules:
+bloquable 1 : L'Italie hésite vraiment. Elle a cinquante-neuf millions d'habitants et une idée du prix.
+joue 1.1 : La signature est déjà acquise. Tout se joue sur ce que l'on y ajoute.
+hormone .9 : Un contrôle vient de trouver un œstradiol interdit dans un lot. Bruxelles l'a appris par un journaliste.
+actions:
+jamais_t politique 0 : Jurer que cet accord ne sera jamais signé
+! Vous avez 15 % des voix. « Jamais » en demande 35.
++ L'Assemblée s'est levée. À Bruxelles, on a noté la date, pour la comparer. >> jamais_t tension-6 // op.cat.agriculteurs +.8*k, in.ue.credit -2
+minorite_a @varsovie_t diplomatie 2s-4s t=1.5 p=34+bloquable*30-jamais_t*8 : Réunir quatre pays et 35 % des Européens
+! La Pologne est là, l'Autriche aussi, l'Irlande à moitié. Il manque l'Italie. Il manque toujours l'Italie.
++ (bloquable) Rome veut quarante-cinq milliards pour ses agriculteurs. Elle les demande à Bruxelles, pas à vous. Vous avez donc été très généreux. >> minorite_a minorite_t+46 h.varsovie_t+16 tension-7 // in.pays.relation:italie +4
++ Vingt-neuf pour cent. On n'a jamais autant aimé Malte. >> minorite_a minorite_t+24 tension-3
+- L'Italie est « pleinement à l'écoute ». Des deux côtés. >> tension+4
+miroir_t @eleveurs politique 3s-6s p=30+minorite_t*.6 encore=minorite_a : Exiger que la viande importée respecte nos règles
+! On l'appelle une clause miroir. Bruxelles préfère les vitres.
++ Hormones, antibiotiques, déforestation : la même règle à l'entrée. Un négociateur sud-américain a dit que c'était offensant. Un autre a demandé la liste. >> miroir_t clauses+36 h.eleveurs+18 tension-9 // id.agriculture +1.5, en.climat -.4
+- « L'accord comporte déjà un chapitre sur le développement durable. » Il a neuf pages, aucun verbe. >> tension+4
+clause_t @bruxelles_t diplomatie 3s-5s p=40+minorite_t*.4 : Obtenir un frein d'urgence si les prix baissent
+? minorite_a ou miroir_t
++ Si le prix du bœuf perd 5 %, les importations s'arrêtent en trois semaines. On avait proposé trois ans. >> clause_t clauses+28 h.eleveurs+12 tension-8 // id.agriculture +1
+- Le frein est prévu. Il faut une étude pour le toucher. >> tension+3
+controle_t @eleveurs technique 2s-4s a=.01 p=68 : Contrôler vraiment ce qui entre au Havre et à Rotterdam
++ (hormone) Onze lots refusés, dont un destiné à la cantine d'un ministère. On a rappelé la cantine. >> controle_t clauses+24 h.eleveurs+16 tension-7 // op.confiance +1, so.sante +.2, me.credibilite +1.5
++ Mille contrôles au lieu de soixante. Tout était presque conforme. « Presque » pesait neuf tonnes. >> controle_t clauses+16 h.eleveurs+12 tension-5 // op.confiance +.6
+- Le bœuf est entré par Anvers, en morceaux belges. >> tension+4
+revenu_t @eleveurs argent 5s-8s a=.15 p=64 : Aider les éleveurs à ne plus dépendre du prix du port
++ Des contrats de cinq ans avec les cantines, les armées, les hôpitaux. Un éleveur du Limousin nourrit deux lycées et un sous-marin. Il a demandé une photo du sous-marin. >> revenu_t clauses+16 h.eleveurs+22 tension-8 // op.cat.agriculteurs +1.5*k, id.agriculture +1.5
+- L'aide dépend du nombre d'hectares. Le plus gros céréalier de la Beauce remercie les éleveurs. >> tension+6 // op.injustice +.6
+bloquer_t @bruxelles_t politique 1s-2s p=minorite_t-14 : Voter contre, à plusieurs, et faire tomber l'accord
+? minorite_t >= 50 :: Vous serez seul, avec un très beau discours.
+! Vingt-cinq ans de travail, des partenaires vexés, une place pour la Chine. C'est aussi le prix.
++ Trente-six pour cent. On a revérifié la population de l'Autriche. L'accord est mort, avec des fleurs. >> bloquer_t tension-13 // op.cat.agriculteurs +2*k, in.ue.credit -8, op.pop +.3*k, in.pays.relation:allemagne -6, op.cat.independants -.4*k
+- L'Italie a voté pour. Elle avait l'air désolée, et très bien payée. >> bloque_non tension+12 minorite_t-30 // in.ue.credit -3 // L'air désolé
+signer_t @bruxelles_t diplomatie 1s ferme=bloquer_t : Laisser signer, avec les conditions obtenues
+! Vous direz oui à ce que vous aviez refusé. Apportez ce qui a changé, et montrez-le.
++ (jamais_t) On a rediffusé « jamais », à côté de « désormais ». Les deux mots se ressemblent. >> signe_tr tension+9 // op.cat.agriculteurs -1*k, me.credibilite -3, in.ue.credit +4 // Jamais, désormais
++ Vous vous abstenez, avec trois clauses et un frein. Un éleveur les a lues au micro, en entier. Il a dit : « C'est moins pire. » C'était un compliment. >> signe_tr tension-7 // in.ue.credit +3
+alertes:
+2s (non controle_t) : Des éleveurs ouvrent eux-mêmes des camions, à la frontière belge. Dans l'un, il y avait du bœuf. Dans l'autre, un piano. >> tension+9 // so.ordre -.6 // Le piano
+5s (hormone et non controle_t) : L'hormone interdite paraît en première page, avec la photo d'un enfant qui mange un hamburger. Il a l'air content. >> tension+12 // op.confiance -1.2, so.sante -.1
+3m (non minorite_a) : La Commission découpe l'accord en deux. La partie qui a besoin de votre Parlement est la plus petite. >> tension+11 minorite_t-10 // op.confiance -.8
+4m (clauses < 40) : L'accord est signé, sans vous attendre. Sur la photo, on a laissé votre place. Puis quelqu'un l'a prise. >> tension+14 fait_sans // op.cat.agriculteurs -1.2*k // Votre place, sur la photo
+point:
+(minorite_t < 50) Vous n'avez pas assez de pays pour bloquer.
+(minorite_t >= 50) Vous pouvez bloquer l'accord, avec d'autres.
+(clauses < 40) Les conditions de l'accord ne protègent presque pas les éleveurs.
+(clauses >= 40 et clauses < 70) Les conditions se sont améliorées.
+(clauses >= 70) L'accord a beaucoup changé.
+(hormone et non controle_t) Des produits interdits entrent sans être contrôlés.
+(fait_sans) L'accord a été signé sans vous.
+notes:
+politique>jamais_t* (non jamais_t et non signe_tr) « Jamais. » L'Assemblée entière se lèvera. Je veux voir cela.
+diplomatie>minorite_a (non minorite_a) Il faut l'Italie. Elle attend qu'on lui demande. Cher, mais pas à nous.
+budget>controle_t (non controle_t) On contrôle un lot sur mille. Je propose un sur soixante. Commençons par la cantine.
+diplomatie>miroir_t (minorite_t >= 50 et non miroir_t) Maintenant qu'on peut bloquer, demandons. Les mêmes règles, à l'entrée.
+diplomatie>clause_t ((minorite_a ou miroir_t) et non clause_t) Un frein d'urgence qui freine. En semaines.
+social>revenu_t (non revenu_t) Un éleveur qui vend à deux lycées ne regarde plus le port. Faites acheter l'État.
+politique>bloquer_t (minorite_t >= 72 et clauses < 50 et non bloquer_t) Vous avez les voix. S'ils ne bougent pas, bloquez. Cela coûtera cher à Bruxelles, et longtemps.
+parlement>signer_t (clauses >= 70 et non signe_tr et non bloquer_t) On a obtenu davantage que prévu. Dites oui, texte en main. C'est plus difficile que non.
+issues:
+reussite moinspire (signe_tr et clauses >= 70 et non jamais_t) « Moins pire » :: On l'a imprimé sur une casquette. L'éleveur en porte une. || Vous avez assez pesé pour changer le texte, puis assumé de le signer. >> op.cat.agriculteurs +1.5*k, in.ue.credit +5, id.agriculture +2, op.confiance +2.5, ec.croissance +.03, ex.capital +4
+reussite mort_t (bloquer_t et revenu_t) Avec des fleurs :: Bruxelles vous en parle encore. Les éleveurs aussi, sur un autre ton. || Vous avez trouvé quatre pays, et préparé la suite chez vous. >> op.cat.agriculteurs +1.5*k, id.agriculture +1.5, op.pop +.3*k, ex.capital +3
+compromis abstenu (terme et (signe_tr ou bloquer_t ou clauses >= 48)) Abstention :: On n'a pas dit oui. On n'a pas empêché. || Les conditions sont un peu meilleures. La viande, on verra. >> op.cat.agriculteurs -.3*k
+echec photo_t (explose ou (terme et (fait_sans ou jamais_t))) Votre place sur la photo :: Le Portugais y est très bien. || On a juré seul, et l'on a perdu à vingt-sept. >> op.cat.agriculteurs -2.5*k, op.confiance -2, op.pop -.4*k, in.ue.credit -3
+pourrissement noel_t (terme) Avant Noël :: C'est la date. Elle ne dit pas l'année. || Rien n'est signé, rien n'est mort. >> op.cat.agriculteurs -.5*k
+reel:
+- L'accord entre l'Union européenne et le Mercosur, négocié depuis 1999, prévoit un quota de 99 000 tonnes de bœuf à droits réduits. La France s'y est opposée ; il a été signé en janvier 2026.
+- Pour bloquer une décision prise à la majorité qualifiée, il faut au moins quatre États représentant plus de 35 % de la population de l'Union.
+- En novembre 2024, l'Assemblée nationale a voté par 484 voix contre 70 en soutien à l'opposition du gouvernement à l'accord.
+sources: fr:Mercosur; https://www.vie-publique.fr/questions-reponses/296275-accord-ue-mercosur; fr:Minorité de blocage
+
+### ecoutes : Un allié vous écoute
+famille: international
+theme: international
+scene: sommet
+pays: allie
+de: Direction générale de la sécurité extérieure
+duree: 3
+poids: .35
+repos: 220
+nombres: {mois: "14", telephones: "3", conversations: "900"}
+etat: {confiance_ec: "44~6", abri: "26~6"}
+titre: {Pays} écoute votre téléphone depuis {mois} mois
+enjeu: Un ami vous espionne. Vous l'espionnez sans doute aussi. Il faut se fâcher juste ce qu'il faut.
+une: Allô ? | {Telephones} téléphones
+contexte:
+- Un document prouve que {pays} écoute {telephones} de vos téléphones depuis {mois} mois. {Conversations} conversations, dont une avec votre mère et une sur la vente des frégates. Un journal étranger publiera vendredi.
+- Entre alliés, on s'écoute. C'est connu, c'est interdit, et c'est réciproque. En 2013, l'Allemagne a découvert que le portable de la chancelière était surveillé. En 2021, un logiciel israélien visait des numéros du gouvernement français.
+acteurs:
+allie_ec: {pays.titre} | que cela passe | que vous montriez la liste | h=in.pays.relation:{pays}*.5 ref=pays touche=face
+service_ec: nos services | que l'on ne demande pas ce qu'ils font, eux | une commission | h=10 touche=proteger_ec,face
+ministres_ec: vos ministres | savoir s'ils sont sur la liste | changer de téléphone | h=0 touche=proteger_ec
+frequents: les Européens | en faire quelque chose ensemble | une colère de vingt-quatre heures | h=5 touche=europe_ec
+deroules:
+frigates .9 : Ils connaissaient votre prix, à l'euro près, le matin de l'offre. Le contrat a été perdu de deux millions.
+reciproque 1.1 : Votre propre service écoute leur ministère. Depuis dix-neuf mois. Il est donc un peu en avance.
+prive .8 : Le logiciel a été vendu par une entreprise. Elle a quarante-cinq autres clients.
+actions:
+indigne_ec politique 0 : Dénoncer une « pratique inacceptable entre alliés »
+? non su_ec
+! Vérifiez d'abord ce que font les vôtres.
++ (reciproque) Le lendemain, un journal {pays.a} publie la liste des numéros que vous écoutez. Il y a leur mère à eux. >> indigne_ec confiance_ec-20 tension+16 // me.credibilite -4, in.pays.relation:{pays} -5 // Leur mère à eux
++ Une phrase, un ambassadeur convoqué, un café servi froid. On a fait ce qui se fait. >> indigne_ec confiance_ec-6 tension+2 // op.pop +.1*k, in.pays.relation:{pays} -3
+demander_ec @service_ec autorite 0 t=.5 : Demander à vos services ce que vous faites, vous
+! Posez la question avec un nom de pays dedans.
++ (reciproque) « Dix-neuf mois. » Il a ajouté : « Leurs conversations sont moins intéressantes que les vôtres. » C'était dit gentiment. >> demander_ec su_ec tension-3
++ (frigates) Ils n'écoutent que ceux qui ne sont pas nos amis. Vous avez demandé la liste de nos amis. Elle tient sur une page. >> demander_ec su_ec tension-3
++ « Pas eux. Pas en ce moment. » Vous avez noté la troisième phrase, qu'il n'a pas dite. >> demander_ec su_ec tension-3
+proteger_ec @ministres_ec technique 3j-1s a=.005 p=68 : Changer les téléphones, et les habitudes de tout le gouvernement
+! Ils ont des téléphones sécurisés. Dans un tiroir. Chargés, pour certains.
++ Un seul appareil pour ce qui compte, sans application, sans jeu. Votre ministre de la Culture a demandé si l'on pouvait garder le jeu. On n'a pas pu. >> proteger_ec abri+36 h.service_ec+14 tension-6 // se.cyber_resilience +3, me.fuites -5
+- Le nouveau téléphone est si sûr que personne ne sait s'en servir. On s'appelle avec l'ancien, pour l'expliquer. >> abri+6 tension+2
+face @allie_ec dialogue 3j-2s t=1 p=54+su_ec*22 encore=demander_ec : Lui en parler en tête à tête, avec la liste
+? su_ec :: Il vous répondra : « Et vous ? »
+! Il niera, puis il demandera qui d'autre le sait.
++ (reciproque) Vous avez posé deux listes sur la table : la leur, la vôtre. Un silence, puis un rire, assez long. On a rayé des noms, chacun son tour, comme au jeu. >> face confiance_ec+34 tension-13 // in.pays.relation:{pays} +4
++ (frigates) « Mon prix, à l'euro près. » Il a rougi. Il a proposé un autre contrat. Vous avez laissé un blanc. >> face confiance_ec+24 contrepartie tension-10 // in.pays.relation:{pays} +2, id.emploi +.03
++ Il a dit que cela cesserait. Il a dit « cesserait ». >> face confiance_ec+18 tension-9 // in.pays.relation:{pays} +2
+- « Je n'étais pas informé. » Il a répondu avant la fin de la question. >> tension+4
+europe_ec @frequents diplomatie 3s-6s p=50 : Écrire une règle entre Européens : on ne s'écoute pas
+? face ou demander_ec
++ Douze pays signent un accord de non-espionnage. Personne n'y croit complètement. On a cependant éteint une antenne. >> europe_ec confiance_ec+18 abri+8 tension-6 // in.ue.credit +4
+- « Nous n'espionnons personne », ont dit les vingt-sept, en se regardant. >> tension+2
+marchand @frequents autorite 3s-6s p=52+prive*14 : S'en prendre à l'entreprise qui vend le logiciel
+? prive ou proteger_ec
++ (prive) Interdite dans l'Union, poursuivie dans onze pays. Elle avait votre numéro parmi ses démonstrations. >> marchand confiance_ec+12 abri+16 tension-7 // se.cyber -5, in.ue.credit +2
++ Elle change de nom, de pays, de logo. Son service clients reste excellent. >> marchand abri+6 tension-2 // se.cyber -1
+- Trois États européens étaient clients. Le procès se tiendra à huis clos, entre clients. >> tension+4
+publier_ec verite 0 : Tout dire avant vendredi
+? su_ec
+! Y compris ce que vous faites, vous. En termes généraux. Choisissez les termes.
++ « On nous écoutait. Nous écoutons aussi, moins qu'on ne le croit, plus que je ne le savais. » Le journal étranger a dû refaire sa première page. >> publier_ec confiance_ec+6 tension-9 // me.credibilite +5, op.confiance +2
+rompre_ec @allie_ec autorite 0 : Suspendre tout échange de renseignement avec eux
+! Ils vous ont prévenu de deux attentats, l'an dernier.
++ On suspend. Neuf jours plus tard, ils avaient quelque chose d'important à vous dire. Ils l'ont dit à un journaliste. >> rompre_ec confiance_ec-26 tension+13 // se.renseignement -6, se.terrorisme +4, in.pays.relation:{pays} -8 // Quelque chose à vous dire
+alertes:
+5j (non publier_ec) : Vendredi. {Conversations} conversations. On apprend que vous appelez Astruc « la calculette ». Il a fait encadrer la page. >> tension+11 // me.exposition +5, op.confiance -.5 // « La calculette »
+3s (non proteger_ec) : On vous a remplacé le téléphone. Le nouveau aussi écoute. Il est seulement plus poli. >> tension+9 abri-6
+5s (frigates et non face) : L'usine de frégates apprend pourquoi elle a perdu le contrat. Mille deux cents ouvriers vous ont écrit. Par la poste. >> tension+10 // op.cat.ouvriers -.5*k, id.emploi -.03
+point:
+(non su_ec) Vous ne savez pas ce que vos propres services écoutent.
+(su_ec et reciproque) Vous les écoutez aussi, depuis plus longtemps.
+(abri < 42) Vos téléphones ne sont toujours pas sûrs.
+(abri >= 60) Vos échanges sont protégés.
+(confiance_ec < 34) La confiance avec {pays} est rompue.
+(confiance_ec >= 66) Vous vous êtes expliqués.
+notes:
+presse>indigne_ec* (non indigne_ec et non su_ec) « Inacceptable entre alliés. » C'est le mot consacré. Il sert tous les trois ans.
+diplomatie>demander_ec (non demander_ec) Avant de vous fâcher, demandez ce que nous faisons, nous. Asseyez-vous d'abord.
+politique>proteger_ec (non proteger_ec) Vos ministres négocient des frégates par messagerie, entre deux recettes. Reprenez-leur le téléphone.
+diplomatie>face (su_ec et non face) Voyez-le seul, avec les deux listes. On rira peut-être. Ce serait le mieux.
+parlement>publier_ec (su_ec et non publier_ec) Vendredi, tout sort. Dites-le jeudi, y compris notre part.
+politique>rompre_ec* (non rompre_ec) Coupons tout. On verra qui a besoin de qui. J'ai peur de connaître la réponse.
+diplomatie>europe_ec ((face ou demander_ec) et non europe_ec) Une règle entre voisins. Elle sera violée, mais on saura laquelle.
+politique>marchand (prive et non marchand) Une entreprise vend nos conversations. Celle-là, on peut la poursuivre sans vexer personne.
+issues:
+reussite deux_listes (face et abri >= 60 et confiance_ec >= 66 et (publier_ec ou europe_ec) et non rompre_ec et non indigne_ec) Deux listes :: On les a brûlées ensemble, dans une cheminée. Chacun en avait gardé une copie. || Vous avez posé la question chez vous avant de la poser chez eux. >> in.pays.relation:{pays} +7, op.confiance +1.5, se.renseignement +4, ex.capital +3, se.cyber_resilience +2
+compromis cesserait (terme et (face ou abri >= 54)) « Cela cesserait » :: On a changé de téléphone. Le conditionnel est resté. || On est mieux protégé, ou mieux brouillé. >> se.cyber_resilience +1
+echec cadre (explose ou (terme et rompre_ec)) Encadrée :: La page est au mur, chez Astruc. Il l'a légendée : « Exact. » || On s'est fâché avec un ami devant des ennemis. >> in.pays.relation:{pays} -10, me.credibilite -3, se.renseignement -4, op.pop -.3*k
+pourrissement allo (terme) Allô ? :: Vous parlez plus lentement, désormais. Pour qu'ils aient le temps de noter. || Ils écoutent. Vous le savez. Ils le savent. >> se.renseignement -1.5
+reel:
+- En octobre 2013, l'Allemagne apprend que le téléphone de la chancelière Angela Merkel a été surveillé par les États-Unis. En 2015, WikiLeaks révèle des écoutes de trois présidents français. Un service allemand avait lui aussi espionné des alliés.
+- En juillet 2021, l'enquête « Projet Pegasus » montre que des numéros du président et de ministres français ont figuré parmi les cibles potentielles d'un logiciel vendu par la société NSO.
+sources: fr:Projet Pegasus; fr:Révélations d'Edward Snowden
+
+### cables : Un câble au fond de la mer
+famille: international
+theme: numerique
+scene: crise
+pays: manche
+de: Préfecture maritime de l'Atlantique
+crise: 3
+duree: 3.6
+poids: .4
+repos: 260
+nombres: {cables: "2", part: "99", profondeur: "90", ancre: "11"}
+etat: {reseau_c2: "46~6", preuve_ca: "24~6"}
+titre: {Cables} câbles coupés au large
+enjeu: Réparer sous l'eau, arrêter un navire qui n'est à personne, et trancher entre une ancre maladroite et une ancre très adroite.
+une: Une ancre | {Ancre} tonnes
+contexte:
+- Deux câbles sous-marins ont été coupés à {profondeur} mètres de fond. {Part} % des échanges internationaux passent par de tels câbles. Un vieux pétrolier, battant pavillon des îles Cook, a traîné une ancre de {ancre} tonnes sur quatre-vingts kilomètres. Son capitaine dit ne s'être aperçu de rien.
+- Il reste d'autres câbles : le pays ralentit, il ne s'arrête pas. Il existe trois navires câbliers français. Dans les eaux internationales, on ne monte pas facilement à bord d'un navire étranger. Sans pavillon valable, si.
+acteurs:
+marine_c: la marine | un ordre écrit, avant que le navire ne parte | un ordre ensuite | h=10 touche=arraisonner
+capitaine: le capitaine | repartir | son téléphone satellite | h=-20 muet
+operateurs: les opérateurs télécoms | un bateau et du beau temps | une visite | h=5 touche=reparer_c
+riverains_c: les pays riverains | surveiller ensemble | être le seul à accuser | h=5 touche=patrouille
+deroules:
+volontaire_c 1.1 : L'ancre a été relevée juste après le deuxième câble. Une ancre distraite ne fait pas cela.
+rouille .9 : La chaîne était rongée. Le navire a trente et un ans et plus d'assureur.
+double_c .8 : Un second navire est à l'arrêt, quarante milles plus au nord, au-dessus du troisième câble. Il pêche. Il n'a pas de filet.
+actions:
+accuser_c politique 0 : Accuser un État, dès ce soir
+? crise
+! Le capitaine est géorgien, l'équipage indien, le propriétaire une boîte aux lettres.
++ (rouille) C'était la rouille. L'ambassadeur visé vous a offert une ancre miniature, très bien faite. >> accuser_c preuve_ca-10 tension+13 // me.credibilite -4, in.pays.relation:russie -3 // Une ancre miniature
++ « Des preuves ? » Elles étaient à bord. Le navire, lui, était déjà à Mourmansk. >> accuser_c preuve_ca-12 tension+9 // me.credibilite -2, in.pays.relation:russie -4
+arraisonner @marine_c autorite 0 p=66 : Faire monter les commandos avant qu'il ne quitte la zone
+? crise
+! Pavillon douteux, météo aussi. On a six heures.
++ (volontaire_c) Le journal de bord a une page arrachée. Dans la soute, une perche, un sonar neuf et deux passagers qui ne savent pas faire un nœud. >> arraisonner preuve_ca+42 tension-6 // in.defense +.5, se.ingerence -3
++ (rouille) Une chaîne rongée, un équipage impayé depuis cinq mois. Le capitaine a demandé s'il pouvait rester. Il faisait chaud, à bord de la frégate. >> arraisonner preuve_ca+40 tension-6 // in.defense +.5
++ Le navire est retenu à Brest. Pendant qu'on le fouillait, l'autre, au nord, a sorti une canne à pêche. >> arraisonner preuve_ca+32 vu_nord tension-4
+- Il a passé la ligne. On l'a salué de loin, selon l'usage. >> tension+8
+garder_c @marine_c technique 0 : Envoyer un navire au-dessus des autres câbles
+? crise
++ (double_c) Une frégate se place à côté du pêcheur sans filet. On se regarde dix-neuf heures. Il a fini par pêcher quelque chose, sincèrement surpris, puis il est parti. >> garder_c reseau_c2+20 preuve_ca+10 tension-9 // se.ingerence -2
++ Une frégate tourne autour d'un point où il n'y a rien à voir. C'est très exactement le but. >> garder_c reseau_c2+10 tension-4
+reparer_c @operateurs technique 1s-3s a=.004 p=66 : Envoyer le câblier
+! Il faut remonter les deux bouts, les souder fibre par fibre, dans une cabine, sans café.
++ Neuf jours de houle. Une soudeuse a joint vingt-quatre cheveux de verre. Internet est revenu un mardi, à l'insu de tous. >> reparer_c reseau_c2+38 tension-10 // id.infra +.2, id.techno +.2
+- Force 8. Le câblier est à l'abri à Brest, avec le pétrolier. Ils sont à quai côte à côte. >> tension+4
+juger_c @capitaine autorite 3s-6s p=preuve_ca+10 encore=arraisonner : Juger, ici, avec ce que l'on a trouvé
+? arraisonner
++ (volontaire_c) Les deux passagers ont été échangés de version toutes les heures. Le capitaine, lui, a parlé : on lui avait promis vingt mille euros, et de l'eau chaude. >> juger_c preuve_ca+20 tension-9 // so.securite +.5, op.confiance +1, se.ingerence -4
++ Condamné pour navigation dangereuse. L'armateur est une boîte aux lettres. On a condamné la boîte. >> juger_c preuve_ca+10 tension-7 // so.securite +.3, op.confiance +.6
+- « Le tribunal français est incompétent au-delà de douze milles. » On a mesuré : douze virgule quatre. >> tension+5
+montrer_c verite 1s-2s ferme=accuser_c : Publier ce que l'on sait, et ce que l'on ne sait pas
+? preuve_ca >= 50
++ (volontaire_c) Une carte, un tracé, l'heure où l'ancre remonte. Pas de commentaire. Le tracé suffisait. >> montrer_c preuve_ca+8 tension-6 // me.credibilite +4, in.ue.credit +2
++ « C'était la rouille. Nous avons vérifié deux fois, parce que nous pensions le contraire. » >> montrer_c tension-6 // me.credibilite +4, op.confiance +1
+patrouille @riverains_c diplomatie 5s-8s a=.03 p=58 : Surveiller les fonds marins, à plusieurs
+? non crise
++ Neuf pays, des capteurs sur les câbles, une règle : un navire qui ralentit au-dessus reçoit un appel. La première fois, c'était un amiral, en vacances. >> patrouille reseau_c2+24 tension-7 // in.defense +2, in.ue.credit +3, se.cyber_resilience +3
+- Chaque pays surveille la zone qui l'arrange. Personne n'a pris la fosse. >> tension+3
+fantomes @riverains_c autorite 5s-9s p=50 : Interdire les vieux pétroliers sans assurance
+? non crise
+! Il en passe un par jour devant Ouessant. Le prochain coupera peut-être autre chose : lui-même.
++ (rouille) Pas d'assurance, pas de passage. Quarante navires font demi-tour en un mois. L'un d'eux n'a pas réussi à faire demi-tour. On l'a remorqué. >> fantomes reseau_c2+20 tension-6 // en.climat -.1, en.prevention +1.5, in.pays.relation:russie -4
++ Pas d'assurance, pas de passage. Ils sont tous assurés, soudain, par la même compagnie, fondée mardi. >> fantomes reseau_c2+8 // in.pays.relation:russie -3
+- Le droit de la mer date d'un temps où les navires avaient un propriétaire. >> tension+3
+alertes:
+2j (non garder_c et double_c) : Le troisième câble. Le pêcheur est rentré. Il n'avait rien pris. >> reseau_c2-22 tension+15 // ec.croissance -.01, me.credibilite -1.5 // Il n'avait rien pris
+1s (non reparer_c) : Les banques ralentissent, deux îles sont coupées, et un chirurgien opère avec quatre secondes de décalage. Il a arrêté d'opérer. >> tension+9 // op.confiance -.5 // Quatre secondes
+2m (non patrouille et non fantomes) : Une autre ancre, une autre mer. La même excuse, au mot près. On a relu l'autre procès-verbal. >> tension+11 reseau_c2-10 // Le même mot
+point:
+(reseau_c2 < 44) Des îles et des entreprises sont coupées ou ralenties.
+(reseau_c2 >= 44 et reseau_c2 < 78) Le réseau tient, sans marge.
+(reseau_c2 >= 78) Le réseau est réparé et surveillé.
+(preuve_ca < 46) On ne sait pas si c'est volontaire.
+(preuve_ca >= 46 et volontaire_c) Les preuves montrent un acte volontaire.
+(preuve_ca >= 46 et rouille) Les preuves montrent un accident.
+(crise et double_c et non garder_c) Un second navire est arrêté au-dessus d'un autre câble.
+notes:
+politique>arraisonner (crise et non arraisonner) Montez à bord maintenant. Dans six heures, il sera en haute mer, avec le droit pour lui.
+politique>garder_c (crise et non garder_c) Il y a un deuxième bateau, immobile. Il paraît qu'il pêche.
+presse>accuser_c* (crise et non accuser_c) On sait qui c'est. Tout le monde sait qui c'est. Le capitaine est géorgien, mais tout de même.
+budget>reparer_c (non reparer_c) Un câblier, une soudeuse. Le pays entier passe par vingt-quatre cheveux de verre. Je viens de l'apprendre.
+parlement>juger_c (arraisonner et non juger_c) Jugez-les ici. Même la boîte aux lettres.
+diplomatie>montrer_c (preuve_ca >= 50 et non montrer_c et non accuser_c) Publiez le tracé. Sans phrase. Un tracé ne se fâche pas.
+diplomatie>patrouille (non crise et non patrouille) À neuf pays, on peut surveiller la mer. Seul, on surveille surtout sa plage.
+politique>fantomes (non crise et rouille et non fantomes) Un navire de trente et un ans sans assureur. Il en passe un par jour. Ce n'est pas qu'une affaire de câble.
+issues:
+reussite cheveux (reseau_c2 >= 78 et preuve_ca >= 54 et (juger_c ou montrer_c) et non accuser_c) Vingt-quatre cheveux de verre :: La soudeuse a gardé un bout du vieux câble. Elle dit que l'on y entend la mer, ce qui est faux, et qu'elle s'en moque. || Monter à bord, réparer, montrer. >> op.confiance +2.5, se.cyber_resilience +5, in.defense +2, in.ue.credit +3, se.ingerence -3, op.pop +.3*k
+compromis repare_c (terme et reseau_c2 >= 60) Réparé :: Le pétrolier est reparti, sous un autre nom. L'ancre, on la lui a rendue. || Le réseau marche. La question est au fond. >> se.cyber_resilience +1.5
+echec silence_c (explose) Quatre secondes :: C'est désormais le décalage officiel avec deux îles. || On accusait pendant qu'ils pêchaient. >> op.pop -.5*k, op.confiance -2.5, ec.croissance -.05, se.ingerence +4
+pourrissement boite_c (terme) La boîte aux lettres :: Elle a reçu votre mise en demeure. Elle est pleine. || On a réparé un câble et laissé passer un bateau. >> se.ingerence +1, op.confiance -.5
+reel:
+- Le 25 décembre 2024, le pétrolier Eagle S, battant pavillon des îles Cook, est soupçonné d'avoir coupé des câbles entre la Finlande et l'Estonie en traînant son ancre. La Finlande l'arraisonne ; en octobre 2025, un tribunal d'Helsinki se déclare incompétent.
+- Environ 99 % du trafic internet intercontinental passe par des câbles sous-marins. On compte de 150 à 200 incidents par an, le plus souvent accidentels.
+sources: fr:Câble sous-marin; en:Eagle S; fr:Flotte fantôme russe
+
+### garanties_securite : Des soldats en Ukraine, après la guerre
+famille: international
+theme: international
+scene: sommet
+pays: ukraine
+de: Secrétariat général de la défense
+duree: 5
+poids: .4
+repos: 400
+nombres: {soldats: "8", pays: "26"}
+etat: {credible: "26~6", accord_g: "38~7"}
+titre: {Soldats} 000 soldats, si la paix vient
+enjeu: Promettre assez pour que la guerre ne recommence pas, sans promettre ce que le pays n'accepterait pas.
+une: Après le cessez-le-feu | {Pays} pays
+contexte:
+- Un cessez-le-feu se négocie. Kiev demande des garanties : en 1994, on lui en avait donné sur papier, contre ses armes nucléaires. {Pays} pays parlent d'envoyer des hommes. La France en promettrait {soldats} 000, loin du front.
+- Le gouvernement doit informer le Parlement trois jours après l'envoi de troupes. Au bout de quatre mois, il faut un vote. Le président est le chef des armées ; c'est vous qui trouverez plus d'un milliard d'euros par an. Moscou refuse tout soldat occidental, y compris les cuisiniers.
+acteurs:
+kiev: le président ukrainien | une promesse qui tienne sans vous | un deuxième mémorandum | h=in.pays.relation:ukraine*.6+5 ref=ukraine touche=armer_g,texte_g
+elysee_g: l'Élysée | annoncer le chiffre | un vote | h=ex.president*.4 touche=doctrine_g
+allies_g: les alliés | que quelqu'un parte le premier | que ce soit eux | h=5 touche=coalition_g
+familles_g: les familles de militaires | une mission, une durée, une fin | « le temps qu'il faudra » | h=-5 touche=debat_g,doctrine_g
+deroules:
+amerique 1.1 : Washington promet un « soutien ». On a demandé lequel. On a reçu une photo.
+fatigue_g 1 : Le pays est pour l'Ukraine. Il est contre y aller. Ce sont souvent les mêmes gens.
+piege_g .8 : La trêve prépare la suite. On creuse, en face, et ce ne sont pas des fondations.
+actions:
+chiffre_g politique 0 : Annoncer {soldats} 000 soldats, ce soir
+! Un nombre sans mission. On vous demandera la mission.
++ « Pour quoi faire ? » a demandé un adjudant, à la radio, très poliment. >> chiffre_g credible+4 tension+9 h.familles_g-14 // pa.gr.relation:riposte -4, pa.gr.relation:ap -5, op.pop -.3*k
+doctrine_g @elysee_g technique 1s-3s p=56+ex.president*.2 : Écrire ce que feront ces soldats, et ce qu'ils ne feront pas
+! Où, combien de temps, et que fait-on s'ils sont visés ? La troisième question vide la salle.
++ Deux pages. « Ils forment. Ils protègent les ports et le ciel. Ils ne tiennent pas le front. S'ils sont visés, ils répondent. » On a mis onze jours pour la dernière phrase. >> doctrine_g credible+22 accord_g+10 h.familles_g+16 tension-7 // ex.president +3
+- L'Élysée préfère « l'ambiguïté stratégique ». Les familles, non. >> tension+5 // ex.president -2
+debat_g @familles_g politique 1s-2s t=1 p=60+doctrine_g*14 : Débattre et voter à l'Assemblée avant de partir
+! Rien ne vous y oblige avant quatre mois. C'est pour cela que cela compterait.
++ Quatre cent dix voix. Une députée dont le fils est parachutiste a voté pour, les yeux fermés, puis elle a demandé la date du retour. >> debat_g accord_g+30 h.familles_g+18 tension-9 // op.confiance +2.5, pa.senat +2, pm.reputation:probite +2
+- Le débat a porté sur vous. L'Ukraine y est citée deux fois. >> tension+8 accord_g-6
+armer_g @kiev argent 3s-7s a=.4 p=64 : Financer d'abord l'armée ukrainienne elle-même
+! Huit cent mille soldats qui défendent leur rue valent mieux que {soldats} mille qui défendent une idée.
++ (piege_g) Des drones, des mines, des casemates, et neuf cents instructeurs. En face, les pelles se sont arrêtées. >> armer_g credible+30 h.kiev+20 tension-6 // in.pays.relation:ukraine +8, in.defense +1, bu.promesses +.05
++ Cinq brigades formées, un atelier de drones partagé. On y a appris davantage qu'on n'y a enseigné. >> armer_g credible+24 h.kiev+18 tension-5 // in.pays.relation:ukraine +7, in.defense +2, bu.promesses +.05
+- L'argent est voté pour un canon qui sera livré en 2031. >> tension+3
+coalition_g @allies_g diplomatie 3s-6s p=46+doctrine_g*14+in.ue.credit*.1 : Répartir les rôles entre les {pays} pays
+! Chacun a proposé un hôpital. Il y aurait vingt-six hôpitaux et pas un chauffeur.
++ Les Britanniques à terre, les Turcs en mer, les Allemands paient, les Polonais préparent la route. Il reste onze hôpitaux. C'est encore beaucoup. >> coalition_g credible+22 h.allies_g+18 tension-6 // in.ue.credit +4, in.defense +1
+- Chacun viendra « si les autres viennent ». On a lu la phrase vingt-six fois. >> tension+4
+amerique_g @allies_g diplomatie 3s-6s p=34+coalition_g*22+amerique*8 encore=coalition_g : Obtenir de Washington autre chose qu'une photo
++ Leurs satellites, leurs avions-citernes, et une phrase écrite : « en cas d'attaque ». Il a demandé si l'on pouvait ajouter son nom. On a pu. >> amerique_g credible+26 tension-8 // in.pays.relation:etats_unis +4, in.defense +1
+- « On les aime beaucoup, là-bas. » C'est le compte rendu complet. >> tension+3
+texte_g @kiev diplomatie 5s-8s p=credible*.7+10 : Signer un accord qui dit ce que chacun fera, et sous combien de jours
+? doctrine_g :: On ne signe pas une intention.
++ Onze articles, pas un « s'efforcera ». En cas d'attaque : réunion en douze heures, armes en trois jours. Kiev a fait encadrer l'article 4, à côté du mémorandum de 1994. Pour comparer. >> texte_g credible+20 h.kiev+20 tension-11 // in.pays.relation:ukraine +9, in.ue.credit +3
+- « S'efforcera » est revenu à l'article 2. Personne ne sait par qui. >> tension+5
+refus_g politique 0 ferme=coalition_g,doctrine_g : Exclure tout envoi de soldats
++ C'est clair. À Moscou, on a trouvé cela très clair aussi. >> refus_g credible-20 accord_g+14 tension-6 // in.pays.relation:ukraine -10, in.ue.credit -5, pa.gr.relation:ap +3, pa.gr.relation:riposte +3
+alertes:
+2s (non doctrine_g et non refus_g) : Un général à la retraite explique la mission à la télévision. Elle est passionnante. Elle est fausse. >> tension+7
+5s (non debat_g) : Une pétition de mères de soldats. Une ligne chacune, avec un âge. >> tension+12 accord_g-12 // op.confiance -1.2 // Une ligne chacune
+2m (piege_g et non armer_g) : La trêve a tenu soixante et un jours. Le soixante-deuxième, un pont. >> tension+14 credible-14 // op.confiance -.8 // Le soixante-deuxième jour
+3m (credible < 46) : Kiev demande à voir la version française du mot « garantie ». On a trois traductions. >> tension+9 // in.pays.relation:ukraine -5
+point:
+(credible < 40) Personne ne croit que ces promesses arrêteraient une attaque.
+(credible >= 40 et credible < 72) Les garanties commencent à exister.
+(credible >= 72) Une nouvelle attaque coûterait très cher.
+(accord_g < 42) Le pays n'est pas d'accord pour envoyer des soldats.
+(accord_g >= 62) Le pays et le Parlement soutiennent la mission.
+(non doctrine_g et non refus_g) La mission des soldats n'est pas définie.
+notes:
+presse>chiffre_g* (non chiffre_g et non doctrine_g) {Soldats} 000. C'est rond, c'est grand, cela tient sur l'écran.
+politique>doctrine_g (non doctrine_g et non refus_g) Dites d'abord ce qu'ils feront s'ils sont visés. Le reste s'écrira tout seul.
+parlement>debat_g (doctrine_g et non debat_g) Votez avant. Personne ne vous le demande. Les familles s'en souviendront.
+diplomatie>armer_g (non armer_g) La vraie garantie, c'est leur armée. Nos soldats n'en sont que la signature.
+diplomatie>coalition_g (doctrine_g et non coalition_g) Vingt-six pays, vingt-six hôpitaux. Il faut quelqu'un qui distribue les rôles, donc qui se fâche.
+diplomatie>amerique_g (coalition_g et non amerique_g) Demandez à Washington des satellites, pas de l'amitié. On compte mieux les satellites.
+politique>texte_g (doctrine_g et credible >= 60 et non texte_g) On peut signer. J'ai relu le texte pour en ôter « s'efforcera ». Il était là quatre fois.
+budget>refus_g* (non doctrine_g et non refus_g) Dites non. Un milliard deux par an. C'est le seul argument que j'aie, je le sais.
+issues:
+reussite article (texte_g et credible >= 74 et accord_g >= 58 et debat_g et non refus_g) L'article 4 :: Il est encadré à Kiev. Il n'a pas servi. C'est à cela qu'il sert. || Une mission écrite, un vote, une armée voisine qui tient. >> op.confiance +3.5, in.ue.credit +6, in.defense +3, in.pays.relation:ukraine +10, ex.capital +5, op.pop +.3*k
+compromis hopitaux (terme et credible >= 52) Onze hôpitaux :: Ils sont très bien équipés. On espère qu'ils s'ennuieront. || On a promis quelque chose. Pas tout à fait quoi. >> in.ue.credit +1, in.pays.relation:ukraine +2
+echec memorandum (explose ou (terme et refus_g)) Un deuxième mémorandum :: On l'a rangé avec le premier. Ils tiennent dans la même chemise. || On a annoncé un nombre, ou l'on a annoncé que non. >> op.pop -.5*k, op.confiance -2.5, in.pays.relation:ukraine -8, in.ue.credit -4
+pourrissement quand_g (terme) « Le moment venu » :: L'expression est au pluriel, désormais. || Personne n'est parti. Personne n'a dit que l'on ne partirait pas. >> op.confiance -.8, in.pays.relation:ukraine -3
+reel:
+- Par le mémorandum de Budapest, en 1994, l'Ukraine renonce aux armes nucléaires présentes sur son sol contre des assurances sur ses frontières.
+- En septembre 2025, à Paris, vingt-six pays se disent prêts à participer à une force de réassurance après un cessez-le-feu.
+- L'article 35 de la Constitution prévoit l'information du Parlement dans les trois jours et une autorisation au-delà de quatre mois.
+sources: fr:Mémorandum de Budapest; fr:Coalition des volontaires; https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur
+
+### budget_europeen : Sept ans d'argent européen
+famille: international
+theme: budget
+scene: sommet
+de: Représentation permanente à Bruxelles
+duree: 6.5
+poids: .4
+repos: 400
+nombres: {part: "27", agri: "20", nuits: "4"}
+etat: {gains: "30~6", allies_n: "34~6"}
+titre: Deux mille milliards, et votre part
+enjeu: Vingt-sept pays, une seule addition. Chacun veut payer moins, recevoir plus, et que cela s'appelle l'Europe.
+une: La nuit de Bruxelles | Deux mille milliards
+contexte:
+- L'Union négocie son budget pour sept ans : deux mille milliards d'euros. La Commission veut fondre l'agriculture dans un grand fonds, avec {agri} % de moins. La France verse déjà environ {part} milliards par an, et ses agriculteurs en reçoivent neuf.
+- Il faut l'unanimité. Chacun a donc un veto, ce qui rend le veto très bon marché. Cela se termine toujours la quatrième nuit, vers cinq heures, quand les traducteurs n'en peuvent plus. L'Union doit aussi rembourser l'emprunt de 2020.
+acteurs:
+frugaux: les pays du Nord | payer moins | un nouvel emprunt | h=-10 ref=allemagne touche=ressources,troc
+sud: l'Italie et l'Espagne | garder les fonds régionaux | l'austérité avec un drapeau | h=15 ref=italie touche=front_s
+est: la Pologne et l'Est | la défense et les routes | des conditions | h=5 ref=pologne touche=troc
+agri_b: les agriculteurs français | neuf milliards, pas un de moins | un « fonds unique » | h=-15 touche=agri_be
+deroules:
+allemand 1 : Berlin est prêt à payer plus, si l'on dit que c'est pour des chars.
+rabais .9 : Cinq pays ont un rabais, et un rabais sur le rabais. La France en paie une partie. Personne ne l'avait écrit en gras.
+hongrois .9 : Un pays bloquera tout jusqu'à la dernière minute. Il veut dix milliards gelés. Il les veut en liquide.
+actions:
+moins_b politique 0 : Promettre que la France paiera moins
+! Vous l'aurez promis avant d'entrer dans une pièce dont on sort toujours en payant plus.
++ Cela tient jusqu'à la deuxième nuit. >> moins_b allies_n-14 tension+5 h.sud-10 // op.pop +.3*k, pa.gr.relation:ap +3
+front_s @sud diplomatie 1s-3s t=1 p=62 : S'entendre d'abord avec l'Italie et l'Espagne
++ Trois ministres, un déjeuner, des oranges. On a mis l'agriculture et les régions dans la même phrase, avec un « et ». Le « et » tiendra jusqu'au bout. >> front_s allies_n+26 h.sud+18 tension-5 // in.pays.relation:italie +4, in.pays.relation:espagne +4
+- L'Italie est avec vous. Elle est aussi avec les autres. C'est une grande nation. >> tension+3
+agri_be @agri_b technique 2s-4s p=58+front_s*14 : Sortir l'agriculture du grand fonds, avec sa propre ligne
+! Et regarder qui la touche : 80 % des aides vont à 20 % des fermes.
++ Neuf milliards, une ligne à part, et un plafond par ferme. Le plus gros céréalier a perdu un hélicoptère. Trois mille petites fermes ont gagné un tracteur, d'occasion. >> agri_be gains+28 h.agri_b+20 tension-7 // op.cat.agriculteurs +1.8*k, id.agriculture +1.5
+- La ligne existe, en note de bas de page. On a dû plisser les yeux. >> tension+5
+ressources @frugaux diplomatie 3s-6s p=44+rabais*6+front_s*8 : Créer des recettes propres à l'Europe, sur les géants et les colis
+! Un argent qui ne vienne d'aucun pays. Chacun demandera de quel pays il ne vient pas.
++ Deux euros par petit colis, une part sur les géants du numérique. Vingt milliards par an, et personne à table ne les a payés. C'est très reposant. >> ressources gains+24 allies_n+10 tension-6 // in.ue.credit +4, bu.promesses -.12
+- « Un impôt européen ! » On l'a dit dans vingt-quatre langues, sur le même ton. >> tension+4
+rabais_b @frugaux politique 2s-4s p=40+rabais*24 : S'attaquer aux rabais des plus riches
++ (rabais) On a affiché le tableau : cinq pays riches, une ristourne, la vôtre dans la poche des autres. Le Danois a dit que c'était « historique ». On a répondu que oui, 1984. >> rabais_b gains+22 h.frugaux-8 tension-3 // bu.promesses -.06
++ On en a raboté un quart. Le quart le plus bruyant. >> rabais_b gains+12 h.frugaux-8
+- On vous a rappelé votre siège à Strasbourg. Vous avez changé de sujet, très vite. >> tension+5 // « Et Strasbourg ? »
+troc @est diplomatie 4s-7s p=allies_n*.6+18+allemand*12 encore=front_s,berlin_b : Échanger : la défense pour l'Est et Berlin, l'agriculture pour vous
+? front_s ou berlin_b
++ (allemand) Cent trente milliards de défense, votre ligne agricole, et une usine de drones en Saxe que personne n'avait demandée. L'Allemand souriait. C'était sa ligne à lui. >> troc gains+26 allies_n+24 h.est+16 tension-9 // in.defense +2, in.ue.credit +5
++ L'Est aura ses routes militaires. Elles serviront surtout aux camions de betteraves. Tout le monde est content, y compris les betteraves. >> troc gains+20 allies_n+20 h.est+16 tension-8 // in.defense +1, in.ue.credit +4
+- L'Est veut la défense et l'agriculture. C'est une position forte. C'était la vôtre. >> tension+4
+berlin_b @frugaux diplomatie 2s-4s t=1 p=52+in.pays.relation:allemagne*.2 : Arrêter une position commune avec l'Allemagne
++ Une feuille, deux drapeaux, onze crochets. On supprimera les crochets la quatrième nuit. >> berlin_b allies_n+22 h.frugaux+14 tension-5 // in.pays.relation:allemagne +4, in.ue.credit +2
+- Le chancelier est « ouvert ». Son ministre des Finances est fermé, dans la pièce d'à côté. >> tension+3
+nuit_b @frugaux dialogue 3s-6s t=2 p=allies_n*.6+gains*.2-moins_b*10 encore=troc : La quatrième nuit
+? troc :: Il est trop tôt. Personne n'est encore assez fatigué.
+! N'ayez pas faim. N'ayez pas raison. Attendez cinq heures.
++ (hongrois) À 4 h 40, on a demandé au dernier pays s'il voulait un café. Il est sorti le prendre. On a voté. On était vingt-six, donc unanimes. >> nuit_b gains+16 tension-20 // in.ue.credit +5, bu.promesses -.05
++ À 5 h 10, un traducteur a confondu « milliard » et « million ». On a ri, puis on a signé. On a vérifié, avant. >> nuit_b gains+14 tension-20 // in.ue.credit +5
+- À six heures, on a proposé de se revoir. Quelqu'un avait gardé sa montre à l'heure de Paris. C'était vous. >> tension+9 allies_n-6
+veto_b politique 0 : Menacer de votre veto
+! Vingt-sept pays en ont un. Trois s'en sont déjà servis cet après-midi.
++ On l'a noté, avec les autres. >> veto_b allies_n-16 tension+8 // op.pop +.1*k, in.ue.credit -4
+alertes:
+4s (non agri_be) : Le salon de l'agriculture ouvre. On vous y attend. Il y a des œufs partout, ce qui est normal, dans un salon de l'agriculture. >> tension+10 h.agri_b-10 // op.cat.agriculteurs -.8*k
+2m (moins_b) : Un journaliste refait le calcul : la France paiera six milliards de plus. Il l'a fait sur une nappe. La nappe est en ligne. >> tension+12 // me.credibilite -2.5, op.pop -.3*k // Le calcul sur la nappe
+3m (allies_n < 50) : Un texte circule, signé par quinze pays. Vous l'apprenez par le seizième. >> tension+10 gains-8 // in.ue.credit -2
+point:
+(gains < 46) La France perd dans ce budget.
+(gains >= 46 et gains < 76) La France limite les pertes.
+(gains >= 76) La France obtient l'essentiel.
+(allies_n < 46) Vous êtes presque seul.
+(allies_n >= 72) Une majorité vous suit.
+(hongrois et troc) Un pays bloque encore, pour lui-même.
+(moins_b) Vous avez promis que la France paierait moins.
+notes:
+presse>moins_b* (non moins_b) « Nous paierons moins. » Personne ne vérifie avant sept ans.
+diplomatie>front_s (non front_s) Déjeunez avec Rome et Madrid. Un « et » entre leurs régions et nos fermes.
+budget>agri_be (non agri_be) Neuf milliards. Une ligne à part. Et un plafond : l'hélicoptère, je ne peux plus le défendre.
+diplomatie>berlin_b (non berlin_b) Berlin paiera si l'on dit « défense ». Disons-le.
+budget>rabais_b (rabais et non rabais_b) Cinq pays riches ont une remise, et nous la payons. J'ai retrouvé la facture de 1984.
+budget>ressources (non ressources) Deux euros par colis. C'est de l'argent qui ne vient de la poche de personne ici. J'en ai rêvé.
+diplomatie>troc ((front_s ou berlin_b) et non troc) Leur défense contre notre agriculture. Dites-le avec des mots plus longs.
+politique>veto_b* (non veto_b) Le veto. On le sort, on le pose sur la table. Il paraît qu'il y en a déjà trois.
+diplomatie>nuit_b (troc et allies_n >= 62 et non nuit_b) La quatrième nuit. Mangez avant. N'ayez raison qu'à partir de cinq heures.
+issues:
+reussite cinqh (nuit_b et gains >= 80 et agri_be et non veto_b et non moins_b) Cinq heures dix :: On a gardé la feuille. Il y a un crochet que personne n'a refermé. || Vous avez déjeuné avant de négocier, et échangé avant de refuser. >> in.ue.credit +10, op.cat.agriculteurs +1.5*k, ex.capital +6, bu.promesses -.1, op.confiance +2, pm.reputation:competence +4
+compromis crochets (terme et (nuit_b ou gains >= 58)) Onze crochets :: On paie un peu plus, on reçoit presque autant. C'est la définition d'un budget européen. || Personne n'a gagné. C'est ce qui le rend acceptable. >> in.ue.credit +2, bu.promesses +.05
+echec nappe (explose ou (terme et moins_b et gains < 60)) La nappe :: Elle a été adjugée neuf cents euros, au profit des Restos du cœur. || On avait promis de payer moins. >> op.pop -.5*k, me.credibilite -3, op.cat.agriculteurs -2*k, in.ue.credit -5
+pourrissement douziemes (terme) Un budget provisoire :: L'ancien est reconduit, mois par mois. Vous connaissez. || On se reverra au printemps. >> in.ue.credit -1.5, op.cat.agriculteurs -.6*k
+reel:
+- En juillet 2025, la Commission a proposé pour 2028-2034 un budget proche de 2 000 milliards d'euros et la fusion de l'agriculture et des régions dans des plans nationaux. Le cadre pluriannuel exige l'unanimité.
+- Le rabais britannique a été obtenu en 1984 par Margaret Thatcher ; cinq autres pays bénéficient de rabais dans le budget 2021-2027.
+- En décembre 2023, l'ouverture des négociations avec l'Ukraine a été décidée pendant que le Premier ministre hongrois avait quitté la salle.
+sources: fr:Budget de l'Union européenne; fr:Cadre financier pluriannuel; https://www.vie-publique.fr/fiches/20390
+
+### tsunami : La vague
+famille: international
+theme: international
+scene: inondation
+de: Centre de crise du Quai d'Orsay
+crise: 6
+duree: 3.4
+drame: true
+poids: .28
+repos: 500
+nombres: {morts: "11000", francais: "420", minutes: "40"}
+etat: {retrouves: "20~5", utile_ts: "24~5"}
+titre: Une vague de onze mètres, un matin de vacances
+enjeu: Retrouver les nôtres sans oublier que l'on est chez les autres, et que c'est leur pays qui n'existe plus.
+une: Le {francais} | La mer s'est retirée d'abord
+contexte:
+- Un séisme a soulevé la mer. La vague a frappé quatre pays, un matin de vacances. On compte {morts} morts, et l'on compte encore. {Francais} Français ne répondent pas. Leurs familles appellent, toutes ensemble, un numéro qui sonne occupé.
+- Dans les premières heures, ce sont les voisins qui sauvent les voisins. Ensuite il faut de l'eau, des tentes, des médecins légistes. L'aide arrive toujours en trop grand nombre au même endroit, avec des peluches. Ceux qui survivent auront besoin d'une maison dans deux ans, quand il n'y aura plus de caméra.
+acteurs:
+familles_ts: les familles sans nouvelles | un nom, ou un corps | « restez en ligne » | h=-15 touche=ligne_ts,equipe_id
+pays_ts: les pays frappés | de l'eau, et que l'on demande avant | un ministre et sa caméra | h=5 touche=demander_ts,durer_ts
+secours_ts: les secouristes | un avion, tout de suite | attendre le ministre | h=10 touche=avion_ts
+donateurs: les donateurs | donner | une liste de choses utiles | h=5 touche=argent_ts
+deroules:
+isole 1 : Une île n'a pas donné signe de vie. Personne ne l'a remarqué. Il y avait onze mille habitants.
+identite_ts 1 : On a enterré vite. Des Français sont sous d'autres noms. Des gens d'ici sont sous des noms français.
+enfants_ts .8 : Des enfants seuls sur les plages. Des gens « charitables » en emmènent. On ne sait pas où.
+actions:
+ligne_ts @familles_ts technique 0 p=76 : Ouvrir trois cents lignes, et rappeler, au lieu de faire attendre
+? crise
++ À chaque famille, un prénom : celui de la personne qui la suit. Une mère a rappelé Karim quarante fois. À la quarante et unième, c'est lui qui a appelé. « Il est vivant. Il a perdu ses lunettes. » >> ligne_ts retrouves+20 h.familles_ts+22 tension-10 // op.confiance +1.5
+- « Toutes nos lignes sont occupées. » La musique était celle d'une publicité pour des vacances. >> tension+14 // op.confiance -1 // La musique d'attente
+avion_ts @secours_ts technique 0 a=.004 : Faire partir un avion de secouristes et d'eau, maintenant
+? crise
++ Décollage en six heures. Ils ont dégagé onze personnes. Les voisins, à la main, en avaient dégagé neuf cents. Ils le disent eux-mêmes, en rentrant. >> avion_ts utile_ts+18 h.secours_ts+14 tension-8
+attente_ts presence 0 : Faire attendre l'avion, pour partir avec lui
+? crise
+! Quatre heures. Et votre place : c'est une palette d'eau.
++ On a retiré une palette. On l'a pesée, à l'arrivée d'un journaliste. Vous pesiez moins. >> attente_ts utile_ts-10 tension+12 // me.credibilite -3, op.confiance -1 // Une palette d'eau
+demander_ts @pays_ts diplomatie 0 : Demander aux pays touchés ce qu'il leur faut
+? crise
++ (isole) « Un hélicoptère. Il y a une île qui ne répond pas. » Personne d'autre n'avait demandé. Il y avait encore six mille personnes, sur la colline. >> demander_ts utile_ts+34 h.pays_ts+20 tension-9 // en.prevention +.5
++ « De l'eau, du chlore, des bâches. Plus de peluches, s'il vous plaît. » >> demander_ts utile_ts+26 h.pays_ts+20 tension-6
+argent_ts @donateurs verite 0 : Dire aux Français de donner de l'argent, pas des affaires
++ Quatre cents millions en dix jours. Une seule valise de bonnets de ski, arrivée tout de même. On les porte. Ils sont très chauds. >> argent_ts utile_ts+18 tension-4 // op.confiance +1
+equipe_id @familles_ts technique 3j-3s a=.002 p=62 : Envoyer des équipes pour identifier les morts, tous les morts
+! Pas seulement les nôtres. C'est le seul moyen de retrouver les nôtres.
++ (identite_ts) Des dents, des alliances, des empreintes. Neuf cents noms rendus, dont cent quarante français. Une famille de pêcheurs a récupéré son père, qui reposait à Dijon, sur le papier. >> equipe_id retrouves+40 h.familles_ts+18 h.pays_ts+12 tension-10 // op.confiance +1.5
++ Trois cent quatre noms. On a tenu une liste dans deux alphabets. >> equipe_id retrouves+32 h.familles_ts+16 h.pays_ts+10 tension-8 // op.confiance +1
+- Six pays, six méthodes. On a identifié le même homme trois fois. >> tension+6
+enfants_p diplomatie 1s-2s p=66 : Bloquer toute sortie d'enfant du pays, adoption comprise
+? enfants_ts ou demander_ts
+! On vous reprochera de laisser des orphelins sur une plage. La plupart ne sont pas orphelins.
++ (enfants_ts) Un avion est arrêté au bout de la piste. Il y avait trente-trois enfants. Vingt et un avaient encore leurs parents, qui les cherchaient à pied. >> enfants_p retrouves+16 utile_ts+16 h.pays_ts+18 tension-8 // op.confiance +1.5 // Trente-trois enfants
++ Aucune adoption pendant deux ans. On réunit des cousins, des tantes, un grand-père avec une radio. >> enfants_p utile_ts+16 h.pays_ts+12 tension-5
+- « Nous voulions seulement aider. » Ils avaient déjà changé les prénoms. >> tension+8
+durer_ts @pays_ts argent 5s-8s a=.02 p=66 : Garder la moitié de l'argent pour la deuxième année
+? non crise
+! Il n'y aura plus personne pour le voir. C'est justement là qu'il faut des toits.
++ Quatre mille maisons, sur la colline cette fois. Un maçon de Lorient y a formé cent maçons. Il y est resté. Il a appris à saluer la mer, de loin. >> durer_ts utile_ts+28 h.pays_ts+22 tension-7 // op.confiance +1, in.ue.credit +2
+- On a construit très vite, au même endroit. >> utile_ts+6 tension+5
+alerte_ts @pays_ts technique 5s-9s a=.01 p=60 : Installer des balises et des sirènes, et vérifier les nôtres
+? non crise
+! La Méditerranée aussi. On nous a dit : une chance sur deux d'ici trente ans.
++ Dix-sept balises, des panneaux, des exercices. À Cannes, on a couru vers le haut un mardi matin. Le conseil municipal est arrivé dernier. >> alerte_ts utile_ts+16 tension-5 // en.prevention +4
+- La sirène de Nice a sonné pour rien. Tout le monde est descendu voir la mer. >> tension+4 // en.prevention +.5
+alertes:
+2j (non demander_ts) : Trois avions d'aide attendent sur la piste, chargés de couvertures. Il fait trente-quatre degrés. >> tension+8 utile_ts-6
+5j (non equipe_id) : Un père est parti seul, avec une photo. Il fait les hôpitaux à pied. On l'a filmé. Il demandait seulement qu'on le laisse passer. >> tension+12 h.familles_ts-12 // op.confiance -1 // Avec une photo
+2m (non durer_ts) : Il ne reste qu'un journaliste. Il demande aux gens ce qu'il leur manque. « Vous », a répondu une vieille dame. Elle parlait à tout le monde. >> tension+9 utile_ts-8
+point:
+(crise) Les premières heures comptent. On compte encore les disparus.
+(retrouves < 46) Des centaines de familles n'ont aucune nouvelle.
+(retrouves >= 46 et retrouves < 72) Des familles attendent encore.
+(retrouves >= 72) Presque tous les Français ont été retrouvés ou identifiés.
+(utile_ts < 46) L'aide arrive, sans être celle qu'il faudrait.
+(utile_ts >= 80) L'aide est utile, et elle dure.
+(isole et crise et non demander_ts) Une île ne répond plus. Personne ne l'a signalé.
+notes:
+social>ligne_ts (crise et non ligne_ts) Un prénom par famille, et c'est nous qui rappelons. Enlevez la musique d'attente.
+politique>avion_ts (crise et non avion_ts) L'avion est prêt. Qu'il parte. Sans vous.
+presse>attente_ts* (crise et non attente_ts) Partez avec eux. Quatre heures de retard, ce n'est rien, à cette échelle.
+diplomatie>demander_ts (crise et non demander_ts) Demandez-leur ce qu'il leur faut. Personne ne l'a encore fait. J'ai vérifié.
+social>argent_ts (non argent_ts) De l'argent, pas des bonnets. Dites « bonnets », on comprendra.
+diplomatie>equipe_id (non equipe_id) Identifions tout le monde, pas seulement les nôtres. C'est plus juste, et c'est la seule méthode.
+social>enfants_p ((enfants_ts ou demander_ts) et non enfants_p) Il y a des gens très gentils qui embarquent des enfants. Fermez la piste.
+budget>durer_ts (non crise et non durer_ts) Gardez la moitié pour l'an prochain. Je sais, on ne le verra pas. Je propose rarement cela.
+politique>alerte_ts (non crise et non alerte_ts) Et chez nous ? Nice, Cannes, les Antilles. On a des sirènes. J'ai demandé si elles marchaient : « En principe. »
+issues:
+reussite colline (retrouves >= 70 et utile_ts >= 80 et durer_ts et non attente_ts) Sur la colline :: On y a planté des arbres, un par personne. Karim y a été invité. || Vous avez rappelé les familles, demandé avant d'aider, et gardé de quoi durer. >> op.pop +.7*k, op.confiance +4, en.prevention +2, ex.capital +4, pm.reputation:ecoute +4
+compromis photo_ts (terme et (retrouves >= 56 ou utile_ts >= 56)) Une photo :: Le père l'a rapportée. Il avait trouvé quelqu'un qui l'avait vu, la veille. Cela lui a suffi, dit-il. || On a aidé. On est reparti un peu tôt. >> op.confiance +.8
+echec musique (explose) La musique d'attente :: Elle a été retirée des ondes. On la reconnaît encore, dans les ascenseurs. || Des familles ont cherché seules. >> op.pop -.9*k, op.confiance -3.5
+pourrissement bonnets (terme) Des bonnets de ski :: On les a gardés, pour l'histoire. || On a envoyé ce que l'on avait, pas ce qu'il fallait. >> op.confiance -1
+reel:
+- Le séisme et le tsunami du 26 décembre 2004 ont fait plus de 220 000 morts autour de l'océan Indien, dont 95 Français. Le système d'alerte de l'océan Indien n'existait pas.
+- En octobre 2007, une association française, L'Arche de Zoé, a tenté d'emmener du Tchad 103 enfants présentés comme orphelins ; la plupart avaient encore de la famille.
+- Selon l'Unesco, la probabilité d'un tsunami d'au moins un mètre en Méditerranée d'ici trente ans est proche de 100 %.
+sources: fr:Séisme et tsunami de 2004 dans l'océan Indien; fr:L'Arche de Zoé
+
+### navire_migrants : Un navire au large
+famille: international
+theme: international
+scene: sommet
+pays: italie
+de: Préfecture maritime de Toulon
+duree: 2.4
+crise: 5
+poids: .35
+repos: 260
+nombres: {personnes: "230", jours: "19", enfants: "44"}
+etat: {bord: "58~6", regle_n: "28~6"}
+titre: {Personnes} personnes, aucun port
+enjeu: Le droit de la mer dit : un port sûr. Il ne dit pas lequel. Tout le monde regarde donc ailleurs.
+une: {Jours} jours en mer | {Enfants} enfants
+contexte:
+- Un navire de secours porte {personnes} personnes recueillies en mer, dont {enfants} enfants. Il a demandé un port quarante-trois fois en {jours} jours. {Pays} a refusé. Il est à cinquante milles de Toulon.
+- Le droit de la mer oblige à secourir et à débarquer « dans un lieu sûr », sans dire où. Un pays peut débattre de qui entre et de qui reste. Il ne peut pas laisser mourir devant un port. En 2022, la France en a accueilli un « à titre exceptionnel », puis a fermé sa frontière avec l'Italie.
+acteurs:
+capitaine_n: la capitaine | un port | des vivres et des mots | h=-10 touche=port_n
+rome: {pays.titre} | que ce soit votre tour | une leçon de droit | h=in.pays.relation:italie*.6-10 ref=italie touche=partage_n
+maire_n: le maire de Toulon | qu'on ne lui raconte pas tout au dernier moment | un gymnase, sans date | h=0 touche=maire_nn
+oppos_n: ceux qui craignent un précédent | des règles, et des retours | l'exception permanente | h=-15 touche=trier_n
+deroules:
+malades_n 1 : Quatre personnes ont sauté à l'eau. Elles pensaient voir la côte. C'était un pétrolier.
+accord_n 1 : Rome accepterait de reprendre les suivants, si l'on cessait de l'appeler « indigne ».
+juge_n .9 : Deux semaines après, un juge remettra presque tout le monde en liberté : délais dépassés.
+actions:
+indigne_n politique 0 : Dire que l'attitude de Rome est « indigne »
+! Elle a débarqué quatre-vingt-dix mille personnes cette année. Elle a le chiffre sous la main.
++ Rome a répondu en publiant le vôtre. Il était petit. >> indigne_n tension+10 h.rome-20 regle_n-8 // in.pays.relation:italie -9 // Le vôtre
+soigner_n @capitaine_n technique 0 p=80 : Évacuer d'abord les malades et les enfants
+? crise
++ Un hélicoptère, onze rotations. Un garçon de neuf ans a demandé si l'appareil revenait chercher sa sœur. Le mécanicien a fait le tour pour elle. >> soigner_n bord+22 tension-9 // op.confiance +1
+- La houle, puis le protocole, puis la nuit. >> tension+7 bord-6
+port_n @capitaine_n autorite 0 p=88 : Ouvrir un port, en disant pourquoi, et ce qui suivra
+? crise
+! Dites « le droit nous y oblige », pas « nous sommes généreux ». Ce ne sera pas vu comme une excuse, et c'est vrai.
++ Toulon, un quai militaire, sept heures du matin. Ils sont descendus un par un. L'un a touché le béton avec la main, très vite, comme si c'était chaud. >> port_n bord+34 h.capitaine_n+16 tension-9 // pa.gr.relation:ap -6, pa.gr.relation:conservateurs -3, in.pays.relation:italie +3
+- Le quai était pris. Par une régate. >> tension+8
+marseille_n autorite 0 ferme=port_n : Refuser le port et renvoyer vers un autre pays
+? crise
+! L'Espagne est à deux jours. Il y a de la houle, et deux jours d'eau.
++ Le navire repart. Le deuxième soir, la capitaine a envoyé la liste des prénoms, avec l'âge. Sans commentaire. Barcelone a ouvert. >> marseille_n bord-24 tension+13 // op.confiance -1.5, in.pays.relation:espagne -5, pa.gr.relation:ap +5, pa.gr.relation:riposte -6, pa.gr.relation:ptp -5, pa.gr.relation:ecolos -5 // Les prénoms
+maire_nn @maire_n dialogue 0 p=74 : Prévenir le maire, avant la presse, avec une date de fin
++ Il est contre. Il a pourtant prêté le gymnase, des lits et sa belle-sœur, qui est infirmière. « Jusqu'au 14. » On a rendu les clés le 13. >> maire_nn h.maire_n+20 regle_n+10 tension-7
+- Il l'a appris par la fanfare municipale, qui répétait dans le gymnase. >> tension+8
+trier_n @oppos_n technique 4j-2s p=54-juge_n*8 : Étudier chaque demande vite, avec assez de juges et d'interprètes
+? port_n ou soigner_n
+! La loi donne quatre jours, puis huit. En 2022, on n'y est pas arrivé : tous sont sortis.
++ (juge_n) On a fait venir douze juges, trente interprètes, et l'on a réservé les salles. Le droit d'asile pour cent quarante-trois, un refus pour les autres, expliqué. Pas une annulation. Un avocat a trouvé cela presque ennuyeux. >> trier_n regle_n+34 h.oppos_n+18 tension-9 // so.ordre +.8, op.confiance +1
++ Cent cinquante oui, quatre-vingts non. Deux files, deux réponses, dans la même semaine. >> trier_n regle_n+28 h.oppos_n+16 tension-7 // op.confiance +.8
+- Cent huit annulations : il manquait un interprète en bambara, et une date. >> tension+9 regle_n-4 // op.confiance -1 // Il manquait une date
+partage_n @rome diplomatie 1s-3s p=50+port_n*14-indigne_n*30 : Convenir avec Rome et huit pays d'une rotation
++ (accord_n) Un tour, avec un calendrier. Rome a même envoyé un mot aimable. Il y avait une faute, on l'a gardée. >> partage_n regle_n+34 h.rome+20 tension-8 // in.pays.relation:italie +8, in.ue.credit +5
++ Neuf pays, un tour chacun. L'Autriche a demandé où était son port. >> partage_n regle_n+24 h.rome+14 tension-6 // in.pays.relation:italie +5, in.ue.credit +3
+- « À votre tour », a dit Rome. C'était l'idée générale. >> tension+4
+retour_n @oppos_n diplomatie 3s-6s p=48+trier_n*14 : Organiser le retour de ceux qui sont refusés
+? trier_n
++ Quarante départs, accompagnés, avec un pécule. L'un d'eux a ouvert un garage. Il s'appelle « Toulon ». >> retour_n regle_n+18 h.oppos_n+14 tension-5 // so.ordre +.3, pa.gr.relation:conservateurs +2
+- Leur consulat exige un acte de naissance. Il est au fond de la mer. >> tension+4
+frontiere_n autorite 0 : Rétablir des contrôles à la frontière italienne
+! Beaucoup de bouchons. Peu de changement.
++ Onze kilomètres de camions à Menton. Un limonadier a fait son année. >> frontiere_n tension+3 h.rome-14 // in.pays.relation:italie -7, ec.croissance -.01, pa.gr.relation:ap +2
+alertes:
+3j (non port_n et non marseille_n) : Quatre personnes ont sauté à l'eau. On en a repêché quatre. La capitaine a fermé les hublots. >> tension+15 bord-16 // op.confiance -1 // Elles pensaient voir la côte
+3s (port_n et non trier_n) : Le gymnase est vide. Personne ne sait où sont passées cent quatre-vingt-dix personnes. Elles non plus. >> tension+10 regle_n-8 // op.confiance -1, so.ordre -.5
+5s (non partage_n) : Un autre navire. {Personnes}, à peu de chose près. On a ressorti votre communiqué, il manquait seulement la date. >> tension+11 // op.confiance -.5
+point:
+(crise et non port_n et non marseille_n) Le navire attend, et l'eau baisse à bord.
+(bord < 46) Les passagers sont en danger.
+(bord >= 78) Les passagers sont en sécurité.
+(regle_n < 44) Le prochain navire posera la même question.
+(regle_n >= 76) Une règle existe pour le prochain navire.
+(port_n et non trier_n) Les demandes d'asile ne sont pas encore examinées.
+notes:
+social>soigner_n (crise et non soigner_n) {Enfants} enfants. Quoi que vous décidiez pour le navire, eux, maintenant.
+parlement>port_n (crise et non port_n et non marseille_n) « Lieu sûr » : c'est nous, le plus proche. Dites que c'est le droit. Pas que c'est un cadeau.
+politique>marseille_n* (crise et non port_n et non marseille_n) L'Espagne est juste à côté, à deux jours. Ils ont l'habitude.
+presse>indigne_n* (non indigne_n et non partage_n) Dites que Rome est indigne. C'est moins cher que d'être digne.
+parlement>trier_n ((port_n ou soigner_n) et non trier_n) Douze juges, trente interprètes, réservés avant qu'ils ne débarquent. La dernière fois, on a cherché un interprète en bambara, le dimanche.
+politique>maire_nn (non maire_nn) Appelez le maire. Donnez une date de fin, et rendez les clés la veille.
+diplomatie>partage_n (non indigne_n et non partage_n) Un tour de rôle, avec Rome. Commençons par ne pas l'insulter.
+politique>retour_n (trier_n et non retour_n) Si l'on refuse, il faut raccompagner. Sinon, personne ne croira à nos refus, ni à nos accords.
+politique>frontiere_n* (non frontiere_n et non partage_n) Fermons Menton. Je ne sais pas pourquoi, mais on ferme toujours Menton.
+issues:
+reussite tour (bord >= 78 et regle_n >= 76 et non indigne_n et non marseille_n) Le tour suivant :: C'était à l'Allemagne. Elle a regardé la carte, puis elle a ouvert Hambourg. || Un port, des juges, un calendrier : personne n'a gagné, et personne ne s'est noyé. >> op.confiance +3, in.ue.credit +6, in.pays.relation:italie +6, so.ordre +1, ex.capital +2
+compromis excep (terme et bord >= 62) « À titre exceptionnel » :: Il y en a eu trois, depuis. || Les gens sont à terre. La question est restée au large. >> op.confiance -.2
+echec prenoms (explose ou (terme et marseille_n)) La liste :: Elle est restée affichée au port. On y a ajouté des fleurs, puis d'autres noms. || On a attendu qu'un autre ouvre. >> op.pop -.5*k, op.confiance -3, in.pays.relation:italie -5, in.ue.credit -4
+pourrissement hublots (terme) Cinquante milles :: C'est la bonne distance, paraît-il. On les voit, la nuit, quand il fait beau. || On n'a rien décidé. La mer, si, un peu. >> op.confiance -1.5
+reel:
+- Le 11 novembre 2022, l'Ocean Viking débarque 230 personnes à Toulon « à titre exceptionnel » après le refus de l'Italie. La plupart des personnes placées en zone d'attente en sont sorties après des décisions de justice.
+- La convention internationale sur la recherche et le sauvetage maritimes prévoit le débarquement dans un « lieu sûr », sans désigner automatiquement un État.
+sources: fr:Ocean Viking; fr:Convention internationale sur la recherche et le sauvetage maritimes
+
+### avion_europeen : L'avion du siècle
+famille: international
+theme: industrie
+scene: usine
+pays: allemagne
+de: Délégation générale pour l'armement
+duree: 5
+poids: .4
+repos: 500
+nombres: {cout: "100", annee: "2040", part: "80"}
+etat: {entente: "28~6", savoir_av: "56~6"}
+titre: {Cout} milliards pour un avion que personne ne dessine
+enjeu: Le faire à trois et se disputer le manche, ou le faire seul et payer tout.
+une: Qui tient le manche ? | {Cout} milliards
+contexte:
+- La France, l'Allemagne et l'Espagne veulent construire ensemble l'avion de combat de {annee}, pour {cout} milliards. L'industriel français réclame {part} % des décisions. L'allemand répond qu'il ne paiera pas un tiers pour tenir la lampe.
+- L'avion français doit pouvoir se poser sur un porte-avions et porter l'arme nucléaire. Les Allemands n'ont ni l'un ni l'autre. Seule, la France sait faire un avion ; elle l'a prouvé en 1985, en quittant un autre projet européen. Cela lui avait coûté bien plus cher que prévu. C'est aussi pourquoi elle en vend.
+acteurs:
+avionneur: l'avionneur français | un seul chef | un comité à trois | h=5 touche=chef_av
+berlin_av: Berlin | des usines et du respect | un chèque en blanc | h=in.pays.relation:allemagne*.5 ref=allemagne touche=partage_av,berlin_v
+madrid_av: Madrid | être à table | être la table | h=in.pays.relation:espagne*.4 ref=espagne touche=partage_av
+pilotes: les armées | un avion en {annee}, pas un communiqué | attendre 2050 | h=10 touche=besoin_av,drones_av
+deroules:
+ego 1 : Tout tient à deux patrons qui ne se parlent plus depuis un dîner. On cherche ce qui a été dit à ce dîner.
+besoins .9 : Les deux armées ne veulent pas le même avion. Personne n'a osé l'écrire.
+drone_av 1 : Le vrai avion de {annee} n'aura peut-être pas de pilote.
+actions:
+menace_av politique 0 : Menacer de quitter le projet
+! Cela s'est fait en 1985. Tout le monde s'en souvient, surtout les Allemands.
++ À Munich, on a sorti d'un tiroir un autre avion, déjà dessiné, avec les Britanniques. Il était très beau. >> menace_av entente-16 tension+8 h.berlin_av-14 // in.pays.relation:allemagne -5
+besoin_av @pilotes technique 1s-3s p=70 : Demander aux pilotes des trois pays ce dont ils ont besoin
++ (besoins) Trois pages, deux avions. Un léger qui apponte, un lourd qui va loin. On l'a écrit. On a entendu un soulagement, en deux langues. >> besoin_av entente+22 savoir_av+6 vrai_av tension-4
++ (drone_av) « Un pilote, quatre drones. Le chef, ce sera le logiciel. » Les deux industriels ont cessé de se disputer l'aile. Personne n'avait regardé le logiciel. >> besoin_av entente+20 savoir_av+10 vrai_av tension-4
++ Ils veulent voler plus tôt, et que cela tombe moins en panne. Aucun n'a parlé de pourcentage. >> besoin_av entente+18 savoir_av+6 vrai_av tension-4
+- On a reçu quatre cents pages d'exigences. L'avion serait un hôtel. >> tension+3
+diner_av @avionneur dialogue 1s-2s t=1 p=48+ego*18 : Réunir les deux patrons, sans conseillers, à la campagne
++ (ego) Au fromage, on a su. Le dîner fautif était un mardi, il avait dit « sous-traitant ». L'autre avait gardé le menu. Il l'avait sur lui. >> diner_av entente+28 h.avionneur+10 h.berlin_av+10 tension-9
++ Ils se sont parlé de leurs premiers avions, en bois. Celui de l'Allemand volait. >> diner_av entente+14 tension-5
+- Ils ont mangé. C'est tout ce que l'on peut en dire. >> tension+3
+chef_av @avionneur politique 3s-5s p=36+entente*.5 encore=besoin_av,diner_av : Un chef par morceau : l'avion aux Français, le moteur à deux, le nuage aux Allemands
+? besoin_av ou diner_av
+! Le « nuage », ce sont les logiciels et les drones. C'est peut-être le plus important. Ne le dites pas trop tôt.
++ L'avion pour l'un, le nuage pour l'autre, la furtivité à Madrid. Chacun est chef quelque part. Chacun pense avoir eu le meilleur, ce qui est la définition d'un bon accord. >> chef_av entente+30 savoir_av+6 tension-10 // id.techno +1.5, id.emploi +.05
+- On a nommé trois chefs. Du même morceau. >> tension+5
+partage_av @berlin_av argent 4s-7s a=.3 p=54+chef_av*14 : Mettre l'argent d'un premier avion d'essai, avec une date
+? chef_av
++ Huit milliards à trois, un prototype en 2031, une pénalité pour qui ferait attendre. On a vérifié le mot « pénalité » dans les trois langues. >> partage_av entente+20 savoir_av+16 h.berlin_av+14 h.madrid_av+12 tension-9 // id.techno +2, in.defense +2, in.pays.relation:allemagne +6
+- Le Bundestag a renvoyé le vote. Il veut une usine en Bavière. Il en a une. >> tension+4
+seul_av argent 1m-2m ferme=partage_av p=50+savoir_av*.3 a=.6 : Le faire seul
+? savoir_av >= 62 ou menace_av
+! Quarante milliards de plus. Il faudra en vendre trois cents. À des gens que l'on n'a pas toujours choisis.
++ L'avionneur a sorti les plans du coffre. Ils étaient prêts, un peu trop. Les armées volent en {annee}. Astruc a retiré ses lunettes. >> seul_av savoir_av+30 entente-30 tension-4 // id.techno +2.5, in.defense +2.5, bu.promesses +.15, in.pays.relation:allemagne -10, in.ue.credit -6, id.emploi +.08
+- On sait faire l'avion. On ne sait pas faire le chèque. >> tension+7
+drones_av @pilotes technique 4s-7s a=.08 p=62 : Commencer par les drones, tout de suite, pour 2030
+? drone_av ou vrai_av
++ Un drone, quatre fois moins cher, qui vole en 2030. Il a obéi au premier essai, et salué au second. On cherche qui lui a appris. >> drones_av savoir_av+22 h.pilotes+18 tension-6 // id.techno +2, in.defense +2, id.emploi +.03
+- Le drone est prêt. Le règlement qui autorise un drone à suivre un avion ne l'est pas. >> tension+2
+berlin_v @berlin_av diplomatie 1s-3s t=1 p=52 : Régler avec le chancelier ce que les industriels ne régleront pas
+? besoin_av ou diner_av
++ « Sur le porte-avions, vous décidez. Sur le reste, on compte. » Il a sorti un petit carnet. Il compte vraiment. >> berlin_v entente+22 h.berlin_av+16 tension-6 // in.pays.relation:allemagne +4
+- Il a transmis à son ministre, qui a transmis à l'industriel. On est revenu au menu du dîner. >> tension+4
+alertes:
+4s (non diner_av et entente < 44) : L'avionneur français déclare à la radio qu'il « sait faire seul, de A à Z ». À Munich, on a écouté jusqu'à Z. >> tension+10 entente-10 // in.pays.relation:allemagne -3 // De A à Z
+2m (non chef_av et non seul_av) : Neuf cents ingénieurs attendent. L'un des meilleurs est parti faire des trottinettes. Elles sont remarquables. >> tension+8 savoir_av-14 // id.techno -1
+3m (non partage_av et non seul_av) : L'Italie, le Japon et le Royaume-Uni font voler une maquette de leur avion. Elle fait un joli bruit. >> tension+10 // op.confiance -.5 // Un joli bruit
+point:
+(entente < 40) Les industriels et les pays se disputent la direction du projet.
+(entente >= 40 et entente < 72) Un partage devient possible.
+(entente >= 72) Chacun sait ce qu'il fait.
+(savoir_av < 46) Les ingénieurs s'en vont.
+(savoir_av >= 78) Le savoir-faire français est préservé.
+(vrai_av) On sait enfin de quel avion les armées ont besoin.
+(seul_av) La France fait l'avion seule.
+notes:
+politique>menace_av* (non menace_av et non chef_av) Claquons la porte. En 1985, cela nous a donné un très bon avion, et trente ans de dettes.
+politique>besoin_av (non besoin_av) Demandez aux pilotes. On se dispute depuis huit ans un avion que personne n'a demandé.
+diplomatie>diner_av (non diner_av) Il s'est passé quelque chose, à un dîner. Refaisons le dîner.
+diplomatie>berlin_v ((besoin_av ou diner_av) et non berlin_v) Voyez le chancelier. Lui aussi trouve cela un peu long.
+diplomatie>chef_av (entente >= 58 et non chef_av) Un chef par morceau. Donnez-leur le nuage. Avec solennité.
+budget>partage_av (chef_av et non partage_av) Un prototype, une date, une pénalité. J'aime beaucoup le troisième mot.
+budget>seul_av* (savoir_av >= 62 et non seul_av et non partage_av) Seuls ? C'est quarante milliards de plus. Je le note au crayon, pour pouvoir l'effacer.
+politique>drones_av ((drone_av ou vrai_av) et non drones_av) Un drone en 2030 vaut mieux qu'un avion en 2045. Faites les deux, dans cet ordre.
+issues:
+reussite nuage (partage_av et entente >= 76 et savoir_av >= 74 et non menace_av) Le nuage :: L'avion vole en 2031, un matin de brouillard. Les deux patrons étaient assis côte à côte. L'un avait apporté un menu. || Vous avez demandé à quoi il servirait, avant de demander qui le dirigerait. >> in.defense +5, id.techno +4, in.pays.relation:allemagne +10, in.ue.credit +6, op.confiance +2, ex.capital +4, id.emploi +.08
+compromis cocarde (terme et (seul_av ou entente >= 56)) Une cocarde :: On l'a peinte sur la maquette. Il manque l'avion autour. || Le projet vit. Il attend le prochain sommet. >> in.defense +1, id.techno +.5
+echec tiroir (explose) Le tiroir :: L'avion de Munich vole. Il est vraiment très beau. || On s'est disputé le manche d'un avion resté au sol. >> in.pays.relation:allemagne -10, in.defense -2.5, id.techno -3, in.ue.credit -4, op.pop -.3*k
+pourrissement trottinettes (terme) Des trottinettes :: Elles sont remarquables, vraiment. || On n'a pas rompu. On n'a pas dessiné. >> id.techno -1.5, in.defense -1
+reel:
+- Le système de combat aérien du futur (SCAF) a été lancé en 2017 par la France et l'Allemagne, rejointes par l'Espagne. Dassault et Airbus s'opposent sur la direction du projet.
+- En 1985, la France quitte le programme qui deviendra l'Eurofighter pour développer seule le Rafale.
+- Le Royaume-Uni, l'Italie et le Japon développent ensemble un autre avion, le GCAP, prévu pour 2035.
+sources: fr:Système de combat aérien du futur; fr:Dassault Rafale; fr:Global Combat Air Programme
+
+### otan_depenses : Trois et demi pour cent
+famille: international
+theme: budget
+scene: sommet
+de: Sommet de l'Alliance
+duree: 4.6
+poids: .35 + max(0,50-in.defense)/80
+repos: 400
+nombres: {milliards: "40"}
+etat: {utilite: "34~6", financement: "24~6"}
+titre: {Milliards} milliards de plus par an
+enjeu: Vos alliés ont signé, vous aussi. Il reste à trouver l'argent, et à décider s'il servira à défendre ou à signer.
+une: 3,5 % | {Milliards} milliards
+contexte:
+- L'Alliance a décidé que chaque pays consacrerait 3,5 % de sa richesse à sa défense en 2035. La France en est à 2,1 %. Il faut environ {milliards} milliards de plus par an : c'est la police, la justice et la culture réunies.
+- L'armée française sait tout faire, pendant quelques semaines. Il lui manque des munitions, des drones, de la défense contre les missiles. Acheter américain va vite. Acheter français prend dix ans et fait vivre deux cent mille personnes. Une partie peut passer par un emprunt européen.
+acteurs:
+armees_o: les armées | des munitions avant des maquettes | un défilé | h=10 touche=munitions,tri_o
+industriels: les industriels | dix ans de commandes fermes | « produire vite » sans contrat | h=5 touche=commandes_o
+washington: Washington | que l'on achète chez eux | une préférence européenne | h=in.pays.relation:etats_unis*.4 ref=etats_unis muet
+contribuables: ceux à qui l'on prendra l'argent | savoir à qui | l'apprendre par la fiche de paie | h=-15 touche=verite_o
+deroules:
+stock_vide 1.1 : Il y a neuf jours de munitions pour une guerre sérieuse. Le chiffre est secret, et exact.
+marches_o 1 : Un tiers du budget part en retards : on commande peu, on étale, et chaque avion coûte double.
+emprunt_o .8 : Bruxelles prête cent cinquante milliards, à bon taux, si l'on achète européen. La date limite est proche.
+actions:
+defile_o politique 0 : Annoncer un nouveau porte-avions
+! Dix milliards, en 2038. Il sera magnifique, et sans obus.
++ Très belle maquette. Un amiral a eu les larmes aux yeux. Le chef des munitions aussi, pour une autre raison. >> defile_o utilite-10 financement-8 tension+3 // op.pop +.2*k, bu.promesses +.05, id.emploi +.03
+tri_o @armees_o technique 1s-3s t=1 p=66 : Demander aux armées ce qui manquerait au dixième jour
+! On ne vous l'a jamais écrit ainsi. On craignait que vous ne le lisiez.
++ (stock_vide) Une ligne : « Au dixième jour, rien. » Vous avez relu. Il y avait un point. >> tri_o utilite+22 h.armees_o+18 tension-3 // pm.reputation:competence +2
++ Des drones, des obus, de quoi soigner les blessés. En dernière page, quelqu'un a ajouté au crayon : « des chaussures ». >> tri_o utilite+20 h.armees_o+18 tension-3
+- Chaque armée a mis l'autre en dernier. >> tension+3
+munitions @armees_o argent 4s-7s a=.3 p=60+tri_o*14 : Acheter d'abord des munitions et des drones
++ (stock_vide) Quarante jours de réserves. Une poudrerie a rouvert à Bergerac. On y embauche. Le maire a commandé une fanfare, puis a demandé si l'on pouvait fumer à côté. >> munitions utilite+30 h.armees_o+16 tension-6 // in.defense +4, id.emploi +.05, op.terr.periurbain +.6
++ Cent mille drones, dont une moitié réparable par un soldat de vingt ans. On a vérifié avec un soldat de vingt ans. >> munitions utilite+24 h.armees_o+14 tension-5 // in.defense +3, id.emploi +.03, id.techno +.5
+- Les obus sont livrés. Ils sont au bon calibre, pour un autre canon. >> tension+5
+commandes_o @industriels politique 3s-6s p=56+marches_o*10 : Signer des commandes fermes sur dix ans, contre des prix en baisse
++ (marches_o) Un avion par mois au lieu de trois par an. Il coûte 30 % de moins. Un directeur a pleuré : il avait inventé l'étalement. >> commandes_o financement+24 utilite+12 h.industriels+18 tension-6 // id.emploi +.08, id.infra +.3, bu.promesses -.08
++ Dix ans de visibilité, contre 12 % de rabais. Ils en avaient prévu quinze. On l'a su trop tard. >> commandes_o financement+14 utilite+8 h.industriels+16 tension-4 // id.emploi +.06, bu.promesses -.04
+- « Nous sommes en économie de guerre. » L'usine ferme toujours en août. >> tension+4
+emprunt_ob @industriels diplomatie 2s-5s p=50+emprunt_o*18 : Utiliser l'emprunt européen
+! Il faut le rembourser aussi. En quarante-cinq ans. Astruc ne sera plus là. Il a vérifié.
++ (emprunt_o) Seize milliards à un bon taux, dossier déposé onze minutes avant minuit. L'imprimante a été décorée. >> emprunt_ob financement+26 tension-6 // in.ue.credit +4, in.defense +1
++ Neuf milliards. Les Polonais en ont pris quarante. Ils avaient rempli le formulaire en entier. >> emprunt_ob financement+16 tension-4 // in.ue.credit +2
+- Clos depuis mardi. >> tension+5
+verite_o @contribuables verite 0 t=.5 : Dire aux Français qui paiera, et ce que l'on ne fera pas
+! Une armée ou un autre service. Il faut nommer l'autre service.
++ « {Milliards} milliards. Voici d'où ils viendront. Voici ce que nous repousserons. » Vous avez montré la ligne. On vous a hué, puis on a posé de vraies questions. >> verite_o financement+20 h.contribuables+16 tension+2 // op.confiance +2.5, me.credibilite +3, op.pop -.3*k
+effort_o argent 1m-2m p=44+verite_o*26 encore=verite_o : Faire voter une loi qui finance, année par année
+? verite_o ou commandes_o
++ Un impôt exceptionnel sur les plus grandes fortunes, un jour férié en moins, des économies. Trois colères différentes, donc aucune grande. >> effort_o financement+28 tension+2 // bu.promesses -.1, op.cat.cadres -.3*k, op.colere +.5, pa.gr.relation:cap +2
+- La loi fixe un objectif pour 2030. Elle a oublié 2027. >> tension+6
+americain argent 1s-3s a=.4 : Acheter américain, sur étagère
+! Livré en deux ans. Ils garderont un bouton. On ne sait pas s'il sert.
++ C'est livré, c'est très bien, c'est en anglais. Un ingénieur de Bourges a posé sa règle. >> americain utilite+16 tension-2 // in.defense +2, id.dependance +2.5, id.emploi -.05, in.pays.relation:etats_unis +6, in.ue.credit -3
+compter_o politique 0 : Compter les routes et les retraites dans les 3,5 %
+! Tout le monde le fait. L'Italie a compté un pont.
++ On est à 3,1 %, avec les gendarmes, les ponts et une caserne transformée en musée. >> compter_o financement+8 utilite-10 tension+2 // me.credibilite -1.5, in.ue.credit -2
+alertes:
+4s (stock_vide et non munitions) : Un rapport du Sénat fuite. « Neuf jours. » À l'étranger aussi, on lit les rapports du Sénat. >> tension+12 utilite-6 // op.confiance -1.2, in.defense -.5 // Neuf jours
+2m (non verite_o) : Une école ferme une classe, le jour où l'on commande un avion. Quelqu'un a mis les deux photos côte à côte. >> tension+11 // op.injustice +1.5, op.pop -.3*k // Les deux photos
+3m (compter_o) : Un allié envoie un géomètre au musée. >> tension+8 // me.credibilite -1.5, in.ue.credit -2
+point:
+(utilite < 46) L'argent supplémentaire ne rend pas l'armée plus prête.
+(utilite >= 46 et utilite < 74) L'armée comble une partie de ses manques.
+(utilite >= 74) L'armée pourrait tenir longtemps.
+(financement < 44) Personne ne sait qui paiera.
+(financement >= 44 et financement < 72) Une partie de l'effort est financée.
+(financement >= 72) L'effort est financé.
+(tri_o et stock_vide) Il y a neuf jours de munitions.
+notes:
+presse>defile_o* (non defile_o) Un porte-avions. Rien ne ressemble plus à une décision qu'un porte-avions.
+politique>tri_o (non tri_o) Demandez-leur ce qui manque au dixième jour. Exigez que cela tienne sur une page.
+politique>munitions (tri_o et non munitions) Des obus, des drones. Cela ne défile pas. Cela sert.
+budget>commandes_o (non commandes_o) On commande trois avions par an, donc chacun coûte le prix de deux. J'ai trouvé cela dans un vieux rapport. Le mien.
+budget>emprunt_ob (non emprunt_ob) Bruxelles prête à bon taux. Le formulaire fait quatre-vingts pages. Je l'ai rempli dimanche.
+parlement>verite_o (non verite_o) {Milliards} milliards. Dites d'où. Sinon chacun croira que c'est de chez lui, et chacun aura raison.
+budget>compter_o* (non compter_o et financement < 50) On peut compter les ponts. L'Italie compte un pont. Je le dis sans joie.
+politique>effort_o ((verite_o ou commandes_o) et non effort_o) Une loi, année par année. En commençant par la première, pour une fois.
+diplomatie>americain* (non americain) Achetons américain : deux ans, et il sera de bonne humeur. Un moment.
+issues:
+reussite quarante_j (utilite >= 76 et financement >= 72 et verite_o et non compter_o) Quarante jours :: Le chiffre est toujours secret. Il est seulement plus agréable à relire. || Vous avez demandé ce qui manquait, puis dit qui paierait. >> in.defense +6, op.confiance +3, id.emploi +.12, in.ue.credit +4, ex.capital +4, id.techno +1
+compromis moitie_o (terme et (utilite >= 58 ou financement >= 58)) À moitié prêts :: Vingt jours. On espère une guerre courte. || Des obus sans argent, ou de l'argent sans obus. >> in.defense +1.5
+echec musee_o (explose ou (terme et utilite < 30)) Le musée :: Il est ouvert le mardi. Il compte pour 0,01 %. || On a dépensé pour un pourcentage. >> op.pop -.6*k, op.confiance -2, in.defense -2, op.injustice +2, in.ue.credit -3
+pourrissement deuxtrente (terme) 2035 :: C'est loin. C'est pour cela qu'on l'avait choisi. || Tout le monde a signé. Personne n'a commandé. >> in.defense -.8, in.ue.credit -1.5
+reel:
+- En juin 2025, à La Haye, les pays de l'OTAN s'engagent à consacrer 3,5 % de leur PIB à la défense proprement dite d'ici 2035, et 1,5 % à des dépenses liées.
+- En 2025, l'Union européenne crée SAFE, un instrument de prêts de 150 milliards d'euros pour des achats de défense communs.
+- Un rapport parlementaire de 2023 a jugé insuffisants les stocks français de munitions en cas de conflit de haute intensité.
+sources: fr:Loi de programmation militaire; fr:Organisation du traité de l'Atlantique nord

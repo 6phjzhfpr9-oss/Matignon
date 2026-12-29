@@ -10,7 +10,7 @@ test('chaque variable du registre est lue et modifiée par le jeu', () => {
   for (const v of VARS.values()) {
     if (v.forme === 'liste') continue
     const n = v.id.replace(/\./g, '\\.'), usages = (tout.match(new RegExp(`(?<![\\w.])${n}(?![\\w])`, 'g')) ?? []).length
-    const ecrit = new RegExp(`(ecrire|bouger|vers)\\(e, '${n}|e\\.v\\['${n}[:']?[^\\]]*\\] ?[-+]?=[^=]|["'\`]${n}(:[\\w{}$.]+)? ?[-+*=]`).test(tout)
+    const ecrit = new RegExp(`(ecrire|bouger|vers)\\(e, '${n}|e\\.v\\['${n}[:']?[^\\]]*\\] ?[-+]?=[^=]|(?:["'\`]|>> |// |, )${n}(:[\\w{}$.]+)? ?[-+*=]`).test(tout)
     if (v.id.startsWith('op.cat.')) { expect(usages).toBeGreaterThan(0); continue } // lues et écrites ensemble, catégorie par catégorie
     if (usages < 2 || !ecrit) orphelines.push(`${v.id} (${usages} usages, ${ecrit ? 'modifiée' : 'jamais modifiée'})`)
   }

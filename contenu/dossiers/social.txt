@@ -36,7 +36,7 @@ separer @reforme_s dialogue 2j-5j t=1.5 p=34+mandat_t*22+nuits*12-otage_t*14 enc
 + (nuits) Les nuits. On les parle deux heures, agendas ouverts. Une conductrice montre le sien : elle avait dormi à Vierzon quatorze fois. >> nuits_t fronts-22 h.reforme_s+20 tension-6
 + On met de côté le slogan. Il reste neuf points. Sept ne coûtent rien. >> nuits_t fronts-14 h.reforme_s+14 tension-4
 - On vous a vus, au café d'en face. Il y avait un tract sur la table avant l'addition. >> fronts+8 tension+4
-ecrit_t @reforme_s technique 3j-1s a=.08 p=30+nuits_t*30+h.reforme_s*.4-(election_t*14) encore=nuits_t : Signer un accord avec ceux qui veulent signer
+ecrit_t @reforme_s technique 3j-1s a=.08 p=30+nuits_t*30+h.reforme_s*.4-election_t*14+(so.syndicats.controle-46)*.3 encore=nuits_t : Signer un accord avec ceux qui veulent signer
 ? mandat_t :: Personne ne signe avec une direction sans mandat.
 ! Il faut des syndicats pesant plus de 50 % des voix. Comptez avant de sortir le stylo.
 + Signé par deux sur quatre : cinquante et un pour cent. On a recompté dans le couloir. >> ecrit_t fronts-30 gene-20 tension-20 h.dure-10 // so.syndicats.relation:concorde +6, op.pop +.2*k
@@ -1865,3 +1865,566 @@ reel:
 - En 2023, un « plan de sortie de flotte » lié au Brexit a envoyé une quatre-vingtaine de bateaux français à la casse.
 - Selon l'Ifremer, un peu plus de la moitié des volumes de poisson débarqués en France proviennent de populations qui ne sont pas surpêchées.
 sources: fr:Politique commune de la pêche; https://www.conseil-etat.fr/actualites/captures-accidentelles-de-dauphins; https://www.vie-publique.fr/en-bref/300123
+
+### eau_pfas : L'eau du robinet
+theme: sante
+scene: palais
+famille: societe
+ou: vallee
+de: Agence régionale de santé
+duree: 5
+poids: .45
+repos: 240
+nombres: {habitants: "160*k", annees: "17", cout: "300"}
+etat: {eau: "26~6", savoir_p: "28~6"}
+titre: {Habitants} 000 personnes, un verre d'eau
+enjeu: Un produit qui ne disparaît jamais, une usine qui fait vivre la vallée, et une question très simple : est-ce qu'on peut la boire ?
+une: L'eau {lieu.de} | {Annees} ans
+contexte:
+- L'eau de {habitants} 000 habitants {lieu.de} dépasse la norme en « polluants éternels ». Ils servent aux poêles, aux vestes, aux mousses des pompiers. Rien ne les détruit dans la nature. Une usine en rejette depuis {annees} ans, avec l'autorisation du préfet : personne n'avait demandé ce qu'elle contenait.
+- On peut filtrer l'eau, à {cout} euros par habitant. On peut faire payer l'usine. La norme est européenne depuis janvier 2026. L'un de ces produits est classé cancérogène. Pour les autres, on cherche, ce qui n'est pas la même chose que « rien à signaler ».
+acteurs:
+meres_p: les mères {lieu.de} | savoir pour le biberon de ce soir | « pas de risque avéré » | h=-15 touche=eau_dire,sang
+usine_p: l'usine | du temps | son nom dans la question | h=5 muet
+ouvriers_p: ses ouvriers | leur emploi, et leur prise de sang | choisir entre les deux | h=0 touche=sang,substitut
+maires_pf: les maires | qu'on les aide à filtrer | annoncer seuls | h=0 touche=filtrer,payer_pf
+deroules:
+savait 1.1 : L'usine avait ses propres analyses, depuis 2009. Elles sont en anglais, dans une armoire, avec le mot « concern ».
+boues 1 : Ce n'est pas l'usine d'ici. Ce sont des boues de papeterie, vendues comme engrais sur cent champs.
+seuil .8 : L'eau respecte la norme d'aujourd'hui. Elle ne respectera pas la suivante, celle que les Danois ont déjà.
+actions:
+sans_risque politique 0 : Dire que l'eau est « potable »
+! C'est un mot de règlement. Les mères l'entendent autrement.
++ On vous en a tendu un verre, en direct. Vous avez cherché votre collaborateur du regard. Cela a duré deux secondes. >> sans_risque tension+13 // me.credibilite -4, op.confiance -2 // Deux secondes
+eau_dire @meres_p verite 0 : Dire ce que l'on sait, et quoi boire ce soir
++ « Pour les bébés et les femmes enceintes : de l'eau en bouteille, on vous la livre. Pour les autres, la réponse n'est pas certaine. Voici pourquoi. » On n'aime pas la réponse. On l'a crue. >> eau_dire savoir_p+16 h.meres_p+18 tension-7 // op.confiance +1.5, me.credibilite +2, bu.ponctuel +.002
+mesurer_p technique 1s-3s a=.003 p=74 : Mesurer partout, et publier la carte
+! Il y aura des points rouges là où personne ne s'inquiétait.
++ (boues) La carte est rouge, à soixante kilomètres de l'usine. Sur des champs. On a suivi les camions de boues, facture par facture. >> mesurer_p savoir_p+30 source_vue tension-3
++ (savait) Onze points rouges, tous en aval. Le premier est à deux cents mètres d'un tuyau qui n'est sur aucun plan. >> mesurer_p savoir_p+28 source_vue tension-3
++ La carte est orange. On a demandé ce que voulait dire orange. « Cela dépend de l'année prochaine. » >> mesurer_p savoir_p+26 source_vue tension-3
+- Trois laboratoires en France savent mesurer cela. Ils sont complets jusqu'en mai. >> tension+4
+sang @ouvriers_p technique 3s-5s a=.004 p=66 : Proposer une prise de sang aux ouvriers et aux habitants
+! Il n'y a pas de traitement. Il y a le droit de savoir.
++ Les ouvriers ont cent fois la moyenne. Un syndicaliste a lu les chiffres à voix basse, puis il a demandé qu'on les relise avec les prénoms, les siens d'abord. >> sang savoir_p+24 h.ouvriers_p+16 h.meres_p+14 tension+2 // so.sante +.3, op.confiance +1.5
+- « Nous ne savons pas interpréter les résultats. » On les a tout de même gardés, sans prévenir. >> tension+8
+perquis @usine_p autorite 1s-3s p=58+savait*18 : Demander à voir les analyses de l'usine
+? source_vue ou savait
++ (savait) L'armoire, le tiroir du bas. « Concern », souligné deux fois, en 2009. Celui qui l'avait souligné habite la vallée. >> perquis savoir_p+24 preuve_p tension-3 // op.injustice -1, op.confiance +1
++ Rien de caché : tout était dans le dossier d'autorisation, annexe 14. Personne n'avait lu l'annexe 14. >> perquis savoir_p+14 preuve_p tension+4 // ex.administration -1
+- « Secret industriel. » C'est le nom du produit. >> tension+5
+filtrer @maires_pf argent 3s-6s a=.08 p=66 : Installer des filtres, tout de suite, l'État avance l'argent
++ Du charbon, des colonnes, neuf semaines. L'eau est propre. Le charbon usé, lui, est plein de tout cela. On a demandé où il allait. >> filtrer eau+40 h.maires_pf+16 h.meres_p+12 tension-9 // so.sante +.3, id.infra +.2
+- L'appel d'offres est infructueux. On a donc livré des packs d'eau, dans du plastique. >> eau+6 tension+4
+payer_pf @maires_pf autorite 1m-2m p=36+perquis*28 encore=perquis : Faire payer celui qui a pollué
+? mesurer_p ou perquis
+! L'usine menace de partir. Neuf cents emplois. C'est vrai aussi.
++ Cent quatre-vingts millions, sur dix ans, versés par ceux qui ont vendu les poêles. La facture d'eau n'a pas bougé. On l'a comparée, plusieurs fois, par habitude. >> payer_pf eau+20 h.maires_pf+20 tension-9 // op.injustice -2.5, op.confiance +2, bu.promesses -.03, so.patronat -3
+- « Le lien de causalité n'est pas établi. » Il l'est pour les poissons. >> tension+6
+interdire_p technique 5s-9s p=60 : Interdire les rejets, avec une date et des moyens
++ (boues) Plus une boue sur un champ sans analyse. Un agriculteur a relu ses contrats. On l'avait payé pour les prendre. Il aurait dû se demander pourquoi, dit-il. >> interdire_p eau+30 savoir_p+6 tension-6 // en.climat -.1, en.prevention +2, op.cat.agriculteurs -.2*k
++ Zéro rejet en 2028. L'usine a trouvé un procédé en sept mois. Il était prêt depuis dix ans. >> interdire_p eau+28 tension-6 // en.prevention +2, id.techno +.5
+- Interdits, sauf ceux de la liste. La liste est celle des produits. >> tension+4
+substitut @ouvriers_p argent 5s-9s a=.03 p=54+sang*10 : Aider l'usine à fabriquer autre chose, sans licencier
+! La poêle qui n'accroche pas, sans produit éternel, existe. Elle accroche un peu.
++ Huit cent quarante emplois sur neuf cents. La nouvelle poêle accroche un peu. L'emballage le dit. Elle se vend très bien. >> substitut eau+16 h.ouvriers_p+22 tension-7 // id.emploi +.03, id.techno +1, op.terr.periurbain +.8
+- L'usine a pris l'aide, et l'avion. >> tension+10 // id.emploi -.06, op.cat.ouvriers -.8*k // L'aide, et l'avion
+alertes:
+2s (non eau_dire) : Le rayon d'eau en bouteille est vide, {lieu.a}. Une grand-mère a rempli les siennes au puits. Le puits est pire. >> tension+10 // op.confiance -1 // Le puits est pire
+2m (savait et non perquis) : L'armoire s'ouvre toute seule : un ancien cadre envoie les photocopies au journal, avec un mot d'excuse. >> tension+14 // op.confiance -1.5, op.injustice +1.5 // « Concern »
+3m (non filtrer) : Une pédiatre dit ce qu'elle voit, sans dire que c'est cela. Elle répète qu'elle ne dit pas que c'est cela. >> tension+12 savoir_p+4 // so.sante -.2
+point:
+(eau < 46) L'eau reste polluée.
+(eau >= 46 et eau < 80) L'eau est filtrée, la source continue.
+(eau >= 80) L'eau est propre, et la pollution s'arrête.
+(savoir_p < 50) On ne sait pas encore tout.
+(source_vue et boues) La pollution vient de boues répandues dans les champs.
+(source_vue et savait) La pollution vient de l'usine.
+(source_vue et seuil) L'eau respecte la norme, mais pas pour longtemps.
+(preuve_p et non payer_pf) Vous avez de quoi faire payer.
+notes:
+presse>sans_risque* (non sans_risque et non eau_dire) L'eau est potable, au sens du règlement. Prévoyez qu'on vous tende un verre.
+social>eau_dire (non eau_dire) Une mère demande pour ce soir. Répondez pour ce soir.
+politique>mesurer_p (non mesurer_p) Une carte. Partout. Je préviens : on aura des points rouges dans des circonscriptions amies.
+social>sang (mesurer_p et non sang) Les ouvriers d'abord. Ils en ont plus que les autres, et ne demandent rien.
+parlement>perquis ((source_vue ou savait) et non perquis) L'usine a ses propres analyses. Demandez l'armoire, pas la brochure.
+budget>filtrer (non filtrer) Du charbon. {Cout} euros par personne. C'est à nous d'avancer, à d'autres de payer.
+budget>payer_pf (perquis et non payer_pf) Le pollueur. Je tiens beaucoup à ce mot. Je l'ai même mis au singulier.
+politique>interdire_p (mesurer_p et non interdire_p) Filtrer, c'est éponger. Fermons le robinet, celui de l'usine.
+social>substitut (perquis et non substitut) Neuf cents emplois. Une autre poêle existe. Elle accroche un peu, tout le monde s'en remettra.
+issues:
+reussite accroche (eau >= 80 et savoir_p >= 62 et (payer_pf ou substitut) et non sans_risque) Elle accroche un peu :: On met une noix de beurre. On vous en a tendu un verre, d'eau. Vous l'avez bu. || Dire, filtrer, fermer la source, faire payer. >> so.sante +1.2, op.confiance +4, op.injustice -2, en.prevention +2, op.pop +.5*k, op.terr.periurbain +1
+compromis charbon (terme et eau >= 58) Du charbon :: On le change tous les neuf mois. On ne dit pas où il va. || L'eau est bonne. La rivière, non. >> so.sante +.3, op.confiance +.3
+echec verre (explose) Le verre d'eau :: La vidéo dure onze secondes. On n'en montre que deux. || On a dit « potable » à des gens qui demandaient « bonne ». >> op.pop -.8*k, op.confiance -3.5, so.sante -.4, op.injustice +2
+pourrissement packs (terme) Des packs :: On les livre le mardi. Les vieux les montent deux par deux. || On s'est habitué à ne pas boire l'eau. >> op.confiance -1.5, op.injustice +1
+reel:
+- Au sud de Lyon, la pollution aux PFAS autour des usines de Pierre-Bénite a été révélée en 2022. Dans la Meuse et les Ardennes, en 2025, l'eau de plusieurs communes a été interdite à la consommation ; des boues de papeterie sont soupçonnées.
+- La loi du 27 février 2025 interdit certains produits contenant des PFAS et crée une redevance pour les industriels qui en rejettent. Les ustensiles de cuisine en ont été exclus.
+- Le Centre international de recherche sur le cancer a classé le PFOA cancérogène pour l'humain en 2023.
+sources: fr:Substances per- et polyfluoroalkylées; https://www.vie-publique.fr/loi/293611-risques-pfas-polluants-eternels-loi-du-27-fevrier-2025
+
+### bassines : La guerre de l'eau
+theme: agriculture
+scene: cortege
+famille: societe
+ou: culture
+de: Préfecture, 5 h 40
+duree: 5
+poids: .4
+repos: 260
+nombres: {foule: "8*k", bassins: "16", fermes: "12"}
+etat: {partage_e: "24~6", calme_b: "36~7"}
+titre: Un trou dans un champ {lieu.de}
+enjeu: Il manque de l'eau l'été. Reste à savoir à qui. Tout le monde a apporté un argument, quelques-uns des boules de pétanque.
+une: {Bassins} réservoirs | {Foule} 000 personnes dans un champ
+contexte:
+- On construit {bassins} grands réservoirs {lieu.a}, remplis l'hiver par pompage dans la nappe pour arroser l'été. L'État paie 70 %. Ils serviront à une ferme sur {fermes}. {Foule} 000 opposants sont attendus dimanche, malgré l'interdiction.
+- En 2023, un rassemblement semblable a fait deux blessés dans le coma. Des géologues disent que cela marche les hivers pluvieux. Les hivers le sont de moins en moins. Des agriculteurs, sans cette eau, arrêtent. Un juge doit se prononcer.
+acteurs:
+irrigants: les irrigants {lieu.de} | arroser en juillet | être traités de voleurs | h=-5 touche=contrat_e,semences
+opposants_b: les opposants | l'arrêt des travaux | un moratoire décoratif | h=-20 touche=moratoire_e
+voisins_e: les autres agriculteurs | leur part | regarder | h=-5 touche=contrat_e
+hydro: les géologues | qu'on lise le rapport | qu'on le cite | h=10 touche=mesure_e
+deroules:
+nappe 1.1 : La nappe ne se remplit plus assez. Il faudrait la moitié des réservoirs, ou deux fois plus de pluie.
+mais 1 : L'eau sert surtout à du maïs pour des porcs danois. Le lentillier d'à côté n'a rien demandé, ni rien obtenu.
+violents_b .8 : Deux cents personnes viennent pour se battre. Sept mille huit cents, pour l'eau.
+actions:
+force_b autorite 0 : Défendre le trou, coûte que coûte
+! C'est un trou. Il n'y a encore rien dedans.
++ Cinq mille grenades en deux heures, autour d'un trou. Un homme est dans le coma. Le trou va bien. >> force_b calme_b-24 tension+20 // so.ordre -2, op.confiance -2, pa.gr.relation:ecolos -7, pa.gr.relation:riposte -6 // Le trou va bien
+autoriser_b @opposants_b dialogue 0 p=58 : Autoriser la marche, loin du chantier, avec les organisateurs
+! On vous dira que vous cédez. À une marche.
++ (violents_b) La marche a eu son champ, sa buvette, son service d'ordre. Les deux cents se sont retrouvés seuls, en noir, dans un blé vert. On les voyait très bien. >> autoriser_b calme_b+30 tension-12 // so.ordre +1
++ Un parcours, une fanfare, des poussettes. Un gendarme a prêté sa crème solaire. >> autoriser_b calme_b+24 tension-10 // so.ordre +.6
+- Le préfet a autorisé un champ. C'était un marais. >> tension+5
+moratoire_e @opposants_b politique 1j-1s p=64 : Suspendre les travaux le temps d'une vraie étude
+! Six mois, pas « jusqu'à nouvel ordre ». Les irrigants vont se sentir trahis : allez les voir le même jour.
++ On a bâché le trou. Il s'est rempli tout seul, de pluie. Les deux camps y ont vu une preuve. >> moratoire_e calme_b+22 h.opposants_b+18 h.irrigants-14 tension-8 // op.cat.agriculteurs -.4*k
+- « Une pause dans la communication. » Les pelleteuses, elles, n'avaient pas compris. >> tension+8
+mesure_e @hydro technique 2s-5s a=.002 p=70 : Demander aux géologues combien d'eau il y aura en 2040
+! Pas en 2012. L'étude actuelle s'arrête en 2012.
++ (nappe) « La moitié. » Le rapport fait deux cents pages. C'est à la dernière, en petit. Vous l'avez fait mettre en première, en grand. >> mesure_e partage_e+22 su_e calme_b+6 tension-3
++ (mais) L'eau suffirait à toutes les fermes, si l'on y cultivait ce qui pousse. On a regardé vers le maïs. Il a l'air de rien, le maïs. >> mesure_e partage_e+22 su_e calme_b+6 tension-3
++ Il y aura de l'eau, deux hivers sur trois. On a demandé ce que l'on ferait le troisième. >> mesure_e partage_e+18 su_e tension-2
+- Trois modèles, trois avenirs. Le ministre a choisi celui du milieu. C'était un désert. >> tension+3
+contrat_e @irrigants dialogue 5s-8s t=1.5 p=36+su_e*20+moratoire_e*10 encore=mesure_e,moratoire_e : Négocier un partage : moins de réservoirs, ouverts à tous, contre des pratiques
+? mesure_e ou autoriser_b
+! De l'eau contre des haies, moins de pesticides, d'autres cultures. Avec des contrôles, cette fois.
++ (nappe) Neuf réservoirs au lieu de {bassins}, et la nappe décide : si elle est basse, on ne pompe pas. On l'a écrit comme une personne : « Si elle refuse. » >> contrat_e partage_e+36 calme_b+14 h.irrigants+10 h.voisins_e+18 tension-12 // id.agriculture +1.5, en.climat -.2, op.cat.agriculteurs +.6*k
++ Un réservoir sur deux, et une part pour le maraîcher. Il a reçu son premier relevé d'eau. Il l'a encadré, au-dessus des radis. >> contrat_e partage_e+30 calme_b+12 h.irrigants+8 h.voisins_e+18 tension-10 // id.agriculture +1, op.cat.agriculteurs +.6*k
+- On était d'accord sur tout, sauf sur l'eau. >> tension+4
+semences @irrigants argent 4s-8s a=.06 p=58 : Payer le passage à des cultures qui boivent moins
++ (mais) Du sorgho, du chanvre, des lentilles, et un acheteur garanti cinq ans. Un irrigant de soixante ans a dit que c'était ce que faisait son grand-père. Il a demandé que l'on ne le répète pas. >> semences partage_e+28 h.irrigants+18 tension-7 // id.agriculture +2, en.climat -.4, op.cat.agriculteurs +.8*k
++ Mille hectares de maïs en moins. Les porcs danois se sont adaptés. >> semences partage_e+18 h.irrigants+12 tension-5 // id.agriculture +1, en.climat -.3
+- Personne n'achète le sorgho. Il est excellent, le sorgho. >> tension+3
+loi_b politique 1s-3s ferme=contrat_e : Faire une loi qui dispense les réservoirs de recours
+! On pourra construire plus vite. Même là où il n'y a pas d'eau.
++ Adoptée. On inaugure le premier. Il est immense, bleu, parfaitement étanche. Il attend. >> loi_b partage_e-8 calme_b-14 tension+9 // op.cat.agriculteurs +1*k, pa.gr.relation:conservateurs +3, pa.gr.relation:ecolos -6, en.climat +.2 // Il attend
+juge_b verite 0 : Annoncer que l'on suivra la décision du juge, quelle qu'elle soit
++ On l'a suivie. Elle demandait de refaire l'étude d'un oiseau, l'outarde. L'outarde n'a pas commenté. >> juge_b calme_b+14 partage_e+6 tension-5 // op.confiance +1, so.ordre +.4
+alertes:
+3j (non autoriser_b et non moratoire_e) : Dimanche. On est venu quand même. À travers champs, avec des enfants, des bidons et deux cents personnes en noir. >> tension+15 calme_b-14 // so.ordre -1.5 // À travers champs
+4s (moratoire_e et non contrat_e) : Des tracteurs déversent du maïs devant la préfecture. Sec, naturellement. >> tension+9 h.irrigants-8 // op.cat.agriculteurs -.5*k
+2m (partage_e < 44) : Une nuit, quelqu'un a lacéré la bâche d'un réservoir déjà plein. Neuf hectares d'eau ont traversé un village. Il a flotté des chaises. >> tension+13 calme_b-10 // so.ordre -1 // Il a flotté des chaises
+3m (nappe et non mesure_e) : Juillet. Un puits de ferme est à sec, chez un irrigant. C'est le sien. >> tension+10 partage_e-6 // id.agriculture -.5
+point:
+(calme_b < 34) Le prochain rassemblement risque d'être violent.
+(calme_b >= 34 et calme_b < 66) La tension reste vive autour des chantiers.
+(calme_b >= 66) On discute au lieu de s'affronter.
+(partage_e < 46) L'eau profite à quelques fermes.
+(partage_e >= 46 et partage_e < 76) Un partage se dessine.
+(partage_e >= 76) L'eau est partagée, selon ce qu'il y en a.
+(su_e et nappe) L'étude dit que la nappe baissera de moitié.
+(su_e et mais) L'étude montre que l'eau sert surtout au maïs.
+notes:
+politique>force_b* (non force_b et non autoriser_b) On ne recule pas devant un trou. Relisez la phrase, je l'ai fait aussi.
+politique>autoriser_b (non autoriser_b et mois < 1) Donnez-leur un champ loin du chantier. Sept mille huit cents personnes viennent pour marcher.
+diplomatie>mesure_e (non mesure_e) L'étude s'arrête en 2012. On est un peu plus tard.
+social>moratoire_e (non moratoire_e et non contrat_e) Six mois de pause. Et allez voir les irrigants le même jour, avec la même phrase.
+politique>loi_b* (non loi_b et non contrat_e) Une loi, plus de recours. Le bassin sera construit, l'eau suivra.
+politique>contrat_e (mesure_e et non contrat_e) De l'eau contre des haies. Et la nappe a un droit de refus. J'ai trouvé cela dans un vieux règlement, en occitan.
+budget>semences (mesure_e et non semences) On paie 70 % d'un bassin pour du maïs danois. Je préfère payer des lentilles. Je n'aurais pas cru l'écrire.
+parlement>juge_b (non juge_b) Un juge regarde. Dites que l'on suivra. Même pour l'outarde.
+issues:
+reussite refuse (partage_e >= 76 et calme_b >= 64 et contrat_e et non force_b et non loi_b) « Si elle refuse » :: L'été suivant, la nappe a refusé. On n'a pas pompé. Personne n'a crié. On est allé regarder le ciel, ensemble. || Vous avez demandé combien d'eau, avant de demander pour qui. >> op.confiance +3, id.agriculture +3, en.climat -.8, op.cat.agriculteurs +1.2*k, so.ordre +1.5, op.terr.periurbain +1
+compromis bache (terme et (calme_b >= 56 ou partage_e >= 54)) Une bâche :: Huit réservoirs, moitié pleins, moitié vides, selon à qui l'on demande. || La guerre est suspendue. La nappe, on verra. >> id.agriculture +.5
+echec trou (explose ou (terme et force_b)) Le trou :: Il est gardé jour et nuit. Des canards s'y sont installés. || On s'est battu pour un trou. >> op.pop -.7*k, op.confiance -3, so.ordre -3, op.colere +1.5
+pourrissement attend_b (terme) Il attend :: Il est bleu. On le voit d'avion. || Le bassin est là. L'eau, non. L'accord, non plus. >> id.agriculture -.8, op.confiance -.8
+reel:
+- Le 25 mars 2023, à Sainte-Soline, un rassemblement interdit contre une réserve d'eau fait de nombreux blessés, dont deux manifestants dans le coma. Plus de 5 000 grenades sont tirées en moins de deux heures.
+- Une étude du BRGM de 2022 jugeait le projet globalement favorable, mais sur la période 2000-2011, sans tenir compte de l'évolution du climat.
+- En décembre 2024, la justice a suspendu l'autorisation de quatre réserves, dont Sainte-Soline, faute de dérogation pour l'outarde canepetière.
+sources: fr:Manifestation du 25 mars 2023 à Sainte-Soline; fr:Mégabassine
+
+### psychiatrie : Attaché depuis neuf jours
+theme: sante
+scene: hopital
+famille: social
+ou: ville
+de: Contrôleure générale des lieux de privation de liberté
+duree: 5.4
+poids: .45
+repos: 260
+nombres: {jours: "9", postes: "30", mois: "14"}
+etat: {soins_ps: "24~6", dignite: "28~6"}
+titre: Un garçon de dix-sept ans, {jours} jours attaché
+enjeu: Personne ne l'a voulu. Il manquait un lit, un médecin et quelqu'un pour s'asseoir à côté.
+une: Aux urgences {lieu.de} | Neuf jours
+contexte:
+- Un garçon de dix-sept ans a passé {jours} jours attaché à un brancard aux urgences {lieu.de}, faute de lit en psychiatrie. Une infirmière lui a apporté un livre. Il ne pouvait pas tourner les pages.
+- Près d'un poste de psychiatre sur trois est vacant à l'hôpital public. Pour un premier rendez-vous d'enfant, il faut attendre {mois} mois. Depuis 1980, on a fermé plus de la moitié des lits, avec l'idée de soigner en ville : on a fermé les lits, puis oublié la ville. La loi n'autorise à attacher qu'en dernier recours.
+acteurs:
+soignants_ps: les soignants | du temps et des collègues | un protocole | h=-15 touche=equipes_ps,contention
+famille_ps: ses parents | qu'on le soigne | qu'on leur demande s'ils ont essayé le sport | h=-20 touche=voir_ps
+psychiatres: les psychiatres | que l'on respecte leur métier | une plateforme | h=-5 touche=revenir_ps
+patients_ps: les anciens patients | être crus | être un fait divers | h=-10 touche=pairs_ps
+deroules:
+ville_ps 1.1 : Les deux tiers de ceux qui arrivent aux urgences auraient pu être aidés trois mois plus tôt, à pied, près de chez eux.
+bureaux_ps 1 : Une psychiatre sur trois passe deux jours par semaine à remplir des certificats. Elle compte partir.
+enfants_ps .9 : Depuis 2020, les adolescentes arrivent deux fois plus nombreuses. On n'avait pas prévu de lits à leur taille.
+actions:
+dangereux politique 0 : Annoncer un plan contre les malades « dangereux »
+! Ils sont dix fois plus souvent victimes que coupables. Cela ne se crie pas, comme phrase.
++ On vote des chambres fermées et des caméras. Les parents ont entendu : dangereux. Leur fils aussi. >> dangereux dignite-16 tension+8 h.famille_ps-16 h.patients_ps-20 // pa.gr.relation:conservateurs +2, op.confiance -.5
+voir_ps @famille_ps presence 0 t=1 : Aller le voir, sans la presse, si ses parents le veulent
++ Il vous a demandé si vous étiez vraiment Premier ministre. Vous avez dit oui. Il a noté quelque chose, puis il a dit : « Ils disent tous ça, ici. » Il souriait un peu. >> voir_ps dignite+14 h.famille_ps+20 h.soignants_ps+8 tension-7 // pm.reputation:ecoute +3
+contention @soignants_ps technique 2s-5s p=54 : Suivre l'exemple des services qui n'attachent personne
+! Il y en a une quinzaine. Ils ont autant de malades. Ils ont plus de portes ouvertes.
++ On envoie trois cents soignants passer deux semaines là où l'on n'attache pas. L'un d'eux a demandé : « Et quand il crie ? » On lui a répondu : « On y va. » >> contention dignite+34 h.soignants_ps+12 tension-7 // so.sante +.5, op.confiance +1
+- On a remplacé « contention » par « mesure d'apaisement renforcée ». Les sangles sont les mêmes. >> tension+6 // Les mêmes sangles
+equipes_ps @soignants_ps argent 1m-2m a=.2 p=58 : Créer des équipes qui vont chez les gens, avant la crise
++ (ville_ps) Quatre cents équipes, un numéro, une petite voiture. Elles arrivent à deux, elles s'assoient, elles restent. Les urgences {lieu.de} ont fermé leur troisième brancard. >> equipes_ps soins_ps+36 dignite+10 h.soignants_ps+18 tension-10 // so.sante +1.2, so.deserts +.5, bu.promesses +.04
++ Deux cent vingt équipes. On les attend, à présent. C'est mieux que d'attendre un lit. >> equipes_ps soins_ps+24 h.soignants_ps+14 tension-7 // so.sante +.8, bu.promesses +.04
+- Les postes sont créés. Ils sont vacants. >> soins_ps+4 tension+4
+revenir_ps @psychiatres dialogue 3s-6s p=48+bureaux_ps*18 : Rendre du temps aux psychiatres
+! Demandez-leur ce qu'ils ne veulent plus faire. Apportez un grand carton.
++ (bureaux_ps) Onze certificats supprimés, un secrétaire pour trois médecins. La psychiatre qui voulait partir est restée. Elle a un après-midi de plus. Elle l'a donné à une fille de quatorze ans. >> revenir_ps soins_ps+28 h.psychiatres+20 tension-7 // so.sante +1, ex.administration +1
++ Neuf cents retours à l'hôpital, à mi-temps. Une moitié de psychiatre, c'est déjà quelqu'un. >> revenir_ps soins_ps+18 h.psychiatres+14 tension-5 // so.sante +.6
+- On leur a proposé une prime, et un douzième certificat pour la toucher. >> tension+5
+ados_ps @famille_ps argent 5s-8s a=.08 p=60 : Ouvrir des lieux pour adolescents, sans rendez-vous
+! Pas à l'hôpital. Au-dessus d'une boulangerie, avec une porte qui n'a pas d'enseigne.
++ (enfants_ps) Deux cents lieux. On entre, on dit son prénom ou un autre. Une fille est venue neuf fois sans parler. La dixième, elle a demandé quand on fermait. « On ne ferme pas. » >> ados_ps soins_ps+30 dignite+12 h.famille_ps+16 tension-8 // so.sante +1, so.ecole +.6, en.prevention +1.5
++ Quatre-vingt-dix lieux. L'odeur du pain aide, d'après l'évaluation. L'évaluateur est revenu. >> ados_ps soins_ps+18 dignite+8 tension-5 // so.sante +.6, en.prevention +1
+- Le lieu est ouvert de 9 h à 16 h, hors vacances scolaires. Les adolescents étaient en cours. >> tension+4
+pairs_ps @patients_ps dialogue 2s-4s p=64 : Embaucher d'anciens patients dans les services
+? voir_ps ou contention
++ Six cents. L'un d'eux s'est assis par terre, à côté d'un homme qui refusait de se lever. Une heure. Ils se sont levés ensemble, pour le goûter. >> pairs_ps dignite+22 soins_ps+8 h.patients_ps+20 tension-5 // so.sante +.4, op.confiance +.8
+- « Et s'ils rechutent ? » a demandé une directrice en arrêt depuis six mois. >> tension+2
+plateforme_ps politique 1s : Lancer une application de bien-être
+! Elle s'appellera « Mon Équilibre ». Elle est déjà prête. Demandez-vous pourquoi.
++ Quatre étoiles et demie. Elle propose de respirer. Elle a envoyé la notification au garçon, le neuvième jour. >> plateforme_ps tension+7 // me.credibilite -2, bu.ponctuel +.002 // « Pensez à respirer »
+alertes:
+1s (non voir_ps) : L'infirmière raconte le livre. « Je tournais les pages quand je passais. Il a lu trente pages en neuf jours. » >> tension+10 // op.confiance -1, op.pop -.2*k // Trente pages
+6s (soins_ps < 42) : Un homme connu du service depuis quinze ans, et perdu de vue depuis deux, a poussé quelqu'un sur un quai. On cherche un coupable. Il y a surtout un dossier vide. >> tension+17 // so.securite -.4, op.confiance -1.2 // Perdu de vue
+3m (non equipes_ps et non ados_ps) : Une lycéenne avait rendez-vous dans onze mois. Sa mère a gardé la convocation. Elle est arrivée après. >> tension+16 // op.confiance -1.5, so.sante -.2 // Le rendez-vous
+4m (dignite >= 70) : Le garçon a eu son bac. Il a écrit à l'infirmière : « J'ai lu la fin. » >> tension-16
+point:
+(soins_ps < 44) On attend des mois avant d'être soigné.
+(soins_ps >= 44 et soins_ps < 76) Les délais commencent à baisser.
+(soins_ps >= 76) On est soigné à temps, près de chez soi.
+(dignite < 46) On attache encore, faute de monde.
+(dignite >= 74) On n'attache presque plus personne.
+(ville_ps et non equipes_ps) La plupart des urgences auraient pu être évitées.
+notes:
+politique>dangereux* (non dangereux) « Dangereux » : on parlera de sécurité. On sait en parler, de sécurité.
+social>voir_ps (non voir_ps) Allez-y, si ses parents veulent bien. Et ne lui demandez pas comment il va.
+social>contention (non contention) Quinze services n'attachent personne. On devrait leur demander comment ils font. C'est assez embarrassant qu'on ne l'ait pas fait.
+presse>plateforme_ps* (non plateforme_ps) L'application est prête. Il y a une grenouille qui respire.
+social>equipes_ps (non equipes_ps) À deux, dans une petite voiture, avant la crise. C'est moins cher qu'un brancard, et c'est à deux.
+parlement>revenir_ps (bureaux_ps et non revenir_ps) Onze certificats. Personne ne sait qui les lit. J'ai envoyé le mien au hasard, pour voir.
+budget>ados_ps (non ados_ps) Au-dessus d'une boulangerie : le loyer est faible, et cela sent bon. J'ai mis « ambiance » dans la colonne.
+social>pairs_ps ((voir_ps ou contention) et non pairs_ps) Embauchez d'anciens patients. Ils savent s'asseoir par terre.
+issues:
+reussite trentepages (soins_ps >= 76 et dignite >= 70 et (equipes_ps ou ados_ps) et non dangereux et non plateforme_ps) Il a lu la fin :: Le livre est resté au service. On y a glissé un marque-page. || Vous avez rouvert la ville, et quelqu'un s'est assis à côté. >> so.sante +3, op.confiance +4, op.pop +.5*k, so.deserts +1, pm.reputation:ecoute +4, en.prevention +1.5
+compromis deuxmois (terme et (soins_ps >= 54 ou dignite >= 60)) Six mois au lieu de {mois} :: C'est mieux. Ce n'est pas encore un délai que l'on peut annoncer à une mère. || Les soins reviennent, par endroits. >> so.sante +.8
+echec quai_ps (explose) Un dossier vide :: Il contenait une adresse, ancienne. || On a parlé de danger, et raté tous les rendez-vous. >> op.pop -.7*k, op.confiance -3, so.sante -1.5, so.securite -.5
+pourrissement grenouille (terme) La grenouille :: Elle respire toujours. Elle a neuf millions de visites. Il y a {mois} mois d'attente. || On a proposé de respirer. >> so.sante -.6, op.confiance -1.2
+reel:
+- Selon la Cour des comptes et la Fédération hospitalière, près de 30 % des postes de psychiatres hospitaliers publics sont vacants. Le nombre de lits a plus que diminué de moitié depuis les années 1980.
+- La loi encadre l'isolement et la contention « en dernier recours », sous le contrôle d'un juge depuis 2022. Une dizaine d'établissements y recourent très peu ou pas.
+- La santé mentale a été déclarée grande cause nationale en 2025, puis de nouveau en 2026.
+sources: fr:Contention (psychiatrie); https://www.ccomptes.fr/fr/publications/les-soins-psychiatriques
+
+### taxis : Les taxis contre l'application
+theme: travail
+scene: cortege
+famille: social
+ou: metropole
+de: Préfecture de police, 6 h 10
+duree: 3.6
+poids: .4
+repos: 260
+nombres: {licence: "180", chauffeurs: "70", heures: "61"}
+etat: {equite_t: "26~6", circulation: "40~6"}
+titre: Trois cents taxis, deux par deux, à trente à l'heure
+enjeu: Deux métiers font la même chose. L'un a payé pour cela, l'autre le paie tous les jours.
+une: Ils roulent à trente | {Licence} 000 euros
+contexte:
+- Trois cents taxis bloquent le périphérique, deux par deux, à trente à l'heure. Ils ont acheté leur licence jusqu'à {licence} 000 euros : c'est leur retraite. En face, {chauffeurs} 000 chauffeurs d'application travaillent {heures} heures par semaine et gagnent moins que le salaire minimum, une fois l'essence payée.
+- Chaque gouvernement a promis une loi à l'un des deux. En 2016, le médiateur a démissionné du mot « médiation ». Pendant ce temps, l'Assurance maladie paie trois milliards par an de transports de malades : beaucoup de taxis de campagne ne vivent que de cela, et vous venez d'en baisser le tarif.
+acteurs:
+taxis_t: les taxis | que leur licence vaille encore quelque chose | le mot « modernité » | h=-25 touche=maraude,rachat_t
+chauffeurs_v: les chauffeurs d'application | un minimum par course | devenir taxis, ou rien | h=-20 touche=minimum_v
+appli: l'application | que tout reste comme cela | qu'on ouvre l'algorithme | h=0 muet
+malades_t: les malades transportés | arriver à la dialyse | marcher | h=-5 touche=sante_tx
+deroules:
+algo_v 1.1 : L'application propose la même course à deux chauffeurs, à deux prix. Elle garde la différence, et le plus fatigué.
+faux_t 1 : Neuf mille chauffeurs louent leur compte à quelqu'un d'autre, qui dort dans la voiture.
+rural_t .9 : Le vrai conflit n'est pas à Paris. C'est à Mende, à quatre-vingts kilomètres de la dialyse.
+actions:
+moderne politique 0 : Parler de « l'innovation »
+! Un taxi vous écoute. Il a payé {licence} 000 euros à l'ancienne innovation.
++ Trois cents klaxons. L'un joue la Marseillaise. On n'a pas trouvé lequel. >> moderne circulation-14 tension+10 h.taxis_t-14 // so.ordre -.5 // Trois cents klaxons
+degager autorite 0 p=48 : Dégager le périphérique
+! Une dépanneuse peut en prendre un. Il y en a trois cents.
++ On en a enlevé quarante. Les autres ont accéléré, à trente-cinq. >> degager circulation+16 tension+4 h.taxis_t-10 // so.ordre +.3
+- La dépanneuse est restée bloquée. Le dépanneur a un cousin taxi. Il a coupé le moteur. >> tension+9 circulation-6
+table_tx @chauffeurs_v dialogue 2j-1s t=1 p=60 : Les recevoir ensemble, taxis et chauffeurs
+! Prévoyez une table ronde. Vraiment ronde.
++ On s'est crié dessus une heure. Puis un taxi a demandé à un chauffeur combien il gagnait. L'autre a sorti son téléphone. Le taxi a dit un mot que l'on ne note pas, puis : « Et le gazole ? » >> table_tx equite_t+14 circulation+20 h.taxis_t+12 h.chauffeurs_v+14 tension-10 // pm.reputation:ecoute +2
+- L'un est venu, l'autre a attendu dehors, au volant, compteur allumé. >> tension+4
+algo_t @appli autorite 1s-4s p=54 : Exiger que l'application montre comment elle fixe ses prix
++ (algo_v) Même course, même minute : onze euros pour l'un, quatorze pour l'autre. Celui à onze n'avait rien refusé depuis neuf jours. La machine l'avait remarqué. >> algo_t equite_t+20 preuve_v tension-3 // op.injustice -1, op.confiance +1
++ Quatre cents pages, en anglais. À la page 312 : « fatigue tolerance ». >> algo_t equite_t+16 preuve_v tension-2 // op.confiance +.8
+- « L'algorithme est neutre. » Il était à l'audience, représenté par six avocats. >> tension+4
+minimum_v @chauffeurs_v politique 4s-7s p=42+algo_t*24+table_tx*8 encore=algo_t : Fixer un prix minimum par course et par heure
++ Neuf euros la course, vingt de l'heure, l'attente payée. Le premier soir, un chauffeur est rentré à vingt-deux heures. Son fils croyait qu'il était malade. >> minimum_v equite_t+30 h.chauffeurs_v+22 h.taxis_t+8 tension-10 // op.injustice -2, id.emploi +.02, so.pauvrete -.1, op.cat.independants +.4*k
+- L'application a ajouté neuf euros, et les a gardés. >> tension+6
+comptes_t @chauffeurs_v technique 2s-4s p=62 : Contrôler les comptes loués et les faux chauffeurs
++ (faux_t) Neuf mille comptes fermés. Ceux qui dormaient dans les voitures ont été reçus, un par un. Pour la première fois, on a noté leur vrai nom. >> comptes_t equite_t+18 h.taxis_t+14 tension-5 // so.ordre +.8, so.pauvrete -.05
++ Des contrôles aux gares. On a surtout trouvé un taxi sans licence. Il était très gêné, ses collègues aussi. >> comptes_t equite_t+8 h.taxis_t+4 tension-2
+- On a contrôlé trois fois le même chauffeur. Il s'appelait Mohamed. L'autre, non. >> tension+7 // op.injustice +.8
+maraude @taxis_t politique 1s-3s p=66 : Garantir aux taxis la rue, les gares et les voies réservées
++ La rue est à eux, les gares aussi. Une application est interdite de station devant l'aéroport. Elle s'est garée un peu après. >> maraude equite_t+14 h.taxis_t+20 circulation+16 tension-8 // op.cat.independants +.4*k
+- La file réservée existe déjà. Un ministre y passait. >> tension+4
+rachat_t @taxis_t argent 1m-3m a=.12 p=52 : Racheter petit à petit les licences des taxis proches de la retraite
+! {Licence} 000 euros chacune, au départ. Un fonds payé par quelques centimes sur chaque course.
++ Un chauffeur de soixante-quatre ans a vendu sa plaque. Il l'a regardée un moment. Puis il a demandé un taxi pour rentrer. >> rachat_t equite_t+24 h.taxis_t+24 circulation+10 tension-9 // op.cat.independants +.6*k, bu.promesses -.02
+- Le fonds est créé. L'application conteste les centimes. Un par un. >> tension+4
+sante_tx @malades_t argent 2s-4s p=60 a=.03 : Corriger le tarif des malades à la campagne
++ (rural_t) On paie l'approche, l'attente, et la neige. À Mende, Mme Chazal arrive de nouveau à l'heure à sa dialyse. Son taxi lui garde une couverture. >> sante_tx equite_t+24 h.malades_t+22 h.taxis_t+14 circulation+8 tension-9 // so.sante +.3, so.deserts +.4, op.terr.periurbain +.8
++ Un tarif de campagne, un tarif de ville. Certains ont redécouvert la campagne. >> sante_tx equite_t+12 h.malades_t+16 h.taxis_t+8 tension-5 // so.sante +.2, so.deserts +.2
+- On propose de regrouper les malades. Trois dialyses, quatre directions. >> tension+6
+alertes:
+2j (non table_tx) : Un pneu brûle, porte Maillot. Un touriste traverse le périphérique avec sa valise à roulettes. Il pense que c'est un quartier. >> tension+9 circulation-8 // so.ordre -.6 // Avec sa valise à roulettes
+3s (rural_t et non sante_tx) : Trois malades n'ont pas pu aller à la dialyse. On a envoyé les pompiers. Ils ont facturé le double. >> tension+13 // so.sante -.2, op.terr.periurbain -.8, op.confiance -.8
+5s (non algo_t et non minimum_v) : Un chauffeur s'est endormi au feu rouge, une cliente à l'arrière. Il était à sa treizième heure. Elle a coupé le contact, et attendu qu'il se réveille. >> tension+10 // op.injustice +1 // La treizième heure
+2m (non rachat_t et non maraude) : Une plaque se vend quarante mille euros. Sa veuve l'avait gardée au coffre, avec les bijoux. >> tension+9 h.taxis_t-8 // op.cat.independants -.5*k
+point:
+(circulation < 46) Les routes sont bloquées.
+(circulation >= 76) On circule de nouveau.
+(equite_t < 46) Les deux métiers se font une concurrence injuste.
+(equite_t >= 46 et equite_t < 76) Les règles se rapprochent.
+(equite_t >= 76) Chacun peut vivre de son métier.
+(preuve_v et non minimum_v) L'application paie moins les plus fatigués. Vous en avez la preuve.
+(rural_t et non sante_tx) À la campagne, des malades n'arrivent plus à leurs soins.
+notes:
+presse>moderne* (non moderne) Il faut vivre avec son temps. J'ai une phrase avec « demain ».
+politique>degager* (non degager et non table_tx) Des dépanneuses. J'ai demandé combien nous en avions. On me rappelle.
+social>table_tx (non table_tx) Recevez-les ensemble. Ils se ressemblent davantage qu'ils ne le croient. Ils ont mal au même endroit du dos.
+parlement>algo_t (non algo_t) Demandez comment le prix est fixé. S'ils envoient six avocats, c'est que la question était bonne.
+social>minimum_v (preuve_v et non minimum_v) Un minimum par course et par heure. L'attente aussi, c'est du travail.
+politique>comptes_t (faux_t et non comptes_t) Des gens louent leur nom à d'autres. Et les autres dorment dans la voiture.
+politique>maraude (table_tx et non maraude) Donnez la rue aux taxis. Ils l'ont déjà, mais il faut le leur donner.
+budget>rachat_t (non rachat_t) On leur a laissé acheter leur retraite sur un trottoir. Rachetons-la, centime par centime.
+budget>sante_tx (rural_t et non sante_tx) J'ai baissé le tarif des malades. À Mende, il n'y a pas de métro. Je n'avais pas regardé Mende.
+issues:
+reussite dos (equite_t >= 78 et circulation >= 74 et (minimum_v ou comptes_t) et non moderne) Mal au même endroit :: Un taxi et un chauffeur partagent un kiné. Ils prennent des rendez-vous qui se suivent. || Un minimum pour les uns, une sortie pour les autres. >> op.cat.independants +1.5*k, op.injustice -2, so.ordre +1.5, op.confiance +2.5, op.pop +.3*k, so.pauvrete -.1
+compromis file (terme et circulation >= 64) La file :: Elle avance. Chacun surveille le rétroviseur de l'autre. || Le périphérique est libre. Le métier, moins. >> so.ordre +.5
+echec trentecinq (explose) Trente-cinq à l'heure :: C'est devenu l'allure normale. On a refait les panneaux. || On a parlé de demain à des gens qui comptaient le mois. >> op.pop -.6*k, so.ordre -2.5, op.cat.independants -1.5*k, ec.croissance -.03, op.colere +1.5
+pourrissement mission_tx (terme) Une mission :: Le rapport est très clair. C'est le septième. || On s'est revu. On se reverra, au même endroit, à trente à l'heure. >> op.cat.independants -.6*k, so.ordre -.6
+reel:
+- En janvier 2016 puis en mai 2025, des taxis ont bloqué de grands axes. En 2025, le conflit portait surtout sur un nouveau tarif de transport des malades.
+- Depuis 2023, un accord fixe un revenu minimum par course pour les chauffeurs de VTC ; il est de 9 euros nets depuis 2024.
+- En 2020, la Cour de cassation a reconnu l'existence d'un contrat de travail entre Uber et un ancien chauffeur.
+sources: fr:Voiture de transport avec chauffeur; fr:Taxi en France
+
+### service_national : Dix mois sous l'uniforme
+theme: ecole
+scene: palais
+famille: societe
+de: Conseil de défense
+duree: 5
+poids: .35
+repos: 500
+nombres: {jeunes: "50", solde: "800", cout: "3", mois: "10"}
+etat: {sens: "26~6", places_sn: "22~6"}
+titre: {Jeunes} 000 jeunes, {mois} mois
+enjeu: Vous pouvez demander quelque chose à la jeunesse. Elle répondra : quoi, exactement ? et, ensuite : et vous ?
+une: {Mois} mois | {Solde} euros
+contexte:
+- Un nouveau service volontaire est prévu : {mois} mois, {solde} euros par mois, {jeunes} 000 jeunes par an d'ici 2035, sur le sol national. Coût : {cout} milliards. L'ancien service militaire a été suspendu en 1997 : il fallait alors vider les casernes. On a vendu les casernes.
+- Un précédent projet, avec lever du drapeau et séjour de cohésion, a surtout produit de belles photos et un rapport sévère. L'Allemagne et les pays du Nord reviennent au service. Six jeunes sur dix se disent prêts à s'engager. La même enquête montre que six sur dix ne savent pas à quoi.
+acteurs:
+jeunes_sn: les jeunes | servir à quelque chose | chanter à sept heures | h=-5 touche=mission_sn,passer_sn
+armees_sn: les armées | des recrues, des lits et des sergents | faire de la garderie | h=0 touche=cadres_sn
+parents_sn: les parents | savoir s'il partira | l'apprendre par lui | h=-10 touche=promesse_sn
+assoces: les pompiers, les hôpitaux, les associations | du renfort | être l'option B | h=5 touche=choix_sn
+deroules:
+casernes 1.1 : On a vendu les casernes. L'une est devenue un multiplexe. On regarde les horaires.
+utile_sn 1 : Ils veulent bien. Ils veulent que cela serve : inondations, feux, hôpitaux, drones.
+inegal .9 : Les volontaires viennent tous des mêmes villes. Pas des mêmes que vos conseillers.
+actions:
+obliger politique 0 ferme=promesse_sn : Le rendre obligatoire
+! Huit cent mille jeunes par an. Il y a neuf mille lits.
++ Annoncé un 14 juillet. On a compté les lits le 15. >> obliger places_sn-14 sens-10 tension+12 h.jeunes_sn-16 h.armees_sn-14 // pa.gr.relation:ap +4, pa.gr.relation:conservateurs +3, op.pop +.1*k, so.mobilisation +3 // On a compté les lits le 15
+promesse_sn @parents_sn verite 0 ferme=obliger : Écrire dans la loi qu'aucun volontaire ne sera envoyé se battre à l'étranger
+! C'est la première question. Répondez avant qu'on la pose.
++ Une phrase, un article, un vote. Une mère a demandé si l'on pouvait l'avoir en papier. On lui a imprimé le Journal officiel. Elle l'a mis dans le livret de famille. >> promesse_sn sens+14 h.parents_sn+22 tension-8 // op.confiance +1.5
+drapeau politique 1s : Commencer par un uniforme et un lever du drapeau
+! Très bien sur la photo. La photo est à sept heures. À huit heures, que fait-on ?
++ À huit heures, on a replié le drapeau. À neuf, on l'a déplié, pour apprendre. >> drapeau sens-8 tension+4 // op.cat.inactifs +.3*k, me.credibilite -1
+mission_sn @jeunes_sn dialogue 1s-3s t=1 p=66 : Demander à des jeunes ce qui vaudrait dix mois de leur vie
++ (utile_sn) « Un feu, une crue, une panne. Qu'on m'apprenne à ne pas rester planté là. » Elle a dix-neuf ans, elle est coiffeuse. On a écrit le programme à partir de sa phrase. >> mission_sn sens+30 h.jeunes_sn+18 tension-6 // pm.reputation:ecoute +2
++ (inegal) Un garçon de Seine-Saint-Denis a demandé si les fils de ministres viendraient. Vous avez regardé vos ministres. L'un regardait ses chaussures. >> mission_sn sens+24 h.jeunes_sn+16 tension-5 // pm.reputation:ecoute +2
++ Apprendre un métier, dormir ailleurs, être fatigué pour quelque chose. L'un a ajouté : « et le permis ». Tous ont dit : « Ah oui, le permis. » >> mission_sn sens+26 h.jeunes_sn+16 tension-5
+- On a réuni douze jeunes. Ils avaient tous été choisis par leur père. >> tension+2
+cadres_sn @armees_sn argent 5s-9s a=.12 p=56 : Former d'abord les sergents, puis ouvrir les places
+! Trois ans avant d'atteindre le nombre. Vos successeurs couperont le ruban.
++ (casernes) On n'a pas racheté les casernes. On a loué des internats l'été, des bases aériennes, un ancien village de vacances. Il y a une piscine. On la garde pour les nageurs. >> cadres_sn places_sn+36 h.armees_sn+20 tension-6 // in.defense +2, bu.promesses +.03
++ Quatre mille sergents, dont neuf cents de réserve. L'un était professeur. Il dit que c'est pareil, avec des bottes. >> cadres_sn places_sn+28 h.armees_sn+18 tension-5 // in.defense +2, bu.promesses +.03
+- On a pris les sergents des régiments. Les régiments n'ont plus de sergents. >> tension+5 places_sn+8 // in.defense -1
+choix_sn @assoces argent 3s-6s a=.06 p=60 : Ouvrir trois voies : l'armée, le secours, le soin
++ (utile_sn) Dix-huit mille avec les pompiers, douze mille à l'hôpital, vingt mille à l'armée. À la première crue, ils étaient là. L'un portait une vieille dame. Elle lui donnait la direction. >> choix_sn sens+22 places_sn+22 h.assoces+20 tension-7 // en.prevention +3, so.sante +.4, in.defense +.5
++ Trois voies, un même insigne. On a passé quatre mois sur l'insigne, il faut bien le dire. >> choix_sn sens+16 places_sn+16 h.assoces+16 tension-5 // en.prevention +2, so.sante +.3
+- L'option « soin » consiste à classer des dossiers dans un sous-sol. Ils sont très bien classés. >> tension+4 sens-6
+passer_sn @jeunes_sn argent 3s-5s a=.05 p=68 : Donner en échange le permis, une formation reconnue, une année d'études
+? mission_sn
++ (inegal) Le permis, un diplôme de secours, et des points pour les études, y compris les grandes. Une classe préparatoire a envoyé onze élèves. Ils ont appris à faire un lit au carré. Les autres savaient. >> passer_sn sens+18 places_sn+8 h.jeunes_sn+18 tension-6 // id.emploi +.03, op.injustice -1, so.ecole +.4
++ Le permis surtout. On n'avait pas mesuré ce que valait le permis. >> passer_sn sens+12 h.jeunes_sn+14 tension-5 // id.emploi +.03, op.terr.periurbain +.6
+- Le diplôme est reconnu par l'État, qui ne recrute pas. >> tension+3
+test_sn technique 1m-2m p=74 : Commencer petit : trois mille, et regarder
+? mission_sn ou cadres_sn
++ Trois mille la première année. On a noté ce qui ratait : le réveil, la cantine, un sergent. On a gardé la cantine. >> test_sn sens+14 places_sn+18 tension-6 // me.credibilite +1.5, in.defense +.5
+- Trois mille places, neuf mille candidats, un site en panne. On a tiré au sort, avec un vrai chapeau. >> places_sn+6 tension+3
+alertes:
+3s (non promesse_sn) : Un général parle, dans un congrès de maires, « d'accepter de perdre ses enfants ». On n'a retenu que cela. On l'a répété onze jours. >> tension+14 h.parents_sn-16 // op.confiance -1.2, op.pop -.3*k // « Perdre ses enfants »
+2m (obliger) : Huit cent mille convocations. Une est arrivée chez un garçon de quatre ans. Il s'est présenté, avec sa grand-mère. >> tension+12 // me.credibilite -2.5 // Quatre ans
+3m (drapeau et sens < 50) : Un reportage : à dix heures, ils attendent. À onze heures, ils attendent, en rang. >> tension+9 sens-8 // op.confiance -.8
+4m (sens >= 68 et places_sn >= 60) : Trois candidats pour une place. Un père a demandé s'il y avait une limite d'âge. >> tension-15
+point:
+(sens < 44) Les jeunes ne voient pas à quoi cela servirait.
+(sens >= 44 et sens < 74) Le projet prend forme.
+(sens >= 74) Les jeunes savent pourquoi ils s'engagent.
+(places_sn < 44) Il n'y a ni lits ni cadres pour les accueillir.
+(places_sn >= 44 et places_sn < 70) Une partie des places est prête.
+(places_sn >= 70) Tout est prêt pour les accueillir.
+(casernes et non cadres_sn) Les casernes ont été vendues.
+(non promesse_sn et non obliger) Les parents ne savent pas si leurs enfants partiraient se battre.
+notes:
+politique>obliger* (non obliger et non promesse_sn) Obligatoire. Le pays adore. Surtout ceux qui ont plus de cinquante ans.
+social>promesse_sn (non promesse_sn et non obliger) Dites aux parents qu'ils n'iront pas se battre à l'étranger. Dans la loi. Avant qu'un général ne parle.
+presse>drapeau* (non drapeau) Le lever du drapeau, à contre-jour. J'ai repéré une cour.
+social>mission_sn (non mission_sn) Demandez-leur ce qui vaut dix mois. Pas à douze fils d'amis.
+politique>cadres_sn (non cadres_sn) Neuf mille lits, et pas de sergents. Commencez par les sergents. Les lits, on trouvera.
+diplomatie>choix_sn (mission_sn et non choix_sn) Le feu, l'eau, l'hôpital, l'armée. Les Danois font cela très bien, avec des manteaux corrects.
+budget>passer_sn (mission_sn et non passer_sn) Payez-leur le permis. Mille sept cents euros. C'est le meilleur rapport entre un euro et un sourire que je connaisse.
+budget>test_sn ((mission_sn ou cadres_sn) et non test_sn) Trois mille, pour voir. Le précédent projet avait commencé par l'hymne.
+issues:
+reussite direction (sens >= 76 et places_sn >= 70 et promesse_sn et (choix_sn ou passer_sn) et non obliger et non drapeau) Elle lui donnait la direction :: La vieille dame l'a revu. Il a son permis, il l'a ramenée. || Vous avez demandé pourquoi, puis préparé des lits. >> in.defense +3, en.prevention +4, op.confiance +3.5, op.pop +.5*k, id.emploi +.05, op.injustice -1
+compromis trois_m (terme et (sens >= 58 ou places_sn >= 58)) Trois mille :: Ils sont contents. Ils se connaissent tous. || C'est un bon petit service. On avait annoncé un grand. >> in.defense +.8, op.confiance +.4
+echec multiplexe (explose ou (terme et obliger)) Le multiplexe :: On y projette un film sur le service militaire, ancienne formule. C'est complet. || On a convoqué une génération, sans avoir de lits. >> op.pop -.7*k, op.confiance -2.5, so.mobilisation +6, me.credibilite -3, bu.ponctuel +.02
+pourrissement insigne (terme) L'insigne :: Il est très beau. Il est au Mobilier national. || Il ne manque que les gens dessous. >> op.confiance -.8
+reel:
+- La loi du 28 octobre 1997 a suspendu le service militaire obligatoire. Le Service national universel, lancé en 2019, a été critiqué par la Cour des comptes en 2024 pour ses objectifs incertains, puis abandonné.
+- En novembre 2025, le président a annoncé un service national volontaire de dix mois, rémunéré environ 800 euros par mois, sur le territoire national.
+- Le même mois, une phrase du chef d'état-major des armées sur le fait d'accepter de « perdre ses enfants » a provoqué une vive polémique.
+sources: fr:Service national universel; fr:Service militaire en France; https://www.ccomptes.fr/fr/publications/le-service-national-universel
+
+### fraude_alimentaire : Le steak qui n'en était pas un
+theme: pouvoir_achat
+scene: marche
+famille: social
+de: Répression des fraudes
+duree: 4
+poids: .4
+repos: 260
+nombres: {malades: "56*k", tonnes: "750", pays: "6", agents: "2700"}
+etat: {tracabilite: "20~6", rappel: "18~5"}
+titre: {Malades} enfants malades, {tonnes} tonnes en rayon
+enjeu: Retirer des millions de plats sans savoir lesquels, puis remonter une chaîne où chacun jure n'avoir fait que passer.
+une: Six pays pour un plat | {Tonnes} tonnes
+contexte:
+- {Malades} enfants sont malades après avoir mangé des plats surgelés. L'usine n'est pas sûre des lots. La viande a traversé {pays} pays, sur le papier : achetée ici, revendue là, étiquetée ailleurs. Elle n'est peut-être pas du bœuf.
+- Il reste {agents} agents pour contrôler toute la consommation en France, un millier de moins qu'il y a vingt ans. Les entreprises se contrôlent surtout elles-mêmes. Un industriel qui trouve une bactérie dans son usine n'est pas toujours obligé de le dire. Quelqu'un l'a peut-être trouvée en septembre.
+acteurs:
+parents_a: les parents des enfants malades | savoir quel paquet, quelle date | « un nombre limité de lots » | h=-20 touche=retrait,procureur_a
+industriel_a: l'industriel | rappeler le moins possible | que l'on ouvre ses cahiers | h=5 muet
+distributeurs: les supermarchés | une liste, vite | être l'épicier qui l'a vendu | h=0 touche=retrait,caisse
+controleurs_a: les contrôleurs | des collègues | une affiche « Vigilance » | h=5 touche=controle_a
+deroules:
+savait_a 1.1 : L'usine a trouvé la bactérie dans la farine en septembre. On a nettoyé, on a noté, on n'a rien dit.
+cheval 1 : Ce n'est pas du bœuf. Un négociant a changé trois étiquettes à Chypre.
+bio .8 : Le même lot est vendu sous onze marques, dont une avec une ferme, une vache et un prénom.
+actions:
+steak_tele presence 0 : Manger un plat devant les caméras
+! Un ministre britannique l'a fait en 1990, avec sa fille. C'était la vache folle.
++ Vous avez mâché longtemps. Le lendemain, votre plat figurait sur la liste. >> steak_tele tension+13 // me.credibilite -4, op.confiance -1.5 // Il a mâché longtemps
+retrait @parents_a autorite 0 p=74 : Retirer tout ce qui sort de l'usine, sans attendre les lots
+! Neuf cents emplois, onze marques. Un lot oublié, et l'on ne vous pardonnera pas.
++ (bio) Onze marques disparaissent d'un coup, y compris celle avec la vache. On a découvert que la vache s'appelait pareil partout. >> retrait rappel+42 h.parents_a+16 tension-11 // op.confiance +1, so.patronat -2
++ Tout, en une nuit. Un rayon vide, avec un mot. C'est un vide qui rassure. >> retrait rappel+38 h.parents_a+16 tension-10 // op.confiance +1, so.patronat -2
+- La liste a changé trois fois avant midi. On a fini par retirer aussi les frites. >> rappel+14 tension+6
+lots_a @industriel_a politique 0 ferme=retrait : Laisser l'industriel dire quels lots rappeler
++ « Un nombre limité. » Un enfant de plus est tombé malade, le mardi, avec un lot qui n'était pas sur la liste. >> lots_a rappel+12 tension+13 h.parents_a-16 // op.confiance -1.5 // Un nombre limité
+caisse @distributeurs technique 3j-1s p=66 : Bloquer les lots à la caisse, et appeler les clients
+! Les supermarchés savent qui a acheté quoi. Ils préfèrent ne pas le rappeler.
++ Les cartes de fidélité servent enfin à quelque chose : quatre cent mille appels en deux jours. « Regardez dans votre congélateur. » Un homme en a retrouvé un de 2019. >> caisse rappel+34 h.distributeurs+10 tension-8 // op.confiance +1
+- La caisse a bloqué. Toutes les caisses. >> tension+4
+perquis_a @parents_a autorite 3j-2s p=56+savait_a*18 : Ouvrir les cahiers d'analyses de l'usine
++ (savait_a) Septembre, ligne 14 : « Positif. Nettoyé. RAS. » L'employée qui l'a écrit avait demandé qu'on prévienne quelqu'un. Elle a gardé le courriel. >> perquis_a tracabilite+24 origine_vue tension-3 // op.injustice -.5
++ (cheval) Du roumain, du chypriote, une facture au crayon. Le négociant a déjà été condamné deux fois. Il a changé une lettre à son nom. >> perquis_a tracabilite+24 origine_vue tension-3
++ Les cahiers sont propres. Trop. Ils ont tous été écrits avec le même stylo. >> perquis_a tracabilite+16 origine_vue tension-2
+- L'inspecteur est passé une fois en trois ans. Il connaissait surtout l'accueil. >> tension+5
+procureur_a @parents_a autorite 3s-6s p=40+perquis_a*28 encore=perquis_a : Aller jusqu'au procès des dirigeants
+? perquis_a
+! Dans le dernier grand cas, il a fallu douze ans. Les enfants avaient passé le bac.
++ Un procès en dix-huit mois. Le directeur a dit « processus ». Une mère a lu la liste des hospitalisations. Le juge lui a demandé de prendre son temps. >> procureur_a tracabilite+14 h.parents_a+22 tension-9 // op.injustice -2, op.confiance +2, so.securite +.1
+- L'entreprise a été vendue. À elle-même, au Luxembourg. >> tension+7
+controle_a @controleurs_a argent 1m-2m a=.02 p=64 : Recruter des contrôleurs, et venir sans prévenir
++ Six cents agents de plus. Ils viennent à quatre heures du matin. La première semaine, on a fermé neuf ateliers, et félicité quarante. On oublie toujours de féliciter les quarante. >> controle_a tracabilite+28 h.controleurs_a+22 tension-6 // so.sante +.3, op.confiance +1.5, bu.promesses +.005
+- Le contrôle est inopiné. Il est inscrit au calendrier partagé. >> tension+4
+declarer_a @industriel_a politique 3s-5s p=62+perquis_a*12 : Obliger à déclarer toute bactérie trouvée, même sans malade
+! On en déclarera beaucoup. Il faudra savoir lire, et ne pas s'affoler.
++ Huit cents déclarations le premier mois. Sept cent quatre-vingt-quinze sans gravité. Les cinq autres n'ont rendu personne malade. On ne saura jamais qui. >> declarer_a tracabilite+26 tension-6 // so.sante +.5, en.prevention +1.5
+- À déclarer « dans les meilleurs délais ». On a demandé une définition des meilleurs. >> tension+4
+origine_a politique 5s-8s p=58 : Imposer l'origine de la viande sur tous les plats
+! Bruxelles l'a longtemps refusé. Les Italiens l'ont fait, sans demander.
++ (cheval) « Bœuf : Roumanie, via Chypre et Luxembourg. » Le plat ne s'est plus vendu. Un éleveur du Charolais a dû recruter. >> origine_a tracabilite+26 tension-5 // op.cat.agriculteurs +1*k, id.agriculture +1.5, op.confiance +1
++ Un drapeau, en assez gros. On s'est mis à lire les emballages, debout, devant le congélateur. Il a fallu refaire les joints. >> origine_a tracabilite+18 tension-4 // op.cat.agriculteurs +.6*k, id.agriculture +1
+- « Origine : UE et hors UE. » C'est un résumé du monde. >> tension+3
+alertes:
+3j (non retrait et non caisse) : Une école en a servi, le jeudi. Le menu était affiché, avec un petit cœur. >> tension+13 // op.confiance -1.2 // Avec un petit cœur
+2s (non perquis_a) : L'ancienne employée appelle un journaliste. Elle a gardé le courriel. Elle n'avait jamais eu de réponse, sauf « Merci pour votre vigilance ». >> tension+11 // op.injustice +1 // « Merci pour votre vigilance »
+2m (rappel < 60) : On en trouve encore, dans une supérette, en promotion. Le deuxième à moitié prix. >> tension+13 // op.confiance -1.5, me.credibilite -1 // Le deuxième à moitié prix
+3m (non controle_a) : Un autre fromage, une autre usine. La même ligne 14. >> tension+9 // so.sante -.1
+point:
+(rappel < 48) Des produits dangereux sont encore en vente.
+(rappel >= 48 et rappel < 72) La plupart des produits sont retirés.
+(rappel >= 72) Il ne reste plus rien en rayon.
+(tracabilite < 44) On ne sait pas d'où vient la viande.
+(tracabilite >= 44 et tracabilite < 74) On remonte la chaîne.
+(tracabilite >= 74) Chaque plat peut être suivi, du pré à l'assiette.
+(origine_vue et savait_a) L'usine savait depuis septembre.
+(origine_vue et cheval) La viande a été frauduleusement étiquetée.
+notes:
+presse>steak_tele* (non steak_tele) Mangez-en un. Devant tout le monde. Je le réchauffe.
+social>retrait (non retrait et non lots_a) Tout. Pas « certains lots ». Personne n'a gardé l'emballage.
+budget>lots_a* (non retrait et non lots_a) Un rappel limité coûte neuf millions, un rappel total cent. L'industriel connaît ses lots, en principe. Je n'aime pas mon « en principe ».
+politique>caisse (non caisse) Les supermarchés savent qui a acheté le paquet. Qu'ils appellent.
+parlement>perquis_a (non perquis_a) Ouvrez les cahiers. Cherchez septembre. Il y a toujours un septembre.
+parlement>procureur_a (perquis_a et non procureur_a) Un procès, avant que les enfants n'aient le bac.
+budget>controle_a (non controle_a) J'ai supprimé mille contrôleurs en vingt ans. Un par un. J'en rends six cents.
+social>declarer_a (perquis_a et non declarer_a) Celui qui trouve doit le dire. Aujourd'hui, il doit seulement nettoyer.
+diplomatie>origine_a (non origine_a) L'origine sur l'étiquette. Les Italiens l'ont fait. Ils se sont excusés après, très joliment.
+issues:
+reussite septembre (rappel >= 72 et tracabilite >= 74 et (controle_a ou declarer_a) et non steak_tele et non lots_a) Ligne 14 :: L'employée forme les contrôleurs. Elle leur apprend à lire un cahier trop propre. || Tout retirer d'abord, tout ouvrir ensuite. >> so.sante +1.2, op.confiance +3.5, op.injustice -1.5, op.pop +.4*k, id.agriculture +1.5, op.cat.agriculteurs +.6*k
+compromis joints (terme et (rappel >= 60 ou tracabilite >= 56)) On lit les emballages :: Cela prend du temps. On a froid aux mains. || Les plats sont retirés. Le négociant a encore changé une lettre. >> so.sante +.2, op.confiance +.4
+echec moitieprix (explose) Le deuxième à moitié prix :: On ne sait pas combien l'ont pris. || On a laissé celui qui avait fauté faire la liste de ses fautes. >> op.pop -.8*k, op.confiance -3.5, so.sante -.5, op.injustice +2
+pourrissement vigilance (terme) « Merci pour votre vigilance » :: C'est aussi votre réponse aux parents. || On en a retiré beaucoup. On ne sait pas combien il y en avait. >> op.confiance -1.5
+reel:
+- En 2022, des pizzas surgelées contaminées par la bactérie E. coli rendent malades des dizaines d'enfants ; deux meurent. L'usine de Caudry est fermée et l'entreprise poursuivie.
+- En 2013, de la viande de cheval est découverte dans des plats « pur bœuf » vendus en Europe, après être passée par plusieurs pays et intermédiaires. Un négociant néerlandais a été condamné en 2019.
+- En 1990, le ministre britannique de l'Agriculture fait manger un hamburger à sa fille devant les caméras, au début de la crise de la vache folle.
+sources: fr:Fraude à la viande de cheval de 2013; fr:Crise de la vache folle
