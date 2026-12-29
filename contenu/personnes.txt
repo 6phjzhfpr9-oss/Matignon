@@ -1,16 +1,16 @@
 # id | nom | genre | âge | rôle | caractère | ce que l'on sait
 president|Paul-Henri Vasseur|m|57|Président de la République|ironique|Élu l'an dernier avec un programme que personne ne lui rappelle, sauf vous.
-riposte|Mathurin Escoffier|m|52|Président du groupe La Riposte populaire|direct|Il dépose une motion comme on salue.
-front|Josiane Berthelin|f|61|Présidente du groupe Front ouvrier et des Outre-mer|chaleureux|Elle vous reçoit avec du café et une liste.
-ecolos|Isaure Montclar|f|45|Présidente du groupe Écologie et Solidarité|sec|Elle cite vos phrases avec leur date.
-ptp|Armand Lesquin|m|55|Président du groupe Parti du travail et du progrès|prudent|Il peut vous sauver. Il se demande chaque matin si cela le perdra.
-tl|Françoise Etcheverry|f|60|Présidente du groupe Territoires et Libertés|ironique|Vingt-quatre députés, vingt-cinq opinions.
-elan|Édouard Mainvielle|m|49|Président du groupe Élan démocrate|prudent|Votre premier soutien. Il aurait aimé votre place.
-humanistes|Blandine Charrier|f|53|Présidente du groupe Convention humaniste|chaleureux|Elle vous conseille avec douceur, puis publie le conseil.
-cap|Stanislas Verdun|m|50|Président du groupe Cap républicain|sec|Il regarde 2032. Vous êtes entre lui et 2032.
-conservateurs|Philippe Harcourt-Brun|m|62|Président du groupe Les Conservateurs|ironique|Il soutient le gouvernement « texte par texte », et regarde sa montre.
-dl|Hubert de Chassagne|m|64|Président du groupe Droite des libertés|direct|Il trouve que l'Alliance manque de fermeté.
-ap|Mélissande Carpentier|f|43|Présidente du groupe Alliance patriote|sec|Cent vingt députés, une seule voix : la sienne.
+riposte|Mathurin Escoffier|m|52|Président du groupe La Gauche insoumise|direct|Il dépose une motion comme on salue.
+front|Josiane Berthelin|f|61|Présidente du groupe Parti communiste de France|chaleureux|Elle vous reçoit avec du café et une liste.
+ecolos|Isaure Montclar|f|45|Présidente du groupe Le Parti écologiste|sec|Elle cite vos phrases avec leur date.
+ptp|Armand Lesquin|m|55|Président du groupe Parti des socialistes|prudent|Il peut vous sauver. Il se demande chaque matin si cela le perdra.
+tl|Françoise Etcheverry|f|60|Présidente du groupe Libertés, Outre-mer et Territoires|ironique|Vingt-quatre députés, vingt-cinq opinions.
+elan|Édouard Mainvielle|m|49|Président du groupe Nouvelle Renaissance|prudent|Votre premier soutien. Il aurait aimé votre place.
+humanistes|Blandine Charrier|f|53|Présidente du groupe Mouvement des démocrates|chaleureux|Elle vous conseille avec douceur, puis publie le conseil.
+cap|Stanislas Verdun|m|50|Président du groupe Nouveaux Horizons|sec|Il regarde 2032. Vous êtes entre lui et 2032.
+conservateurs|Philippe Harcourt-Brun|m|62|Président du groupe Les Républicains de France|ironique|Il soutient le gouvernement « texte par texte », et regarde sa montre.
+dl|Hubert de Chassagne|m|64|Président du groupe Alliance des droites pour la République|direct|Il trouve que le Rassemblement manque de fermeté.
+ap|Mélissande Carpentier|f|43|Présidente du groupe Rassemblement pour la nation|sec|Cent vingt députés, une seule voix : la sienne.
 concorde|Marilyse Tessandier|f|58|Secrétaire générale de la Concorde|prudent|Elle signe des accords. Il faut qu'ils ressemblent à des victoires.
 federation|Rachid Bellegarde|m|51|Secrétaire général de la Fédération ouvrière et paysanne|direct|Raffineur. Il ne crie jamais, c'est le problème.
 autonomes|Viviane Chastagnol|f|56|Présidente de l'Union des autonomes|sec|Un million de fonctionnaires, et un excellent service juridique.

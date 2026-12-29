@@ -62,24 +62,97 @@ export function facade() {
   return { s, c, vise: [-.5, 5.6, 0], oeil: [-6.5, 2.5, 34], fov: 30, bal: 1.4, monte: .15 }
 }
 
+// Le jardin vu de l'étage : terrasse, parterres, bassin, allées, tilleuls taillés, arbres variés, pavillon au fond.
+// Tout est posé dans l'axe du regard, de plus en plus clair avec la distance. Un jardin de ministère, sans relevé exact.
+function jardin(s, M0, nuit, axe) {
+  const M = (t, o) => M0(t, { fin: .68, ...o }), g = new T.Group(); g.position.set(.2, 0, 9); g.rotation.y = axe; s.add(g)
+  let h = 11; const al = (a = 0, b = 1) => { h = (h * 16807) % 2147483647; return a + (h / 2147483647) * (b - a) }
+  const mats = new Map()
+  // Une matière par ton et par lointain : l'air éclaircit ce qui s'éloigne.
+  const mat = (t, d, o = {}) => { const k = [Math.round(t * 40), Math.round(d / 30), o.encre ?? ''].join(); if (!mats.has(k)) mats.set(k, M(nuit ? t * .7 : t, { lueur: nuit ? .012 : Math.max(0, d - 70) * .0019, ...o })); return mats.get(k) }
+  const S = -7.6, mis = (geo, m, x, y, d, r) => { const k = new T.Mesh(geo, m); k.position.set(x, S + y, -d); if (r) k.rotation.set(...r); g.add(k); return k }
+  const semis = (geo, m, l) => { const im = new T.InstancedMesh(geo, m, l.length), q = new T.Matrix4(), v = new T.Vector3(), e = new T.Vector3(), z = new T.Quaternion(); l.forEach(([x, y, d, a, b, c], i) => { im.setMatrixAt(i, q.compose(v.set(x, S + y, -d), z, e.set(a, b ?? a, c ?? a))) }); im.frustumCulled = false; g.add(im) }
+  const bloc = (w, y1, l, m, x, d, y0 = 0) => mis(new T.BoxGeometry(w, y1 - y0, l), m, x, (y0 + y1) / 2, d), plat = (w, l, m, x, d, y) => mis(new T.PlaneGeometry(w, l), m, x, y, d, [-P / 2, 0, 0])
+  const sphere = new T.SphereGeometry(1, 14, 10), cone = new T.ConeGeometry(1, 1, 12), tronc = new T.CylinderGeometry(.7, 1, 1, 8)
+  // Ciel, nuages, gravier, pelouses et leurs bandes de tonte
+  mis(new T.PlaneGeometry(900, 260), M(0, { lueur: nuit ? .05 : .9 }), 0, 60, 420); if (!nuit) for (const [x, y, w] of [[-52, 32, 26], [-30, 36, 18], [8, 31, 24], [34, 35, 20]]) for (const [dx, k] of [[0, 1], [.7, .7], [-.6, .6]]) mis(sphere, M(0, { lueur: 1 }), x + dx * w, y + k, 410).scale.set(w * k, 3 * k, 1)
+  plat(460, 360, mat(.42, 60), 0, 220, 0)
+  const gazon = [mat(.1, 60), mat(.15, 61)]
+  for (const c of [-1, 1]) { plat(9.4, 27, gazon[1], c * 8.4, 62, .05); for (let i = 0; i < 13; i++) plat(13, 7, gazon[i % 2], c * 11.2, 107 + i * 7, .05); plat(60, 150, gazon[1], c * 58, 125, .03) }
+  // Parterres à la française : bordures de buis, massifs de fleurs, ifs taillés
+  const pierre = mat(nuit ? .8 : .6, 60), buis = mat(.09, 60), if_ = mat(.13, 60), vin = nuit ? mat(.5, 60) : M(.2, { encre: VIN }), clair = mat(.8, 60), bleu = nuit ? mat(.4, 60) : M(.2, { encre: BLEU })
+  for (const c of [-1, 1]) { const x0 = c * 8.4
+    for (const x of [-4.3, 4.3]) bloc(.7, 1, 27, buis, x0 + x, 62); for (const d of [48.8, 57.5, 66.5, 75.2]) bloc(9, 1, .7, buis, x0, d)
+    for (const d of [53, 62, 71]) { mis(new T.TorusGeometry(1.5, .3, 6, 24), buis, x0, .3, d, [P / 2, 0, 0]); mis(cone, if_, x0, 2.3, d).scale.set(1.15, 4.6, 1.15); const l = [[], [], []]; for (let i = 0; i < 78; i++) { const a = al(0, 2 * P), r = al(2, 3.5); l[i % 5 < 3 ? 0 : i % 5 - 2].push([x0 + Math.cos(a) * r, .4, d + Math.sin(a) * r, al(.24, .4)]) } semis(sphere, vin, l[0]); semis(sphere, clair, l[1]); semis(sphere, bleu, l[2]) }
+    for (const d of [48.8, 75.2]) for (const x of [-4.3, 4.3]) mis(sphere, if_, x0 + x, 1.6, d).scale.setScalar(1.15) }
+  // Bassin rond et jet d'eau
+  mis(new T.CylinderGeometry(7.4, 7.6, 1, 48), pierre, 0, .5, 90); mis(new T.CylinderGeometry(6.7, 6.7, .1, 48), mat(.12, 90), 0, 1, 90); for (const r of [2.2, 3.8, 5.4]) mis(new T.TorusGeometry(r, .1, 4, 40), mat(.9, 90), 0, 1.06, 90, [P / 2, 0, 0])
+  const eau = M(1, { lueur: nuit ? .3 : .7 }), gouttes = []; for (let k = 0; k < 11; k++) { const a = k / 11 * 2 * P; for (let i = 0; i < 12; i++) { const u = i / 11; gouttes.push([Math.cos(a) * u * 3.4, 1 + 7.4 * (1 - u * u) * (.35 + .65 * Math.min(1, 1 - u * .4)), 90 + Math.sin(a) * u * 3.4, .26]) } } semis(sphere, eau, gouttes); mis(new T.CylinderGeometry(.12, .3, 8, 8), eau, 0, 4.9, 90)
+  // Bancs, statues et vases autour du bassin
+  const urne = new T.LatheGeometry([[0, 0], [.5, 0], [.36, .4], [.9, 1.2], [1.1, 1.5], [0, 1.5]].map(p => new T.Vector2(...p)), 14)
+  for (const c of [-1, 1]) { for (const d of [84, 96]) { bloc(1.1, 1.2, 4, pierre, c * 11.4, d, .8); for (const k of [-1.4, 1.4]) bloc(.7, .8, .5, pierre, c * 11.4, d + k) } bloc(1.8, 2.6, 1.8, pierre, c * 16.4, 90); mis(new T.CapsuleGeometry(.6, 2, 5, 12), mat(.9, 90), c * 16.4, 4.3, 90); mis(sphere, mat(.9, 90), c * 16.4, 6.3, 90).scale.setScalar(.5); mis(new T.CapsuleGeometry(.16, 1.3, 4, 8), mat(.9, 90), c * 15.9, 5.3, 90, [0, 0, -c * .7])
+    for (const d of [79.5, 102]) { bloc(1.5, 1.6, 1.5, pierre, c * 3.6, d); mis(urne, pierre, c * 3.6, 1.6, d); mis(sphere, if_, c * 3.6, 3.7, d).scale.setScalar(1) } }
+  // Allées de tilleuls taillés en rideau, de part et d'autre
+  const troncs = [], cimes = []; for (const c of [-1, 1]) for (let i = 0; i < 9; i++) { const d = 106 + i * 9.6, x = c * 21.5; troncs.push([x, 2, d, .34, 4, .34]); bloc(5, 9.4 + al(-.25, .25), 7.6, mat(.12 + (i % 2) * .035, d), x, d, 3.8); for (let k = 0; k < 3; k++) cimes.push([x + al(-1.4, 1.4), 9.2, d + al(-3, 3), al(1, 1.7), .8, al(1.2, 2)]) } semis(tronc, mat(.07, 90), troncs); semis(sphere, mat(.14, 130), cimes)
+  // Arbres isolés et bois du fond : chaque essence a sa forme
+  const touffu = (x, d, H, r, t) => { mis(tronc, mat(.06, d), x, H * .2, d).scale.set(.5, H * .4, .5); const l = []; for (let i = 0; i < 17; i++) { const a = al(0, 2 * P), k = Math.sqrt(al()) * r * .85, y = H * al(.4, .9); l.push([x + Math.cos(a) * k, y, d + Math.sin(a) * k, r * al(.28, .5) * (1.25 - y / H * .5)]) } l.push([x, H * .64, d, r * .7]); semis(sphere, mat(t, d), l) }
+  const sapin = (x, d, H, t) => { for (let i = 0; i < 5; i++) mis(cone, mat(t, d), x, H * (.22 + i * .17), d).scale.set(H * (.25 - i * .043), H * .3, H * (.25 - i * .043)) }
+  const peuplier = (x, d, H, t) => { mis(sphere, mat(t, d), x, H * .55, d).scale.set(H * .1, H * .48, H * .1); mis(tronc, mat(.07, d), x, H * .06, d).scale.set(.4, H * .14, .4) }
+  const saule = (x, d, H, t) => { mis(tronc, mat(.08, d), x, H * .3, d).scale.set(.6, H * .6, .6); mis(sphere, mat(t, d), x, H * .72, d).scale.set(H * .42, H * .24, H * .42); const l = []; for (let i = 0; i < 30; i++) { const a = i / 30 * 2 * P; l.push([x + Math.cos(a) * H * .4, H * al(.38, .48), d + Math.sin(a) * H * .4, .3, H * .28, .3]) } semis(sphere, mat(t + .05, d), l) }
+  saule(-22, 74, 9, .2); touffu(21, 73, 11, 4.6, .15); sapin(-31, 94, 13, .08); sapin(28, 88, 14, .1); touffu(-34, 122, 17, 7, .12); touffu(36, 128, 18, 7, .14)
+  for (const [x, H] of [[-15.5, 19], [-12, 22], [12.4, 21], [15.8, 18]]) peuplier(x, 206, H, .12)
+  touffu(-27, 204, 20, 8, .13); touffu(27, 202, 19, 8, .1); touffu(-46, 190, 22, 10, .1); touffu(48, 196, 22, 10, .13); sapin(-38, 210, 23, .07); sapin(38, 214, 24, .08); sapin(-20.5, 214, 21, .08); touffu(-62, 200, 23, 10, .14); touffu(64, 204, 22, 10, .1)
+  semis(sphere, mat(.16, 250), Array.from({ length: 60 }, (_, i) => [-132 + i * 4.5 + al(-1, 1), al(4, 8), al(250, 280), al(6, 9), al(7, 13), 6]))
+  semis(sphere, mat(.1, 190), Array.from({ length: 34 }, () => [(al() < .5 ? -1 : 1) * al(9, 40), .8, al(193, 199), al(1, 2)]))
+  // Le pavillon, au bout de l'axe
+  const blanc = mat(.75, 186); bloc(14, 1, 8, blanc, 0, 190); bloc(12, 8, 5, mat(.3, 190), 0, 191.6, 1); for (const x of [-5.6, -2.9, 2.9, 5.6]) mis(new T.CylinderGeometry(.5, .58, 7, 12), blanc, x, 4.5, 186.8); bloc(13.6, 9.4, 8, blanc, 0, 190, 7.8); { const f = new T.Shape(); f.moveTo(-7, 0); f.lineTo(7, 0); f.lineTo(0, 3.2); mis(new T.ExtrudeGeometry(f, { depth: 7, bevelEnabled: false }), blanc, 0, 9.4, 194) } bloc(2.8, 6.2, .3, mat(.02, 100), 0, 188.9, 1)
+  // Quelques passants, pour l'échelle ; la nuit, des lanternes
+  if (!nuit) { const p = (x, d, m) => { mis(new T.CapsuleGeometry(.46, 1.5, 4, 10), m, x, 1.4, d); mis(sphere, mat(.6, d), x, 3, d).scale.setScalar(.36) }; p(-1.3, 110, mat(.02, 60)); p(.1, 110.6, bleu); p(2, 80, mat(.03, 60)); p(-14.6, 70, vin) }
+  const lampe = M(1, { lueur: nuit ? 1 : .1 }); for (const c of [-1, 1]) for (const d of [79, 101, 124, 150]) { mis(tronc, mat(.03, 50), c * 5.6, 2.2, d).scale.set(.14, 4.4, .14); mis(sphere, lampe, c * 5.6, 4.7, d).scale.setScalar(nuit ? .55 : .4); if (nuit) mis(new T.CircleGeometry(3.4, 24), M(.9, { lueur: .2 }), c * 5.6, .12, d, [-P / 2, 0, 0]) }
+  return g
+}
+
 // Le bureau : même pièce le jour et la nuit.
 export function bureau(nuit) {
   const teinte = nuit ? { encre: NUIT, papier: '#DCE5EF' } : {}
-  const s = new T.Scene(); s.background = brut(nuit ? NUIT : '#FFFFFF'); const c = new T.PerspectiveCamera(34, 1, .1, 80)
+  const s = new T.Scene(); s.background = brut(nuit ? NUIT : '#FFFFFF'); const c = new T.PerspectiveCamera(34, 1, .3, 480)
   const { M, pose, boite, cyl, tour } = outils(s, teinte)
   const mur = M(nuit ? .6 : .86, { lueur: nuit ? 0 : .20 }), panneau = M(nuit ? .72 : .97, { lueur: nuit ? 0 : .24 }), bois = M(nuit ? .34 : .50), cuir = M(nuit ? .20 : .27), or = M(.80), papier = M(1), noir = M(.05), gris = M(.45)
   const rouge = nuit ? M(.55, { encre: '#2A0F18', papier: '#D9A9B1' }) : M(.20, { encre: VIN }), bleu = nuit ? M(.18) : M(.13, { encre: BLEU })
-  // pièce
-  const mz = -6.4
-  boite(7.6, 9, .3, mur, -8.0, 4.5, mz); boite(13.1, 9, .3, mur, 5.95, 4.5, mz); boite(40, 5, .3, mur, 0, -2.5, mz); boite(12, 9, .3, mur, -14, 4.5, mz); pose(new T.PlaneGeometry(60, 40), M(.5, { ecran: 1 }), 0, -3.4, 0, [-P / 2, 0, 0]); boite(3.6, 1.0, .3, mur, -2.4, 8.5, mz); boite(3.6, 1.5, .3, mur, -2.4, .3, mz)
-  for (const [x, l] of [[2.6, 3.4], [6.6, 3.4], [-7.4, 3.6]]) { boite(l, 4.7, .10, panneau, x, 5.2, mz + .17); boite(l - .34, 4.36, .10, mur, x, 5.2, mz + .20); boite(l, 1.5, .10, panneau, x, 1.6, mz + .17) }
-  boite(30, .16, .24, panneau, 0, 2.62, mz + .2)
-  // fenêtre
-  for (const x of [-4.2, -.6]) boite(.16, 7, .4, panneau, x, 4.5, mz); boite(3.6, .16, .4, panneau, -2.4, 7.95, mz)
-  boite(.13, 7, .16, papier, -2.4, 4.5, mz); for (const y of [2.6, 4.2, 5.8, 7.3]) boite(3.6, .09, .12, papier, -2.4, y, mz); for (const x of [-3.3, -1.5]) boite(.07, 7, .1, papier, x, 4.5, mz)
-  for (const x of [-4.9, .1]) { const g = new T.PlaneGeometry(1.25, 8, 40, 1), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, .13 * Math.sin(a.getX(i) * 17)); g.computeVertexNormals(); pose(g, M(nuit ? .30 : .52, { deux: 1 }), x, 4.6, mz + .5) }
-  if (nuit) { const ciel = pose(new T.PlaneGeometry(6, 9), M(0, { lueur: .06 }), -2.4, 4.5, mz - 1.5); ciel.castShadow = false }
-  else { for (const [x, y, r] of [[-5.6, .6, 1.9], [-2.6, .1, 1.8], [.3, .7, 2.0]]) { const a = pose(new T.SphereGeometry(r, 24, 16), M(.55, { ecran: 1 }), x, y, mz - 6); a.castShadow = false } }
+  // pièce : une porte-fenêtre large, des boiseries, un parquet
+  const mz = -6.4, F0 = -4.4, F1 = 1.4, FC = (F0 + F1) / 2, FL = F1 - F0, FB = .72, FH = 8.4
+  boite(30, 14, .3, mur, F0 - 15, 4, mz); boite(30, 14, .3, mur, F1 + 15, 4, mz); boite(FL, 4.1, .3, mur, FC, FB - 2.05, mz); boite(FL, 4, .3, mur, FC, FH + 2, mz)
+  for (const [x, l] of [[4.55, 4.3], [9.6, 4.6], [-7.7, 3.9], [-12.4, 4.4]]) { boite(l, 5, .10, panneau, x, 5.4, mz + .17); boite(l - .34, 4.66, .10, mur, x, 5.4, mz + .20); boite(l, 1.7, .10, panneau, x, 1.3, mz + .17); boite(l - .3, 1.4, .10, mur, x, 1.3, mz + .2) }
+  for (const [x, l] of [[F0 - 10, 20], [F1 + 10, 20]]) { boite(l, .16, .26, panneau, x, 2.5, mz + .2); boite(l, .5, .3, panneau, x, -3.1, mz + .2) }
+  // fenêtre à deux battants, petits bois, poignée, appui
+  for (const x of [F0, F1]) boite(.22, FH - FB, .46, panneau, x, (FB + FH) / 2, mz); boite(FL + .5, .2, .7, panneau, FC, FB - .06, mz + .16); boite(FL, .2, .46, panneau, FC, FH, mz)
+  boite(.15, FH - FB, .2, papier, FC, (FB + FH) / 2, mz + .02); for (const y of [2.15, 3.6, 5.05, 6.5]) boite(FL, .055, .1, papier, FC, y, mz); for (const x of [F0 + FL * .25, F1 - FL * .25]) boite(.055, FH - FB, .1, papier, x, (FB + FH) / 2, mz); cyl(.05, .05, .62, or, FC + .02, 2.75, mz + .2, null, 10)
+  // rideaux retenus par une embrasse
+  for (const c of [-1, 1]) { const g = new T.PlaneGeometry(1.7, 9, 60, 30), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = 1 - .5 * Math.exp(-(((y + 2.3) / 1.5) ** 2)); a.setX(i, a.getX(i) * k + c * .85 * (1 - k)); a.setZ(i, .16 * Math.sin(a.getX(i) * 15) * k) } g.computeVertexNormals(); pose(g, M(nuit ? .30 : .52, { deux: 1 }), c < 0 ? F0 - .62 : F1 + .62, 4.4, mz + .55); pose(new T.TorusGeometry(.46, .06, 8, 24), or, c < 0 ? F0 - .98 : F1 + .98, 2.1, mz + .62, [P / 2, 0, 0]).scale.set(1, .7, 1) }
+  jardin(s, M, nuit, Math.atan2(.2 - FC + FL * .125, 9 - mz))
+  // parquet et tapis
+  for (let i = 0; i < 26; i++) boite(1.16, .1, 16, M(.36 + (i * 7 % 5) * .035), -15 + i * 1.2, -3.45, 0); boite(17, .06, 8.6, rouge, 0, -3.36, -1.6); boite(16, .07, 7.6, M(.7), 0, -3.355, -1.6); boite(15.4, .08, 7, rouge, 0, -3.35, -1.6)
+  // deux fauteuils pour les visiteurs
+  const fauteuil = (x, z, r) => { const q = new T.Group(); q.position.set(x, -3.3, z); q.rotation.y = r; s.add(q); const add = (geo, m, X, Y, Z, R) => { const k = new T.Mesh(geo, m); k.position.set(X, Y, Z); if (R) k.rotation.set(...R); k.castShadow = k.receiveShadow = true; q.add(k) }
+    const do_ = new T.Shape(); do_.moveTo(-1.05, 0); do_.lineTo(1.05, 0); do_.lineTo(1.1, 1.9); do_.quadraticCurveTo(.9, 2.5, 0, 2.62); do_.quadraticCurveTo(-.9, 2.5, -1.1, 1.9); do_.lineTo(-1.05, 0)
+    add(new T.ExtrudeGeometry(do_, { depth: .2, bevelEnabled: true, bevelSize: .09, bevelThickness: .07, bevelSegments: 2 }), or, 0, 1.75, -.95, [-.12, 0, 0]); add(new T.ExtrudeGeometry(do_, { depth: .16, bevelEnabled: true, bevelSize: -.12, bevelThickness: .16, bevelSegments: 3 }), bleu, 0, 1.82, -.86, [-.12, 0, 0]); add(new T.BoxGeometry(2.2, .5, 2.1), bleu, 0, 1.55, .15)
+    for (const c of [-1, 1]) { add(new T.BoxGeometry(.18, .16, 1.7), or, c * 1.12, 2.55, .05); add(new T.CylinderGeometry(.07, .09, 1, 8), or, c * 1.12, 2.05, .85); for (const d of [-.8, 1.05]) add(new T.CylinderGeometry(.1, .06, 1.4, 8), or, c * .98, .65, d) } }
+  fauteuil(4.6, -4.35, -.42); fauteuil(-5.4, -4.5, .5)
+  // drapeaux : le français et l'européen
+  const drapeau = (x, bandes, r) => { cyl(.05, .06, 9.4, or, x, 1.2, mz + 1, [0, 0, r], 10); pose(new T.ConeGeometry(.13, .42, 8), or, x - Math.sin(r) * 4.9, 6.05, mz + 1); bandes.forEach((m, i) => { const g = new T.PlaneGeometry(.78, 4.8, 18, 22), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const y = (a.getY(k) + 2.4) / 4.8; a.setZ(k, .17 * Math.sin((a.getX(k) + i * .5) * 10 + y)); a.setX(k, a.getX(k) * (.34 + .62 * Math.max(0, 1 - y) ** .8) + i * .2 * (1 - y)); a.setY(k, a.getY(k) + a.getX(k) * .22 * (1 - y)) } g.computeVertexNormals(); pose(g, m, x + .16 + i * .2, 3.1 - i * .1, mz + 1.05 + i * .05, [0, 0, r - .015 * i]) }); cyl(.4, .5, .2, or, x, -3.2, mz + 1, null, 20) }
+  const etoffe = (e, t = .3) => M(nuit ? .3 : t, { deux: 1, ...(nuit ? {} : { encre: e }) })
+  drapeau(2.72, [etoffe(BLEU, .16), M(1, { deux: 1 }), nuit ? M(.55, { encre: '#2A0F18', papier: '#D9A9B1', deux: 1 }) : etoffe(VIN, .24)], -.03); drapeau(-6.2, [etoffe(BLEU, .2), etoffe(BLEU, .2), etoffe(BLEU, .2)], .03); for (let i = 0; i < 7; i++) pose(new T.SphereGeometry(.07, 8, 6), or, -5.95 + (i % 3) * .3, 3.4 - i * .3, mz + 1.35)
+  // bibliothèque, à droite : des livres reliés, aucun à la même hauteur
+  let gr = 5; const al = (a, b) => { gr = (gr * 16807) % 2147483647; return a + gr / 2147483647 * (b - a) }
+  const bx = 9.4, bl = 5.6; boite(bl + .3, 12, 1, bois, bx, 2.6, mz + .55); boite(bl, 11.4, .6, noir, bx, 2.6, mz + .82); const tons = [rouge, bleu, M(.62), M(.42), M(.82), M(.3)]
+  for (let k = 0; k < 6; k++) { const y = -1.9 + k * 1.75; boite(bl, .12, 1, bois, bx, y, mz + .78); for (let x = bx - bl / 2 + .12; x < bx + bl / 2 - .3;) { const w = al(.13, .3), H = al(1, 1.45), m = tons[Math.floor(al(0, 5.99))]; if (al(0, 1) > .06) { boite(w * .94, H, .6, m, x + w / 2, y + .06 + H / 2, mz + .98, [0, 0, al(0, 1) > .93 ? .12 : 0]); if (w > .2) boite(w * .95, .05, .61, or, x + w / 2, y + H * .8, mz + .985) } x += w } }
+  // console, pendule, buste, vase, et le tableau au-dessus
+  boite(3.9, .2, 1.1, M(.9), 4.7, .86, mz + .8); boite(3.6, .34, .9, or, 4.7, .6, mz + .78); for (const x of [3.1, 6.3]) cyl(.12, .07, 3.9, or, x, -1.4, mz + 1, null, 10)
+  boite(.92, .24, .5, or, 4.7, 1.08, mz + .8); pose(new T.CylinderGeometry(.46, .46, .36, 28), or, 4.7, 1.66, mz + .8, [P / 2, 0, 0]); pose(new T.CylinderGeometry(.36, .36, .38, 28), papier, 4.7, 1.66, mz + .82, [P / 2, 0, 0]); boite(.03, .28, .02, noir, 4.7, 1.77, mz + 1.03); boite(.2, .03, .02, noir, 4.78, 1.66, mz + 1.03); pose(new T.SphereGeometry(.12, 12, 8), or, 4.7, 2.2, mz + .8)
+  boite(.4, .3, .4, M(.4), 3.5, 1.1, mz + .8); pose(new T.CapsuleGeometry(.17, .22, 5, 12), papier, 3.5, 1.42, mz + .8); pose(new T.SphereGeometry(.21, 16, 12), papier, 3.5, 1.86, mz + .84); tour([[0, 0], [.18, 0], [.34, .3], [.3, .6], [.14, .8], [.2, .95], [0, .95]], bleu, 6, .96, mz + .8); for (let i = 0; i < 11; i++) pose(new T.SphereGeometry(al(.12, .2), 10, 8), i % 3 ? papier : rouge, 6 + al(-.42, .42), 2.05 + al(0, .55), mz + .8 + al(-.2, .25))
+  boite(3.1, 2.5, .16, or, 4.6, 4.55, mz + .32); boite(2.72, 2.12, .18, M(.62), 4.6, 4.55, mz + .33); boite(2.72, .8, .19, M(.3), 4.6, 3.9, mz + .335); for (const [x, y, r] of [[3.8, 4.35, .42], [4.3, 4.3, .3], [5.5, 4.4, .5]]) pose(new T.SphereGeometry(r, 14, 10), M(.2), x, y, mz + .42).scale.z = .2; pose(new T.SphereGeometry(.2, 14, 10), M(1), 5, 5.15, mz + .42).scale.z = .2
+  // globe sur pied, près de la fenêtre
+  { const gx = -6.9, gz = -3.4; cyl(.07, .1, 1.7, bois, gx, -2.4, gz, null, 10); cyl(.62, .7, .16, bois, gx, -3.25, gz, null, 20); pose(new T.SphereGeometry(1, 28, 20), M(.72), gx, -.5, gz); pose(new T.TorusGeometry(1.12, .05, 8, 40), or, gx, -.5, gz, [0, .3, .4]); for (let i = 0; i < 6; i++) pose(new T.TorusGeometry(1.005, .012, 4, 40), noir, gx, -.5, gz, [0, i * P / 6, .4]); for (const [a, b, r] of [[.5, .42, .3], [.72, .22, .26], [.35, .1, .2], [.6, -.12, .24], [.66, -.4, .17], [-.35, .5, .28], [-.6, .34, .24], [-.15, .36, .2], [-.8, .1, .22], [-.5, -.28, .16], [0, -.62, .14]]) { const k = Math.sqrt(1 - b * b) * .96; pose(new T.SphereGeometry(r, 9, 7), M(.3), gx + Math.sin(a) * k, -.5 + b * .96, gz + Math.cos(a) * k).scale.set(1, .8, .25) } }
   // bureau
   const Y = 0; boite(11.5, .30, 6.0, bois, 0, Y - .15, 0); boite(8.0, .03, 4.3, cuir, 0, Y + .012, .55); for (const z of [-1.62, 2.72]) boite(8.1, .034, .05, or, 0, Y + .014, z); for (const x of [-4.02, 4.02]) boite(.05, .034, 4.35, or, x, Y + .014, .55)
   boite(11.6, .10, .10, or, 0, Y - .06, 3.0)
@@ -114,13 +187,16 @@ export function bureau(nuit) {
   tour([[0, 0], [.5, .02], [.56, .07], [.54, .08], [.3, .05], [0, .05]], papier, 1.95, 0, 2.15); const ta = tour([[0, .05], [.17, .06], [.26, .2], [.30, .42], [.275, .42], [.23, .2], [.12, .12], [0, .12]], M(1, { deux: 1 }), 1.95, 0, 2.15); pose(new T.CircleGeometry(.265, 28), noir, 1.95, .36, 2.15, [-P / 2, 0, 0]); pose(new T.TorusGeometry(.1, .025, 10, 20), papier, 2.30, .26, 2.15)
   // lampe
   tour([[0, 0], [.52, 0], [.54, .06], [.42, .12], [.12, .17], [.055, .3], [.05, 1.9], [0, 1.9]], or, 2.05, 0, -1.55); const abat = new T.CylinderGeometry(.42, .92, .86, 48, 1, true); const ab = pose(abat, M(nuit ? .9 : .92, { deux: 1, lueur: nuit ? .75 : 0 }), 2.05, 2.15, -1.55); ab.castShadow = !nuit
-  // cadre et encrier
-  boite(.9, 1.15, .06, or, -4.55, .56, -1.35, [-.22, .45, 0]); boite(.72, .96, .07, papier, -4.545, .565, -1.335, [-.22, .45, 0]); boite(.5, .3, .5, noir, .95, .15, -1.55)
+  // cadre et encrier, tampon buvard, coupe-papier, lunettes, carnet, plume et sonnette
+  boite(.9, 1.15, .06, or, -4.55, .56, -1.35, [-.22, .45, 0]); boite(.72, .96, .07, papier, -4.545, .565, -1.335, [-.22, .45, 0]); boite(.5, .3, .5, noir, .95, .15, -1.55); boite(.62, .06, .62, or, .95, .03, -1.55); pose(new T.CylinderGeometry(.012, .05, 1.25, 8), papier, 1.12, .72, -1.62, [.2, 0, -.42])
+  boite(1.15, .09, .8, bleu, 4.25, .045, 2.1, [0, .3, 0]); boite(1.08, .1, .74, papier, 4.26, .04, 2.1, [0, .3, 0]); boite(.05, .1, .82, rouge, 4.55, .05, 2.2, [0, .3, 0])
+  for (const c of [-1, 1]) pose(new T.TorusGeometry(.17, .022, 8, 24), noir, -.98 + c * .2, .035, 2.2 + c * .05, [P / 2, 0, 0]); boite(.1, .02, .02, noir, -.98, .04, 2.2); for (const c of [-1, 1]) boite(.02, .02, .55, noir, -.98 + c * .36, .035, 1.95 + c * .05, [0, c * .12, 0])
+  boite(1.1, .02, .09, or, -.15, .02, 2.55, [0, .2, 0]); boite(.34, .05, .12, noir, .5, .025, 2.42, [0, .2, 0])
   if (nuit) {
     s.add(new T.HemisphereLight(0xffffff, 0x222222, .16)); const l = new T.PointLight(0xffffff, 26, 14, 1.7); l.position.set(2.05, 1.95, -1.55); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.002; l.shadow.radius = 4; s.add(l); const lune = soleil(s, -9, 14, -17, .35, 12, 1024)
   } else { s.add(new T.HemisphereLight(0xffffff, 0x9a9a9a, 1.25)); soleil(s, -7.0, 12.5, -15.5, 4.6, 12); const r = new T.DirectionalLight(0xffffff, 1.15); r.position.set(-4, 6, 9); s.add(r) }
-  const ancres = { parapheurs: [-2.75, .98, .66], note: [.1, .1, 1.05], telephone: [2.6, .9, .55], presse: [-.42, .25, -1.5], fenetre: [-2.4, 5.2, mz] }
-  return { s, c, vise: [0, .95, -1.1], oeil: [.2, 4.9, 9.0], fov: 35, ancres, bal: .5 }
+  const ancres = { parapheurs: [-2.75, .98, .66], note: [.1, .1, 1.05], telephone: [2.6, .9, .55], presse: [-.42, .25, -1.5], fenetre: [FC, 5.2, mz] }
+  return { s, c, vise: [0, 1.85, -1.1], oeil: [.2, 4.7, 9.0], fov: 40, ancres, bal: .5, debout: .07 }
 }
 
 // L'hémicycle, vu de la tribune. Chaque siège est un député.
@@ -170,7 +246,7 @@ export class Scene3D {
     reglage.pas.value = (d.pas ?? 5.2) * dpr
     const c = d.c, a = W / H; c.aspect = a; c.fov = a < 1.35 ? Math.min(62, d.fov * (1.35 / a) ** .85) : d.fov
     c.position.set(d.oeil[0] + this.sx * d.bal, d.oeil[1] - this.sy * d.bal * .5, d.oeil[2]); c.lookAt(...d.vise)
-    if (this.decal || d.monte) c.setViewOffset(W, H, W * this.decal, -H * (d.monte ?? 0), W, H); else c.clearViewOffset(); c.updateProjectionMatrix()
+    const monte = (d.monte ?? 0) - (a < 1 ? d.debout ?? 0 : 0); if (this.decal || monte) c.setViewOffset(W, H, W * this.decal, -H * monte, W, H); else c.clearViewOffset(); c.updateProjectionMatrix()
     this.r.render(d.s, c); this.r.shadowMap.autoUpdate = false
     if (this.apres) this.apres(p => { const v = new T.Vector3(...p).project(c); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] })
     if (Math.abs(this.cx - this.sx) + Math.abs(this.cy - this.sy) > .004 && d.bal) this.demande()

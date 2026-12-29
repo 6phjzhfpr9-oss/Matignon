@@ -4,7 +4,7 @@
 - {id: espagne, nom: l'Espagne, a: en Espagne, de: d'Espagne, chef: Inés Valcárcel, titre: la présidente du gouvernement espagnol, ue: true, relation: 45, dependance: 46, t: [allie, ue]}
 - {id: pologne, nom: la Pologne, a: en Pologne, de: de Pologne, chef: Tomasz Wierzbicki, titre: le Premier ministre polonais, ue: true, relation: 34, dependance: 28, t: [allie, ue]}
 - {id: belgique, nom: la Belgique, a: en Belgique, de: de Belgique, chef: Joris Van Haelst, titre: le Premier ministre belge, ue: true, relation: 60, dependance: 40, t: [allie, ue]}
-- {id: royaume_uni, nom: le Royaume-Uni, a: au Royaume-Uni, de: du Royaume-Uni, chef: Eleanor Whitcombe, titre: la Première ministre britannique, relation: 40, dependance: 38, t: [allie, riche]}
+- {id: royaume_uni, nom: le Royaume-Uni, a: au Royaume-Uni, de: du Royaume-Uni, chef: Eleanor Whitcombe, titre: la Première ministre britannique, relation: 40, dependance: 38, t: [allie, riche, manche]}
 - {id: etats_unis, nom: les États-Unis, a: aux États-Unis, de: des États-Unis, chef: Dale Hutchins, titre: le président des États-Unis, relation: 8, dependance: 80, t: [puissance, riche, contrat]}
 - {id: chine, nom: la Chine, a: en Chine, de: de Chine, chef: Shen Guolin, titre: le président chinois, relation: -8, dependance: 74, t: [puissance, contrat, tension, detention]}
 - {id: russie, nom: la Russie, a: en Russie, de: de Russie, chef: Arkadi Voronine, titre: le président russe, relation: -60, dependance: 22, t: [puissance, tension, hostile, detention]}

@@ -1,5 +1,6 @@
 // Contrôle du contenu : chaque effet, expression, renvoi et mot de gabarit doit être valide. Une faute arrête la construction.
 import { C, AXES, CATEGORIES, GROUPES, LIEUX, SITUATIONS, THEMES, VARS, VERBES, OFFRES } from '../moteur/contenu.ts'
+import type { NiveauId } from '../moteur/contenu.ts'
 import { lireEffet, evaluer } from '../moteur/effets.ts'
 import { ecrire, entites, lire } from '../moteur/etat.ts'
 import type { Etat } from '../moteur/etat.ts'
@@ -8,10 +9,10 @@ import { creer, modele, motsSituation, SOURCES_CONNUES } from '../moteur/situati
 import { ciblesPour, offresPour, phraseGeste, verbesPour } from '../moteur/leviers.ts'
 import { rediger } from '../moteur/texte.ts'
 
-export function etatNeuf(graine = 5): Etat {
+export function etatNeuf(graine = 5, niveau: NiveauId = 'complet'): Etat {
   const pris = new Set<string>(), ministres: Record<string, string> = {}
   for (const p of [...C.postes].sort((a, b) => C.ministrables.filter(m => m.postes.includes(a.id)).length - C.ministrables.filter(m => m.postes.includes(b.id)).length)) { const m = C.ministrables.find(m => m.postes.includes(p.id) && !pris.has(m.id)); if (!m) throw new Error('Aucun candidat libre pour ' + p.id); ministres[p.id] = m.id; pris.add(m.id) }
-  return nouvellePartie({ graine, ministres, pm: { prenom: 'Camille', nom: 'Aubrey', genre: graine % 2 ? 'f' : 'm', parcours: 'mairie', parti: 'humanistes', forces: ['negociation', 'terrain'], faiblesse: 'orgueil' } })
+  return nouvellePartie({ graine, niveau, ministres, pm: { prenom: 'Camille', nom: 'Aubrey', genre: graine % 2 ? 'f' : 'm', parcours: 'mairie', parti: 'humanistes', forces: ['negociation', 'terrain'], faiblesse: 'orgueil' } })
 }
 export function verifier(): string[] {
   const F: string[] = [], base = etatNeuf(), essai = (ou: string, f: () => void) => { try { f() } catch (x) { F.push(`${ou} : ${(x as Error).message}`) } }
@@ -48,7 +49,7 @@ export function verifier(): string[] {
         const tous = [m.titre, ...(m.titres ?? []), ...m.note.flat(), ...m.presse.debut, ...m.presse.pire, ...m.presse.fin, ...(m.complications ?? []).map(c => c.texte), ...Object.values(C.retours.issues).flat(), ...C.crise.depeches.map(d => d.texte)]
         for (const t of tous) if (t) { const r = rediger(e, t, x); if (/[{}|<>[\]]|undefined|NaN/.test(r)) throw new Error('gabarit mal rendu : ' + r) }
         const V = verbesPour(e, s); if (V.length < 9) throw new Error('trop peu de gestes possibles : ' + V.length)
-        for (const v of V) for (const cible of v.cibles ? ciblesPour(s, v) : [undefined]) { const o = offresPour(s, v, cible); for (const offre of o.length ? o.map(o => o.id) : [undefined]) phraseGeste(e, s, { verbe: v.id, cible, offre, ton: 'franc' }) }
+        for (const v of V) for (const cible of v.cibles ? ciblesPour(s, v) : [undefined]) { const o = offresPour(e, s, v, cible); for (const offre of o.length ? o.map(o => o.id) : [undefined]) phraseGeste(e, s, { verbe: v.id, cible, offre, ton: 'franc' }) }
         e.situations = []
       }
     })

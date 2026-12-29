@@ -116,18 +116,18 @@
     - {id: poste, texte: "un poste promis à deux personnes", besoins: {verite: .3}}
     - {id: texte, texte: "un accord passé avec la gauche dans leur dos", besoins: {verite: .5, dialogue: .3}}
     - {id: presidentielle, texte: "l'élection présidentielle, déjà", besoins: {autorite: .4, temps: .3}}
-  titre: "Les Conservateurs réunissent leur bureau, sans vous"
+  titre: "Les Républicains de France réunissent leur bureau, sans vous"
   note:
-    - ["Les Conservateurs votent jeudi soir sur leur maintien au gouvernement. La salle est réservée pour deux cents personnes."]
+    - ["Les Républicains de France votent jeudi soir sur leur maintien au gouvernement. La salle est réservée pour deux cents personnes."]
     - ["L'argument qui revient : {cause}."]
     - ["Ils partiront si partir rapporte. Aujourd'hui, c'est à l'équilibre.", "Leurs ministres disent qu'ils resteront quoi qu'il arrive. Ils le disent à vous, pas à eux."]
   semaine: ["ex.solidarite -2*k", "pa.gr.relation:conservateurs -1.5*k", "ec.confiance_marches -.6*k"]
   regle: ["pa.gr.relation:conservateurs +8*q", "ex.solidarite +8*q", "ex.capital +4*q"]
   pourrit: ["pa.gr.relation:conservateurs -22", "ex.solidarite -14", "op.pop -1*k", "ec.confiance_marches -4"]
   presse:
-    debut: ["Dedans, dehors : les Conservateurs votent"]
-    pire: ["Les Conservateurs claquent la porte, et la gardent ouverte"]
-    fin: ["Les Conservateurs restent, à leur prix"]
+    debut: ["Dedans, dehors : les Républicains de France votent"]
+    pire: ["Les Républicains de France claquent la porte, et la gardent ouverte"]
+    fin: ["Les Républicains de France restent, à leur prix"]
 
 - id: president_phrase
   nom: Le président vous contredit

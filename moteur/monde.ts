@@ -1,7 +1,7 @@
 // Ce que fait le pays quand vous ne faites rien : économie, société, médias, monde, exécutif, opinion. Un pas par semaine.
 import { chance, gauss } from './alea.ts'
 import { C, CATEGORIES, THEMES } from './contenu.ts'
-import { borne, bouger, dateDe, ecrire, lire, poidsCat } from './etat.ts'
+import { borne, bouger, dateDe, ecrire, lire, poidsCat, reglage } from './etat.ts'
 import type { Etat } from './etat.ts'
 import { appliquer } from './effets.ts'
 
@@ -135,7 +135,7 @@ export function executif(e: Etat): void {
 
 export function opinion(e: Etat): void {
   const L = (n: string) => lire(e, n)
-  bouger(e, 'op.usure', .075 * (1 - L('op.usure') / 24))
+  bouger(e, 'op.usure', .075 * reglage(e).usure * (1 - L('op.usure') / 24))
   ecrire(e, 'op.ralliement', L('op.ralliement') * .86)
   const eco = L('ec.pouvoir_achat') * 2.4 + (L('ec.croissance') - .5) * 1.5 - (L('ec.chomage') - 8.2) * 2 - (L('ec.inflation') - 2.4) * 1.4 - (L('ec.carburant') - 1.92) * 6
   const services = (L('so.sante') - 44) * .1 + (L('so.ecole') - 47) * .08 + (L('so.securite') - 45) * .1 - (L('so.deserts') - 42) * .06
@@ -155,7 +155,9 @@ export function opinion(e: Etat): void {
   vers(e, 'op.confiance', 27 + (L('me.credibilite') - 50) * .16 + (e.v['pm.reputation:probite']! - 50) * .1, .03, .25)
   for (const t of ['metropoles', 'periurbain', 'outremer']) vers(e, 'op.terr.' + t, { metropoles: 3, periurbain: -4 - (L('ec.carburant') - 1.92) * 8, outremer: -8 + (L('se.outremer') - 50) * .1 }[t]!, .03, .15)
 }
-export function recalculerPop(e: Etat): void { ecrire(e, 'op.pop', CATEGORIES.reduce((s, c) => s + e.v['op.cat.' + c]! * poidsCat[c]!, 0) + lire(e, 'op.ralliement') * .6) }
+// L'opinion de fond, sans l'élan d'union qui suit un drame : c'est elle qui juge les actes.
+export const fondPop = (e: Etat): number => CATEGORIES.reduce((s, c) => s + e.v['op.cat.' + c]! * poidsCat[c]!, 0)
+export function recalculerPop(e: Etat): void { ecrire(e, 'op.pop', fondPop(e) + lire(e, 'op.ralliement') * .6) }
 
 export function premierMinistre(e: Etat): void {
   const L = (n: string) => lire(e, n)

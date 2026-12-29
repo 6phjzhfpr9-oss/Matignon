@@ -389,7 +389,7 @@
   note:
     - ["{l} lettres manuscrites sont arrivées à Matignon. Le service du courrier a demandé des tables.", "Neuf associations de retraités défilent ensemble. Elles votent, elles ont le temps et elles écrivent bien."]
     - ["Elles parlent de {cause}.", "Sujet unique ou presque : {cause}."]
-    - ["Une lettre sur dix joint un relevé bancaire. Une sur cent joint une photo de vous, annotée.", "Les Conservateurs et l'Alliance se disputent déjà l'amendement."]
+    - ["Une lettre sur dix joint un relevé bancaire. Une sur cent joint une photo de vous, annotée.", "Les Républicains de France et le Rassemblement se disputent déjà l'amendement."]
   semaine: ["op.cat.inactifs -.4*k"]
   regle: ["op.cat.inactifs +2.5*q", "op.pop +.2*k*q"]
   pourrit: ["op.cat.inactifs -3", "pa.gr.relation:conservateurs -4"]

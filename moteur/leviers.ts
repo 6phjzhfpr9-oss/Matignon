@@ -2,8 +2,9 @@
 import { chance, gauss } from './alea.ts'
 import { AXES, C, OFFRES, TONS, VERBES } from './contenu.ts'
 import type { Axe, Offre, Vecteur, Verbe } from './contenu.ts'
-import { ajouter, borne, bouger, lire, sommeAxes } from './etat.ts'
-import type { Classe, Etat, Situation } from './etat.ts'
+import { ajouter, borne, bouger, lire, reglage, sommeAxes } from './etat.ts'
+import { sertObjectif, tousFaits } from './objectifs.ts'
+import type { Classe, Etat, Geste, Situation } from './etat.ts'
 import { appliquer } from './effets.ts'
 import { ampleur, causeDe, conseiller, finir, modele, motsSituation, noter, participe, REGLE, plusFort, reste, reveler, subst, titreDePresse } from './situations.ts'
 import { a, de, dire, maj, rediger, typo } from './texte.ts'
@@ -15,23 +16,51 @@ const vecteurCible = (e: Etat, s: Situation, type: string): string => rediger(e,
 export const nomCible = vecteurCible
 
 export function verbesPour(e: Etat, s: Situation): Verbe[] {
-  const m = modele(s), acteurs = Object.keys(m.acteurs)
+  const m = modele(s), acteurs = Object.keys(m.acteurs), ouverts = reglage(e).verbes
   return C.leviers.verbes.filter(v => {
+    if (ouverts && !ouverts.includes(v.id)) return false
     if (v.pays && !s.pays) return false
     if (v.exige && acteurs.length < v.exige) return false
     if (v.domaines && !v.domaines.includes(m.famille) && !v.domaines.includes(m.theme)) return false
     if (v.cibles && !v.cibles.some(c => acteurs.includes(c))) return false
-    if (v.id === 'loi' && s.crise) return false
-    if (v.id === 'deleguer' && s.gestes.some(g => g.verbe === 'deleguer' && g.semaine === e.semaine)) return false
+    if ((v.id === 'loi' || v.id === 'cellule') && s.crise) return false
     return true
   })
 }
 export const ciblesPour = (s: Situation, v: Verbe): string[] => (v.cibles ? Object.keys(modele(s).acteurs).filter(c => v.cibles!.includes(c)) : [])
-export const offresPour = (s: Situation, v: Verbe, cible?: string): Offre[] => (v.offre ? C.leviers.offres.filter(o => (!o.si_mesure || modele(s).mesure) && !(cible && o.pas?.includes(cible)) && (!o.seulement || (!!cible && o.seulement.includes(cible)))) : [])
+export const offresPour = (e: Etat, s: Situation, v: Verbe, cible?: string): Offre[] => (v.offre ? C.leviers.offres.filter(o => (reglage(e).offres?.includes(o.id) ?? true) && (!o.si_mesure || modele(s).mesure) && !(cible && o.pas?.includes(cible)) && (!o.seulement || (!!cible && o.seulement.includes(cible)))) : [])
 export const coutGeste = (e: Etat, s: Situation, g: GesteDemande): number => (s.crise && e.crise ? (g.verbe === 'deleguer' ? 0 : Math.max(1, Math.round(VERBES.get(g.verbe)!.cout))) : VERBES.get(g.verbe)!.cout)
 export function argentGeste(s: Situation, g: GesteDemande): number {
   const u = (VERBES.get(g.verbe)!.argent ?? 0) + (g.offre ? OFFRES.get(g.offre)!.argent ?? 0 : 0)
   return u * modele(s).prix * s.k
+}
+// Pourquoi un geste n'est plus possible. Dans une crise, un ordre donné ne se redonne pas ; dans un dossier, trois gestes par semaine suffisent.
+export const GESTES_MAX = 3
+export const gestesFaits = (e: Etat, s: Situation): Geste[] => (s.crise && e.crise ? s.gestes : s.gestes.filter(g => g.semaine === e.semaine))
+export function refusGeste(e: Etat, s: Situation, g: Pick<GesteDemande, 'verbe' | 'cible' | 'offre'>): string | null {
+  const crise = s.crise && !!e.crise, faits = gestesFaits(e, s)
+  if (faits.some(x => x.verbe === g.verbe && x.cible === g.cible)) return crise ? 'Déjà fait pendant cette crise.' : 'Déjà fait cette semaine. Attendez la réponse.'
+  if (!crise && faits.length >= GESTES_MAX) return 'Vous avez fait trois gestes sur ce dossier. Il faut maintenant attendre les réponses.'
+  if (crise && argentGeste(s, g as GesteDemande) > e.crise!.enveloppe.reste + 1e-9) return "L'enveloppe d'urgence ne suffit plus."
+  return null
+}
+// Ce que le cabinet attend d'un geste, sans le hasard. Montré aux niveaux doux et moyen.
+export function prevoir(e: Etat, s: Situation, g: GesteDemande): Classe {
+  const n = s.gestes.filter(x => x.verbe === g.verbe).length, net = portee(s, apportGeste(e, s, g)).net
+  return classer(net > 0 ? net * [1, .72, .45, .3][Math.min(3, n)]! : net)
+}
+// Les gestes conseillés pour un objectif : utiles, possibles, et qui n'aggravent rien. Montrés au niveau doux.
+export function facons(e: Etat, s: Situation, axe: Axe): GesteDemande[] {
+  const l: { g: GesteDemande; x: number }[] = []
+  for (const v of verbesPour(e, s)) {
+    if (sertObjectif(v.id, axe) < .3 || v.risque || v.id === 'ceder') continue
+    const cible = ciblesPour(s, v).find(c => !refusGeste(e, s, { verbe: v.id, cible: c }))
+    if (v.cibles && !cible) continue
+    const g: GesteDemande = { verbe: v.id, ton: 'cordial', ...(cible ? { cible } : {}), ...(v.offre ? { offre: 'rien' } : {}) }
+    if (refusGeste(e, s, g) || coutGeste(e, s, g) > (e.crise ? e.crise.temps : lire(e, 'pm.temps')) + 1e-9) continue
+    const p = portee(s, apportGeste(e, s, g)); if (p.net > .03) l.push({ g, x: (p.utile[axe] ?? 0) + p.net })
+  }
+  return l.sort((a, b) => b.x - a.x).slice(0, 3).map(x => x.g)
 }
 export function phraseGeste(e: Etat, s: Situation, g: GesteDemande): string {
   const v = VERBES.get(g.verbe)!, ctx = motsSituation(e, s), c = g.cible ? vecteurCible(e, s, g.cible) : ''
@@ -97,7 +126,9 @@ export function agirSituation(e: Etat, s: Situation, g: GesteDemande): Retour {
   // Ce qui est acquis reste acquis.
   if (net > 0) for (const x in utile) s.faits[x as Axe] = (s.faits[x as Axe] ?? 0) + utile[x as Axe]! * borne(net / Math.max(.02, brut), 0, 1.15)
   s.avance = borne(s.avance + net * 104, 0, 130)
+  if (net > 0 && tousFaits(e, s)) s.avance = Math.max(s.avance, REGLE)
   s.tension = borne(s.tension - net * 52 + (classe === 'rupture' ? 9 : 0), 0, 110)
+  s.temps += coutGeste(e, s, g)
   s.gestes.push({ verbe: g.verbe, cible: g.cible, offre: g.offre, ton: g.ton, semaine: e.semaine, classe })
   ;(e.usages[g.verbe] ??= []).push(e.semaine)
 
@@ -108,7 +139,7 @@ export function agirSituation(e: Etat, s: Situation, g: GesteDemande): Retour {
   appliquer(e, r >= 0 ? ['op.pop +.28*k*r', 'ex.capital +.7*r', 'pm.reputation:competence +.5*r'] : ['op.pop +.32*k*r', 'ex.capital +1.1*r', 'op.colere -.7*r'], { ...c, r })
   if (v.parole) { appliquer(e, ['me.credibilite +.6*r', 'op.pop +.35*r'], { ...c, r }); if (r > 0) appliquer(e, ['op.ralliement +.5*r'], { ...c, r: r * (s.crise ? 3 : 1) }) }
   const cout = argentGeste(s, g)
-  if (cout > 0) { bouger(e, 'bu.ponctuel', cout); if (cout > 1) bouger(e, 'ec.confiance_marches', -cout * .5) }
+  if (cout > 0) { s.argent = Math.round((s.argent + cout) * 1000) / 1000; if (s.crise && e.crise) e.crise.enveloppe.reste = Math.max(0, e.crise.enveloppe.reste - cout); bouger(e, 'bu.ponctuel', cout); if (cout > 1) bouger(e, 'ec.confiance_marches', -cout * .5) }
   const poste = C.themes[m.theme]!.poste
   if (v.delegue) { bouger(e, 'ex.min.loyaute:' + poste, .8 + r); bouger(e, 'ex.min.ambition:' + poste, .3) }
   if (m.famille === 'social' || m.famille === 'territoires') {

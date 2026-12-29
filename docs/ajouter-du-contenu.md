@@ -38,10 +38,21 @@ Les noms des neuf axes s'écrivent sans accent. Le plus simple est de copier un 
 
 `contenu/leviers.yaml` : verbes, offres et tons. Un levier déclare ses interlocuteurs possibles (`cibles`), ce qu'il apporte sur les neuf axes (`apport`), son coût en demi-journées et ses effets. Il apparaît aussitôt dans tous les dossiers qui l'acceptent. Ses réactions s'écrivent dans `contenu/retours.yaml`.
 
+## Un objectif, un niveau, un poste du budget
+
+| Fichier | Ce qu'il contient |
+|---|---|
+| `contenu/objectifs.yaml` | L'objectif de chaque situation, et le nom de ses étapes |
+| `contenu/niveaux.yaml` | Les réglages des trois niveaux, expliqués en tête de fichier |
+| `contenu/budget.yaml` | Pour chaque poste : à quoi il sert, ce qui manque, ce qui se passe avec plus ou avec moins |
+| `contenu/entretiens.yaml` | Les demandes, arguments et réactions de chaque ministre |
+
+Une nouvelle situation sans objectif propre reprend celui de sa famille. Le jeu marche, mais le texte est moins parlant.
+
 ## Une variable
 
 Une ligne dans `contenu/registre.tsv`. Les tests refusent une variable que rien ne lit ou que rien ne modifie.
 
-## Brancher une IA plus tard
+## L'IA des dialogues
 
-Tous les textes de situation passent par la fonction `rediger`, dans `moteur/texte.ts`. C'est le seul endroit à modifier. Les règles n'en dépendent pas.
+Elle ne sert qu'à parler librement aux ministres. Le jeu lui envoie le portrait du ministre (`contexte`, dans `interface/ia.ts`), jamais le nom du joueur. La consigne est écrite dans `worker/src/regles.js`. Un champ ajouté d'un côté doit l'être de l'autre : un test le vérifie.

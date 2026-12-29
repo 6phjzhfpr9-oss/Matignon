@@ -7,10 +7,10 @@ parcours:
   - {id: medecine, nom: Médecine, texte: "On vous croit sur la santé. On vous attend sur tout le reste.", effets: ["pm.reseau:sante +40", "op.confiance +3", "pm.reputation:probite +4", "op.cat.inactifs +2"]}
   - {id: universite, nom: Université, texte: "Vous avez écrit sur le pouvoir. Vos phrases seront relues.", effets: ["pm.reseau:universites +38", "pm.reputation:competence +7", "op.cat.cadres +2", "op.cat.ouvriers -1", "pm.reputation:audace +2"]}
 partis:
-  - {id: elan, nom: Élan démocrate, texte: "Le premier groupe du socle, et celui du président.", effets: ["pa.gr.relation:elan +10", "ex.president +5", "pa.gr.relation:ptp -3", "op.pop -1"]}
-  - {id: humanistes, nom: Convention humaniste, texte: "On vous parle à gauche et à droite. On vous croit rarement des deux côtés.", effets: ["pa.gr.relation:humanistes +14", "pa.gr.relation:ptp +5", "pa.gr.relation:tl +5", "pa.gr.relation:elan -3"]}
-  - {id: cap, nom: Cap républicain, texte: "Un parti jeune, pressé, déjà en campagne.", effets: ["pa.gr.relation:cap +14", "pa.gr.relation:conservateurs +5", "pa.gr.relation:elan -3", "pa.gr.relation:ptp -4"]}
-  - {id: conservateurs, nom: Les Conservateurs, texte: "Vous tenez l'allié le plus difficile, puisque c'est le vôtre.", effets: ["pa.gr.relation:conservateurs +18", "ex.solidarite +4", "pa.gr.relation:ptp -7", "ex.president -6"]}
+  - {id: elan, nom: Nouvelle Renaissance, texte: "Le premier groupe du socle, et celui du président.", effets: ["pa.gr.relation:elan +10", "ex.president +5", "pa.gr.relation:ptp -3", "op.pop -1"]}
+  - {id: humanistes, nom: Mouvement des démocrates, texte: "On vous parle à gauche et à droite. On vous croit rarement des deux côtés.", effets: ["pa.gr.relation:humanistes +14", "pa.gr.relation:ptp +5", "pa.gr.relation:tl +5", "pa.gr.relation:elan -3"]}
+  - {id: cap, nom: Nouveaux Horizons, texte: "Un parti jeune, pressé, déjà en campagne.", effets: ["pa.gr.relation:cap +14", "pa.gr.relation:conservateurs +5", "pa.gr.relation:elan -3", "pa.gr.relation:ptp -4"]}
+  - {id: conservateurs, nom: Les Républicains de France, texte: "Vous tenez l'allié le plus difficile, puisque c'est le vôtre.", effets: ["pa.gr.relation:conservateurs +18", "ex.solidarite +4", "pa.gr.relation:ptp -7", "ex.president -6"]}
 forces:
   - {id: negociation, nom: Négociation, effets: ["pm.reputation:ecoute +5"]}
   - {id: technique, nom: Connaissance des dossiers, effets: ["pm.reputation:competence +7"]}

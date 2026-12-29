@@ -2,10 +2,10 @@
 import { chance, empreinte, entre, gauss, hasard, pondere } from './alea.ts'
 import { C, DEMANDES, GROUPES, REFORMES } from './contenu.ts'
 import type { AxesPolitiques, Demande } from './contenu.ts'
-import { borne, bouger, dateDe, ecrire, lire, semaineDe } from './etat.ts'
+import { borne, bouger, dateDe, ecrire, lire, reglage, semaineDe } from './etat.ts'
 import type { Etat, Motion, Pointage, ResultatMotion, Scrutin, Texte } from './etat.ts'
 import { appliquer, chocCategorie } from './effets.ts'
-import { avisHautConseil, budgetNeutre, compter, presenter, promulguer } from './budget.ts'
+import { avisHautConseil, budgetNeutre, compter, copierBudget, presenter, promulguer } from './budget.ts'
 import { noter, titreDePresse } from './situations.ts'
 import { dire, maj, nombre } from './texte.ts'
 
@@ -54,7 +54,7 @@ export function voter(e: Etat, t: Texte, simule = false): Scrutin {
 export function envie(e: Etat, g: string, m: Pick<Motion, 'camp' | 'texte' | 'discours'>): number {
   const G = C.groupes[g]!
   if (m.camp === 'patriote' && G.bloc === 'gauche') return -90
-  let x = G.principe - e.v['pa.gr.relation:' + g]! * .45 + (22 - lire(e, 'op.pop')) * .9 + (lire(e, 'op.colere') - 50) * .35 + e.v['pa.gr.interet_elections:' + g]! * .22
+  let x = G.principe - reglage(e).clemence - e.v['pa.gr.relation:' + g]! * .45 + (22 - lire(e, 'op.pop')) * .9 + (lire(e, 'op.colere') - 50) * .35 + e.v['pa.gr.interet_elections:' + g]! * .22
   const t = m.texte ? e.textes.find(t => t.id === m.texte) : undefined
   if (t) {
     x -= produit(axesTexte(e, t), G.axes) * 22
@@ -153,7 +153,9 @@ export const calendrier = (annee: number) => ({ plf: semaineDe(annee, 10, 3), pl
 export const texte = (e: Etat, id: string) => e.textes.find(t => t.id === id)
 export function ouvrirAutomne(e: Etat, annee: number): void {
   const c = calendrier(annee)
-  e.budget = budgetNeutre()
+  // Une copie validée pour cette année-là est reprise telle quelle ; sinon la feuille est blanche.
+  if (e.copie?.annee !== annee + 1) { e.budget = budgetNeutre(); e.brouillon = budgetNeutre(); e.copie = null }
+  e.entretiens = {}
   e.textes = e.textes.filter(t => t.type === 'loi' && t.etape !== 'fait' && t.etape !== 'rejete')
   e.textes.push({ id: 'plf' + annee, type: 'plf', nom: `Budget de l'État pour ${annee + 1}`, etape: 'arbitrage', echeance: c.plf, depot: c.plf, demandes: [], bonus: 0, annee: annee + 1 })
   e.textes.push({ id: 'plfss' + annee, type: 'plfss', nom: `Budget de la Sécurité sociale pour ${annee + 1}`, etape: 'arbitrage', echeance: c.plfss, depot: c.plfss, demandes: [], bonus: 0, annee: annee + 1 })
@@ -277,6 +279,9 @@ export function demandesOuvertes(e: Etat, t: Texte): Demande[] { return t.type =
 export function semaineParlement(e: Etat): void {
   for (const t of [...e.textes]) {
     if (t.etape === 'arbitrage' && t.echeance <= e.semaine) {
+      // Sans copie validée, le brouillon part tel quel.
+      if (!e.copie) { const b = copierBudget(e.brouillon); if (t.type === 'plf') { e.budget.recettes = b.recettes; e.budget.missions = b.missions } else e.budget.secu = b.secu; e.resume?.lignes.push({ titre: t.nom, texte: 'Le texte est déposé. Personne n’avait validé la copie : le brouillon est parti tel quel.', ton: 'neutre' }) }
+      else e.resume?.lignes.push({ titre: t.nom, texte: 'Votre copie validée est déposée au Parlement. Vous pouvez encore la changer, par amendement.', ton: 'neutre' })
       presenter(e, t)
       t.etape = 'an'; const k = calendrier(t.annee - 1); t.echeance = t.type === 'plf' ? k.anP : k.anS
       if (t.type === 'plf') { const P = C.presse.budget.depot!, tout = compter(e, e.budget, e.textes); titreDePresse(e, dire(e, P.titres, { mots: { effort: nombre(Math.max(0, tout.effortMd), 0) } }), dire(e, [P.chapo], { mots: { deficit: nombre(tout.deficit, 1), avis: avisHautConseil(e, tout) } }), 'hemicycle', 11) }
@@ -296,6 +301,11 @@ export function semaineParlement(e: Etat): void {
   e.pactes = e.pactes.filter(p => p.jusqua >= e.semaine)
 }
 
+// Les voix qu'une motion réunirait aujourd'hui, sans le hasard du scrutin.
+export function voixMotion(e: Etat, camp: Motion['camp'], texte?: string): number {
+  const m = { camp, discours: '', texte }
+  return GROUPES.reduce((s, g) => s + sieges(e, g) * partGroupe(e, g, envie(e, g, m)), 0)
+}
 // Une motion spontanée : rare tant qu'elle n'a aucune chance, probable quand elle en a.
 export function motionSpontanee(e: Etat): boolean {
   if (!ouverte(e) || e.mode !== 'semaine' || e.motion || lire(e, 'pa.motions_restantes') <= 0 || e.semaine < 5) return false
@@ -303,8 +313,7 @@ export function motionSpontanee(e: Etat): boolean {
   let mieux: { camp: Motion['camp']; voix: number } | null = null
   for (const camp of ['gauche', 'patriote'] as const) {
     if ((e.motionsCamp[camp] ?? 0) >= 2) continue
-    const m: Motion = { camp, auteur: '', motif: '', appels: 0, discours: '', joues: [], pointage: { total: 0, marge: 0, groupes: {}, hesitants: [], deputes: {} } }
-    const voix = GROUPES.reduce((s, g) => s + sieges(e, g) * partGroupe(e, g, envie(e, g, m)), 0)
+    const voix = voixMotion(e, camp)
     if (!mieux || voix > mieux.voix) mieux = { camp, voix }
   }
   if (!mieux) return false
@@ -327,3 +336,23 @@ export function estimer(e: Etat, t: Texte): Estimation {
   const p = pointer(copie, m)
   return { pour: autour(s.pour), contre: autour(s.contre), motion: [p.total - p.marge, p.total + p.marge], seuil: seuilCensure(e), groupes: Object.fromEntries(GROUPES.map(g => { const [a, b] = s.groupes[g]!; return [g, a > sieges(e, g) * .6 ? 'pour' : b > sieges(e, g) * .6 ? 'contre' : 'partage'] })) }
 }
+
+// ——— Négocier un texte financier avant le vote ———
+export type Vent = 'passe' | 'juste' | 'tombe'
+export interface Negociation { vote: Vent; censure: Vent; vent: Vent; x: Estimation; demandes: { d: Demande; gain: number }[]; chefs: string[] }
+export const enNegociation = (e: Etat, t: Texte): boolean => t.type !== 'loi' && (t.etape === 'an' || t.etape === 'final') && t.echeance - e.semaine <= 4
+// Le texte passe s'il a une majorité, ou si la censure échoue. La conseillère compte ; elle se trompe parfois.
+export function vents(x: Estimation): Pick<Negociation, 'vote' | 'censure' | 'vent'> {
+  const censure: Vent = x.motion[1] < x.seuil ? 'passe' : x.motion[0] >= x.seuil ? 'tombe' : 'juste', vote: Vent = x.pour[0] > x.contre[1] ? 'passe' : x.pour[1] < x.contre[0] ? 'tombe' : 'juste'
+  return { censure, vote, vent: [censure, vote].includes('passe') ? 'passe' : [censure, vote].includes('juste') ? 'juste' : 'tombe' }
+}
+const milieu = (x: Estimation): number => (x.motion[0] + x.motion[1]) / 2
+// Chaque concession est essayée sur une copie de la partie : on classe selon les voix retirées à la censure.
+export function negociation(e: Etat, t: Texte): Negociation {
+  const x = estimer(e, t), motion: Motion = { camp: 'gauche', auteur: 'riposte', motif: '', texte: t.id, appels: 0, discours: '', joues: [], pointage: { total: 0, marge: 0, groupes: {}, hesitants: [], deputes: {} } }
+  const compte = (id?: string): number => { const c = structuredClone(e), u = c.textes.find(y => y.id === t.id)!; if (id) retenir(c, u, C.demandes.find(d => d.id === id)!); c.alea = empreinte(t.id + e.semaine) | 0; c.usages = { ...c.usages, 493: [...(c.usages['493'] ?? []), e.semaine] }; return pointer(c, motion).total }
+  const base = compte(), demandes = demandesOuvertes(e, t).map(d => ({ d, gain: base - compte(d.id) })).filter(y => y.gain > 0).sort((a, b) => b.gain - a.gain || a.d.cout - b.d.cout)
+  const chefs = GROUPES.filter(g => C.groupes[g]!.chef && C.groupes[g]!.bloc !== 'socle' && !e.pactes.some(p => p.ref === 'chef:' + g && p.jusqua > t.echeance)).map(g => ({ g, y: envie(e, g, motion) })).filter(z => z.y > -12 && z.y < 45).sort((a, b) => a.y - b.y).slice(0, 3).map(z => z.g)
+  return { ...vents(x), x, demandes, chefs }
+}
+export const voixCensure = (e: Etat, t: Texte): number => Math.round(milieu(estimer(e, t)))

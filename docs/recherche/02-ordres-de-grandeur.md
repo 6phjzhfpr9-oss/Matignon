@@ -53,18 +53,20 @@ Deux missions plus petites, ajoutées pour le jeu : Agriculture, environ 3,6 Md�
 
 | Groupe réel | Sièges | Parti du jeu | Sièges au départ |
 |---|---|---|---|
-| Rassemblement national | 120 | Alliance patriote | 120 |
-| Ensemble pour la République | 89 | Élan démocrate | 89 |
-| La France insoumise | 70 | La Riposte populaire | 70 |
-| Socialistes | 67 | Parti du travail et du progrès | 67 |
-| Droite républicaine | 48 | Les Conservateurs | 48 |
-| Écologiste et social | 39 | Écologie et Solidarité | 39 |
-| Les Démocrates | 37 | Convention humaniste | 37 |
-| Horizons | 35 | Cap républicain | 35 |
-| LIOT | 24 | Territoires et Libertés | 24 |
-| Gauche démocrate et républicaine | 17 | Front ouvrier et des Outre-mer | 17 |
-| Union des droites | 17 | Droite des libertés | 17 |
+| Rassemblement national | 120 | Rassemblement pour la nation | 120 |
+| Ensemble pour la République | 89 | Nouvelle Renaissance | 89 |
+| La France insoumise | 70 | La Gauche insoumise | 70 |
+| Socialistes | 67 | Parti des socialistes | 67 |
+| Droite républicaine | 48 | Les Républicains de France | 48 |
+| Écologiste et social | 39 | Le Parti écologiste | 39 |
+| Les Démocrates | 37 | Mouvement des démocrates | 37 |
+| Horizons | 35 | Nouveaux Horizons | 35 |
+| LIOT | 24 | Libertés, Outre-mer et Territoires | 24 |
+| Gauche démocrate et républicaine | 17 | Parti communiste de France | 17 |
+| Union des droites | 17 | Alliance des droites pour la République | 17 |
 | Non-inscrits | 11 ou 12 | Non-inscrits | 11 |
+
+Les noms du jeu reprennent ceux des partis réels à un détail près (correspondance complète dans [`00-decisions.md`](../00-decisions.md)). Effectifs relus le 29 décembre 2026 : Droite républicaine 47 et non-inscrits 12, soit un siège d'écart avec le jeu.
 
 Total du jeu : 574 sièges pourvus et 3 vacants, sur 577. Sources : [Assemblée nationale](https://www2.assemblee-nationale.fr/instances/liste/groupes_politiques/effectif), [Datan](https://datan.fr/groupes).
 

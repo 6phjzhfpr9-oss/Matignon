@@ -24,7 +24,7 @@ export function Appel({ e, arg }: { e: Etat; arg: string }) {
 function Conversation({ e, ref_, i }: { e: Etat; ref_: string; i: ReturnType<typeof interlocuteur> }) {
   const K = C.conversation, veille = e.mode === 'veille', cle = 'app:' + ref_, demandes = demandesPour(ref_), [x, setX] = useState<TAppel>({ verbe: 'conseil', sujet: i.ordre[0]!, demande: 'rien', ton: 'cordial' })
   const reste = veille ? e.motion?.appels ?? 0 : temps(e), peut = veille ? reste > 0 : reste >= .5, r = relation(i.relation), notes = NOTES[r]!, su = compte(e, ref_), retour = veille ? 'veille' : e.mode === 'crise' ? 'crise' : 'telephone'
-  const appeler = () => { const p = phraseAppel(e, ref_, x), s = faire({ type: 'appel', ref: ref_, appel: x }); if (!s.appel) dire(cle, { c: 'n', t: s.refus ?? '' }); else dire(cle, { c: '', t: s.appel.decroche }, { c: 'v', t: p }, { c: '', t: s.appel.replique }, { c: 'c', t: s.appel.apres }) }
+  const appeler = () => { const p = phraseAppel(e, ref_, x), s = faire({ type: 'appel', ref: ref_, appel: x }); if (!s.appel) dire(cle, { c: 'n', t: s.refus ?? '' }); else dire(cle, { c: '', t: s.appel.decroche }, { c: 'v', t: p }, { c: '', t: s.appel.replique }, { c: 'c', t: s.appel.apres }, ...(veille ? [] : [{ c: 'r' as const, t: '', r: s, crise: e.mode === 'crise' }])) }
   return <div class={'appel' + (veille ? ' sombre' : '')}><div class="port"><Portrait qui={i} nuit={veille} pas={5.2} atelier={ref_.startsWith('syn:')} /></div>
     <div class="conv"><h1>{i.nom}</h1><p>{maj(i.role)}. {i.bio}</p>
       <p class="marge">{conseil(i.groupe ? 'parlement' : ref_.startsWith('pays') ? 'diplomatie' : 'politique').nom}, sur un papier : relation {r}. {su} {notes[(ref_.length + e.semaine) % notes.length]}</p>

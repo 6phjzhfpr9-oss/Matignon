@@ -33,6 +33,40 @@
 | Base militaire | Djibouti seulement | La France n'a plus de troupes au Tchad ni au Niger. Le traité avec Djibouti court vingt ans depuis 2024 |
 | Noms | Aucun personnage ne porte le nom d'un député, d'un sénateur ou d'une personne citée dans la liste des députés | Comparé le 29 décembre 2026 |
 
+## Version 2, demandée le 29 décembre 2026
+
+Fil conducteur : à tout moment, le joueur sait où il en est, ce qu'il peut faire, ce qu'il doit faire ensuite, ce que son action a changé, et quand c'est terminé.
+
+| Sujet | Choix |
+|---|---|
+| Niveaux | Doux, Moyen, Complet, choisis au départ. Réglages dans `contenu/niveaux.yaml`. Les parties déjà commencées passent en Complet. Le seuil de 10 % est le même partout. |
+| Objectifs | Les besoins d'un dossier, dits en mots. Tous atteints, le dossier est réglé. |
+| Limites | Crise : 4 ou 5 jours, trois créneaux par jour, enveloppe d'urgence bornée, un ordre donné ne se redonne pas. Dossier ordinaire : trois gestes par semaine. |
+| Retours | En mots, sans chiffre exact : un peu plus, plus, bien plus. L'élan d'union qui suit un drame est compté à part : il ne vient pas du joueur. |
+| Budget | Un brouillon et une copie validée. Seule la copie part au Parlement. Ensuite, un changement passe par amendement et prend deux heures. Sans validation, le brouillon part tel quel. |
+| Votes | Quatre semaines avant un vote, le jeu dit s'il manque des voix. En Doux et en Moyen, le cabinet classe les concessions et donne son avis sur chaque issue. |
+| Naufrage | Une vraie crise, à Boulogne ou à Dunkerque, avec le Royaume-Uni. |
+| IA | Mistral, par un relais Cloudflare. Facultative. Aucun effet sur les règles. |
+
+### Les noms des partis
+
+Composition de l'Assemblée relevée le 29 décembre 2026. Règle unique : le nom réel, un détail changé, aucun jugement.
+
+| Parti ou groupe réel | Dans le jeu |
+|---|---|
+| La France insoumise | La Gauche insoumise |
+| Parti communiste français (groupe GDR) | Parti communiste de France |
+| Les Écologistes | Le Parti écologiste |
+| Parti socialiste | Parti des socialistes |
+| LIOT (Libertés, indépendants, outre-mer et territoires) | Libertés, Outre-mer et Territoires |
+| Renaissance (groupe EPR) | Nouvelle Renaissance |
+| Mouvement démocrate (MoDem) | Mouvement des démocrates |
+| Horizons | Nouveaux Horizons |
+| Les Républicains (groupe Droite républicaine) | Les Républicains de France |
+| Union des droites pour la République | Alliance des droites pour la République |
+| Rassemblement national | Rassemblement pour la nation |
+| Non-inscrits | Non-inscrits |
+
 ## Reste à faire par Nathaël
 
-Rendre le dépôt public, puis choisir « GitHub Actions » dans Settings, Pages. Le site se publiera à chaque modification de la branche `main`.
+Pour l'IA, si vous la voulez : suivre [`worker/LISEZMOI.md`](../worker/LISEZMOI.md). Sans cela, le jeu fonctionne entièrement sans IA.

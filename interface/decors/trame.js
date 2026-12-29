@@ -29,7 +29,7 @@ export function matiere(ton = .7, o = {}) {
   const m = new T.MeshStandardMaterial({ roughness: o.rugueux ?? .95, metalness: 0, side: o.deux ? T.DoubleSide : T.FrontSide })
   m.color.setScalar(ton)
   if (o.lueur) { m.emissive.setScalar(1); m.emissiveIntensity = o.lueur }
-  const u = { uEncre: { value: v3(o.encre ?? ENCRE) }, uPapier: { value: v3(o.papier ?? '#FFFFFF') }, uPas: reglage.pas, uGain: reglage.gain, uMonde: { value: o.objet ? 0 : 1 }, uEcran: { value: o.ecran ? 1 : 0 } }
+  const u = { uEncre: { value: v3(o.encre ?? ENCRE) }, uPapier: { value: v3(o.papier ?? '#FFFFFF') }, uPas: o.fin ? { get value() { return reglage.pas.value * o.fin }, set value(_) {} } : reglage.pas, uGain: reglage.gain, uMonde: { value: o.objet ? 0 : 1 }, uEcran: { value: o.ecran ? 1 : 0 } }
   m.userData.u = u
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u)

@@ -1,21 +1,28 @@
 // Une partie : la nomination, vos gestes, la semaine qui passe, la crise, la veille, la chute.
 import { chance, choix, entier, entre, gauss, melange, pondere } from './alea.ts'
 import { C, CATEGORIES, GROUPES, INITIATIVES, LIEUX, MINISTRABLES, POSTES, SITUATIONS, THEMES } from './contenu.ts'
-import { borne, bouger, dateDe, dateFr, ecrire, entites, lire, MOIS, moisFr } from './etat.ts'
-import type { Barometre, Etat, PM, Situation } from './etat.ts'
+import { borne, bouger, dateDe, dateFr, ecrire, entites, lire, MOIS, moisFr, reglage } from './etat.ts'
+import type { Barometre, Etat, IssueId, PM, Situation } from './etat.ts'
 import { appliquer, chocCategorie, echoir, evaluer } from './effets.ts'
 import { creer, finir, modele, motsSituation, naissances, noter, passer, poidsDe, prendreTitres, REGLE, titreDePresse } from './situations.ts'
-import { agirSituation, coutGeste } from './leviers.ts'
+import { agirSituation, argentGeste, coutGeste, refusGeste } from './leviers.ts'
 import type { GesteDemande, Retour } from './leviers.ts'
 import { aDecider, apresMotion, decider, demandesOuvertes, lancerReforme, motionSpontanee, nouvelleSession, ouvrirAutomne, pointer, retenir, semaineParlement, voteMotion } from './parlement.ts'
 import type { Decision, ReformeDemandee } from './parlement.ts'
-import { budgetNeutre } from './budget.ts'
+import { amender, budgetNeutre, copierBudget, memeBudget, phaseBudget } from './budget.ts'
+import type { Volet } from './budget.ts'
+import { entretenir, reagirCopie } from './entretiens.ts'
+import type { Geste as GesteEntretien, Reaction } from './entretiens.ts'
+import { nomObjectif, objectifs } from './objectifs.ts'
+import { closDe, cumuler, ecart, enMots, photo } from './mesure.ts'
+import type { Effet } from './mesure.ts'
+import type { NiveauId } from './contenu.ts'
 import { appeler } from './conversation.ts'
 import type { Appel, RetourAppel } from './conversation.ts'
 import { economie, executif, medias, monde, opinion, premierMinistre, recalculerPop, societe } from './monde.ts'
 import { choisir, de, dire, maj, nombre, rediger, typo } from './texte.ts'
 
-export interface Options { graine: number; pm: PM; ministres: Record<string, string> }
+export interface Options { graine: number; pm: PM; ministres: Record<string, string>; niveau?: NiveauId }
 // Donne sa valeur de départ à toute variable absente. Une partie enregistrée survit ainsi à l'ajout d'une variable ou d'un pays.
 export function completer(e: Etat): Etat {
   const poser = (n: string, x: number) => { if (e.v[n] === undefined) e.v[n] = x }
@@ -28,12 +35,16 @@ export function completer(e: Etat): Etat {
     if (d.forme === 'nombre') poser(d.id, d.valeur)
     else if (d.forme.startsWith('par:')) for (const k of entites(d.forme)) poser(d.id + ':' + k, d.valeur)
   }
+  // Une partie commencée avant les niveaux se poursuit au niveau d'origine.
+  e.niveau ??= 'complet'; e.clos ??= []; e.entretiens ??= {}; e.copie ??= null; e.brouillon ??= copierBudget(e.budget)
+  for (const s of e.situations) { s.cumul ??= {}; s.temps ??= 0; s.argent ??= 0 }
+  if (e.crise) e.crise.enveloppe ??= enveloppeDe(e.situations.find(s => s.no === e.crise!.no)!)
   return e
 }
 export function nouvellePartie(o: Options): Etat {
   const e: Etat = {
-    format: 1, graine: o.graine, alea: o.graine | 0, depart: 'relative', semaine: 0, mode: 'semaine', pm: o.pm, v: {}, ancres: {}, depute: {}, ministres: { ...o.ministres }, anciens: [],
-    situations: [], compteur: 0, repos: {}, prevues: [], surprises: [], alerte: null, textes: [], budget: budgetNeutre(), motion: null, motionsCamp: {}, pactes: [], crise: null, campagne: null,
+    format: 1, graine: o.graine, alea: o.graine | 0, depart: 'relative', niveau: o.niveau ?? 'complet', semaine: 0, mode: 'semaine', pm: o.pm, v: {}, ancres: {}, depute: {}, ministres: { ...o.ministres }, anciens: [],
+    situations: [], compteur: 0, repos: {}, prevues: [], surprises: [], alerte: null, textes: [], budget: budgetNeutre(), brouillon: budgetNeutre(), copie: null, entretiens: {}, clos: [], motion: null, motionsCamp: {}, pactes: [], crise: null, campagne: null,
     promesses: [], rancunes: [], secrets: [], faits: [], enquetes: [], differes: [], recus: {}, usages: {}, vus: {}, causes: { affaires: 0 }, barometres: [], histoire: {}, titres: [],
     une: { titre: '', chapo: '', scene: 'palais', media: 'heure', autres: [], breves: [], reseau: [] }, resume: null, courrier: null, eco: { bund: 3.1, apparent: 2.17, pib: 3036, tendance: .55 }, popPrec: 33, servicesPrec: 0, derniereCrise: -9, fin: null,
   }
@@ -51,7 +62,7 @@ export function nouvellePartie(o: Options): Etat {
   ouvrirAutomne(e, 2028)
   e.resume = { semaine: 0, lignes: [], scrutins: [] }
   noter(e, { type: 'nomination', titre: 'Votre nomination', texte: '', poids: 6, famille: 'politique' })
-  naissances(e); while (e.situations.length < 3) naissances(e)
+  const depart = Math.min(3, reglage(e).dossiers - 1); naissances(e); while (e.situations.length < depart) naissances(e)
   // La première grande secousse arrive tôt, sans qu'on sache laquelle.
   e.surprises = []
   presser(e); suivre(e)
@@ -71,16 +82,24 @@ export type Action =
   | { type: 'appel'; ref: string; appel: Appel }
   | { type: 'initiative'; id: string; cible?: string }
   | { type: 'reforme'; reforme: ReformeDemandee }
-  | { type: 'budget'; volet: 'recettes' | 'secu' | 'missions'; id: string; valeur: number }
+  | { type: 'budget'; volet: Volet; id: string; valeur: number }
+  | { type: 'valider_budget' }
+  | { type: 'reprendre_budget' }
+  | { type: 'entretien'; poste: string; quoi: GesteEntretien }
+  | { type: 'ranger'; no: number }
+  | { type: 'lever' }
   | { type: 'demande'; texte: string; id: string }
   | { type: 'texte'; texte: string; moyen: string }
+  | { type: 'laisser_texte'; texte: string }
   | { type: 'remanier'; poste: string; ministre: string }
   | { type: 'promesse'; id: number; tenir: boolean }
   | { type: 'courrier'; geste: string }
   | { type: 'discours'; id: string }
   | { type: 'lu'; no: number }
   | { type: 'demissionner' }
-export interface Suite { retour?: Retour; appel?: RetourAppel; decision?: Decision; refus?: string }
+// Ce que l'action a changé, en mots, et ce qu'elle a coûté. clos : le dossier qu'elle vient de refermer.
+export interface Progres { nom: string; avant: number; apres: number; fait: boolean; neuf?: boolean }
+export interface Suite { retour?: Retour; appel?: RetourAppel; decision?: Decision; refus?: string; effets?: Effet[]; cout?: { temps: number; argent: number; fatigue: boolean }; progres?: Progres[]; tension?: 'baisse' | 'monte' | null; clos?: number; reactions?: Reaction[] }
 
 const COUT_APPEL = .5
 export const temps = (e: Etat) => (e.mode === 'crise' && e.crise ? e.crise.temps : lire(e, 'pm.temps'))
@@ -95,7 +114,7 @@ function depenser(e: Etat, n: number): boolean {
 function surprendre(e: Etat): void {
   if (e.mode !== 'semaine') return
   const s = e.surprises.find(x => lire(e, 'pm.temps') <= x.seuil)
-  if (!s || e.situations.length > 7) return
+  if (!s || e.situations.length > reglage(e).dossiers) return
   e.surprises = e.surprises.filter(x => x !== s)
   if (poidsDe(e, SITUATIONS.get(s.id)!) <= 0) return
   const n = creer(e, s.id, { k: s.k, surprise: true })
@@ -103,16 +122,36 @@ function surprendre(e: Etat): void {
   commencerCrise(e, n)
 }
 const TROP_TARD = 'Il ne vous reste pas assez de temps.'
+// Les actions dont on raconte l'effet. Les autres (lire, régler un curseur) n'en ont pas.
+const RACONTEES = new Set<Action['type']>(['geste', 'appel', 'initiative', 'reforme', 'demande', 'remanier', 'promesse', 'courrier', 'valider_budget', 'entretien'])
 export function agir(e: Etat, x: Action): Suite {
+  if (!RACONTEES.has(x.type)) return executer(e, x)
+  const avant = photo(e), fatigue = lire(e, 'pm.fatigue'), reste = temps(e), depense = lire(e, 'bu.ponctuel'), s = x.type === 'geste' ? e.situations.find(s => s.no === x.no) : undefined
+  const but = s && objectifs(e, s), t0 = s?.tension ?? 0, crise = e.mode === 'crise'
+  const r = executer(e, x)
+  if (r.refus) return r
+  const d = ecart(avant, photo(e)); r.effets = enMots(d)
+  r.cout = { temps: Math.max(0, crise && e.mode !== 'crise' ? 0 : reste - temps(e)), argent: Math.max(0, lire(e, 'bu.ponctuel') - depense), fatigue: lire(e, 'pm.fatigue') - fatigue > 2.5 }
+  if (s) {
+    const clos = closDe(e, s.no); cumuler(clos?.cumul ?? s.cumul, d); if (clos) r.clos = s.no
+    r.cout.argent = argentGeste(s, (x as { geste: GesteDemande }).geste); r.cout.temps = coutGeste({ ...e, crise: crise ? e.crise ?? ({} as Etat['crise']) : null }, s, (x as { geste: GesteDemande }).geste)
+    r.progres = objectifs(e, s).filter(o => !o.cache).map(o => { const v = but!.find(y => y.axe === o.axe); return { nom: o.nom, avant: v?.blocs ?? 0, apres: o.blocs, fait: o.fait, ...(v ? {} : { neuf: true }) } }).filter(o => o.apres !== o.avant || o.neuf)
+    r.tension = s.tension < t0 - 4 ? 'baisse' : s.tension > t0 + 3 ? 'monte' : null
+  }
+  return r
+}
+function executer(e: Etat, x: Action): Suite {
   if (e.mode === 'fin') return { refus: 'La partie est terminée.' }
   switch (x.type) {
     case 'geste': {
       const s = e.situations.find(s => s.no === x.no)
       if (!s) return { refus: 'Ce dossier est refermé.' }
+      const non = refusGeste(e, s, x.geste); if (non) return { refus: typo(non) }
       const c = coutGeste(e, s, x.geste)
       if (temps(e) + 1e-9 < c) return { refus: TROP_TARD }
       const retour = agirSituation(e, s, x.geste); recalculerPop(e)
       if (c) depenser(e, c)
+      s.range = undefined
       if (e.crise && !e.situations.some(s => s.no === e.crise!.no)) cloreCrise(e, retour.classe !== 'rupture')
       return { retour }
     }
@@ -131,12 +170,19 @@ export function agir(e: Etat, x: Action): Suite {
       const t = lancerReforme(e, x.reforme); recalculerPop(e)
       return { retour: { titre: C.reformes.reformes.find(r => r.id === x.reforme.id)!.nom, paras: [typo(t)] } }
     }
-    case 'budget': { if (!e.textes.some(t => t.etape === 'arbitrage' && (x.volet === 'secu' ? t.type === 'plfss' : t.type === 'plf'))) return { refus: 'Ce volet du budget est déjà déposé.' }; e.budget[x.volet][x.id] = x.valeur; return {} }
+    // Le brouillon se change à tout moment. Rien n'est engagé tant que la copie n'est pas validée.
+    case 'budget': e.brouillon[x.volet][x.id] = x.valeur; return {}
+    case 'reprendre_budget': e.brouillon = copierBudget(e.budget); return {}
+    case 'valider_budget': return validerBudget(e)
+    case 'entretien': { const r = entretenir(e, x.poste, x.quoi, true); return { retour: { titre: '', paras: [r.texte] } } }
+    case 'ranger': { const s = e.situations.find(s => s.no === x.no); if (s) { s.range = s.range === e.semaine ? undefined : e.semaine; s.lu = true } return {} }
+    case 'lever': { if (!e.crise) return { refus: 'La cellule est déjà levée.' }; const s = e.situations.find(s => s.no === e.crise!.no); if (s) conclure(e, s); else cloreCrise(e, true); return {} }
+    case 'laisser_texte': { const t = e.textes.find(t => t.id === x.texte); if (t) t.revu = t.revu === e.semaine ? undefined : e.semaine; return {} }
     case 'demande': {
       const t = e.textes.find(t => t.id === x.texte), d = t && demandesOuvertes(e, t).find(d => d.id === x.id)
       if (!t || !d) return { refus: 'Cette demande n’est plus d’actualité.' }
       if (e.mode === 'semaine' && !depenser(e, .5)) return { refus: TROP_TARD }
-      retenir(e, t, d); recalculerPop(e)
+      retenir(e, t, d); recalculerPop(e); t.revu = e.semaine
       if (e.motion) e.motion.pointage = pointer(e, e.motion)
       return { retour: { titre: t.nom, paras: [typo(`Vous retenez ${d.nom}. ${d.cout > 0 ? `Coût : ${nombre(d.cout, 1)} milliards d'euros par an.` : d.cout < 0 ? `Rendement attendu : ${nombre(-d.cout, 1)} milliards d'euros par an.` : ''} Ceux qui l'ont obtenu le savent déjà. Les autres aussi.`)] } }
     }
@@ -153,9 +199,21 @@ export function agir(e: Etat, x: Action): Suite {
       return g ? { retour: { titre: rediger(e, c.de, m), paras: [rediger(e, g, m)] } } : {}
     }
     case 'discours': if (e.motion && !e.motion.discours) { e.motion.discours = x.id; appliquer(e, x.id === 'offensif' ? ['pm.reputation:fermete +2', 'op.colere +.6'] : x.id === 'humble' ? ['pm.reputation:probite +2', 'pm.reputation:fermete -1'] : ['pm.reputation:competence +1.5'], { famille: 'parole' }); e.motion.pointage = pointer(e, e.motion) } return {}
-    case 'lu': { const s = e.situations.find(s => s.no === x.no); if (s) s.lu = true; if (e.alerte === x.no) e.alerte = null; return {} }
+    case 'lu': { const s = e.situations.find(s => s.no === x.no); const c = closDe(e, x.no); if (s) s.lu = true; if (c) c.lu = true; if (e.alerte === x.no) e.alerte = null; return {} }
     case 'demissionner': terminer(e, 'volontaire'); return {}
   }
+}
+// Valider la copie : elle devient celle du gouvernement. On peut recommencer la semaine suivante.
+function validerBudget(e: Etat): Suite {
+  if (e.copie && memeBudget(e.budget, e.brouillon)) return { refus: 'Cette copie est déjà validée. Rien n’a changé depuis.' }
+  const debat = (['missions', 'secu'] as const).some(v => phaseBudget(e, v) === 'debat' && !memeBudget({ ...e.budget, ...(v === 'secu' ? { recettes: e.brouillon.recettes, missions: e.brouillon.missions } : { secu: e.brouillon.secu }) }, e.brouillon))
+  if (debat && !depenser(e, .5)) return { refus: TROP_TARD }
+  const avant = e.budget, t = e.textes.find(t => t.type === 'plf' && t.etape !== 'fait' && t.etape !== 'rejete'), d = dateDe(e.semaine)
+  e.budget = copierBudget(e.brouillon)
+  e.copie = { no: (e.copie?.no ?? 0) + 1, semaine: e.semaine, annee: t?.annee ?? (d.getUTCMonth() >= 8 ? d.getUTCFullYear() + 2 : d.getUTCFullYear() + 1) }
+  if (debat) { amender(e, avant); appliquer(e, ['ex.capital -1', 'ex.solidarite -.6'], { famille: 'budget' }) }
+  const reactions = reagirCopie(e); recalculerPop(e)
+  return { reactions, retour: { titre: `Copie n° ${e.copie.no}`, paras: [debat ? 'Vos changements partent au Parlement sous forme d’amendements du gouvernement.' : 'La copie est enregistrée. Vous pourrez la rouvrir quand vous voudrez.'] } }
 }
 function initiative(e: Etat, id: string, cible?: string): Suite {
   const i = INITIATIVES.get(id)!, f = { famille: i.parole ? 'parole' : 'politique' }
@@ -239,42 +297,55 @@ function trahir(e: Etat, p: Etat['promesses'][number]): void {
 }
 
 // ——— Crise : jour par jour ———
-function commencerCrise(e: Etat, s: Situation): void {
+export function commencerCrise(e: Etat, s: Situation): void {
   const m = modele(s)
   if (!m.crise || s.k < 2 || e.crise || e.mode !== 'semaine' || e.semaine - e.derniereCrise < 4) return
-  s.crise = true
-  e.crise = { no: s.no, jour: 1, max: 3 + s.k + entier(e, 0, 2), temps: 3, fil: [], vus: [], semaineTemps: lire(e, 'pm.temps') }
+  s.crise = true; s.jours = 0
+  e.crise = { no: s.no, jour: 1, max: 2 + s.k, temps: 3, fil: [], vus: [], semaineTemps: lire(e, 'pm.temps'), enveloppe: enveloppeDe(s) }
   e.mode = 'crise'; e.derniereCrise = e.semaine
   if (m.drame) bouger(e, 'op.ralliement', 2 * s.k)
   e.crise.fil.push({ jour: 1, h: 'Maintenant', texte: dire(e, C.crise.ouvertures, { mots: {} }) })
   depecher(e, s)
 }
+// L'argent que Bercy débloque sans discussion pendant une crise. Au-delà, il faudra attendre le budget.
+const enveloppeDe = (s: Situation) => { const total = Math.round(modele(s).prix * s.k * 2.2 * 1000) / 1000; return { total, reste: total } }
 function depecher(e: Etat, s: Situation): void {
   const c = e.crise!, L = C.crise.depeches, libres = L.map((_, i) => i).filter(i => !c.vus.includes(i))
   const h = (t: string) => { const [a, b] = t.split(' h '); const x = +a! + +b! / 60; return x < 5.5 ? x + 24 : x }
   const pris = melange(e, libres).slice(0, 2).sort((a, b) => h(L[a]!.h) - h(L[b]!.h))
   for (const i of pris) {
     const d = L[i]!; c.vus.push(i); c.fil.push({ jour: c.jour, h: typo(d.h), texte: rediger(e, d.texte, motsSituation(e, s)) })
-    if (d.besoin) s.besoins[d.besoin] = (s.besoins[d.besoin] ?? 0) + .16
+    // Une dépêche peut alourdir un objectif encore ouvert. Elle n'en rouvre aucun : sinon, c'est la tension qui monte.
+    const o = d.besoin && objectifs(e, s).find(o => o.axe === d.besoin)
+    if (o && !o.fait) s.besoins[d.besoin!]! += .12; else if (d.besoin) s.tension = borne(s.tension + 2 * reglage(e).tension, 0, 99)
     appliquer(e, d.effets, { famille: modele(s).famille, k: s.k })
   }
 }
 export function jourSuivant(e: Etat): void {
   const c = e.crise!, s = e.situations.find(s => s.no === c.no)
   if (!s) { cloreCrise(e, true); return }
-  const agi = c.temps < 3
-  s.tension = borne(s.tension + 4 + s.k * 1.9 - (agi ? 5 : -3) - s.avance * .05 + gauss(e) * 3, 0, 110)
+  const agi = c.temps < 3, avant = photo(e), connus = objectifs(e, s).map(o => o.axe)
+  s.tension = borne(s.tension + (4 + s.k * 1.9 + (agi ? 0 : 3)) * reglage(e).tension - (agi ? 5 : 0) - s.avance * .05 + gauss(e) * 3, 0, 110)
   appliquer(e, modele(s).semaine, { famille: modele(s).famille, k: s.k * .22 * (.5 + s.tension / 100) }); recalculerPop(e)
-  if (s.compl >= 0 && !s.complVue && c.jour >= 2) { const m = modele(s).complications![s.compl]!; s.complVue = true; for (const a in m.besoins) s.besoins[a as 'verite'] = (s.besoins[a as 'verite'] ?? 0) + m.besoins![a as 'verite']!; const t = rediger(e, m.texte, motsSituation(e, s)); s.suivi.push({ semaine: e.semaine, texte: t }); c.fil.push({ jour: c.jour + 1, h: '5 h 30', texte: t }); appliquer(e, m.effets, { famille: modele(s).famille, k: s.k }) }
+  if (s.compl >= 0 && !s.complVue && c.jour >= 2) { const m = modele(s).complications![s.compl]!; s.complVue = true; for (const a in m.besoins) s.besoins[a as 'verite'] = (s.besoins[a as 'verite'] ?? 0) + m.besoins![a as 'verite']!; const t = rediger(e, m.texte, motsSituation(e, s)); s.suivi.push({ semaine: e.semaine, texte: t }); c.fil.push({ jour: c.jour + 1, h: '5 h 30', texte: t }); appliquer(e, m.effets, { famille: modele(s).famille, k: s.k })
+    for (const o of objectifs(e, s)) if (!connus.includes(o.axe)) c.fil.push({ jour: c.jour + 1, h: 'Nouveau', texte: typo(`Un objectif s'ajoute : ${nomObjectif(s, o.axe).charAt(0).toLowerCase() + nomObjectif(s, o.axe).slice(1)}.`) }) }
+  s.jours = c.jour
+  const fini = passer(e, s, true) === 'finie'
+  cumuler(closDe(e, s.no)?.cumul ?? s.cumul, ecart(avant, photo(e)))
+  if (fini || c.jour >= c.max) { conclure(e, s); return }
   c.jour++; c.temps = 3
-  if (passer(e, s, true) === 'finie' || c.jour > c.max) {
-    if (e.situations.includes(s)) { s.fin = e.semaine; s.crise = false; if (s.avance >= 60) finir(e, s, s.avance > 82 ? 'reglee' : 'reglee_faible'); else if (s.tension > 62) finir(e, s, 'degenere'); else finir(e, s, 'enlisee') }
-    recalculerPop(e)
-    const dernier = [...e.faits].reverse().find(f => f.modele === s.id)
-    cloreCrise(e, !!dernier && dernier.poids < 3 * s.k)
-    return
-  }
   depecher(e, s)
+}
+// Ce que donnerait une fermeture de la cellule maintenant.
+export const verdict = (s: Situation): IssueId => (s.avance > 82 ? 'reglee' : s.avance >= 60 ? 'reglee_faible' : s.tension > 62 ? 'degenere' : 'enlisee')
+// La fin d'une crise : on juge ce qui a été obtenu, et on le dit.
+function conclure(e: Etat, s: Situation): void {
+  const avant = photo(e)
+  s.jours = e.crise?.jour ?? s.jours
+  if (e.situations.includes(s)) { s.fin = e.semaine; finir(e, s, verdict(s)) }
+  recalculerPop(e)
+  const clos = closDe(e, s.no); if (clos) cumuler(clos.cumul, ecart(avant, photo(e)))
+  cloreCrise(e, !!clos && clos.issue.startsWith('reglee'))
 }
 function cloreCrise(e: Etat, bonne: boolean): void {
   const c = e.crise
@@ -299,7 +370,7 @@ export function avancer(e: Etat): void {
   e.resume = { semaine: e.semaine, lignes: [], scrutins: [] }
   // Un texte à l'ordre du jour que vous n'avez pas tranché est mis aux voix.
   for (const t of aDecider(e)) decider(e, t, 'vote')
-  for (const s of [...e.situations]) passer(e, s)
+  for (const s of [...e.situations]) { const avant = photo(e); passer(e, s); cumuler(closDe(e, s.no)?.cumul ?? s.cumul, ecart(avant, photo(e))) }
   soldes(e)
   semaineParlement(e)
   economie(e); societe(e); medias(e); monde(e); executif(e); premierMinistre(e); opinion(e)
@@ -412,10 +483,10 @@ function voterLegislatives(e: Etat): boolean {
   donner('socle', socle); donner('gauche', G); donner('patriote', P); donner('centre', reste - G - P); ecrire(e, 'pa.vacants', 0)
   e.campagne = null
   const gagne = socle >= G * .92 && socle >= P * .92 && socle >= 165
-  noter(e, { type: 'election', titre: gagne ? `Législatives : ${socle} sièges, vous restez` : `Législatives : ${socle} sièges`, texte: `Gauche : ${G}. Bloc patriote : ${P}.`, poids: 11, famille: 'politique' })
+  noter(e, { type: 'election', titre: gagne ? `Législatives : ${socle} sièges, vous restez` : `Législatives : ${socle} sièges`, texte: `Gauche : ${G}. Droite nationale : ${P}.`, poids: 11, famille: 'politique' })
   if (!gagne) { terminer(e, 'election', { sieges: socle }); return true }
   appliquer(e, ['ex.capital +18', 'ex.president +6', 'op.usure -1.5', 'ex.p_dissolution = 0', 'ec.confiance_marches +5', 'ex.solidarite +8'], { famille: 'politique' })
-  e.resume!.lignes.push({ titre: 'Vous restez à Matignon', texte: typo(`Votre camp obtient ${socle} sièges. La gauche en a ${G}, le bloc patriote ${P}. Le président vous a renommé avant minuit.`), ton: 'bon' })
+  e.resume!.lignes.push({ titre: 'Vous restez à Matignon', texte: typo(`Votre camp obtient ${socle} sièges. La gauche en a ${G}, la droite nationale ${P}. Le président vous a renommé avant minuit.`), ton: 'bon' })
   return false
 }
 export const GESTES_CAMPAGNE: { id: string; nom: string; note: string; cout: number }[] = [

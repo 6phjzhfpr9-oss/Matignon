@@ -1,6 +1,6 @@
 // L'état d'une partie : un simple objet sérialisable. Toutes les valeurs numériques du registre sont dans « v ».
-import { C, CATEGORIES, GROUPES, THEMES, VARS } from './contenu.ts'
-import type { Axe, Vecteur } from './contenu.ts'
+import { C, CATEGORIES, GROUPES, NIVEAUX, THEMES, VARS } from './contenu.ts'
+import type { Axe, Niveau, NiveauId, Vecteur } from './contenu.ts'
 import type { Source } from './alea.ts'
 
 export type Genre = 'm' | 'f'
@@ -14,7 +14,16 @@ export interface Situation {
   debut: number; fin: number; avance: number; tension: number
   besoins: Vecteur; faits: Vecteur; gestes: Geste[]; lu: boolean; suivi: { semaine: number; texte: string }[]
   crise: boolean; surprise: boolean; indice?: string; popDebut: number
+  // Ce que vos gestes ont changé et coûté, pour le bilan. range : semaine où vous avez mis le dossier de côté.
+  cumul: Record<string, number>; temps: number; argent: number; range?: number; jours?: number
 }
+export type IssueId = 'reglee' | 'reglee_faible' | 'eteinte' | 'enlisee' | 'degenere'
+export interface Clos {
+  no: number; id: string; titre: string; issue: IssueId; texte: string; k: number; crise: boolean; debut: number; fin: number; jours?: number
+  gestes: number; temps: number; argent: number; objectifs: { nom: string; part: number }[]; cumul: Record<string, number>; suites: string[]; lu: boolean
+}
+// L'accord trouvé avec un ministre sur son budget. effet : ce que cet accord et la copie ont déjà changé à sa loyauté.
+export interface Entretien { semaine: number; accord: '' | 'accorde' | 'moitie' | 'refuse' | 'effort' | 'effort_non'; effet: number; copie: number }
 export interface Promesse { id: number; texte: string; a: string; echeance: number; semaine: number; cout: number; etat: 'ouverte' | 'tenue' | 'trahie'; situation?: string; lieu?: string; demande?: string; ref?: string }
 export interface Rancune { ref: string; texte: string; poids: number; semaine: number }
 export interface Secret { id: number; texte: string; presse?: string; semaine: number; gravite: number; etat: 'cache' | 'sorti' }
@@ -23,6 +32,7 @@ export interface Texte {
   id: string; type: 'plf' | 'plfss' | 'loi'; nom: string; etape: 'arbitrage' | 'an' | 'senat' | 'cmp' | 'final' | 'fait' | 'rejete'
   echeance: number; depot: number; demandes: string[]; bonus: number; annee: number; cmp?: boolean; relance?: boolean
   reforme?: { id: string; orientation: string; portee: string; voie: string }
+  revu?: number // la semaine où le joueur a négocié ce texte, ou choisi de le laisser
 }
 export interface ArbitrageBudget { recettes: Record<string, number>; secu: Record<string, number>; missions: Record<string, number> }
 export interface Differe { semaine: number; effet: string; famille: string; k: number; q: number; r: number }
@@ -30,7 +40,7 @@ export interface Motion { camp: 'gauche' | 'patriote'; auteur: string; motif: st
 export interface Pointage { total: number; marge: number; groupes: Record<string, number>; hesitants: string[]; deputes: Record<string, 'pour' | 'contre' | 'hesite'> }
 export interface ResultatMotion { voix: number; seuil: number; groupes: Record<string, number>; deputes: Record<string, boolean>; tombe: boolean }
 export interface Scrutin { pour: number; contre: number; abstention: number; groupes: Record<string, [number, number, number]>; adopte: boolean }
-export interface Crise { no: number; jour: number; max: number; temps: number; fil: { jour: number; h: string; texte: string }[]; vus: number[]; semaineTemps: number }
+export interface Crise { no: number; jour: number; max: number; temps: number; fil: { jour: number; h: string; texte: string }[]; vus: number[]; semaineTemps: number; enveloppe: { total: number; reste: number } }
 export interface Barometre { semaine: number; pop: number; president: number; cats: Record<string, number>; marge: number; interet: string }
 export interface Une { titre: string; chapo: string; scene: string; media: string; autres: { titre: string; media: string }[]; breves: string[]; reseau: string[]; lieu?: string }
 export interface TitreCandidat { titre: string; chapo: string; scene: string; poids: number; lieu?: string; no?: number }
@@ -42,17 +52,19 @@ export interface Campagne { semaines: number; elan: number; gestes: string[] }
 export interface Fin { type: string; titre: string; semaine: number; recit: string[]; voix?: number; seuil?: number }
 
 export interface Etat extends Source {
-  format: 1; graine: number; depart: 'relative'; semaine: number; mode: 'semaine' | 'crise' | 'veille' | 'vote' | 'campagne' | 'fin'
+  format: 1; graine: number; depart: 'relative'; niveau: NiveauId; semaine: number; mode: 'semaine' | 'crise' | 'veille' | 'vote' | 'campagne' | 'fin'
   pm: PM; v: Record<string, number>; ancres: Record<string, number>; depute: Record<string, { prix: number }>
   ministres: Record<string, string>; anciens: string[]
   situations: Situation[]; compteur: number; repos: Record<string, number>; prevues: { id: string; semaine: number; k: number; lieu?: string; pays?: string; poste?: string }[]
   surprises: { seuil: number; id: string; k: number }[]; alerte: number | null
-  textes: Texte[]; budget: ArbitrageBudget; motion: Motion | null; motionsCamp: Record<string, number>; pactes: Pacte[]; crise: Crise | null; campagne: Campagne | null
+  textes: Texte[]; budget: ArbitrageBudget; brouillon: ArbitrageBudget; copie: { no: number; semaine: number; annee: number } | null; entretiens: Record<string, Entretien>; motion: Motion | null; motionsCamp: Record<string, number>; pactes: Pacte[]; crise: Crise | null; campagne: Campagne | null
   promesses: Promesse[]; rancunes: Rancune[]; secrets: Secret[]; faits: Fait[]; enquetes: Enquete[]; differes: Differe[]; recus: Record<string, { semaine: number; n: number; lieu?: string }>
   usages: Record<string, number[]>; vus: Record<string, number>; causes: Record<string, number>
-  barometres: Barometre[]; histoire: Record<string, number[]>; titres: TitreCandidat[]; une: Une; resume: Resume | null; courrier: { id: string; texte: string; de: string; lieu: string } | null
+  barometres: Barometre[]; histoire: Record<string, number[]>; titres: TitreCandidat[]; une: Une; resume: Resume | null; clos: Clos[]; courrier: { id: string; texte: string; de: string; lieu: string } | null
   eco: { bund: number; apparent: number; pib: number; tendance: number }; popPrec: number; servicesPrec: number; derniereCrise: number; fin: Fin | null
 }
+
+export const reglage = (e: Pick<Etat, 'niveau'>): Niveau => NIVEAUX.get(e.niveau) ?? NIVEAUX.get('complet')!
 
 // Lundi 4 septembre 2028.
 const ORIGINE = Date.UTC(2028, 8, 4), JOUR = 864e5

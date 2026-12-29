@@ -1,12 +1,12 @@
 // Des joueurs automatiques. Ils ne voient que ce que voit un joueur : notes, avis, indices, pointages. Jamais les besoins cachés.
 import { C } from '../moteur/contenu.ts'
-import type { Axe } from '../moteur/contenu.ts'
+import type { Axe, NiveauId } from '../moteur/contenu.ts'
 import { choix, chance, hasard, entier } from '../moteur/alea.ts'
 import type { Source } from '../moteur/alea.ts'
 import { lire } from '../moteur/etat.ts'
 import type { Etat, Situation } from '../moteur/etat.ts'
 import { agir, avancer, faireCampagne, nouvellePartie, temps, GESTES_CAMPAGNE } from '../moteur/partie.ts'
-import { ciblesPour, coutGeste, offresPour, verbesPour, argentGeste } from '../moteur/leviers.ts'
+import { ciblesPour, coutGeste, offresPour, refusGeste, verbesPour, argentGeste } from '../moteur/leviers.ts'
 import type { GesteDemande } from '../moteur/leviers.ts'
 import { modele } from '../moteur/situations.ts'
 import { aDecider, demandesOuvertes, moyens, seuilCensure } from '../moteur/parlement.ts'
@@ -16,7 +16,7 @@ import { compter } from '../moteur/budget.ts'
 export type Style = 'hasard' | 'absent' | 'prudent' | 'autoritaire' | 'depensier' | 'tacticien'
 export const STYLES: Style[] = ['hasard', 'absent', 'prudent', 'autoritaire', 'depensier', 'tacticien']
 const debut = (() => { const m = new Map<string, string>(); return (t: string, n: number) => { let r = m.get(t); if (r === undefined) m.set(t, r = typo(t).slice(0, n)); return r } })()
-const gestes = (e: Etat, s: Situation): GesteDemande[] => verbesPour(e, s).flatMap(v => { const c = ciblesPour(s, v); return (c.length ? c : [undefined]).flatMap(cible => { const o = offresPour(s, v, cible); return (o.length ? o.map(x => x.id) : [undefined]).flatMap(offre => C.leviers.tons.map(t => ({ verbe: v.id, cible, offre, ton: t.id }))) }) })
+const gestes = (e: Etat, s: Situation): GesteDemande[] => verbesPour(e, s).flatMap(v => { const c = ciblesPour(s, v); return (c.length ? c : [undefined]).flatMap(cible => { const o = offresPour(e, s, v, cible); return (o.length ? o.map(x => x.id) : [undefined]).flatMap(offre => C.leviers.tons.map(t => ({ verbe: v.id, cible, offre, ton: t.id }))) }) })
 // Ce qu'un joueur devine en lisant : le conseil reçu, la famille du dossier, le dernier indice.
 function devine(s: Situation): Partial<Record<Axe, number>> {
   const o: Partial<Record<Axe, number>> = {}
@@ -54,6 +54,9 @@ export function robotSemaine(e: Etat, st: Style, S: Source): void {
     else if (st === 'autoritaire') { pose('secu', 'indexation', 1); pose('secu', 'franchises', 1); pose('recettes', 'niches', 1); for (const m in C.missions) if (m !== 'defense' && m !== 'securites') pose('missions', m, -C.missions[m]!.montant * .04) }
     else if (st === 'depensier') { pose('secu', 'hopital', 1); pose('recettes', 'patrimoine', 1) }
     else if (st !== 'absent') { pose('recettes', 'entreprises', 1); pose('recettes', 'niches', 1); pose('recettes', 'patrimoine', 1); pose('secu', 'franchises', 1); pose('secu', 'indexation', st === 'prudent' ? 0 : 1); for (const m of ['territoires', 'ecologie', 'travail', 'recherche', 'solidarite']) pose('missions', m, -C.missions[m]!.montant * .03) }
+    // Les joueurs soigneux écoutent leurs ministres, puis valident la copie ; les autres laissent partir le brouillon.
+    if (st === 'tacticien') for (const p of C.postes) if (!e.entretiens[p.id]?.accord) agir(e, { type: 'entretien', poste: p.id, quoi: p.id === 'economie' ? 'accorder' : 'effort' })
+    if (st !== 'absent' && st !== 'depensier') agir(e, { type: 'valider_budget' })
   }
   // Concessions et textes
   for (const t of e.textes.filter(t => t.type !== 'loi' && (t.etape === 'an' || t.etape === 'final')))
@@ -90,7 +93,7 @@ export function robotSemaine(e: Etat, st: Style, S: Source): void {
 }
 const ptpCalme = (e: Etat) => e.pactes.some(p => p.ref === 'chef:ptp') || e.v['pa.gr.relation:ptp']! > -14
 function jouer(e: Etat, s: Situation, st: Style, S: Source, max = 99): boolean {
-  let l = gestes(e, s).filter(g => coutGeste(e, s, g) <= Math.min(temps(e), max)); if (!l.length) return false
+  let l = gestes(e, s).filter(g => coutGeste(e, s, g) <= Math.min(temps(e), max) && !refusGeste(e, s, g)); if (!l.length) return false
   let g: GesteDemande
   if (st === 'hasard') g = choix(S, l)
   else { const d = devine(s); l = l.map(g => [note(e, s, g, st, d) + hasard(S) * .35, g] as const).sort((a, b) => b[0] - a[0]).map(x => x[1]); g = l[0]! }
@@ -109,10 +112,10 @@ export function robotVeille(e: Etat, st: Style, S: Source): void {
     agir(e, { type: 'appel', ref: 'dep:' + choix(S, h.slice(0, 4)), appel: { verbe: st === 'autoritaire' ? 'menacer' : choix(S, ['promettre', 'agir']), sujet: st === 'hasard' ? entier(S, 0, 2) : chance(S, .6) ? 0 : 1, demande: 'abstention', ton: choix(S, C.conversation.tons).id } })
   }
 }
-export function partieRobot(graine: number, st: Style, max = 188, chaque?: (e: Etat) => void): Etat {
+export function partieRobot(graine: number, st: Style, max = 188, chaque?: (e: Etat) => void, niveau: NiveauId = 'complet'): Etat {
   const S: Source = { alea: graine * 7919 + 13 }, pris = new Set<string>(), min: Record<string, string> = {}
   for (const p of [...C.postes].sort((a, b) => C.ministrables.filter(m => m.postes.includes(a.id)).length - C.ministrables.filter(m => m.postes.includes(b.id)).length)) { const l = C.ministrables.filter(m => m.postes.includes(p.id) && !pris.has(m.id)); const m = st === 'tacticien' ? l.sort((a, b) => b.competence + b.loyaute - b.dossier * 25 - a.competence - a.loyaute + a.dossier * 25)[0]! : choix(S, l); min[p.id] = m.id; pris.add(m.id) }
-  const e = nouvellePartie({ graine, ministres: min, pm: { prenom: 'Camille', nom: 'Aubrey', genre: graine % 2 ? 'f' : 'm', parcours: choix(S, C.creation.parcours).id, parti: choix(S, C.creation.partis).id, forces: ['negociation', 'technique'], faiblesse: choix(S, C.creation.faiblesses).id } })
+  const e = nouvellePartie({ graine, niveau, ministres: min, pm: { prenom: 'Camille', nom: 'Aubrey', genre: graine % 2 ? 'f' : 'm', parcours: choix(S, C.creation.parcours).id, parti: choix(S, C.creation.partis).id, forces: ['negociation', 'technique'], faiblesse: choix(S, C.creation.faiblesses).id } })
   for (let i = 0; i < 4000 && e.mode !== 'fin' && e.semaine < max; i++) {
     if (e.mode === 'semaine') { robotSemaine(e, st, S); if (e.mode === 'semaine') { chaque?.(e); avancer(e); continue } }
     if ((e.mode as string) === 'crise') { robotCrise(e, st, S); if ((e.mode as string) === 'crise') avancer(e) }

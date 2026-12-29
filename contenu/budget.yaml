@@ -1,0 +1,171 @@
+# Le budget, poste par poste. Rien ici n'est un calcul : le moteur calcule, ces textes expliquent.
+# sert : à quoi va l'argent. manque : ce qui manque, selon l'état du service (bas, moyen, haut). plus, moins : ce qui se passe.
+# demande : ce que réclame le ministre (groupe nominal). argument, economie : ses phrases. appetit : part de hausse qu'il espère, en %.
+# essentiel : visible au niveau Doux.
+missions:
+  enseignement:
+    essentiel: true
+    appetit: 1.4
+    sert: "Payer les enseignants et les accompagnants, faire vivre les écoles, les collèges et les lycées."
+    manque:
+      bas: "Des classes sans professeur pendant des semaines. Des concours qui ne font plus le plein."
+      moyen: "Des remplaçants, surtout au collège, et des accompagnants pour les élèves handicapés."
+      haut: "Peu de choses urgentes. Des bâtiments à rénover."
+    plus: "Des remplacements plus rapides, des recrutements. Les familles le voient à la rentrée."
+    moins: "Des postes fermés, des classes plus chargées. La grève enseignante devient plus probable."
+    demande: "des remplaçants et de meilleurs salaires en début de carrière"
+    argument: "Dans certains collèges, des heures de cours sautent chaque semaine. Les parents comptent, eux aussi."
+    economie: "On peut décaler des travaux et regrouper des formations. Pas toucher aux classes."
+  defense:
+    essentiel: true
+    appetit: 1.6
+    sert: "Payer les soldats, les munitions, les avions, les navires et la dissuasion."
+    manque:
+      bas: "Des munitions pour tenir plus que quelques semaines. Des pièces de rechange."
+      moyen: "Des stocks de munitions et des drones. Les commandes sont passées, les livraisons traînent."
+      haut: "Des équipages formés pour le matériel reçu."
+    plus: "Des stocks reconstitués et des armées plus crédibles en cas de crise. Les alliés le remarquent."
+    moins: "Des commandes décalées. L'état-major le dira en privé, puis au Sénat."
+    demande: "des munitions et des drones livrés cette année"
+    argument: "Nos voisins de l'Est ne nous demandent pas un discours. Ils demandent combien d'obus."
+    economie: "Un programme d'infrastructure peut attendre deux ans. Pas les munitions."
+  pensions:
+    appetit: .3
+    sert: "Verser les pensions des anciens agents de l'État."
+    manque:
+      bas: "Rien ne manque : la dépense suit le nombre de retraités."
+      moyen: "Rien ne manque : la dépense suit le nombre de retraités."
+      haut: "Rien ne manque : la dépense suit le nombre de retraités."
+    plus: "Des pensions un peu mieux revalorisées. Peu visible."
+    moins: "Des pensions qui prennent du retard sur les prix. Les retraités votent beaucoup."
+    demande: "de quoi suivre les prix, sans plus"
+    argument: "Ce sont des droits acquis. On ne les négocie pas, on les verse."
+    economie: "On peut lisser la revalorisation. Ils le verront."
+  solidarite:
+    essentiel: true
+    appetit: 1.2
+    sert: "Verser l'allocation aux adultes handicapés et la prime d'activité, soutenir les familles pauvres."
+    manque:
+      bas: "Des places d'accueil et des travailleurs sociaux. Les associations refusent du monde."
+      moyen: "Des travailleurs sociaux et des délais plus courts pour ouvrir un droit."
+      haut: "Des aides mieux connues : beaucoup de gens n'y recourent pas."
+    plus: "Moins de pauvreté, une colère qui baisse un peu. L'effet se voit en quelques mois."
+    moins: "Des aides rognées pour des gens qui comptent chaque euro. La colère monte."
+    demande: "une revalorisation des aides et des travailleurs sociaux"
+    argument: "La pauvreté est à son plus haut niveau depuis des décennies. Ce n'est pas une formule."
+    economie: "On peut simplifier les dossiers et réduire les erreurs de versement. Cela rapporte peu."
+  recherche:
+    appetit: 1.3
+    sert: "Financer les universités, les laboratoires, les bourses étudiantes et l'espace."
+    manque:
+      bas: "Des postes de chercheurs. Des laboratoires qui chauffent mal leurs locaux."
+      moyen: "Des bourses qui suivent les prix et du matériel de calcul."
+      haut: "Du temps long : des budgets sur dix ans, pas sur un."
+    plus: "Une meilleure position dans l'intelligence artificielle et la santé. Lent, mais durable."
+    moins: "Des chercheurs qui partent. On ne le voit pas cette année, on le paie dans dix ans."
+    demande: "des postes de chercheurs et des bourses qui suivent les prix"
+    argument: "Un laboratoire américain a recruté trois de nos équipes. Elles n'ont même pas demandé d'augmentation."
+    economie: "Des agences font deux fois le même travail. On peut les fusionner."
+  territoires:
+    appetit: 1.1
+    sert: "Payer les aides au logement, l'hébergement d'urgence et la politique de la ville."
+    manque:
+      bas: "Des places d'hébergement. Des familles dorment dehors, et cela se photographie."
+      moyen: "Des logements abordables et des places d'hébergement pour l'hiver."
+      haut: "Des réparations dans les quartiers et les bourgs."
+    plus: "Plus de logements et d'hébergement. Les maires vous en sont reconnaissants."
+    moins: "Des aides au logement plus faibles. Les locataires et les maires appellent."
+    demande: "des places d'hébergement et des logements abordables"
+    argument: "Les maires reçoivent les gens que nous ne logeons pas. Ils gardent mon numéro."
+    economie: "Certaines aides à la pierre sont mal ciblées. On peut les resserrer."
+  ecologie:
+    essentiel: true
+    appetit: 1.4
+    sert: "Entretenir les routes et les voies ferrées, soutenir la rénovation, l'énergie et la prévention des risques."
+    manque:
+      bas: "L'entretien du réseau ferré et des ponts. Les ingénieurs parlent de points noirs."
+      moyen: "L'entretien du réseau ferré et des aides à la rénovation plus stables."
+      haut: "De la visibilité : des aides qui ne changent pas chaque année."
+    plus: "Des réseaux en meilleur état, donc moins d'accidents et de pannes. Le Parti écologiste apprécie."
+    moins: "Des travaux repoussés. Le risque d'accident ou de panne augmente sans bruit."
+    demande: "l'entretien des voies ferrées et des ponts"
+    argument: "Un pont fermé coûte bien plus cher qu'un pont entretenu. J'ai la liste, elle est longue."
+    economie: "Des aides à l'achat profitent surtout à ceux qui n'en ont pas besoin."
+  travail:
+    appetit: .8
+    sert: "Accompagner les chômeurs, financer l'apprentissage et la formation."
+    manque:
+      bas: "Des conseillers : chacun suit trop de demandeurs d'emploi."
+      moyen: "Des conseillers et des formations qui mènent à un métier."
+      haut: "Un meilleur suivi des apprentis après leur contrat."
+    plus: "Un meilleur accompagnement. L'effet sur le chômage est lent et modeste."
+    moins: "Moins d'apprentis et de formations. Les artisans le feront savoir."
+    demande: "des conseillers pour suivre les chômeurs"
+    argument: "Un conseiller qui suit trois cents dossiers ne suit personne."
+    economie: "Les primes d'apprentissage aux très grandes entreprises peuvent baisser."
+  securites:
+    essentiel: true
+    appetit: 1.3
+    sert: "Payer les policiers, les gendarmes et la sécurité civile, avec leurs véhicules et leurs moyens."
+    manque:
+      bas: "Du repos. Les heures non payées s'accumulent et les équipes sont usées."
+      moyen: "Des véhicules, des enquêteurs et des avions contre le feu."
+      haut: "Des enquêteurs spécialisés."
+    plus: "Des forces moins fatiguées, moins de bavures. La droite et les maires approuvent."
+    moins: "Des patrouilles en moins et des forces plus fatiguées. Le risque de dérapage augmente."
+    demande: "des enquêteurs et le paiement des heures supplémentaires"
+    argument: "Ils tiennent parce qu'ils sont fiers. La fierté ne paie pas les heures."
+    economie: "On peut repousser l'achat de matériel neuf. Pas les heures dues."
+  justice:
+    essentiel: true
+    appetit: 1.8
+    sert: "Faire marcher les tribunaux, les prisons et la protection de la jeunesse."
+    manque:
+      bas: "Des greffiers, des juges, des places de prison. Des matelas posés au sol."
+      moyen: "Des greffiers et des places de prison. Les délais découragent les victimes."
+      haut: "Des délais plus courts au civil : divorces, loyers, dettes."
+    plus: "Des jugements plus rapides, une sécurité mieux ressentie."
+    moins: "Des délais qui s'allongent et des prisons plus pleines. Une évasion ou une grève devient plus probable."
+    demande: "des greffiers et des places de prison"
+    argument: "Une victime attend son audience pendant des mois. Elle, elle ne parle pas de budget."
+    economie: "La dématérialisation peut rapporter un peu. Elle a surtout coûté."
+  agriculture:
+    essentiel: true
+    appetit: 2.4
+    sert: "Aider les exploitations en difficulté, surveiller les maladies animales, protéger la forêt."
+    manque:
+      bas: "Des aides rapides. Des éleveurs attendent un virement depuis des mois."
+      moyen: "Des indemnités versées plus vite et des vétérinaires."
+      haut: "Des moyens pour stocker l'eau et transmettre les fermes."
+    plus: "Un revenu agricole un peu mieux protégé. Les tracteurs restent aux champs."
+    moins: "Des aides en retard. Les agriculteurs savent où se trouvent les autoroutes."
+    demande: "des aides versées à temps et des vétérinaires"
+    argument: "Un éleveur attend l'indemnité de ses bêtes depuis huit mois. Il a, lui, payé ses impôts à l'heure."
+    economie: "Des guichets font doublon. On peut en fermer un, si on prévient."
+  outremer:
+    appetit: 2.2
+    sert: "Soutenir l'emploi, le logement et les services publics dans les territoires d'outre-mer."
+    manque:
+      bas: "De l'eau au robinet, tous les jours. Des logements. Des prix supportables."
+      moyen: "Des réseaux d'eau et des mesures contre la vie chère."
+      haut: "Des liaisons et des formations sur place."
+    plus: "Des territoires plus calmes. On vous croira quand vous en parlerez."
+    moins: "La vie chère, encore. Le risque de crise outre-mer monte."
+    demande: "la réparation des réseaux d'eau"
+    argument: "À deux heures de route de la préfecture, on se lave à la bouteille. En France."
+    economie: "Certaines exonérations ne créent aucun emploi. On peut les revoir, prudemment."
+
+# Recettes : ce que c'est, et ce que change chaque sens.
+recettes:
+  patrimoine: {essentiel: true, sert: "Un impôt sur les plus grandes fortunes.", plus: "Rapporte. La gauche approuve, la droite et les patrons protestent.", moins: "Rien ne change pour les plus riches. La gauche le rappellera à chaque débat."}
+  entreprises: {essentiel: true, sert: "Un impôt en plus sur les bénéfices des grandes entreprises.", plus: "Rapporte vite. Les patrons repoussent des projets.", moins: "Les entreprises soufflent. Il faut trouver l'argent ailleurs."}
+  revenu: {sert: "Les seuils de l'impôt sur le revenu.", plus: "Les geler fait payer un peu plus presque tout le monde, sans le dire.", moins: "Les alléger se voit sur la feuille d'impôt. Cela coûte cher."}
+  tva: {essentiel: true, sert: "Une taxe payée par tous, à chaque achat.", plus: "Rapporte beaucoup. Les prix montent, les ménages modestes le paient le plus.", moins: "La facture d'énergie baisse. Le déficit monte."}
+  niches: {essentiel: true, sert: "Des réductions d'impôt, chacune avec ses défenseurs.", plus: "Les réduire rapporte. Chaque niche a un porte-parole, et il a un numéro de téléphone.", moins: "Personne ne se plaint. Le Haut Conseil soupire."}
+  carburants: {sert: "Une taxe sur chaque litre de carburant.", plus: "Rapporte, et réduit la pollution. Loin des villes, la colère monte vite.", moins: "Le plein coûte moins cher. Le Parti écologiste proteste."}
+secu:
+  indexation: {essentiel: true, sert: "La hausse annuelle des retraites.", plus: "Les freiner économise beaucoup. Les retraités sont nombreux, et ils votent.", moins: "Les retraites suivent les prix. C'est la règle normale."}
+  hopital: {essentiel: true, sert: "Les moyens de l'hôpital public.", plus: "Des lits rouverts et des soignants. L'effet se sent en quelques mois.", moins: "Des économies tout de suite. Des lits fermés cet hiver."}
+  franchises: {sert: "La part que le patient paie sur ses soins.", plus: "Rapporte un peu. Les malades le voient à chaque passage en pharmacie.", moins: "Les soins ne coûtent pas plus cher aux malades."}
+  cotisations: {sert: "Les baisses de cotisations accordées aux employeurs.", plus: "Les réduire rapporte. Les employeurs parlent d'emplois menacés.", moins: "Le coût du travail ne change pas."}
+  age: {essentiel: true, sert: "L'âge à partir duquel on peut partir à la retraite.", plus: "Accélérer la hausse rapporte à terme. La rue répond tout de suite.", moins: "Suspendre la hausse apaise la gauche et les syndicats. Cela coûte."}
