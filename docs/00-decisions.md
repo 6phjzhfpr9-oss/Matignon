@@ -14,13 +14,24 @@
 | Monde | Vrais pays, dirigeants fictifs. Entreprises, médias et syndicats français inventés. |
 | Renvoi | Sous 10 % de popularité, le président demande la démission et le joueur l'accepte. Choix de jeu assumé. |
 
-## À valider
+## Validées le 29 décembre 2026
 
-| Sujet | Proposition | Pourquoi |
+| Sujet | Décision |
+|---|---|
+| Mesure des 10 % | Au baromètre mensuel publié. La valeur cachée ne renvoie personne. |
+| Dates de départ | Majorité relative : 4 septembre 2028. Cohabitation : 9 juillet 2029. Majorité absolue : 28 juin 2027. |
+| État du pays | Économie de fin 2026, reprise pour les trois départs. |
+| Direction artistique | Trame, portraits et lisibilité des maquettes. |
+
+## Prises pendant le développement
+
+| Sujet | Choix | Pourquoi |
 |---|---|---|
-| Mesure des 10 % | Le baromètre mensuel publié, pas la valeur cachée | Le joueur voit le danger venir ; la marge d'erreur du sondage crée la tension |
-| Dates de départ | Majorité relative : 4 septembre 2028. Cohabitation : 9 juillet 2029. Majorité absolue : 28 juin 2027 | La première commence un mois avant le dépôt du budget |
-| État du pays | Économie de fin 2026 reprise pour les trois départs | Aucune projection fiable n'existe à ces dates |
-| Noms des partis | Voir l'architecture, partie Parlement | Une recherche n'a trouvé aucun parti français actuel portant ces noms |
-| Direction artistique | Voir les maquettes | Trame, lumière et lisibilité à juger sur pièce |
-| Dépôt public | À activer au moment de la première mise en ligne | GitHub Pages gratuit l'exige ; vous seul pouvez le faire |
+| Registre | Une variable de plus, `bu.ponctuel` (dépenses imprévues de l'année) | Les aides d'urgence doivent compter dans le déficit sans gonfler les années suivantes |
+| Terme d'une partie | 188 semaines | L'Assemblée arrive au bout de son temps ; un joueur qui tient jusque-là a gagné |
+| Élection | Quatre semaines de campagne, quatre gestes | Version simple, à enrichir |
+| Noms | Aucun personnage ne porte le nom d'un député, d'un sénateur ou d'une personne citée dans la liste des députés | Comparé le 29 décembre 2026 |
+
+## Reste à faire par Nathaël
+
+Rendre le dépôt public, puis choisir « GitHub Actions » dans Settings, Pages. Le site se publiera à chaque modification de la branche `main`.

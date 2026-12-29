@@ -1,12 +1,12 @@
 # Registre des variables
 
-Le registre compte 123 variables. Il est la seule source : le moteur le lira tel quel dans `contenu/registre.tsv`, et refusera toute variable qui n'y figure pas.
+Le registre compte 124 variables. Il est la seule source : le moteur le lit dans `contenu/registre.tsv`, et les tests refusent toute variable qui n'y figure pas.
 
 ## Qui voit quoi
 
 | Statut | Nombre | Ce que le joueur en sait |
 |---|---|---|
-| Publiée | 42 | Le chiffre officiel, avec son retard |
+| Publiée | 43 | Le chiffre officiel, avec son retard |
 | Estimée | 54 | Une note, un sondage, un avis, avec une erreur possible |
 | Cachée | 27 | Rien. Il en voit seulement les effets |
 

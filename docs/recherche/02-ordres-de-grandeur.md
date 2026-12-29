@@ -33,6 +33,8 @@ Ces valeurs donnent l'état de départ du jeu. Les comptes de l'année en cours 
 
 Recettes 2027 : impôt sur le revenu 102,5 Md€, impôt sur les sociétés 58,5 Md€, TVA revenant à l'État 107,0 Md€, taxes sur l'énergie 23,5 Md€. Déficit de l'État : 156,4 Md€. Source : [rapport de l'Assemblée n° 3291, tome I](https://www.assemblee-nationale.fr/dyn/docs/RAPPANR5L17B3291-tI.raw).
 
+Deux missions plus petites, ajoutées pour le jeu : Agriculture, environ 3,6 Md€ de crédits de paiement en 2027 ([avis de l'Assemblée n° 3337](https://www.assemblee-nationale.fr/dyn/docs/AVISANR5L17B3337-tI.raw)) ; Outre-mer, 3,74 Md€. La hausse de 11,4 % est en partie apparente : un programme a été transféré à cette mission ([Sénat, projet de loi de finances pour 2027](https://www.senat.fr/rap/l26-156-321/l26-156-321-syn.pdf)).
+
 ## Économie et société
 
 | Donnée | Valeur | Date | Source |

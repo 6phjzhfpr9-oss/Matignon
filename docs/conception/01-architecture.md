@@ -27,7 +27,7 @@ Une crise majeure fait passer le temps au jour, puis à l'heure pour la veille d
 
 | Module | Rôle |
 |---|---|
-| Monde | Contient les 123 variables du registre et vérifie leurs bornes. |
+| Monde | Contient les 124 variables du registre et vérifie leurs bornes. |
 | Calendrier | Fait avancer le temps, applique les délais légaux, déclenche les effets différés. |
 | Situations | Assemble les briques en événements cohérents avec l'état du pays. |
 | Leviers | Compose les actions du joueur et vérifie qu'elles sont légales et possibles. |
