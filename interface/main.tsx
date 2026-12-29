@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'preact/hooks'
 import './style.css'
 import * as D from './decors/scenes.js'
 import { transition } from './decors/trame.js'
-import { dateFr, maj, typo } from '../moteur/index.ts'
+import { typo } from '../moteur/index.ts'
 import type { Etat } from '../moteur/index.ts'
 import { garder, lireRoute, M, prevenir, reprendre, useMagasin } from './magasin.ts'
 import type { Route } from './magasin.ts'
@@ -12,7 +12,8 @@ import { Demis, dessinRetombees, Lien } from './composants.tsx'
 import { aBandeau, Bandeau, EcranBilan, Retombees } from './ecrans/reperes.tsx'
 import { Budget } from './ecrans/budget.tsx'
 import { Depart, Gouvernement, Parties, Regles, Titre } from './ecrans/debut.tsx'
-import { Bureau, Courrier, Dossier, Dossiers, Lundi, Une } from './ecrans/semaine.tsx'
+import { Bureau, Courrier, Dossiers, Lundi, titreDate, Une } from './ecrans/mois.tsx'
+import { Dossier } from './ecrans/dossier.tsx'
 import { Appel, Telephone } from './ecrans/contacts.tsx'
 import { Agir, Equipe, Parlement } from './ecrans/pouvoir.tsx'
 import { Carnet, Opinion } from './ecrans/savoir.tsx'
@@ -51,11 +52,11 @@ function decorer(canvas: HTMLCanvasElement, x: Ecran, e: Etat | null): void {
   } catch (y) { console.warn('Décor impossible', y); sansDecor = true; canvas.style.visibility = 'hidden' }
 }
 function Barre({ e, actif }: { e: Etat; actif: string }) {
-  const bloque = e.mode !== 'semaine'
+  const bloque = e.mode !== 'mois'
   return <nav id="nav" aria-label="Menu du jeu"><Lien vers="titre" class="marque">Matignon</Lien>
     {MENU.map(([k, n]) => (!bloque || (e.mode === 'crise' && ['telephone', 'equipe', 'opinion', 'presse', 'carnet'].includes(k)) || (e.mode === 'fin' && ['opinion', 'presse', 'carnet'].includes(k))) && <Lien key={k} vers={k} {...(k === actif ? { 'aria-current': 'page' as const } : {})}>{n}{k === 'dossiers' && e.situations.length ? <small>{e.situations.length}</small> : null}</Lien>)}
     {e.mode === 'crise' && <Lien vers="crise" class="urgent" {...(actif === 'crise' ? { 'aria-current': 'page' as const } : {})}>Cellule de crise</Lien>}
-    <span class="temps"><span>{maj(dateFr(e.semaine))}</span>{e.mode === 'semaine' && <Demis e={e} />}</span><Lien vers="parties">Partie</Lien></nav>
+    <span class="temps"><span>{titreDate(e)}</span>{e.mode === 'mois' && <Demis e={e} />}</span><Lien vers="parties">Partie</Lien></nav>
 }
 // Le temps que la trame couvre l'écran, le vote ou la veille gardent l'état qu'ils montraient.
 const montrable = (nom: string, e: Etat | null) => nom === 'vote' ? !!e?.motion?.resultat : nom === 'veille' ? !!e?.motion : nom === 'fin' ? !!e?.fin : true
@@ -84,7 +85,7 @@ function naviguer(): void {
   if (a.decor === b.decor && !!a.sombre === !!b.sombre && r.nom !== 'lundi') poserRoute(r)
   else (transition as any)(document.getElementById('voile'), a.sombre || b.sombre || b.decor === 'nuit' ? '#0A1A31' : '#14243A', () => poserRoute(r))
 }
-addEventListener('keydown', ev => { if (ev.key === 'Escape' && M.e && M.e.mode === 'semaine' && !(ev.target as HTMLElement).closest('input,textarea,select')) location.hash = '#bureau' })
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && M.e && M.e.mode === 'mois' && !(ev.target as HTMLElement).closest('input,textarea,select')) location.hash = '#bureau' })
 function lancer(d?: { id?: string; etat?: Etat }): void {
   if (d?.etat && d.id) reprendre(d.id, d.etat)
   M.route = garder(lireRoute())

@@ -26,7 +26,7 @@ describe('Assemblée nationale', () => {
   })
   test('la gauche ne vote pas une motion de la droite nationale', () => { const e = etatNeuf(3); deposer(e, 'patriote', 'essai'); const r = scruterMotion(e, e.motion!); for (const g of ['riposte', 'front', 'ecolos', 'ptp']) expect(r.groupes[g]).toBeLessThan(6); expect(r.tombe).toBe(false) })
   test('une motion adoptée met fin à la partie', () => { const e = etatNeuf(4); for (const g of GROUPES) e.v['pa.gr.relation:' + g] = -90; sur493(e); expect(voteMotion(e).tombe).toBe(true); avancer(e); expect(e.mode).toBe('fin'); expect(e.fin!.type).toBe('censure'); expect(e.fin!.voix).toBeGreaterThanOrEqual(e.fin!.seuil!) })
-  test('une motion rejetée fait passer le texte', () => { const e = etatNeuf(4); for (const g of GROUPES) e.v['pa.gr.relation:' + g] = 80; sur493(e); expect(voteMotion(e).tombe).toBe(false); avancer(e); expect(e.mode).toBe('semaine'); expect(e.textes.find(t => t.type === 'plfss')!.etape).toBe('senat') })
+  test('une motion rejetée fait passer le texte', () => { const e = etatNeuf(4); for (const g of GROUPES) e.v['pa.gr.relation:' + g] = 80; sur493(e); expect(voteMotion(e).tombe).toBe(false); avancer(e); expect(e.mode).toBe('mois'); expect(e.textes.find(t => t.type === 'plfss')!.etape).toBe('senat') })
   test('hors budget, un seul 49.3 par session', () => {
     const e = etatNeuf(2); agir(e, { type: 'reforme', reforme: { id: C.reformes.reformes[0]!.id, orientation: C.reformes.reformes[0]!.orientations[0]!.id, portee: 'prudente', voie: C.reformes.voies.find(v => v.vote)!.id } })
     const t = e.textes.find(t => t.type === 'loi')!; expect(moyens(e, t).some(m => m.id === '493')).toBe(true); e.v['pa.joker493'] = 0; expect(moyens(e, t).some(m => m.id === '493')).toBe(false)
@@ -40,18 +40,18 @@ describe('Calendrier budgétaire', () => {
     }
   })
   test('la partie commence le lundi 4 septembre 2028', () => { expect(dateFr(0, 0, true)).toBe('lundi 4 septembre 2028') })
-  test('un texte que l’on n’a pas tranché est mis aux voix', () => { const e = etatNeuf(8); for (let i = 0; i < 40 && !(aDecider(e).length && e.mode === 'semaine'); i++) { if (e.mode === 'semaine') e.situations = []; avancer(e); if (e.mode === 'fin') return } const t = aDecider(e)[0]!; expect(t).toBeTruthy(); avancer(e); expect(t.etape).not.toBe('an') })
+  test('un texte que l’on n’a pas tranché est mis aux voix', () => { const e = etatNeuf(8); for (let i = 0; i < 40 && !(aDecider(e).length && e.mode === 'mois'); i++) { if (e.mode === 'mois') e.situations = []; avancer(e); if (e.mode === 'fin') return } const t = aDecider(e)[0]!; expect(t).toBeTruthy(); avancer(e); expect(t.etape).not.toBe('an') })
 })
 describe('Comptes publics', () => {
   test('ne rien changer laisse filer le déficit', () => { const e = etatNeuf(), c = compter(e, budgetNeutre(), []); expect(c.effortMd).toBe(0); expect(c.deficit).toBeGreaterThan(lire(e, 'bu.depenses') - lire(e, 'bu.recettes')) })
   test('économies et recettes s’additionnent', () => { const e = etatNeuf(), b = budgetNeutre(); b.missions.defense = -2; b.recettes.niches = 1; const c = compter(e, b, []); expect(c.economies).toBeCloseTo(2); expect(c.nouvelles).toBeCloseTo(C.recettes.find(r => r.id === 'niches')!.gain); expect(c.deficit).toBeLessThan(compter(e, budgetNeutre(), []).deficit) })
 })
 describe('Popularité', () => {
-  const jusquAuMois = (e: Etat) => { const m = dateDe(e.semaine).getUTCMonth(); for (let i = 0; i < 6 && dateDe(e.semaine).getUTCMonth() === m && e.mode !== 'fin'; i++) { e.situations = []; e.mode = 'semaine'; e.crise = null; e.motion = null; avancer(e) } }
+  const jusquAuMois = (e: Etat) => { const m = dateDe(e.semaine).getUTCMonth(); for (let i = 0; i < 6 && dateDe(e.semaine).getUTCMonth() === m && e.mode !== 'fin'; i++) { e.situations = []; e.mode = 'mois'; e.crise = null; e.motion = null; avancer(e) } }
   const poser = (e: Etat, x: number) => { for (const c in C.categories) { e.v['op.cat.' + c] = x; e.ancres[c] = x } e.v['op.ralliement'] = 0; recalculerPop(e) }
   test('sous dix pour cent au baromètre du mois, le président demande la démission', () => { const e = etatNeuf(9); poser(e, 5); e.v['pa.motions_restantes'] = 0; jusquAuMois(e); expect(e.barometres.at(-1)!.pop).toBeLessThan(10); expect(e.fin?.type).toBe('demission') })
-  test('entre deux baromètres, une popularité très basse ne renvoie pas', () => { const e = etatNeuf(9); poser(e, 5); e.v['pa.motions_restantes'] = 0; avancer(e); expect(e.barometres.length).toBe(0); expect(e.mode).not.toBe('fin') })
+  test('entre deux baromètres, une popularité très basse ne renvoie pas', () => { const e = etatNeuf(9); e.v['pa.motions_restantes'] = 0; poser(e, 5); expect(e.barometres.length).toBe(0); e.motion = null; agir(e, { type: 'initiative', id: 'repos' }); expect(e.mode).not.toBe('fin') })
   test('au-dessus de dix, on ne tombe pas par la rue', () => { const e = etatNeuf(10); poser(e, 22); e.v['op.colere'] = 100; e.v['pa.motions_restantes'] = 0; jusquAuMois(e); expect(e.mode).not.toBe('fin') })
   test('la popularité est la moyenne pondérée des catégories', () => { const e = etatNeuf(1); poser(e, 40); expect(lire(e, 'op.pop')).toBeCloseTo(40, 5) })
 })
-test('une action n’est jamais acceptée sans temps', () => { const e = etatNeuf(3); e.v['pm.temps'] = 0; const s = e.situations[0]!; expect(agir(copie(e), { type: 'geste', no: s.no, geste: { verbe: 'recevoir', cible: Object.keys(C.situations.find(m => m.id === s.id)!.acteurs)[0], ton: 'franc' } }).refus).toBeTruthy(); expect(agir(copie(e), { type: 'initiative', id: 'repos' }).refus).toBeTruthy() })
+test('une action n’est jamais acceptée sans temps', () => { const e = etatNeuf(3); e.v['pm.temps'] = 0; const s = e.situations[0]!; expect(agir(copie(e), { type: 'dossier', no: s.no, act: C.situations.find(m => m.id === s.id)!.actions[0]!.id }).refus).toBeTruthy(); expect(agir(copie(e), { type: 'initiative', id: 'repos' }).refus).toBeTruthy() })

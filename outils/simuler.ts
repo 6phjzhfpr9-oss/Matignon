@@ -9,11 +9,11 @@ import { C } from '../moteur/contenu.ts'
 import type { NiveauId } from '../moteur/contenu.ts'
 
 const NIVEAU = (process.env.NIVEAU ?? 'complet') as NiveauId
-interface Bilan { st: Style; semaines: number; fin: string; pop: number[]; deficit: number; vues: Record<string, number>; causes: Record<string, number>; issues: Record<string, number>; classes: Record<string, number>; temps: number }
+interface Bilan { st: Style; semaines: number; fin: string; pop: number[]; deficit: number; vues: Record<string, number>; causes: Record<string, number>; issues: Record<string, number>; temps: number }
 function jouer(g: number, st: Style): Bilan {
-  const t0 = performance.now(), e = partieRobot(g * 31 + 7, st, 188, undefined, NIVEAU), issues: Record<string, number> = {}, classes: Record<string, number> = {}
+  const t0 = performance.now(), e = partieRobot(g * 31 + 7, st, 188, undefined, NIVEAU), issues: Record<string, number> = {}
   for (const f of e.faits) if (f.type === 'issue') issues[f.issue!] = (issues[f.issue!] ?? 0) + 1
-  return { st, semaines: e.semaine, fin: e.fin?.type ?? 'en cours', pop: e.histoire['op.pop']!, deficit: e.v['bu.deficit']!, vues: Object.fromEntries(C.situations.map(s => [s.id, e.recus['modele:' + s.id]?.n ?? 0])), causes: e.causes, issues, classes, temps: performance.now() - t0 }
+  return { st, semaines: e.semaine, fin: e.fin?.type ?? 'en cours', pop: e.histoire['op.pop']!, deficit: e.v['bu.deficit']!, vues: Object.fromEntries(C.situations.map(s => [s.id, e.recus['modele:' + s.id]?.n ?? 0])), causes: e.causes, issues, temps: performance.now() - t0 }
 }
 if (process.env.LOT) { const [a, b, s] = process.env.LOT.split(';') as [string, string, string]; const r: Bilan[] = []; for (const st of s.split(',') as Style[]) for (let g = +a; g < +b; g++) r.push(jouer(g, st)); process.send!(r, () => process.exit(0)) }
 else {
@@ -21,11 +21,11 @@ else {
   const lots = await Promise.all(Array.from({ length: K }, (_, i) => new Promise<Bilan[]>((ok, non) => { const a = 1 + Math.floor(N * i / K), b = 1 + Math.floor(N * (i + 1) / K), p = fork(new URL(import.meta.url), { env: { ...process.env, LOT: `${a};${b};${styles.join(',')}` }, execArgv: process.execArgv }); p.on('message', m => ok(m as Bilan[])); p.on('error', non); p.on('exit', c => c && non(new Error('Une partie a échoué'))) })))
   const tout = lots.flat(), med = (l: number[], q = .5) => [...l].sort((a, b) => a - b)[Math.floor((l.length - 1) * q)] ?? 0
   const lignes: string[] = []; const dire = (t: string) => { console.log(t); lignes.push(t) }
-  dire('style        durée méd. (q1–q3)  | fins                                                       | pop sem.10  25  50  100 | déficit | dossiers/sem')
+  dire('style        durée méd. (q1–q3)  | fins                                                       | pop sem.10  25  50  100 | déficit | dossiers/mois')
   for (const st of styles) {
     const l = tout.filter(b => b.st === st), F: Record<string, number> = {}; for (const b of l) F[b.fin] = (F[b.fin] ?? 0) + 1
     const D = l.map(b => b.semaines), w = (n: number) => { const x = l.map(b => b.pop[n]).filter(x => x !== undefined) as number[]; return (x.length > 2 ? med(x).toFixed(0) : '–').padStart(4) }
-    dire([st.padEnd(12), `${med(D)} (${med(D, .25)}–${med(D, .75)})`.padEnd(20), '| ' + Object.entries(F).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${Math.round(n / l.length * 100)} %`).join(', ').padEnd(58), '|      ', [10, 25, 50, 100].map(w).join(' '), '|', med(l.map(b => b.deficit)).toFixed(1).padStart(6), ' |', (l.reduce((s, b) => s + Object.values(b.vues).reduce((x, y) => x + y, 0), 0) / Math.max(1, D.reduce((a, b) => a + b, 0))).toFixed(2)].join(' '))
+    dire([st.padEnd(12), `${med(D)} (${med(D, .25)}–${med(D, .75)})`.padEnd(20), '| ' + Object.entries(F).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${Math.round(n / l.length * 100)} %`).join(', ').padEnd(58), '|      ', [10, 25, 50, 100].map(w).join(' '), '|', med(l.map(b => b.deficit)).toFixed(1).padStart(6), ' |', (l.reduce((s, b) => s + Object.values(b.vues).reduce((x, y) => x + y, 0), 0) / Math.max(1, D.reduce((a, b) => a + b, 0)) * 4.35).toFixed(2)].join(' '))
     const I: Record<string, number> = {}; let ti = 0; for (const b of l) for (const k in b.issues) { I[k] = (I[k] ?? 0) + b.issues[k]!; ti += b.issues[k]! }
     dire('   issues : ' + Object.entries(I).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${Math.round(n / ti * 100)} %`).join(', '))
     const Ca: Record<string, number> = {}; for (const b of l) for (const k in b.causes) Ca[k] = (Ca[k] ?? 0) + b.causes[k]! / b.semaines

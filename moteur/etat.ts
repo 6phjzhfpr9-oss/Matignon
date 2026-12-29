@@ -1,26 +1,27 @@
 // L'état d'une partie : un simple objet sérialisable. Toutes les valeurs numériques du registre sont dans « v ».
 import { C, CATEGORIES, GROUPES, NIVEAUX, THEMES, VARS } from './contenu.ts'
-import type { Axe, Niveau, NiveauId, Vecteur } from './contenu.ts'
+import type { Niveau, NiveauId } from './contenu.ts'
 import type { Source } from './alea.ts'
 
 export type Genre = 'm' | 'f'
 export interface PM { prenom: string; nom: string; genre: Genre; parcours: string; parti: string; forces: string[]; faiblesse: string }
-export interface Geste { verbe: string; cible?: string; offre?: string; ton: string; semaine: number; classe: Classe }
-export type Classe = 'percee' | 'avance' | 'statu' | 'recul' | 'rupture'
+// Un dossier ouvert. Les faits portent le jour où ils ont été établis ; les humeurs disent où en est chaque interlocuteur.
 export interface Situation {
-  no: number; id: string; k: number; cause: string; compl: number; complVue: boolean
-  lieu?: string; pays?: string; objet?: string; poste?: string; depute?: string
-  n: Record<string, number>; titre: string; note: string[]; source: string; avis: { conseiller: string; texte: string; juste: boolean; vrai?: Axe | null }
-  debut: number; fin: number; avance: number; tension: number
-  besoins: Vecteur; faits: Vecteur; gestes: Geste[]; lu: boolean; suivi: { semaine: number; texte: string }[]
-  crise: boolean; surprise: boolean; indice?: string; popDebut: number
-  // Ce que vos gestes ont changé et coûté, pour le bilan. range : semaine où vous avez mis le dossier de côté.
-  cumul: Record<string, number>; temps: number; argent: number; range?: number; jours?: number
+  no: number; id: string; k: number; deroule: string; lieu?: string; pays?: string; objet?: string; poste?: string; depute?: string
+  n: Record<string, number>; titre: string; note: string[]; source: string; debut: number; terme: number; tension: number
+  etat: Record<string, number>; faits: Record<string, number>; rang?: Record<string, number>; neuf?: number
+  humeurs: Record<string, number>; connus: string[]; brouilles?: Record<string, number>
+  // Le fil du dossier : ce que vous avez fait, ce qu'on vous a répondu, ce qui est arrivé.
+  fil: { j: number; t: string; ton: 'geste' | 'oui' | 'non' | 'neutre' | 'alerte'; act?: string; qui?: string }[]
+  faites: Record<string, { j: number; rang: number; n: number; insiste: number; ok?: boolean }>
+  attente: { act: string; j: number; depuis: number }[]; alertes: Record<string, number>; mois: number[]
+  lu: boolean; crise: boolean; surprise: boolean; jours?: number; range?: number
+  cumul: Record<string, number>; temps: number; argent: number; actes: number
 }
-export type IssueId = 'reglee' | 'reglee_faible' | 'eteinte' | 'enlisee' | 'degenere'
+export type IssueId = 'reussite' | 'compromis' | 'echec' | 'pourrissement'
 export interface Clos {
-  no: number; id: string; titre: string; issue: IssueId; texte: string; k: number; crise: boolean; debut: number; fin: number; jours?: number
-  gestes: number; temps: number; argent: number; objectifs: { nom: string; part: number }[]; cumul: Record<string, number>; suites: string[]; lu: boolean
+  no: number; id: string; titre: string; issue: IssueId; nom: string; texte: string; lecon: string; k: number; crise: boolean; debut: number; fin: number; jours?: number
+  gestes: number; temps: number; argent: number; fil: Situation['fil']; cumul: Record<string, number>; suites: string[]; lu: boolean
 }
 // L'accord trouvé avec un ministre sur son budget. effet : ce que cet accord et la copie ont déjà changé à sa loyauté.
 export interface Entretien { semaine: number; accord: '' | 'accorde' | 'moitie' | 'refuse' | 'effort' | 'effort_non'; effet: number; copie: number }
@@ -40,7 +41,7 @@ export interface Motion { camp: 'gauche' | 'patriote'; auteur: string; motif: st
 export interface Pointage { total: number; marge: number; groupes: Record<string, number>; hesitants: string[]; deputes: Record<string, 'pour' | 'contre' | 'hesite'> }
 export interface ResultatMotion { voix: number; seuil: number; groupes: Record<string, number>; deputes: Record<string, boolean>; tombe: boolean }
 export interface Scrutin { pour: number; contre: number; abstention: number; groupes: Record<string, [number, number, number]>; adopte: boolean }
-export interface Crise { no: number; jour: number; max: number; temps: number; fil: { jour: number; h: string; texte: string }[]; vus: number[]; semaineTemps: number; enveloppe: { total: number; reste: number } }
+export interface Crise { no: number; jour: number; max: number; temps: number; moisTemps: number }
 export interface Barometre { semaine: number; pop: number; president: number; cats: Record<string, number>; marge: number; interet: string }
 export interface Une { titre: string; chapo: string; scene: string; media: string; autres: { titre: string; media: string }[]; breves: string[]; reseau: string[]; lieu?: string }
 export interface TitreCandidat { titre: string; chapo: string; scene: string; poids: number; lieu?: string; no?: number }
@@ -52,11 +53,11 @@ export interface Campagne { semaines: number; elan: number; gestes: string[] }
 export interface Fin { type: string; titre: string; semaine: number; recit: string[]; voix?: number; seuil?: number }
 
 export interface Etat extends Source {
-  format: 1; graine: number; depart: 'relative'; niveau: NiveauId; semaine: number; mode: 'semaine' | 'crise' | 'veille' | 'vote' | 'campagne' | 'fin'
+  format: 1; graine: number; depart: 'relative'; niveau: NiveauId; semaine: number; mode: 'mois' | 'crise' | 'veille' | 'vote' | 'campagne' | 'fin'
   pm: PM; v: Record<string, number>; ancres: Record<string, number>; depute: Record<string, { prix: number }>
   ministres: Record<string, string>; anciens: string[]
-  situations: Situation[]; compteur: number; repos: Record<string, number>; prevues: { id: string; semaine: number; k: number; lieu?: string; pays?: string; poste?: string }[]
-  surprises: { seuil: number; id: string; k: number }[]; alerte: number | null
+  situations: Situation[]; compteur: number; repos: Record<string, number>; prevues: { id: string; semaine: number; k?: number; lieu?: string; pays?: string; poste?: string; deroule?: string; faits?: string[] }[]
+  surprises: { semaine: number; id: string }[]; contacts: Record<string, { semaine: number; signe: string; lasse: number }>; arret: string | null; alerte: number | null
   textes: Texte[]; budget: ArbitrageBudget; brouillon: ArbitrageBudget; copie: { no: number; semaine: number; annee: number } | null; entretiens: Record<string, Entretien>; motion: Motion | null; motionsCamp: Record<string, number>; pactes: Pacte[]; crise: Crise | null; campagne: Campagne | null
   promesses: Promesse[]; rancunes: Rancune[]; secrets: Secret[]; faits: Fait[]; enquetes: Enquete[]; differes: Differe[]; recus: Record<string, { semaine: number; n: number; lieu?: string }>
   usages: Record<string, number[]>; vus: Record<string, number>; causes: Record<string, number>
@@ -121,5 +122,3 @@ export const bouger = (e: Etat, nom: string, dx: number) => {
   const [base, ent] = nom.split(':') as [string, string?], d = VARS.get(base)
   if (d?.forme.startsWith('par:') && !ent) { for (const k of entites(d.forme)) ecrire(e, base + ':' + k, e.v[base + ':' + k]! + dx) } else ecrire(e, nom, lire(e, nom) + dx)
 }
-export const sommeAxes = (v: Vecteur) => Object.values(v).reduce((s: number, x) => s + Math.max(0, x ?? 0), 0)
-export const ajouter = (a: Vecteur, b: Vecteur | undefined, f = 1) => { if (b) for (const k in b) a[k as Axe] = (a[k as Axe] ?? 0) + b[k as Axe]! * f; return a }

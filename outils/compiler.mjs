@@ -12,13 +12,17 @@ const lignes = (f, champs) => lire(f).split('\n').filter(l => l.trim() && !l.sta
 const [tete, ...reg] = lire('registre.tsv').trimEnd().split('\n').map(l => l.split('\t'))
 const registre = reg.map(l => { const o = Object.fromEntries(tete.map((c, i) => [c, l[i] ?? ''])); return { id: o.id, nom: o.nom, forme: o.forme, min: +o.min, max: +o.max, valeur: +o.valeur } })
 const nombre = (o, ...c) => { for (const k of c) o[k] = +o[k]; return o }
-const situations = readdirSync(new URL('situations/', R)).sort().flatMap(f => yaml('situations/' + f))
+// Un dossier par bloc ; ce qui n'est pas écrit prend ici sa valeur courante.
+const lien = x => /^\w\w:/.test(x) ? `https://${x.slice(0, 2)}.wikipedia.org/wiki/${encodeURIComponent(x.slice(3).replace(/ /g, '_')).replace(/%2C/g, ',').replace(/%3A/g, ':')}` : x
+const situations = readdirSync(new URL('dossiers/', R)).filter(f => f.endsWith('.yaml')).sort().flatMap(f => yaml('dossiers/' + f).map(s => ({
+  famille: f.replace('.yaml', ''), scene: 'palais', duree: 5, alertes: [], notes: [], ...s, sources: (s.sources ?? []).map(lien),
+})))
 const doublon = situations.map(s => s.id).find((x, i, a) => a.indexOf(x) !== i)
 if (doublon) throw new Error('Deux situations portent le nom ' + doublon)
 const contenu = {
   registre, situations, ...yaml('monde.yaml'), lieux: yaml('lieux.yaml'), pays: yaml('pays.yaml'),
-  leviers: yaml('leviers.yaml'), retours: yaml('retours.yaml'), conversation: yaml('conversation.yaml'),
-  niveaux: yaml('niveaux.yaml'), objectifs: yaml('objectifs.yaml'), dotations: yaml('budget.yaml'), entretiens: yaml('entretiens.yaml'),
+  conversation: yaml('conversation.yaml'),
+  niveaux: yaml('niveaux.yaml'), dotations: yaml('budget.yaml'), entretiens: yaml('entretiens.yaml'),
   reformes: yaml('reformes.yaml'), initiatives: yaml('initiatives.yaml'), crise: yaml('crise.yaml'),
   presse: yaml('presse.yaml'), courriers: yaml('courriers.yaml'), creation: yaml('creation.yaml'), recit: yaml('recit.yaml'),
   deputes: lignes('deputes.txt', ['nom', 'genre', 'age', 'groupe', 'dep', 'caractere', 'enjeux', 'bio']).map((d, i) => ({ ...nombre(d, 'age'), id: 'd' + i, enjeux: d.enjeux.split(';').map(x => x.trim()) })),

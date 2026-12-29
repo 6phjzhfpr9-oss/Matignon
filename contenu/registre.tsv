@@ -112,7 +112,7 @@ id.techno	Technologies	Position technologique	estimée	Intelligence artificielle
 id.ia_emploi	Technologies	Effet de l'intelligence artificielle sur l'emploi	cachée	Pression sur certains métiers	0 à 100	25	Diffusion mondiale, règles	Chômage des employés et cadres, débats	simplifié	nombre	0	100	25
 en.climat	Environnement	Tension climatique	publiée	Sécheresse, chaleur, sols, saison	0 à 100	Selon la saison	Saison, tirage	Catastrophes, récoltes, énergie	oui	nombre	0	100	40
 en.prevention	Environnement	Préparation aux risques	cachée	Digues, alerte, plans, stocks	0 à 100	46	Investissement, exercices, retours d'expérience	Bilan des catastrophes	oui	nombre	0	100	46
-pm.temps	Premier ministre	Temps disponible	publiée	Demi-journées libres dans la semaine, ou heures en crise	0 à 12	10	Crises, déplacements, délégation	Nombre de leviers utilisables	oui	nombre	0	12	10
+pm.temps	Premier ministre	Temps disponible	publiée	Demi-journées libres dans la semaine, ou heures en crise	0 à 12	10	Crises, déplacements, délégation	Nombre de leviers utilisables	oui	nombre	0	24	20
 pm.fatigue	Premier ministre	Fatigue	estimée	Usure physique, signalée par l'entourage	0 à 100	15	Nuits, crises ; repos	Erreurs, dérapages, qualité des notes lues	oui	nombre	0	100	15
 pm.reputation	Premier ministre	Réputation	estimée	Traits perçus : parole, fermeté, écoute, compétence, honnêteté	5 traits de 0 à 100	Selon le profil	Décisions répétées, promesses, affaires	Réactions de tous les acteurs	oui	par:trait	0	100	50
 pm.reseau	Premier ministre	Réseau	estimée	Milieux où le Premier ministre a des relais	8 milieux de 0 à 100	Selon le profil	Rencontres, services rendus, limogeages	Canaux ouverts, informations avancées	oui	par:milieu	0	100	20

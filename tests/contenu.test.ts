@@ -16,10 +16,8 @@ test('chaque variable du registre est lue et modifiée par le jeu', () => {
   }
   expect(orphelines).toEqual([])
 })
-test('assez de matière pour cinq heures', () => {
-  expect(C.situations.length).toBeGreaterThanOrEqual(50); expect(C.leviers.verbes.length).toBeGreaterThanOrEqual(25)
-  // Causes, complications et lieux multiplient chaque modèle.
-  const variantes = C.situations.reduce((s, m) => s + m.causes.length * ((m.complications?.length ?? 0) + 1) * (m.ou ? C.lieux.filter(l => l.t.includes(m.ou!)).length : m.pays ? C.pays.filter(p => p.t.includes(m.pays!)).length : 1) * 3, 0)
-  expect(variantes).toBeGreaterThan(5000)
+test('assez de matière : des dossiers différents, chacun avec plusieurs déroulés et plusieurs fins', () => {
+  expect(C.situations.length).toBeGreaterThanOrEqual(120)
+  for (const m of C.situations) { expect(m.deroules.length, m.id).toBeGreaterThanOrEqual(2); expect(m.issues.length, m.id).toBeGreaterThanOrEqual(4); expect(m.sources.length, m.id).toBeGreaterThan(0); expect(m.reel.length, m.id).toBeGreaterThan(0) }
 })
 test('les noms ne se répètent pas', () => { const n = [...C.deputes, ...C.personnes, ...C.ministrables].map(x => x.nom); expect(new Set(n).size).toBe(n.length) })

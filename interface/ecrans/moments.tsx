@@ -1,30 +1,25 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { C, dateDe, dateFr, DEMANDES, demandesOuvertes, GROUPES, interlocuteur, maj, nombre, PERSONNES, seuilCensure, sieges, typo, verdict } from '../../moteur/index.ts'
+import { C, dateDe, dateFr, DEMANDES, demandesOuvertes, GROUPES, interlocuteur, jourDe, maj, nombre, PERSONNES, seuilCensure, sieges, typo } from '../../moteur/index.ts'
 import type { Etat } from '../../moteur/index.ts'
 import { Courbe, Demis, Feuille, Fil, Hemi, Lien, Photo, Portrait, Puces, suiteSieges } from '../composants.tsx'
 import { aller, dire, faire, M, passer, revenir } from '../magasin.ts'
-import { But, Composeur, Ordres } from './semaine.tsx'
+import { CorpsDossier } from './dossier.tsx'
 import { Bilan, Cases, Continuer } from './reperes.tsx'
 import * as S from '../sauvegarde.ts'
-import { euros, fermete, MOIS_COURTS } from '../mots.ts'
+import { MOIS_COURTS } from '../mots.ts'
 
 // ——— Crise : un jour après l'autre ———
 const DISPO = ['Votre journée est finie.', 'Un tiers de la journée.', 'Deux tiers de la journée.', 'Toute la journée.']
-const LEVER = { reglee: 'Votre cabinet juge que l’essentiel est fait.', reglee_faible: 'Votre cabinet juge que cela suffit, de justesse.', enlisee: 'Rien ne serait réglé : l’affaire traînerait.', degenere: 'Tout est encore tendu : cela finirait mal.', eteinte: '' }
 export function Crise({ e }: { e: Etat }) {
   const c = e.crise, s = c && e.situations.find(x => x.no === c.no)
   useEffect(() => { M.irruption = false; if (s && !s.lu) faire({ type: 'lu', no: s.no }) }, [])
   useEffect(() => { document.getElementById('ecran')!.scrollTop = 0 }, [c?.jour ?? 0])
-  if (!c || !s) { const b = [...e.clos].reverse().find(x => x.crise), cle = 'dos:' + b?.no, dits = M.fils.get(cle)?.length; return <Feuille><p class="note9">La cellule est levée</p><h1 class="tit">{b?.titre ?? 'Fin de la cellule de crise'}</h1>{b ? <Bilan e={e} c={b} /> : <div class="actes"><Continuer e={e} /></div>}{!!dits && <details class="ordres"><summary>Relire les dernières heures</summary><Fil cle={cle} /></details>}</Feuille> }
-  const cle = 'dos:' + s.no, jours = [...new Set(c.fil.map(f => f.jour))].reverse(), part = c.enveloppe.reste / Math.max(1e-6, c.enveloppe.total), v = verdict(s), pret = v === 'reglee' || v === 'reglee_faible'
-  const depeches = (j: number) => c.fil.filter(f => f.jour === j).map((f, i) => <p key={i}><b>{f.h}</b><span>{f.texte}</span></p>)
+  if (!c || !s) { const b = [...e.clos].reverse().find(x => x.crise), v = e.situations.find(x => x.jours !== undefined && x.fil.at(-1)?.j === jourDe(e)); return <Feuille><p class="note9">La cellule est levée</p><h1 class="tit">{v?.titre ?? b?.titre ?? 'Fin de la cellule de crise'}</h1>{v ? <><p class="intro">L’urgence est passée. Le dossier reste ouvert : il se joue maintenant sur des mois.</p><div class="actes"><Lien class="act" vers="dossier" arg={v.no}>Reprendre le dossier</Lien></div></> : b ? <Bilan e={e} c={b} /> : <div class="actes"><Continuer e={e} /></div>}</Feuille> }
+  const cle = 'dos:' + s.no, dernier = c.jour >= c.max
   return <Feuille><p class="note9">Cellule de crise, jour {c.jour} sur {c.max}</p><h1 class="tit">{s.titre}</h1>
-    <div class="cadre-crise"><But e={e} s={s} /><section class="moyens-crise"><h2>Vos moyens</h2><dl><dt>Aujourd’hui</dt><dd><Demis e={e} /> {DISPO[Math.max(0, Math.min(3, Math.floor(c.temps)))]}</dd><dt>Jours</dt><dd><Cases n={c.max - c.jour + 1} max={c.max} libelle={`${c.max - c.jour + 1} jours restants`} /> {c.max === c.jour ? 'C’est le dernier.' : c.max - c.jour === 1 ? 'Encore un après celui-ci.' : `Encore ${c.max - c.jour} après celui-ci.`}</dd><dt>Enveloppe d’urgence</dt><dd><Cases n={Math.ceil(part * 4 - .01)} libelle="Part restante de l’enveloppe" /> {c.enveloppe.reste > .0004 ? `Il reste ${euros(c.enveloppe.reste)}.` : 'Elle est vide.'}</dd><dt>Tension</dt><dd>{maj(fermete(s.tension))}.</dd></dl></section></div>
-    <h2>Ce que l’on sait</h2>{s.note.map((t, i) => <p key={i}>{t}</p>)}{s.avis.texte && <p class="marge">{C.conseillers.find(x => x.id === s.avis.conseiller)!.nom} : {s.avis.texte}</p>}
-    <div class="depeches"><section><h2>Aujourd’hui</h2>{jours.includes(c.jour) ? depeches(c.jour) : <p><b>8 h</b><span>Rien de neuf dans les dépêches.</span></p>}</section>{jours.some(j => j < c.jour) && <details><summary>Les jours d’avant</summary>{jours.filter(j => j < c.jour).map(j => <section key={j}><h2>Jour {j}</h2>{depeches(j)}</section>)}</details>}</div>
-    <Ordres e={e} s={s} /><Fil cle={cle} />
-    {c.temps >= 1 ? <Composeur e={e} s={s} cle={cle} /> : <div class="comp"><p class="phrase">Votre journée est finie.</p><p class="note9">{c.jour >= c.max ? 'C’était le dernier jour. La cellule se lèvera ce soir, et vous lirez le bilan.' : 'Le reste se joue demain.'}</p><div class="actes"><button class="act" onClick={passer}>{c.jour >= c.max ? 'Clore la crise et lire le bilan' : 'Passer au lendemain'}</button></div></div>}
-    <div class="actes seconds"><button class={'act' + (pret ? '' : ' sec')} onClick={() => faire({ type: 'lever' })}>Lever la cellule et lire le bilan</button><span class="note9">{LEVER[v]}</span></div></Feuille>
+    <section class="moyens-crise"><dl><dt>Aujourd’hui</dt><dd><Demis e={e} /> {DISPO[Math.max(0, Math.min(3, Math.floor(c.temps)))]}</dd><dt>Jours</dt><dd><Cases n={c.max - c.jour + 1} max={c.max} libelle={`${c.max - c.jour + 1} jours restants`} /> {dernier ? 'C’est le dernier.' : c.max - c.jour === 1 ? 'Encore un après celui-ci.' : `Encore ${c.max - c.jour} après celui-ci.`} Ensuite, le dossier continue mois par mois.</dd></dl></section>
+    <CorpsDossier e={e} s={s} cle={cle} />
+    <div class="actes seconds"><button class={'act' + (c.temps < 1 ? '' : ' sec')} onClick={passer}>{dernier ? 'Clore la dernière journée' : 'Passer au lendemain'}</button>{c.jour > 1 && <button class="act sec" onClick={() => { faire({ type: 'lever' }); aller('dossier', s.no) }}>Lever la cellule maintenant</button>}</div></Feuille>
 }
 export function Irruption({ e }: { e: Etat }) {
   const s = M.irruption && e.crise ? e.situations.find(x => x.no === e.crise!.no) : e.alerte !== null && e.alerte !== M.tue ? e.situations.find(x => x.no === e.alerte) : undefined
@@ -76,7 +71,7 @@ export function Fin({ e }: { e: Etat }) {
     {f.recit.map((t, i) => <p key={i} class={i ? '' : 'intro'}>{t}</p>)}
     <Photo scene={f.type === 'censure' ? 'hemicycle' : 'palais'} graine={e.graine % 1000} />
     {B.length > 1 && <Courbe titre="Part des Français qui vous approuvaient, en %" series={[{ nom: 'Vous', valeurs: B.map(b => b.pop), genre: 0 }, { nom: 'Président', valeurs: B.map(b => b.president), genre: 1 }]} etiquettes={B.map(b => MOIS_COURTS[dateDe(b.semaine - 1).getUTCMonth()]!)} longues={B.map(b => maj(dateFr(b.semaine)))} seuil={{ y: 10, nom: 'Seuil, 10' }} source={`Source : baromètre mensuel, ${B.length} vagues.`} />}
-    <div class="def"><table><tbody><tr><td>Durée</td><td class="n">{e.semaine} semaines</td></tr><tr><td>Dossiers traités</td><td class="n">{e.faits.filter(x => x.issue && x.modele).length}</td></tr><tr><td>Déficit public</td><td class="n">{nombre(e.v['bu.deficit']!, 1)} %</td></tr><tr><td>Chômage</td><td class="n">{nombre(e.v['ec.chomage']!, 1)} %</td></tr></tbody></table></div>
+    <div class="def"><table><tbody><tr><td>Durée</td><td class="n">{Math.round(e.semaine / 4.35)} mois</td></tr><tr><td>Dossiers traités</td><td class="n">{e.faits.filter(x => x.issue && x.modele).length}</td></tr><tr><td>Déficit public</td><td class="n">{nombre(e.v['bu.deficit']!, 1)} %</td></tr><tr><td>Chômage</td><td class="n">{nombre(e.v['ec.chomage']!, 1)} %</td></tr></tbody></table></div>
     <div class="actes"><Lien class="act" vers="depart">Nouvelle partie</Lien><Lien class="act sec" vers="presse">Lire la dernière une</Lien><Lien class="act sec" vers="carnet">Relire votre carnet</Lien><button class="act sec" onClick={ev => { const b = ev.currentTarget; navigator.clipboard?.writeText(texte).then(() => { b.textContent = 'Récit copié' }, () => { b.textContent = 'Copie refusée par le navigateur' }) }}>Copier le récit</button></div>
     {ins.length > 0 && <><h2>Et si…</h2><p>Reprendre plus tôt efface ce qui a suivi.</p><div class="puces">{ins.map(i => <button key={i.cle} onClick={() => void revenir(M.id, i)}>{dateFr(i.semaine)}</button>)}</div></>}</Feuille>
 }

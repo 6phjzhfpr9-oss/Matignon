@@ -39,7 +39,7 @@ export function Fil({ cle, dessin }: { cle: string; dessin?: (x: Replique) => Co
   return <div class="fil" aria-live="polite">{l.map((x: Replique, i) => <div key={i} class={x.r ? 'r' : x.c} ref={i === l.length - 1 ? fin : undefined}>{x.r ? (dessin ?? dessinRetombees.f)?.(x) : <p>{x.t}</p>}</div>)}</div>
 }
 export function Demis({ e }: { e: Etat }) {
-  const t = temps(e), max = e.mode === 'crise' ? 3 : 10, prises = max - t
+  const t = temps(e), max = e.mode === 'crise' ? 3 : Math.max(20, Math.ceil(t)), prises = max - t
   return <span class="dj" role="img" aria-label={`Il reste ${nombre(t, t % 1 ? 1 : 0)} demi-journées sur ${max}`}>{Array.from({ length: max }, (_, i) => <i key={i} class={prises >= i + 1 ? 'p' : prises > i ? 'm' : ''} />)}</span>
 }
 
