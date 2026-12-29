@@ -41,7 +41,7 @@ Ce sont mes choix de conception. Nathaël a reçu le plan court, pas le détail 
 - **Objectifs.** Ce sont les besoins du dossier, dits en mots (`contenu/objectifs.yaml`). Tous atteints, le dossier est réglé.
 - **Limites.** Crise : 4 ou 5 jours selon la gravité, 3 créneaux par jour, un ordre donné ne se redonne pas, enveloppe d'urgence limitée, action « lever la cellule ». Dossier ordinaire : 3 gestes par semaine, puis attente.
 - **Retours en mots**, sans chiffres exacts : un peu plus, plus, bien plus.
-- **Budget.** Un brouillon (`e.brouillon`) et une copie validée (`e.budget`, `e.copie`). Au Parlement, un changement passe par amendement et coûte une demi-journée. Sans validation, le brouillon part tel quel.
+- **Budget.** Un brouillon (`e.brouillon`) et une copie validée (`e.budget`, `e.copie`). Au Parlement, un changement passe par amendement et coûte deux heures. Sans validation, le brouillon part tel quel.
 - **Naufrage.** Il est devenu une vraie crise, à Boulogne ou Dunkerque, avec le Royaume-Uni.
 - **IA.** Mistral reste préférable à Groq. Quotas connus par des sources secondaires seulement : les sites de Mistral, Cloudflare et Groq sont injoignables d'ici. À signaler à Nathaël.
 
