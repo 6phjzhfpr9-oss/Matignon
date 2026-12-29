@@ -1474,3 +1474,573 @@ reel:
 - Les accords de Matignon, en juin 1988, sont signés après la mission de six médiateurs, dont un pasteur, un prêtre et un ancien grand maître du Grand Orient. Ils sont suivis de l'accord de Nouméa, en 1998.
 - L'accord de Bougival, signé en juillet 2025, a été rejeté le mois suivant par le FLNKS.
 sources: fr:Émeutes de 2024 en Nouvelle-Calédonie; fr:Accords de Matignon (1988); fr:Accord de Bougival
+
+### proportionnelle : Changer la règle du jeu
+theme: pouvoir_achat
+scene: hemicycle
+famille: politique
+de: Trois présidents de groupe, séparément
+duree: 7
+repos: 200
+poids: .45
+nombres: {sieges: "577", versions: "7", simul: "14"}
+etat: {accord_p: "26~6", simple_p: "44~7"}
+titre: Faut-il élire les députés à la proportionnelle ?
+enjeu: Écrire une règle que chacun jugera juste, sachant que chacun a déjà calculé ce qu'il y gagne.
+une: Chacun sa règle | {Simul} simulations
+contexte:
+- Six groupes demandent la proportionnelle. Ils ne demandent pas la même. Il existe {versions} versions sur votre bureau et {simul} simulations. Chacune est présentée comme « la plus démocratique » par celui qu'elle avantage.
+- Le mode de scrutin des députés se change par une loi ordinaire. C'est arrivé en 1985. L'usage, inscrit dans la loi pour les autres élections, veut que l'on n'y touche pas dans l'année qui précède un vote. Le découpage passe devant une commission indépendante.
+acteurs:
+petits_p: les petits groupes | exister sans demander la permission | un seuil à 5 % | h=10 touche=seuil_bas
+grands_p: les grands groupes | gagner | une règle où il faut s'entendre | h=-5 touche=prime_p
+attaches: les députés attachés à leur circonscription | rester « le député de » quelque part | une liste | h=-5 touche=departement
+gens_p: les électeurs | que leur voix compte | que l'on y passe un an | h=5 touche=convention_p
+deroules:
+sincere_p 1 : Plusieurs groupes veulent vraiment une règle plus juste. Il faut les repérer.
+calcul 1.1 : Chacun a sa simulation. Elles donnent toutes la majorité à celui qui l'a payée.
+senat_p .8 : Le Sénat, qui n'est pas concerné, est contre.
+actions:
+promettre_p politique 0 : Promettre la proportionnelle « pour la prochaine fois »
+! Il y a déjà eu cinq prochaines fois.
++ On a retrouvé la même phrase chez quatre de vos prédécesseurs. L'un l'avait dite mieux. >> promis_p tension-5 h.petits_p+10
+calculer technique 1s-3s : Faire calculer toutes les versions par l'administration, et tout publier
+! Plus personne ne pourra faire semblant de ne pas compter.
++ (calcul) Quatorze tableaux, une seule méthode. Deux groupes changent d'avis dans la nuit, par conviction. >> publie_p accord_p+14 simple_p+10 tension-4 // me.credibilite +2
++ Les tableaux sont publiés. On découvre que la version la plus juste ne plaît à personne. C'est bon signe. >> publie_p accord_p+12 simple_p+10 // me.credibilite +1.5
+convention_p @gens_p politique 2m-3m a=.006 : Confier la question à cent cinquante citoyens tirés au sort
+! Ils vont comprendre. Il faudra ensuite faire quelque chose de ce qu'ils auront compris.
++ Trois week-ends. Une aide-cuisinière a expliqué la méthode de la plus forte moyenne à un ancien ministre. Avec des mandarines. >> convention_p simple_p+26 h.gens_p+22 accord_p+8 // op.confiance +2
+departement @attaches technique 3s-5s p=62+publie_p*12 : Garder des députés élus par département
++ Des listes courtes, département par département. On aura encore quelqu'un à qui écrire pour le rond-point. >> departement accord_p+18 h.attaches+22 simple_p+8
+- La Lozère a un seul député. La proportionnelle d'une personne reste à inventer. >> accord_p-4
+seuil_bas @petits_p politique 2s-4s ferme=prime_p : Fixer un seuil à 3 %
+! Douze groupes, peut-être. Il faudra des chaises, et de la patience.
++ Trois pour cent. Un parti pour la défense des moulins a demandé un rendez-vous. >> seuil_bas accord_p+14 h.petits_p+18 h.grands_p-14
+prime_p @grands_p politique 2s-4s ferme=seuil_bas : Ajouter une prime de sièges au premier
+! Une proportionnelle qui ne l'est pas tout à fait. L'Italie en a essayé cinq.
++ Le premier aura soixante sièges de plus. Tous les grands sont pour. Tous pensent être le premier. >> prime_p accord_p+12 h.grands_p+18 h.petits_p-18
+table_p @petits_p dialogue 4s-6s t=2 p=16+publie_p*24+h.attaches*.2+simple_p*.2 encore=publie_p,departement : Réunir tout le monde jusqu'à une seule version
+? mois > .5
+! Six présidents de groupe. Chacun dira « l'intérêt du pays ». Comptez.
++ L'intérêt du pays a été cité quarante et une fois. À la quarante-deuxième, on s'est mis d'accord sur deux lignes. >> table_p accord_p+30 tension-8
+- Ils sont repartis avec sept versions. Il y en avait sept. >> tension+4
+delai_p politique 0 : Prévoir que la règle ne s'appliquera qu'après la prochaine élection
+! Personne ne gagnera tout de suite. C'est exactement l'idée.
++ On ne sait pas qui en profitera. Pour la première fois, on discute de la règle. >> delai_p accord_p+18 tension-6 // op.confiance +1
+arracher autorite 1s : L'imposer par le 49.3
+! La règle du vote, adoptée sans vote.
++ La phrase s'est écrite toute seule, dans toutes les rédactions, en même temps. >> force_p accord_p-24 tension+24 // op.confiance -3, pa.joker493 -1, op.pop -.5*k // Le vote sans vote
+voter_p politique 4s-7s t=1.5 p=accord_p-24 : Mettre la loi au vote
+? table_p ou accord_p >= 60 :: Il n'y a pas une version. Il y en a sept.
++ Adoptée, par des gens qui ne s'assoient jamais ensemble. On les a vus se regarder, un peu gênés. >> votee_p tension-24 // ex.capital +5, pa.gr.relation:humanistes +8, pa.gr.relation:ap +4, pa.gr.relation:ecolos +4, pa.gr.relation:conservateurs -5
+- Rejetée. Trois groupes ont voté contre la version qu'ils avaient signée. C'était « une question de principe ». >> accord_p-14 tension+13
+alertes:
+5s (non publie_p) : Un groupe publie sa simulation. Dans celle-ci, il gagne onze sièges dans la Creuse, qui en a un. >> tension+6 simple_p-8
+2m (promis_p et non table_p) : On vous rappelle votre promesse. Avec les quatre autres. >> tension+8 // me.credibilite -1.5
+3m (simple_p < 48) : Un présentateur explique la réforme avec des parts de tarte. Il en reste une. Il ne sait pas à qui elle est. >> tension+7 simple_p-4
+4m (non delai_p) : On remarque que la règle s'appliquerait dès le prochain vote, et que vos amis l'ont remarqué avant. >> tension+13 accord_p-12 // op.confiance -1.2 // À qui profite la règle ?
+point:
+(accord_p < 40) Les groupes ne sont d'accord que sur le mot.
+(accord_p >= 40 et accord_p < 66) Un accord se dessine.
+(accord_p >= 66) Une majorité est prête à voter.
+(simple_p < 48) Les gens ne comprennent pas la réforme.
+(non publie_p) Chacun utilise ses propres calculs.
+(delai_p) La règle s'appliquera seulement plus tard.
+(force_p) Vous avez voulu l'imposer.
+notes:
+politique>promettre_p* (non promis_p) Promettez pour la prochaine fois. Mes prédécesseurs ont été très contents de la formule.
+budget>calculer (non publie_p) Quatorze simulations, quatorze vainqueurs. Faisons la quinzième, et montrons-la à tous.
+social>convention_p (non convention_p et simple_p < 60) Tirez des gens au sort. Ils comprendront, ils expliqueront, et ils n'ont rien à y gagner.
+parlement>departement (publie_p et non departement) Gardez les départements. Un député sans rond-point est un homme perdu.
+parlement>delai_p (non delai_p) Appliquez-la dans cinq ans. Quand personne ne sait s'il gagne, tout le monde devient raisonnable.
+parlement>table_p (publie_p et delai_p et non table_p) Mettez-les ensemble. Avec les tableaux. Sans téléphone, ils appellent leurs simulateurs.
+politique>voter_p (accord_p >= 74 et non votee_p) Ils sont d'accord aujourd'hui. Aujourd'hui.
+politique>arracher* (non force_p et mois > 1.5) Le 49.3. Au moins, ce serait fait.
+issues:
+reussite regle_p (votee_p et delai_p et non force_p) Une règle pour les suivants :: Vous n'en profiterez pas. On l'a dit avec étonnement, puis avec un peu de respect. || Vous avez montré les calculs, puis enlevé l'intérêt de les faire. >> op.confiance +5, ex.capital +6, op.pop +.4*k, pm.reputation:probite +4
+compromis votee_c (terme et votee_p) Adoptée, soupçonnée :: La règle est meilleure. On cherche toujours à qui elle profite. || Une bonne loi votée trop près du scrutin a l'air d'un calcul. >> op.confiance +.5, ex.capital +2
+echec force_e (explose ou (terme et force_p)) Le vote sans vote :: On l'enseigne déjà, comme exemple. || On ne change pas la règle tout seul. >> op.confiance -4, op.pop -.6*k, ex.capital -4
+pourrissement cinquieme (terme) La sixième prochaine fois :: Vous figurez désormais dans la liste. Votre phrase est la plus courte. || Tout le monde était pour, donc rien n'a bougé. >> op.confiance -1.5, pa.gr.relation:humanistes -4, me.credibilite -1
+reel:
+- La proportionnelle départementale a été adoptée par une loi ordinaire de 1985, appliquée en 1986, puis abandonnée la même année.
+- Depuis 1958, les députés sont élus au scrutin majoritaire à deux tours, sauf en 1986. Plusieurs présidents ont promis d'introduire une part de proportionnelle.
+- La loi du 2 décembre 2019 interdit de modifier un mode de scrutin dans l'année qui précède l'élection.
+sources: fr:Élections législatives françaises de 1986; fr:Scrutin proportionnel; https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039441483
+
+### fin_de_vie : La fin de vie
+theme: sante
+scene: hemicycle
+famille: societe
+de: Présidente de la commission des affaires sociales
+duree: 7
+repos: 240
+poids: .5
+nombres: {departements: "20", convention: "184", amendements: "1100*k"}
+etat: {ecoute_v: "40~6", soins_v: "26~5"}
+titre: Une loi sur l'aide à mourir
+enjeu: Conduire un débat où il n'y a pas de camp à battre, et où chacun parle d'une chambre précise.
+une: Ce que l'on dit au chevet | {Amendements} amendements
+contexte:
+- L'Assemblée doit examiner un texte sur l'aide à mourir, et un autre sur les soins palliatifs. {Amendements} amendements. {Departements} départements n'ont aucune unité de soins palliatifs.
+- La loi actuelle permet d'endormir jusqu'à la mort un patient en toute fin de vie. Elle ne permet pas de la donner. Vous pouvez soutenir un nouveau droit ou le refuser. Votre cabinet est partagé. Votre rôle, d'abord, est que l'on s'écoute.
+acteurs:
+malades: les malades et leurs proches | décider, chacun pour soi | qu'on parle d'eux sans eux | h=0 touche=chevet
+soignants_v: les soignants | ne jamais y être forcés | un formulaire | h=-5 touche=conscience_v,palliatif
+cultes: les responsables religieux | que l'on protège les plus fragiles | être relégués à « leur conviction » | h=-5 touche=cultes_v,palliatif
+deputes_v: les députés | voter selon eux-mêmes | une consigne | h=5 touche=libre
+deroules:
+divise 1 : Dans chaque groupe, on trouve les deux avis. Souvent dans la même personne.
+soignants_i 1 : Les soignants disent : « On nous demande la fin. On ne nous a jamais donné le milieu. »
+affaire_v .8 : Une femme malade écrit au président. Elle a donné la date. Sa lettre a été lue à la radio, par elle.
+actions:
+chevet @malades presence 1s t=2 : Passer une nuit dans une unité de soins palliatifs
+! Vous n'en parlerez pas. C'est la condition.
++ Vous y êtes resté jusqu'à six heures. Vous n'en avez pas parlé. On a remarqué que vous écoutiez autrement. >> chevet ecoute_v+16 h.malades+16 h.soignants_v+14 // pm.reputation:ecoute +4
+libre @deputes_v politique 0 ferme=consigne_v : Laisser chaque député voter librement
++ Pas de consigne. L'hémicycle a une drôle de voix, cette semaine-là : on s'y parle. >> libre ecoute_v+20 tension-9 h.deputes_v+20 // op.confiance +1.5
+consigne_v @deputes_v autorite 0 ferme=libre : Donner une consigne de vote à la majorité
+! On peut commander un vote. Pas celui-là.
++ Un député s'est levé. Il a raconté sa mère. Puis il a voté contre la consigne, et personne ne lui en a voulu. >> consigne_v ecoute_v-24 tension+14 // ex.solidarite -4
+palliatif @soignants_v argent 5s-8s a=.12 p=58+chevet*12 : Ouvrir une unité de soins palliatifs dans chaque département
+! Il manque les médecins plus que les murs.
++ Vingt départements, vingt équipes, dont une qui se déplace en voiture dans la Creuse. Le premier patient a demandé à voir ses vaches. On l'a emmené. >> palliatif soins_v+40 h.soignants_v+20 h.cultes+16 tension-9 // so.sante +1.2
+- Les murs sont prêts, les médecins non. Dans la Creuse, on a mis une plante. >> tension+7 h.soignants_v-6
+conscience_v @soignants_v dialogue 3s-5s t=1.5 : Écrire avec les soignants une clause de conscience
++ Nul n'y sera tenu. Chacun devra dire vers qui se tourner. Une infirmière a relu la dernière phrase trois fois. >> conscience_v ecoute_v+12 h.soignants_v+20
+cultes_v @cultes dialogue 1s-3s : Recevoir les cultes et les philosophes, ensemble
++ Un rabbin, une évêque protestante, un imam, un franc-maçon. Ils sont contre, pour, contre, pour, et sont partis déjeuner ensemble. >> cultes_v ecoute_v+12 h.cultes+18
+criteres technique 4s-6s p=58+conscience_v*14 : Resserrer les conditions du texte, une à une
+! Chaque mot désigne quelqu'un.
++ « Affection grave et incurable, en phase avancée. » On a passé neuf heures sur « avancée ». C'était neuf heures utiles. >> criteres ecoute_v+14 tension-6
+- On a ajouté un « notamment ». Un juriste a pâli. >> ecoute_v-5
+slogan politique 0 : En faire la grande réforme de votre mandat
+! On vous croira pressé. Au chevet, c'est un gros mot.
++ L'affiche était prête. Un médecin l'a retournée contre le mur. >> slogan ecoute_v-20 tension+12 // op.confiance -1.5
+renoncer_v politique 1s ferme=vote_v : Retirer le texte sur l'aide à mourir
+! Ceux qui attendent ce texte n'ont pas tous le temps d'attendre.
++ Vous le retirez, en expliquant pourquoi. Des gens vous ont remercié, d'autres ont raccroché doucement. >> retire_v tension+8 h.malades-20 h.cultes+14 // pa.gr.relation:conservateurs +5, pa.gr.relation:ptp -5, pa.gr.relation:ecolos -4, op.pop -.4*k
+vote_v @deputes_v politique 5s-8s t=1.5 p=40+ecoute_v*.5 ferme=renoncer_v : Aller au bout du débat, et faire voter
+? mois > 1.5 :: Le débat n'a pas commencé.
++ (libre) Trois cents pour, cent quatre-vingt-dix contre, des larmes des deux côtés. On ne s'est pas applaudi. >> vote_v tension-20 // op.confiance +1.5, pa.gr.relation:conservateurs -2
++ Adopté. On a applaudi. C'était un peu trop fort. >> vote_v tension-8 // pa.gr.relation:conservateurs -5
+- Rejeté de peu. On s'est arrêté dans les couloirs, longtemps, pour en parler encore. >> refus_v tension+5
+alertes:
+4s (affaire_v) : La femme de la lettre est morte, en Belgique, le jour qu'elle avait dit. Son frère vous a envoyé son stylo. >> tension+10 // me.exposition +2 // Le jour qu'elle avait dit
+6s (non palliatif) : Un chef de service écrit : « Vous débattez de la dernière heure. J'ai douze lits pour les trois derniers mois. » >> tension+13 h.soignants_v-14 // op.confiance -.8 // Douze lits
+3m (ecoute_v < 48) : L'hémicycle s'insulte à deux heures du matin. Dans la tribune, il y avait un fauteuil roulant. >> tension+16 // op.confiance -2 // Le fauteuil dans la tribune
+4m (ecoute_v >= 70) : Deux députés que tout oppose publient un texte ensemble. Il commence par : « Nous ne sommes pas d'accord. » >> tension-14 // op.confiance +1
+point:
+(ecoute_v < 46) Le débat tourne à l'affrontement.
+(ecoute_v >= 46 et ecoute_v < 72) On s'écoute, par moments.
+(ecoute_v >= 72) Le débat est digne.
+(soins_v < 40) Des départements n'ont toujours pas de soins palliatifs.
+(consigne_v) Vous avez donné une consigne de vote.
+(retire_v) Vous avez retiré le texte.
+(vote_v) L'Assemblée a adopté le texte.
+(refus_v) L'Assemblée a rejeté le texte.
+notes:
+social>chevet (non chevet) Allez-y une nuit. N'en parlez jamais. Vous parlerez mieux du reste.
+parlement>libre (non libre et non consigne_v) Pas de consigne. Ils ont tous une chambre en tête. Laissez-les y entrer seuls.
+politique>consigne_v* (non libre et non consigne_v) On compte, et l'on tient ses troupes. Un vote reste un vote.
+budget>palliatif (non palliatif) Vingt départements sans une équipe. Quel que soit le vote, c'est cela, le dossier. J'ai trouvé l'argent. Oui, moi.
+social>conscience_v (non conscience_v) Écrivez la clause avec les infirmières. Ce sont elles qui restent après la visite.
+diplomatie>cultes_v (non cultes_v) Recevez-les ensemble. Séparément, ils ont des positions. Ensemble, ils ont des doutes.
+parlement>criteres (non criteres) Resserrez les mots. « Avancée » mérite sa nuit.
+presse>slogan* (non slogan) Une grande loi. Une affiche. Votre nom.
+politique>vote_v (mois > 1.5 et ecoute_v >= 66 et non vote_v et non refus_v et non retire_v) C'est le moment de voter. Le résultat leur appartient.
+politique>renoncer_v* (ecoute_v < 46 et non retire_v et non vote_v) Retirez le texte. Personne ne vous reprochera un silence, sur ce sujet.
+issues:
+reussite dignement ((vote_v ou refus_v) et palliatif et ecoute_v >= 84 et conscience_v et criteres et non consigne_v et non slogan) Dignement :: On n'est pas tombé d'accord. On ne s'est pas fait de mal. || Vous avez ouvert des lits, laissé les consciences libres, et accepté le vote. >> op.confiance +4, so.sante +1.5, pm.reputation:ecoute +4, op.pop +.4*k, ex.capital +3
+compromis lits (terme et palliatif) Des lits d'abord :: On n'a pas voté. On peut désormais mourir un peu mieux dans vingt départements. || Vous avez fait la partie dont personne ne parlait. >> so.sante +1.5, op.confiance +1
+echec nuit_v (explose ou (terme et ecoute_v < 44)) Deux heures du matin :: On garde un extrait. On aurait préféré garder autre chose. || Il y a des sujets où gagner est une façon de perdre. >> op.confiance -3, op.pop -.6*k, so.sante -.5
+compromis loi_v (terme et (vote_v ou refus_v ou retire_v)) La question est tranchée, pas l'attente :: Il reste douze lits pour les trois derniers mois. || Le droit a parlé. Le soin attend. >> op.confiance +.3
+pourrissement navette_v (terme) La navette :: Le texte attend au Sénat, près d'une fenêtre. || Certains n'avaient pas le temps. >> op.confiance -1
+reel:
+- La loi Claeys-Leonetti de 2016 autorise une sédation profonde et continue jusqu'au décès. Elle n'autorise pas l'aide à mourir.
+- En 2023, une convention citoyenne de 184 personnes se prononce à 76 % pour une forme d'aide active à mourir.
+- Le 27 mai 2025, l'Assemblée nationale adopte en première lecture une proposition de loi sur l'aide à mourir, et à l'unanimité un texte sur les soins palliatifs. Une vingtaine de départements n'avaient pas d'unité de soins palliatifs.
+sources: fr:Loi du 2 février 2016 créant de nouveaux droits en faveur des malades et des personnes en fin de vie; fr:Convention citoyenne sur la fin de vie; https://www.vie-publique.fr/loi/298560-fin-de-vie-aide-mourir-proposition-de-loi-falorni
+
+### rapport_abus : Un internat, des témoignages
+theme: ecole
+scene: palais
+ou: petite_ville
+famille: societe
+de: Un collectif d'anciens élèves
+duree: 6
+poids: .5
+nombres: {temoins: "60*k", annees: "40", alertes: "4"}
+etat: {parole: "30~6", confiance_v: "26~6"}
+titre: {Temoins} anciens élèves témoignent
+enjeu: Écouter des gens que l'on n'a pas écoutés pendant {annees} ans, et trouver qui savait, y compris chez vous.
+une: L'internat {lieu.de} | {Annees} ans après
+contexte:
+- {Temoins} anciens élèves d'un internat privé {lieu.de} témoignent de coups et de violences sexuelles. L'établissement est sous contrat avec l'État. La dernière inspection date de vingt-neuf ans.
+- L'État peut inspecter, saisir le procureur et rompre le contrat. Beaucoup de faits sont prescrits. Un mineur victime peut porter plainte jusqu'à quarante-huit ans pour un viol. {Alertes} signalements ont dormi dans une armoire du rectorat.
+acteurs:
+anciens: les anciens élèves | être crus, puis reconnus | une cellule d'écoute de plus | h=-20 touche=recu_v,armoire
+etablissement: la direction de l'internat | parler « d'une autre époque » | une perquisition | h=0 muet
+parents_v: les parents d'aujourd'hui | savoir si leurs enfants vont bien | l'apprendre par un reportage | h=-5 touche=inspecte
+rectorat: le rectorat | que l'armoire reste fermée | que vous l'ouvriez en public | h=5 touche=armoire
+deroules:
+savait_v 1.1 : L'un des signalements porte un tampon de Matignon. Il a onze ans.
+actuel 1 : Deux des hommes cités y travaillent encore.
+etendu .9 : D'autres internats appellent. Ils demandent s'ils peuvent, eux aussi.
+actions:
+epoque politique 0 : Rappeler que « c'était une autre époque »
+! Ils étaient là, eux, à cette époque.
++ L'un d'eux vous a répondu, calmement. « J'avais neuf ans. À toutes les époques, on a neuf ans. » >> epoque confiance_v-28 parole-8 tension+20 // op.confiance -2, op.pop -.5*k // « J'avais neuf ans »
+recu_v @anciens dialogue 1j-1s t=2 : Les recevoir, longtemps, et se taire
+! Il n'y a rien à annoncer. C'est difficile, pour un cabinet.
++ Ils étaient onze. Le premier a parlé vingt minutes, les yeux sur la carafe. À la fin, il vous a dit que c'était la première fois qu'on ne l'interrompait pas. >> recu_v confiance_v+24 parole+10 h.anciens+26 tension-6 // pm.reputation:ecoute +4
+proteger_v autorite 0 : Écarter aujourd'hui les adultes cités qui travaillent avec des enfants
+! Avant tout jugement. C'est une mesure de protection, pas une condamnation. Il faudra le dire ainsi.
++ (actuel) Deux hommes ont quitté l'internat à dix-sept heures. À dix-huit heures, un élève est allé voir l'infirmière. >> ecartes parole+16 confiance_v+16 tension-9 // op.confiance +1
++ Ceux qui sont cités sont partis, ou morts. On a vérifié tout de même, un par un. >> ecartes confiance_v+8
+procureur_v autorite 0 : Transmettre tous les témoignages au procureur
++ (actuel) Une instruction est ouverte. Onze faits ne sont pas prescrits. Un ancien surveillant a été arrêté chez lui, au milieu de ses rosiers. >> justice_v confiance_v+12 tension-8 // so.securite +.2
++ La plupart des faits sont prescrits. Le procureur les entend tous quand même. « Pour que ce soit écrit », dit-il. >> justice_v confiance_v+12 // op.confiance +.8
+inspecte @parents_v technique 1s-3s : Faire inspecter tous les internats, cette année
+! Il y a soixante inspecteurs. Il en faudrait quatre cents.
++ (etendu) Onze mille établissements, des entretiens sans adulte de la maison. Dans neuf d'entre eux, on est resté dormir. >> inspecte parole+22 h.parents_v+16 // so.ecole +.6, en.prevention +1.5
++ On inspecte. La plupart vont bien. On l'a écrit aussi : cela rassure plus qu'on ne croit. >> inspecte parole+12 h.parents_v+16 // so.ecole +.6, en.prevention +1
+armoire @rectorat verite 3j-1s t=1.5 : Ouvrir l'armoire du rectorat, en public
+! Vous ne savez pas quels noms sont sur les tampons.
++ (savait_v) Quatre dossiers. Le quatrième porte le tampon de Matignon. Vous l'avez lu vous-même, debout, sans enlever le nom. >> armoire confiance_v+30 tension-6 // op.confiance +3, me.credibilite +5, pm.reputation:probite +5
++ Quatre dossiers, quatre tampons « vu ». Personne n'avait rien fait, à tour de rôle. >> armoire confiance_v+24 tension-6 // op.confiance +2, me.credibilite +3, ex.administration -1
+commission_v @anciens dialogue 4s-6s a=.01 p=44+confiance_v*.4 : Créer avec eux une commission indépendante
+? recu_v :: On ne propose pas une commission à des gens que l'on n'a pas reçus.
+! Indépendante de vous, de l'Église, de l'école. Elle pourra vous déplaire.
++ Une juge et un ancien élève la président ensemble. Le premier jour, elle a reçu neuf cents lettres. Elle les ouvre toutes à la main. >> commission_v parole+24 confiance_v+14 tension-9 // op.confiance +1.5
+- « Qui nomme ? » Vous. C'était la mauvaise réponse. >> confiance_v-6
+reparer_v @anciens argent 2m-4m a=.03 p=52+commission_v*24 : Reconnaître et indemniser les victimes, même prescrites
+! L'argent ne répare pas. Il dit que l'on vous croit.
++ Un courrier, un montant, une phrase signée : « Nous vous croyons. » Plusieurs ont renvoyé le chèque et gardé la phrase. >> reparer_v confiance_v+18 tension-11 // op.confiance +1.5, op.injustice -1.5
+- Bercy demande des justificatifs. Une dame a renvoyé son cartable. >> confiance_v-10 tension+9
+regle_v technique 2m-3m p=60 : Voter un contrôle obligatoire de tous les établissements sous contrat
+? inspecte :: Il faut d'abord savoir ce que l'on contrôle.
+! Certains parleront de liberté de l'enseignement. Elle n'a jamais été cela.
++ Un contrôle tous les trois ans, des entretiens avec les élèves, un numéro affiché à hauteur d'enfant. >> regle_v parole+10 // so.ecole +1, en.prevention +2
+- Le texte est vidé en commission. Il ne reste que l'affiche, à hauteur d'adulte. >> tension+8
+alertes:
+1s (non recu_v) : Ils lisent leurs témoignages devant votre porte, un par un. Il faut quatre heures. Personne ne passe. >> tension+13 confiance_v-10 // // Quatre heures
+3s (savait_v et non armoire) : Le signalement au tampon de Matignon paraît. La date est lisible. >> tension+24 tampon // op.confiance -2.5, me.credibilite -4, op.pop -.7*k // Le tampon
+5s (actuel et non ecartes) : Un élève de cette année parle. >> tension+26 encore // op.confiance -3, op.pop -.8*k // Cette année
+2m (non inspecte) : Quatre autres internats sont cités. Les parents viennent chercher leurs enfants un mercredi. >> tension+13 // so.ecole -.6
+point:
+(confiance_v < 36) Les anciens élèves ne croient pas l'État.
+(confiance_v >= 68) Les anciens élèves acceptent de travailler avec vous.
+(parole >= 62) La parole se libère, partout.
+(non ecartes) On ne sait pas si des adultes cités travaillent encore avec des enfants.
+(non armoire) Les anciens signalements n'ont pas été rendus publics.
+(commission_v) Une commission indépendante travaille.
+(encore) Un élève d'aujourd'hui a témoigné.
+notes:
+social>proteger_v (non ecartes) Avant tout le reste : y a-t-il encore quelqu'un, là-bas, ce soir ? Écartez-les.
+social>recu_v (non recu_v) Recevez-les. Deux heures au moins. Ne proposez rien.
+politique>epoque* (non epoque) Rappelez que l'époque était différente. C'est du contexte.
+parlement>procureur_v (non justice_v) Transmettez tout, même ce qui est prescrit. C'est au procureur de le dire, pas à nous.
+politique>armoire (non armoire et non tampon) Il y a quatre dossiers au rectorat. Ouvrez l'armoire avant qu'on ne nous l'ouvre. J'ignore ce qu'elle contient, et je ne suis pas tranquille.
+social>inspecte (non inspecte) Inspectez les autres. Et parlez aux élèves sans le directeur.
+social>commission_v (recu_v et confiance_v >= 44 et non commission_v) Une commission, avec l'un d'eux à sa tête. Pas à côté : à sa tête.
+budget>reparer_v (commission_v et non reparer_v) Indemnisez, sans leur demander de reçu.
+presse>epoque* (tension > 50 et non epoque) Il faut calmer. Une phrase sur le temps qui a passé.
+parlement>regle_v (inspecte et non regle_v) Un contrôle tous les trois ans. On découvre que ce n'était pas écrit.
+issues:
+reussite crus (recu_v et (armoire ou tampon) et ecartes et reparer_v et non epoque et non encore) Crus :: Le premier a trouvé une phrase pour vous. Il ne l'a pas dite à la presse. || Vous avez protégé, écouté, ouvert l'armoire. Dans cet ordre. >> op.confiance +4, op.pop +.4*k, pm.reputation:probite +4, so.ecole +1
+echec neuf ((explose ou terme) et (epoque ou encore)) Neuf ans :: On a retenu son âge, et votre phrase. || Protéger d'abord. Expliquer, presque jamais. >> op.confiance -5, op.pop -1.2*k, me.credibilite -4
+compromis entendus (terme et (recu_v ou commission_v) et justice_v) Entendus :: La justice travaille. Les lettres arrivent encore, à la main. || C'est commencé. Ils avaient attendu {annees} ans, ils savent attendre. >> op.confiance +1
+echec porte_v (explose) Devant votre porte :: Ils reviennent chaque semaine. Ils sont plus nombreux. || Le silence de l'État est un témoignage aussi. >> op.confiance -4, op.pop -.9*k
+pourrissement numero_v (terme) Un numéro vert :: Il est ouvert de neuf à dix-sept heures. || On a proposé une ligne à des gens qui avaient besoin d'une réponse. >> op.confiance -2, op.injustice +1
+reel:
+- En 2025, plus de deux cents plaintes visent des violences commises pendant des décennies à Notre-Dame de Bétharram, établissement catholique sous contrat. Une commission d'enquête parlementaire relève l'absence de contrôle de l'État.
+- La Commission indépendante sur les abus sexuels dans l'Église, présidée par Jean-Marc Sauvé, estime en 2021 à 216 000 le nombre de mineurs victimes de clercs ou de religieux depuis 1950.
+- Depuis la loi du 3 août 2018, une victime mineure peut porter plainte pour viol jusqu'à trente ans après sa majorité.
+sources: fr:Commission indépendante sur les abus sexuels dans l'Église; https://www.vie-publique.fr/rapport/299301-controle-de-l-etat-violences-dans-les-etablissements-scolaires
+
+### audiovisuel : L'antenne de tous
+theme: numerique
+scene: cortege
+famille: medias
+de: Ministère de la Culture
+duree: 6
+poids: .5
+nombres: {budget: "4", jours: "3+k", salaries: "16"}
+etat: {indep: "58~5", accord_a: "30~6"}
+titre: L'audiovisuel public ne diffuse plus que de la musique
+enjeu: Réformer des chaînes que l'on vous accusera de vouloir tenir, même si vous ne regardez que la météo.
+une: Musique | Il est vingt heures, il n'y a pas de journal
+contexte:
+- Radios et télévisions publiques sont en grève depuis {jours} jours contre un projet de fusion. {Salaries} 000 salariés, {budget} milliards d'euros par an, payés par une part de la TVA depuis la fin de la redevance.
+- Une chaîne privée les accuse de pencher à gauche. Eux accusent la chaîne. Le président ne nomme plus les dirigeants : une autorité indépendante les choisit. Vous fixez le budget. C'est un fil, et chacun regarde qui le tient.
+acteurs:
+redactions: les rédactions | leur indépendance, par écrit | une direction unique de l'information | h=-15 touche=garantie_a,desavoue
+patrons_a: les présidentes des chaînes | un budget connu sur cinq ans | une réforme par saison | h=5 touche=budget_a
+prive: les chaînes privées | la publicité | la concurrence | h=0 touche=pub
+public_a: les auditeurs | leur émission du matin | de la musique | h=-5 touche=reprise
+deroules:
+fusion 1.1 : Le projet date de sept ministres. Personne ne sait qui y tenait.
+argent_a 1 : Le budget a été coupé trois fois en deux ans, toujours en novembre.
+pression_a .9 : Un député de votre camp a publié la liste des journalistes « à surveiller ». Elle a circulé.
+actions:
+partisan politique 0 : Dire que ces rédactions manquent de neutralité
+! Même si c'était vrai, vous êtes la dernière personne à pouvoir le dire.
++ Le micro s'est rallumé pour diffuser votre phrase. Puis il s'est éteint. >> partisan indep-26 accord_a-14 tension+18 // op.confiance -2.5, me.couverture -4, me.credibilite -2 // Votre phrase, puis de la musique
+desavouer @redactions verite 0 : Condamner la liste de votre député
+? pression_a
+! Il a des amis au groupe. Vous aussi, un peu moins.
++ « On ne dresse pas de liste de journalistes. » Neuf mots. Le député a trouvé cela « excessif ». Les rédactions l'ont noté au tableau. >> desavoue indep+16 accord_a+14 h.redactions+20 tension-9 // ex.solidarite -1.5, op.confiance +1.5
+pause_a @redactions autorite 0 ferme=forcer_a : Suspendre la fusion
++ (fusion) Le projet est suspendu. On cherche qui prévenir. Personne ne se souvient de qui le voulait. >> pause_a reprise accord_a+20 tension-16 h.redactions+14
++ La fusion est suspendue. La musique s'arrête un mardi, au milieu d'un mouvement. >> pause_a reprise accord_a+14 tension-12 h.redactions+10
+forcer_a autorite 1s ferme=pause_a : Faire voter la fusion malgré la grève
+! Deux tiers des salariés sont contre. L'autre tiers attend de voir le nom.
++ Votée. Le nouveau groupe a un sigle de sept lettres. Personne n'arrive à le prononcer, surtout à la radio. >> fusionne accord_a-16 tension+16 // ex.capital -2, pa.gr.relation:conservateurs +3
+budget_a @patrons_a argent 1s-3s a=.15 p=58 : Garantir le budget pour cinq ans
+! C'est renoncer à couper en novembre. Astruc aimait bien novembre.
++ Cinq ans, un montant, une loi. Une directrice a dit : « On va pouvoir préparer autre chose que novembre. » >> budget_a accord_a+22 indep+12 h.patrons_a+22 // bu.promesses +.05
+- Bercy propose cinq ans, moins quatre. >> tension+3
+garantie_a @redactions technique 3s-6s p=50+pause_a*18+budget_a*10 : Écrire dans la loi l'indépendance des rédactions
++ La nomination des directeurs de l'information passe par un vote des journalistes. Vous venez de vous retirer un pouvoir que vous n'aviez pas le droit d'exercer. >> garantie_a indep+24 accord_a+14 tension-8 // op.confiance +2, me.couverture +1
+- Le mot « indépendance » a été remplacé par « autonomie ». Ils l'ont remarqué à l'antenne. >> indep-5
+partager @redactions dialogue 4s-7s t=1.5 p=30+accord_a*.5 : Chercher avec eux ce qui peut être mis en commun
+? pause_a :: On ne discute pas d'une fusion pendant qu'on la vote.
+! Les régions, le numérique, les studios. Pas les rédactions.
++ Vingt-quatre matinales régionales ensemble, un seul site, une seule cantine. On s'est surtout battu pour la cantine. >> partage_a accord_a+20 tension-8 // bu.promesses -.05, op.terr.periurbain +.5
+- On s'est mis d'accord sur la machine à café. C'est un début, avec du sucre. >> accord_a+4
+pub @prive argent 3s-5s : Augmenter la publicité sur les chaînes publiques
+! Les chaînes privées ont votre numéro. Leurs propriétaires aussi.
++ Trois propriétaires vous ont appelé le même jour. Vous n'aviez jamais autant discuté de lessive. >> pub accord_a-6 h.prive-24 // bu.promesses -.1, me.couverture -2.5
+prive_a politique 0 : Évoquer une privatisation
+! Il y a un acheteur. Il y a toujours un acheteur.
++ Un milliardaire dit qu'il « regarderait avec intérêt ». Onze mille personnes ont chanté une chanson de météo devant votre porte. >> prive_a accord_a-24 indep-18 tension+22 // op.pop -.4*k, pa.gr.relation:ap +4, pa.gr.relation:dl +4, op.confiance -1.5
+alertes:
+1s (non reprise) : Les auditeurs du matin sont en deuil. Une dame a appelé pour savoir s'il fallait se lever. >> tension+10 h.public_a-8 // op.cat.inactifs -.4*k
+3s (pression_a et non desavoue) : Le journaliste numéro 4 de la liste trouve un mot sur son pare-brise. >> tension+19 indep-14 // op.confiance -2, so.ordre -1 // Le numéro 4
+2m (fusionne) : Le nouveau groupe cherche un président. Trois candidats, dont votre ancien directeur de campagne. Il a « beaucoup hésité ». >> tension+16 indep-14 // me.credibilite -2 // Il a beaucoup hésité
+3m (non budget_a) : Novembre. Bercy propose une coupe. Une directrice lit la lettre à l'antenne, avec un fond de violoncelle. >> tension+11 accord_a-8
+point:
+(non reprise) Les antennes diffusent de la musique.
+(reprise) Les programmes ont repris.
+(indep < 44) On vous accuse de vouloir contrôler l'information.
+(indep >= 76) Personne ne vous soupçonne de tenir le micro.
+(pression_a et non desavoue) Un député de votre camp a dressé une liste de journalistes.
+(accord_a >= 62) Une réforme acceptée est possible.
+(fusionne) La fusion est votée.
+notes:
+presse>partisan* (non partisan) Ils ne nous aiment pas. On peut le dire, avec des exemples.
+politique>desavouer (pression_a et non desavoue) Une liste de journalistes. Désavouez-la avant midi. Après midi, ce sera la vôtre.
+politique>pause_a (non pause_a et non fusionne) Suspendez la fusion. Sept ministres l'ont défendue, personne n'a su me dire à quoi elle servait.
+parlement>forcer_a* (non fusionne et non pause_a) Le texte est prêt depuis sept ans. Votons, qu'on n'en parle plus.
+budget>budget_a (non budget_a) Garantissez cinq ans. Couper chaque novembre coûte plus cher que de couper une fois. Je me suis désavoué, notez-le.
+parlement>garantie_a (non garantie_a et (pause_a ou budget_a)) Écrivez leur indépendance. C'est la seule chose que l'on ne vous croira pas capable de faire.
+social>partager (pause_a et accord_a >= 48 et non partage_a) Ils sont prêts à partager les studios, pas les rédactions. Écoutez où passe la ligne.
+budget>pub* (non pub) Un peu plus de publicité. Trois milliardaires protesteront, ce n'est pas beaucoup.
+issues:
+reussite micro (reprise et partage_a et budget_a et indep >= 66) Le micro est ouvert :: On vous y a interrogé quarante minutes, sans tendresse. C'est ce que vous vouliez garantir. || Vous avez lâché le fil, et la réforme a suivi. >> op.confiance +3, me.couverture +2, me.credibilite +3, bu.promesses -.1, op.pop +.2*k
+compromis reprise_c (terme et reprise) Reprise des programmes :: Il est huit heures, voici les titres. La réforme n'y est pas. || On a rendu l'antenne sans régler le poste. >> op.confiance +.5
+echec main (explose ou (terme et (partisan ou prive_a ou fusionne) et indep < 50)) La main sur le bouton :: On vous dessine toujours avec une télécommande. || Le soupçon coûte plus que la réforme ne rapporte. >> op.confiance -4, me.couverture -4, op.pop -.6*k
+pourrissement violoncelle (terme) Le violoncelle :: On a fini par aimer. || Personne n'a cédé. On a changé de fréquence. >> op.confiance -1, me.couverture -1
+reel:
+- La redevance audiovisuelle a été supprimée en 2022. Une loi organique de décembre 2024 pérennise un financement par une fraction de la TVA.
+- Depuis 2013, les présidents de l'audiovisuel public sont nommés par l'autorité de régulation, et non plus par le président de la République.
+- Un projet de holding réunissant France Télévisions, Radio France et l'INA a été débattu à plusieurs reprises depuis 2019. En 2025, il a provoqué des grèves.
+sources: fr:Contribution à l'audiovisuel public; fr:Audiovisuel public français
+
+### laicite_ecole : Une règle, un vêtement, un proviseur
+theme: ecole
+scene: cortege
+famille: societe
+ou: banlieue
+de: Rectorat, note de 11 heures
+duree: 4
+poids: .55
+nombres: {eleves: "14", menaces: "9*k", etabs: "120*k"}
+etat: {clarte_l: "34~6", calme_l: "44~7"}
+titre: {Eleves} élèves refoulées {lieu.a}
+enjeu: Faire appliquer la même règle partout, en protégeant celui qui l'applique et celles à qui elle s'applique.
+une: Devant le portail {lieu.de} | Le proviseur
+contexte:
+- {Eleves} élèves ont été refusées à l'entrée d'un lycée {lieu.de} pour leur tenue. Le proviseur a reçu {menaces} menaces de mort en deux jours. Son nom et son adresse circulent.
+- La loi de 2004 interdit, à l'école publique, les signes par lesquels un élève manifeste ostensiblement une appartenance religieuse. Elle impose aussi un dialogue avant toute sanction. Entre les deux, chaque chef d'établissement interprète, seul, à huit heures moins cinq.
+acteurs:
+proviseur: le proviseur | être soutenu avant midi | « gérer au cas par cas » | h=-5 touche=soutien_l,regle_l
+eleves_l: les élèves concernées | étudier, être appelées par leur prénom | servir d'exemple | h=-10 touche=dialogue_l
+profs_l: les enseignants | une règle claire | être en première ligne | h=0 touche=regle_l,equipe_l
+bruyants: ceux qui parlent à leur place | que cela dure | que cela se règle | h=-30 muet
+deroules:
+flou_l 1 : Le lycée d'à côté laisse entrer les mêmes tenues. Le règlement est identique.
+instrumentalise .9 : Trois comptes anonymes publient le nom du proviseur toutes les heures. Aucun n'est {lieu.a}.
+maladresse .9 : Une élève a été renvoyée pour une jupe achetée au supermarché. Elle avait gardé le ticket.
+actions:
+soutien_l @proviseur presence 0 : Appeler le proviseur et le protéger
++ Vous l'appelez à midi moins dix. Une voiture attend devant chez lui. Il a surtout demandé qui ferait passer les oraux. >> soutien_l calme_l+10 h.proviseur+26 tension-8 // op.confiance +1, so.ecole +.3
+vague_l politique 0 : Laisser les établissements apprécier au cas par cas
+! Cela veut dire : débrouillez-vous.
++ Le proviseur a lu la phrase dans sa voiture, entre deux policiers. >> vague_l clarte_l-16 h.proviseur-24 h.profs_l-16 tension+12 // so.ecole -.4
+muscler politique 0 : Promettre une loi étendant l'interdiction à la rue
+! Une autre question, bien plus vaste, à la place de celle de huit heures moins cinq.
++ Trois plateaux, deux camps, zéro proviseur. On ne parle plus du lycée. >> muscle calme_l-20 tension+15 h.eleves_l-20 // op.confiance -1, pa.gr.relation:ap +4, pa.gr.relation:riposte -5, so.ordre -1
+regle_l @profs_l technique 1s-2s p=66 : Publier une règle unique, avec des exemples
+! Un exemple de trop, et l'on mesurera des ourlets.
++ (flou_l) Deux pages, applicables partout. Le lycée d'à côté a changé d'avis. Il n'attendait que cela. >> regle_l clarte_l+44 h.profs_l+18 h.proviseur+10 tension-8
++ Deux pages claires. Elles rappellent que l'on parle d'abord et que l'on sanctionne ensuite, si besoin. >> regle_l clarte_l+34 h.profs_l+16 h.proviseur+8 tension-6
+- La circulaire fait onze pages. L'annexe B est consacrée aux jupes. >> clarte_l+4 tension+8 // me.credibilite -1.5 // L'annexe B
+dialogue_l @eleves_l dialogue 2j-1s t=1 p=60+soutien_l*8 : Ouvrir le dialogue prévu par la loi, avec les familles
+! La loi l'exige. On l'oublie souvent dans l'ordre des mots.
++ (maladresse) On a présenté des excuses à l'élève au ticket. Sur les autres, onze sont revenues le lendemain, en jean. L'une a demandé si l'on pouvait parler d'autre chose, comme du bac. >> dialogue_l calme_l+24 h.eleves_l+24 tension-13 // op.confiance +1
++ Douze élèves sur quatorze sont revenues. Une principale adjointe avait pris le temps, thé compris. >> dialogue_l calme_l+20 h.eleves_l+20 tension-11
+- La réunion est annulée : quelqu'un a prévenu la presse, puis l'autre presse. >> tension+7
+equipe_l @profs_l technique 2s-4s a=.01 : Envoyer des gens formés dès qu'un établissement appelle
++ Trois personnes par académie, qui viennent en deux heures et restent trois jours. Le chef d'établissement n'est plus seul à huit heures moins cinq. >> equipe_l clarte_l+16 calme_l+12 h.profs_l+16 // so.ecole +.5
+poursuivre_l autorite 3j-1s p=58 : Poursuivre ceux qui menacent le proviseur
++ (instrumentalise) Trois arrestations, à six cents kilomètres du lycée. L'un d'eux n'avait pas d'enfant. L'autre n'avait pas le bac. >> poursuivre_l calme_l+20 tension-11 // so.securite +.3, me.reseaux -4
++ Deux condamnations rapides. Les comptes se taisent, l'un après l'autre. >> poursuivre_l calme_l+12 tension-7 // so.securite +.3
+- La plateforme demande une traduction assermentée de la menace. >> tension+5
+enseigner @eleves_l technique 2m-3m p=60 : Former tous les enseignants à parler de laïcité
+? regle_l
+! C'est long, c'est peu visible et cela marche. Trois raisons de l'oublier.
++ En un trimestre, quarante mille professeurs formés. Un élève a demandé si la laïcité protégeait aussi ceux qui ne croient à rien. On lui a dit oui. Il a eu l'air soulagé. >> enseigner clarte_l+14 calme_l+14 // so.ecole +.8, op.confiance +.8
+- La formation est en ligne. On l'a suivie en corrigeant des copies. >>
+alertes:
+2j (non soutien_l) : Le proviseur annonce sa retraite anticipée. Sa lettre fait quatre lignes. >> tension+17 parti_p // op.confiance -2, so.ecole -.8 // Quatre lignes
+1s (maladresse et non dialogue_l) : L'élève au ticket de caisse passe au journal. Elle voulait être infirmière. Elle veut toujours. >> tension+12 calme_l-10
+3s (non regle_l) : {Etabs} établissements posent la même question le même matin. Ils reçoivent {etabs} réponses. >> tension+12 clarte_l-10
+6s (calme_l < 46) : Bousculade devant le portail, entre des adultes. Les élèves regardaient par les fenêtres. >> tension+14 // so.ordre -1.5 // Les adultes
+point:
+(non soutien_l et non parti_p) Le proviseur est menacé et se sent seul.
+(parti_p) Le proviseur est parti.
+(clarte_l < 44) Chaque lycée applique sa propre règle.
+(clarte_l >= 66) La règle est la même partout.
+(calme_l < 46) La tension monte devant les lycées.
+(calme_l >= 70) Les cours ont repris normalement.
+(non dialogue_l) Personne n'a vraiment parlé aux élèves.
+notes:
+politique>soutien_l (non soutien_l et non parti_p) Appelez-le avant midi. Il a neuf menaces et dix-huit classes.
+presse>vague_l* (non vague_l et non regle_l) « Au cas par cas. » C'est nuancé.
+presse>muscler* (non muscle) Une loi. Pour la rue aussi. On ne parlera que de vous.
+social>dialogue_l (non dialogue_l) La loi dit : on parle d'abord. Quatorze élèves, quatorze prénoms. Quelqu'un les a-t-il demandés ?
+parlement>regle_l (non regle_l) Deux pages, pas onze. Et surtout, pas d'annexe sur les jupes.
+politique>poursuivre_l (non poursuivre_l) Les menaces viennent de loin. Je veux savoir d'où.
+social>equipe_l (regle_l et non equipe_l) Une règle ne suffit pas à huit heures moins cinq. Il faut quelqu'un à côté.
+social>enseigner (regle_l et mois > .8 et non enseigner) Formez les professeurs. Un élève à qui l'on a expliqué discute. Un élève à qui l'on a interdit filme.
+issues:
+reussite cours (clarte_l >= 66 et calme_l >= 66 et soutien_l et dialogue_l et non muscle) Huit heures moins cinq :: Le proviseur a repris le portail. Il a dit bonjour à tout le monde. On lui a répondu, presque partout. || Une règle claire, un homme protégé, quatorze prénoms. >> so.ecole +1.5, op.confiance +3, op.pop +.4*k, so.ordre +1
+echec portail_l (explose ou (terme et parti_p)) Le portail fermé :: Le lycée {lieu.de} cherche un proviseur. Le poste est vacant, « pour raisons de service ». || On l'a laissé seul avec une règle. >> op.confiance -3.5, so.ecole -1.5, op.pop -.7*k, so.ordre -2
+compromis tenu_l (terme et clarte_l >= 56) La règle est claire :: On l'applique. On se regarde encore un peu de travers. || Le droit est passé. La conversation, pas tout à fait. >> op.confiance +.6
+pourrissement ourlet (terme) Selon les lycées :: Rive gauche, on entre. Rive droite, non. || Une règle qui dépend du portail n'en est pas une. >> so.ecole -.6, op.confiance -1
+reel:
+- La loi du 15 mars 2004 interdit les signes ou tenues manifestant ostensiblement une appartenance religieuse dans les écoles publiques. Elle prévoit un dialogue avant toute procédure disciplinaire.
+- En août 2023, le ministre de l'Éducation interdit l'abaya et le qamis à l'école. Le Conseil d'État valide la mesure.
+- En mars 2024, le proviseur du lycée Maurice-Ravel, à Paris, menacé de mort en ligne après avoir demandé à une élève de retirer son voile, quitte ses fonctions. Des auteurs de menaces ont été condamnés.
+sources: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000417977; fr:Loi française sur les signes religieux dans les écoles publiques
+
+### musee : Vol au musée
+theme: securite
+scene: palais
+famille: medias
+ou: paris
+de: Préfecture de police, 9 h 38
+crise: 3
+duree: 5
+repos: 300
+poids: .4
+objets: la couronne d'une impératrice | un Vermeer grand comme un livre | quatre diadèmes et une broche | le sabre d'un maréchal
+nombres: {minutes: "7", cameras: "39", salles: "61"}
+etat: {piste: "46~8", honte: "52~7"}
+titre: On a volé {objet}, en {minutes} minutes
+enjeu: Retrouver l'objet avant qu'il ne soit fondu ou roulé, puis expliquer pourquoi une fenêtre fermait mal depuis dix ans.
+une: {Minutes} minutes | La fenêtre du premier étage
+contexte:
+- Quatre hommes en gilet jaune de chantier, une nacelle, une disqueuse. {Minutes} minutes, un dimanche matin, en présence du public. Ils ont volé {objet}.
+- {Cameras} % des salles seulement ont une caméra. Un rapport le disait il y a dix ans. Les collections de l'État sont inaliénables, et ne sont pas assurées : l'État est son propre assureur. Les premières quarante-huit heures comptent. Ensuite, les pierres sont retaillées.
+acteurs:
+enqueteurs: les enquêteurs | qu'on ne donne pas de détails | un ministre bavard | h=10 touche=silence_v
+musee_d: la directrice du musée | qu'on lise enfin son rapport | être la fusible | h=0 touche=rapport_m,travaux_m
+gardiens: les gardiens | être plus nombreux que les tableaux | une formation en ligne | h=-10 touche=gardiens_p
+monde_m: la presse étrangère | rire un peu | que l'on boude | h=0 touche=humour
+deroules:
+commande 1 : Les voleurs savaient où ils allaient. Ils n'ont pas regardé le reste.
+amateurs 1 : Ils ont oublié la nacelle, un gant et un téléphone.
+complice .8 : La fenêtre avait été ouverte de l'intérieur. La veille, à 17 h 50.
+actions:
+silence_v @enqueteurs autorite 0 ferme=details : Interdire tout commentaire pendant quarante-huit heures
+? crise
++ (amateurs) On se tait. Les voleurs aussi, sauf l'un d'eux, à sa sœur, au téléphone. >> silence_v piste+20 tension+3
++ On se tait. La presse étrangère remplit les blancs, avec esprit. >> silence_v piste+14 tension+4
+details politique 0 ferme=silence_v : Montrer que l'on maîtrise, en donnant des détails
+? crise
+! Quelqu'un prendra des notes. Il a une disqueuse.
++ Vous avez parlé du gant. Le propriétaire du gant a changé d'appartement. >> details piste-24 tension-4 // me.credibilite -1
+frontieres technique 0 : Prévenir toutes les polices et tous les marchands
+? crise
++ (commande) La photographie arrive à Anvers avant les pierres. Un diamantaire a éteint sa lampe et rappelé. >> frontieres piste+16
++ Soixante polices, neuf mille marchands. Plus personne ne peut vendre {objet}. On peut encore le fondre. >> frontieres piste+8
+recompense argent 1j a=.002 p=48 : Promettre une récompense
+? crise
+! On récoltera mille fausses pistes. Il faut juste que la vraie se reconnaisse.
++ Onze cents appels, dont trois médiums et une ex-femme. L'ex-femme était précise. >> recompense piste+16
+- Onze cents appels. Les médiums ne sont pas d'accord entre eux. >> piste-4
+interieur @enqueteurs autorite 1j-3j p=46 : Enquêter à l'intérieur du musée
+! Neuf cents personnes honnêtes vont se sentir regardées.
++ (complice) Un agent d'entretien, une dette de jeu, une fenêtre. Il a parlé avant qu'on s'assoie. >> interieur piste+34 h.gardiens-6
++ Rien. On a présenté des excuses, par écrit, à neuf cents personnes. Plusieurs l'ont affichée. >> interieur piste+4 h.gardiens-12
+- La direction demande un mandat pour le plan des salles. Il est en vente à la boutique. >> tension+5
+retrouver @enqueteurs autorite 4s-7s p=piste-14 : Laisser les enquêteurs aller au bout
+? non crise :: L'enquête commence à peine.
+! Une filature trop courte ramasse les voleurs. Trop longue, elle ramasse la poussière.
++ On ouvre une cave de Seine-et-Marne. {Objet}, dans un sac de sport, sous un maillot. Un conservateur a pleuré dans ses gants blancs. >> retrouve tension-24 honte-24 // op.pop +.6*k, so.securite +1
+- On a les quatre hommes. Ils ne disent rien. L'un sourit quand on parle d'or. >> voleurs piste-24 tension-4 // so.securite +.6
+rapport_m @musee_d verite 1j-3j : Publier le rapport oublié et la liste de ceux qui l'ont lu
+! Neuf ministres. L'un d'eux dîne avec vous jeudi.
++ Neuf signatures sous la même phrase : « à traiter ». La directrice avait demandé quatre fois. Elle n'a plus proposé sa démission. >> rapport_m honte-14 tension-8 h.musee_d+24 // me.credibilite +3, op.confiance +1.5
+fusible @musee_d autorite 0 ferme=rapport_m : Renvoyer la directrice du musée
+! Elle a des copies de tout. Une conservatrice conserve.
++ Elle publie ses quatre lettres. La dernière commençait par : « Une nouvelle fois. » >> fusible honte+22 tension+17 // me.credibilite -3.5, op.confiance -1.5 // « Une nouvelle fois »
+travaux_m @musee_d argent 3s-6s a=.09 : Payer la sécurité avant les nouvelles salles
+? non crise
+! Il faudra reporter l'entrée monumentale. Elle était très monumentale.
++ Des caméras partout, des vitres qui résistent, une fenêtre qui ferme. L'architecte de l'entrée monumentale est en deuil. >> travaux_m honte-14 h.musee_d+14 tension-6 // so.securite +.6, id.infra +.4
+gardiens_p @gardiens argent 4s-7s a=.03 p=60 : Recruter des gardiens
+? non crise
++ Trois cents gardiens de plus. L'une d'elles a repéré, dès la première semaine, un tableau accroché à l'envers depuis avril. >> gardiens_p h.gardiens+24 honte-8 // so.securite +.4
+- Le concours a lieu dans quatorze mois. >> h.gardiens-5
+humour @monde_m presence 1s p=46 : En rire, un peu, avec les autres
+? non crise
+! Il y a une façon. Et toutes les autres.
++ « La fenêtre a été changée. La nacelle est à la disposition de son propriétaire. » Le Royaume-Uni a envoyé un cadenas. >> humour honte-18 // op.pop +.3*k, in.pays.relation:royaume_uni +2
+- Personne n'a ri, sauf un traducteur. >> honte+8
+alertes:
+1j (non silence_v) : Le numéro de la nacelle est publié par un quotidien. Le loueur a raccroché, puis déménagé. >> piste-12 tension+8
+3j (piste < 50) : Un expert explique que les pierres sont sans doute déjà retaillées. Il montre comment, avec un sucre. >> piste-10 tension+12 // op.pop -.3*k // Comme un sucre
+2s (non rapport_m) : Le rapport oublié paraît. Page 14 : « une fenêtre du premier étage ». >> honte+20 tension+15 // me.credibilite -2, op.confiance -1 // Page 14
+2m (non travaux_m) : Dans un autre musée, on vole six kilos d'or natif. Avec la même marque de disqueuse. >> tension+16 honte+14 // so.securite -.6
+point:
+(piste > 62) Les enquêteurs ont une bonne piste.
+(piste <= 62 et piste > 34) L'enquête avance lentement.
+(piste <= 34 et non retrouve) La piste est froide.
+(retrouve) L'objet est retrouvé.
+(voleurs) Les voleurs sont arrêtés, sans l'objet.
+(honte > 60) On se moque de vous à l'étranger.
+(non travaux_m et non crise) Rien n'est encore réparé.
+notes:
+politique>silence_v (crise et non silence_v et non details) Taisez-vous deux jours. Ils lisent la presse. Tous les voleurs lisent la presse.
+presse>details* (crise et non silence_v et non details) Montrez que vous savez. Parlez du gant.
+diplomatie>frontieres (crise et non frontieres) Anvers, Genève, Dubaï. Que la photographie arrive avant le sac.
+politique>interieur (non interieur) Quelqu'un a ouvert cette fenêtre. Peut-être le vent. J'aimerais en être sûr.
+politique>retrouver (non crise et piste >= 62 et non retrouve et non voleurs) Ils sont prêts. Laissez-les entrer quand ils le diront, pas quand cela vous arrange.
+budget>rapport_m (non rapport_m et non fusible) Le rapport existe. J'en ai refusé le financement, il y a dix ans. Publiez-le avec mon nom.
+politique>fusible* (non fusible et non rapport_m) Il faut une tête. La directrice en a une.
+budget>travaux_m (non crise et non travaux_m) Reportez l'entrée monumentale. Achetez une fenêtre.
+social>gardiens_p (non crise et non gardiens_p) Il y a moins de gardiens que de salles. Une caméra n'a jamais dit : « Monsieur ? »
+issues:
+reussite vitrine (retrouve et travaux_m et non fusible) Dans sa vitrine :: {Objet} est de retour, un peu bosselé. On fait la queue pour voir la bosse. || Vous vous êtes tu deux jours, puis vous avez changé la fenêtre. >> op.pop +.7*k, op.confiance +1.5, so.securite +1.5, me.credibilite +2
+compromis vide_v (terme et (travaux_m ou voleurs)) Une vitrine vide :: On a laissé la vitrine éclairée, sans rien dedans. C'est devenu une salle très visitée. || On a protégé le reste. >> op.confiance +.3, so.securite +.6
+echec sucre (explose ou (terme et fusible)) Comme un sucre :: Trois pierres ont été reconnues, à Dubaï, dans trois bagues. || On cherchait un coupable. Le voleur aussi avait disparu. >> op.pop -.7*k, op.confiance -2, so.securite -1
+pourrissement fenetre_m (terme) La fenêtre :: Elle est condamnée, avec du ruban adhésif de couleur assortie. || On n'a rien retrouvé, ni rien changé. >> op.confiance -1, so.securite -.6
+reel:
+- Le 19 octobre 2025, des bijoux de la Couronne sont volés au Louvre en quelques minutes, à l'aide d'une nacelle et de disqueuses, pendant l'ouverture. Le préjudice est estimé à 88 millions d'euros.
+- La Cour des comptes relève ensuite que 39 % seulement des salles du musée étaient équipées de caméras en 2024.
+- En 1911, La Joconde est volée au Louvre par un vitrier italien. Elle est retrouvée à Florence en décembre 1913.
+sources: fr:Vol de La Joconde; https://www.ccomptes.fr/fr/publications/etablissement-public-du-musee-du-louvre

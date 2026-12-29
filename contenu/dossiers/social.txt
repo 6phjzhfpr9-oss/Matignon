@@ -1,0 +1,1867 @@
+// Travail, santé, école, campagnes, colères.
+
+### greve_transports : Grève dans les transports
+theme: travail
+scene: cortege
+de: Ministère des Transports
+duree: 2.6
+poids: .8 + max(0,op.colere-50)/60
+objets: l'ouverture des lignes à la concurrence | la fin d'un régime spécial | la suppression de trois mille postes | le calcul des nuits et des dimanches
+nombres: {trains: "3", grevistes: "38+8*k", jours: "4+2*k"}
+etat: {gene: "50~7", fronts: "56~7"}
+titre: Un train sur {trains}, à partir de lundi
+enjeu: Trouver un accord avec quatre syndicats qui ne veulent pas la même chose, avant que les voyageurs ne veuillent tous la même.
+une: Un train sur {trains} | Ils marchent
+contexte:
+- Grève reconductible contre {objet}. {Grevistes} % de grévistes chez les conducteurs. Un train sur {trains}. Les quatre syndicats ont signé le même tract. Ils ne sont pas d'accord sur la deuxième page.
+- L'entreprise négocie, l'État décide. La loi de 2007 impose aux agents de se déclarer quarante-huit heures avant : on prévoit les trains, on ne peut pas les imposer. La réquisition n'est permise que pour des besoins essentiels, sous l'œil du juge.
+acteurs:
+dure: la Fédération du travail | le retrait, entier | un « calendrier » | h=so.syndicats.relation:federation*.5-20 touche=retrait_t
+reforme_s: la Concorde | un accord écrit | une victoire de la Fédération | h=so.syndicats.relation:concorde*.5 touche=ecrit_t,nuits_t
+direction_t: la direction | que Matignon la laisse négocier, puis paie | l'inverse | h=10 touche=mandat_t
+voyageurs: les voyageurs | un train | une explication | h=-10 touche=remb
+deroules:
+front_uni 1 : Les quatre tiennent. Ils dînent ensemble, ce qui n'était pas arrivé depuis 1995.
+nuits 1 : Sous le slogan, il y a une affaire de repos : onze nuits par mois, prévenues la veille.
+election_t .9 : Il y a des élections professionnelles dans six semaines. Personne ne peut signer le premier.
+actions:
+otage_t politique 0 : Parler de voyageurs « pris en otage »
+! Le mot est usé. Il use encore.
++ Une vraie ancienne otage vous a écrit. C'était une lettre polie. >> otage_t tension+9 fronts+10 h.dure-10 // op.pop -.1*k, me.credibilite -1
+mandat_t @direction_t dialogue 1j t=.5 : Donner à la direction un vrai mandat, avec un montant
+! Elle ne pouvait rien promettre. On l'avait laissée négocier avec les mains vides, pour voir.
++ Trois lignes et un plafond. La directrice a relu, puis elle a annulé sa réunion de crise pour en faire une vraie. >> mandat_t h.direction_t+16 tension-3
+separer @reforme_s dialogue 2j-5j t=1.5 p=34+mandat_t*22+nuits*12-otage_t*14 encore=mandat_t : Parler à la Concorde du sujet dont personne ne parle
+! Ils voudront que cela ne se sache pas avant d'être fini.
++ (nuits) Les nuits. On les parle deux heures, agendas ouverts. Une conductrice montre le sien : elle avait dormi à Vierzon quatorze fois. >> nuits_t fronts-22 h.reforme_s+20 tension-6
++ On met de côté le slogan. Il reste neuf points. Sept ne coûtent rien. >> nuits_t fronts-14 h.reforme_s+14 tension-4
+- On vous a vus, au café d'en face. Il y avait un tract sur la table avant l'addition. >> fronts+8 tension+4
+ecrit_t @reforme_s technique 3j-1s a=.08 p=30+nuits_t*30+h.reforme_s*.4-(election_t*14) encore=nuits_t : Signer un accord avec ceux qui veulent signer
+? mandat_t :: Personne ne signe avec une direction sans mandat.
+! Il faut des syndicats pesant plus de 50 % des voix. Comptez avant de sortir le stylo.
++ Signé par deux sur quatre : cinquante et un pour cent. On a recompté dans le couloir. >> ecrit_t fronts-30 gene-20 tension-20 h.dure-10 // so.syndicats.relation:concorde +6, op.pop +.2*k
+- Il manque deux pour cent. Ils sont en congé jusqu'à jeudi. >> tension+5
+retrait_t @dure politique 0 ferme=ecrit_t : Retirer la réforme
+! Les trains rouleront demain. Les autres réformes aussi ont lu la dépêche.
++ Les trains roulent. À la Fédération, on a rangé les banderoles en les pliant avec soin, pour la prochaine. >> retrait_t gene-40 fronts-20 tension-34 h.dure+26 // ex.capital -5, pm.reputation:fermete -5, so.syndicats.relation:federation +6, pa.gr.relation:conservateurs -4
+requis autorite 0 p=22 : Réquisitionner des conducteurs
+! Le juge des référés habite en banlieue. Il est rentré à pied.
++ Quatre lignes roulent pour les hôpitaux. Le juge valide ces quatre-là, pas une de plus. >> requis gene-10 tension+7 // so.ordre -.5
+- Suspendu en référé, à dix-huit heures. Le juge a cité la Constitution et l'heure du dernier train. >> tension+16 fronts+14 // me.credibilite -2, pm.reputation:fermete +1
+remb @voyageurs argent 1j-3j a=.03 : Rembourser l'abonnement du mois
++ Le remboursement est automatique. Personne n'y croyait. On a rafraîchi l'application plusieurs fois. >> remb gene-14 h.voyageurs+20 tension-4 // op.cat.employes +.3*k
+teletravail technique 0 : Organiser les trajets de ceux qui doivent se déplacer
+! Une aide à domicile ne télétravaille pas.
++ Des cars pour les soignants, des parkings ouverts, des écoles qui accueillent à sept heures. Le covoiturage a fait trois mariages, dit-on. >> cars_t gene-14 tension-3
+delai_e @dure politique 1j : Reporter la décision après les élections syndicales
+? election_t
+! Six semaines. Chacun pourra signer sans avoir l'air d'avoir perdu le premier.
++ La réforme est reportée de six semaines. Tout le monde proteste, avec un certain soulagement. >> report_t fronts-24 gene-16 tension-16
+alertes:
+5j (gene > 40) : Une infirmière arrive à pied, à cinq heures. Elle avait mis ses chaussons dans son sac. >> tension+8 gene+4 // op.cat.employes -.5*k
+2s (fronts > 48) : Troisième semaine. Les caisses de grève reçoivent quatre millions. Des voyageurs ont donné. >> tension+11 // op.colere +.6
+3s (non remb) : Un collectif d'usagers demande un remboursement. Il a déjà un avocat et un hymne. >> tension+7 // op.pop -.3*k
+5s (gene > 46) : Des artisans ferment. Une fleuriste dit qu'elle n'a rien contre personne, elle dit aussi le chiffre. >> tension+13 // ec.croissance -.03, op.cat.independants -.6*k // La fleuriste
+semaine: op.cat.employes -.05*k*gene/50, ec.croissance -.002*k
+point:
+(gene > 44) Des millions de gens se déplacent mal.
+(gene <= 44 et gene > 22) Le trafic s'améliore un peu.
+(gene <= 22) Les trains roulent presque tous.
+(fronts > 48) Les quatre syndicats restent unis.
+(fronts <= 48 et fronts > 24) L'unité des syndicats se fissure.
+(fronts <= 24) Ceux qui voulaient signer ont signé.
+(non mandat_t) La direction négocie sans pouvoir rien promettre.
+(nuits_t et non ecrit_t) Un sujet précis peut être réglé : les nuits et les repos.
+(election_t et non report_t) Des élections syndicales empêchent chacun de signer le premier.
+notes:
+presse>otage_t* (non otage_t) « Pris en otage. » C'est la formule. Elle a fait ses preuves, de moins en moins.
+budget>mandat_t (non mandat_t et non retrait_t) La directrice négocie sans un euro. Donnez-lui un plafond. J'ai mis un chiffre, elle ne le dira pas.
+social>separer (mandat_t et non nuits_t et non retrait_t) Demandez-leur quand ils dorment. Pas ce qu'ils pensent de la réforme.
+politique>delai_e (election_t et non report_t et non retrait_t) Personne ne signera avant les élections. Reportez de six semaines et appelez cela « le temps du dialogue ».
+politique>ecrit_t ((nuits_t et (non election_t ou report_t)) et non ecrit_t) Deux signatures suffisent, si elles pèsent la moitié. Comptez les voix avant le stylo.
+politique>requis* (non requis et gene > 40) Réquisitionnez. Un juge peut toujours comprendre.
+social>remb (non remb) Remboursez sans formulaire. Ils ont assez marché.
+social>teletravail (non cars_t) Pensez à celles qui ne peuvent pas rester chez elles. Des cars à cinq heures.
+parlement>retrait_t* (tension > 60 et non retrait_t et non ecrit_t) Retirez. On la représentera sous un autre nom.
+issues:
+reussite signe_t (ecrit_t et fronts <= 34 et non retrait_t et non otage_t) Signé à deux heures :: On a servi des sandwichs. La conductrice de Vierzon a obtenu d'être prévenue huit jours avant. || Vous avez cherché le vrai sujet sous la banderole. >> op.pop +.5*k, so.syndicats.relation:concorde +5, ex.capital +4, op.cat.employes +1*k, pm.reputation:ecoute +3
+compromis retire_t (retrait_t et mois > .4) Retirée :: Les trains sont à l'heure, ou presque, c'est-à-dire comme avant. || La paix, contre la réforme. Le prix est affiché pour la prochaine fois. >> ex.capital -2, op.pop +.1*k
+compromis usure_t (terme et gene <= 40) L'usure :: La grève s'est arrêtée un jeudi, sans vote. On ne sait pas qui a gagné. || On a tenu. Eux aussi. >> op.pop -.3*k, so.syndicats.relation:federation -4
+echec noel (explose) Personne n'est rentré :: On a fêté cela à Austerlitz, sur des valises. || Une grève se gagne ou se perd chez ceux qui attendent. >> op.pop -1.2*k, ec.croissance -.08, op.colere +3, op.cat.employes -1.5*k // // mouvement_national .25 1-4
+pourrissement perlee (terme) La grève perlée :: Un train manque toujours. Jamais le même. || Le conflit est fini. Le retard, non. >> op.pop -.5*k, so.syndicats.relation:federation -3
+reel:
+- En novembre et décembre 1995, trois semaines de grève des transports conduisent Alain Juppé à retirer la réforme des régimes spéciaux, mais pas celle de la Sécurité sociale.
+- La loi du 21 août 2007 oblige les grévistes des transports à se déclarer 48 heures à l'avance et l'entreprise à informer les voyageurs. Elle n'impose pas de service minimum.
+- Un accord d'entreprise est valable s'il est signé par des syndicats représentant plus de 50 % des voix.
+sources: fr:Grèves de 1995 en France; https://www.vie-publique.fr/fiches/20262-comment-sexerce-le-droit-de-greve-dans-la-fonction-publique
+
+### raffinerie : La raffinerie occupée
+theme: energie
+scene: raffinerie
+ou: raffinerie
+de: Préfecture, 5 h 40
+duree: 3
+poids: .6 + max(0,op.colere-50)/70
+nombres: {profits: "14", salaries: "480+110*k", stock: "26-4*k"}
+etat: {blocus: "58~7", carburant_r: "54~6"}
+titre: La raffinerie {lieu.de} ne livre plus
+enjeu: Un salaire à relever chez un groupe qui gagne {profits} milliards, et un pays qui roule avec son essence.
+une: Les palettes brûlent {lieu.a} | {Profits} milliards et 10 %
+contexte:
+- {Salaries} salariés occupent la raffinerie {lieu.de}. Ils demandent 10 % d'augmentation. Le groupe Hélion Énergies annonce {profits} milliards de bénéfices et rachète ses actions.
+- C'est un conflit privé : vous ne fixez pas les salaires d'Hélion. Vous pouvez parler, taxer, réquisitionner quelques postes pour les services d'urgence. En 2010, une réquisition trop large a été annulée. Il reste {stock} jours de stock dans la région.
+acteurs:
+piquet: le piquet de grève | 10 % | une réquisition | h=-15 touche=accord_r,venu_r
+helion: la direction d'Hélion | attendre que l'essence manque | une taxe | h=5 touche=taxe_r
+autres_r: les syndicats des autres sites | voir comment cela finit | être oubliés | h=-5 touche=accord_r
+prefet_r: le préfet | des ordres écrits | des ordres au téléphone | h=10 touche=cible_r
+deroules:
+calcul_r 1 : La direction espère que la colère des automobilistes fera le travail.
+avenir_r 1 : Derrière les 10 %, il y a une lettre : le site fermera peut-être dans six ans. Personne ne l'a commentée.
+solidaire .8 : Quatre autres raffineries votent ce matin.
+actions:
+debloquer autorite 0 p=52 : Faire évacuer le piquet à l'aube
+! On rouvre une grille. On ne fait pas tourner une raffinerie avec des gendarmes.
++ La grille est libre à six heures. À sept heures, personne ne sait démarrer l'unité 4. Ceux qui savent sont dehors. >> debloque blocus-8 tension+14 h.piquet-26 // so.syndicats.relation:federation -5, so.ordre -1, pm.reputation:fermete +3
+- Neuf blessés légers et une photo de casque dans la fumée. L'unité 4 n'a rien vu. >> tension+20 h.piquet-26 blocus+10 // op.pop -.3*k, so.ordre -2
+cible_r @prefet_r autorite 1j p=62 : Réquisitionner six opérateurs pour les secours et les hôpitaux
+! Six. Pas cent soixante-dix. Le juge sait compter.
++ Six noms, une durée, un motif. Le juge valide. Les ambulances roulent. Le piquet a laissé passer le camion en se découvrant. >> cible_r carburant_r+12 tension-3 // so.sante +.2
+- L'arrêté en vise cent six. Une faute de frappe, dit-on. >> tension+11 h.piquet-10
+venu_r @piquet presence 1j t=1.5 : Aller parler au piquet
+? non debloquer
++ (avenir_r) Un ancien vous a tendu la lettre, pas la banderole. « Les 10 %, c'est pour tenir six ans. Après, on fait quoi ? » >> venu_r vrai_r h.piquet+18 blocus-6 // pm.reputation:ecoute +3
++ On vous a offert une merguez. Vous avez demandé combien ils gagnaient. Vous n'avez pas été surpris, ce qui les a surpris. >> venu_r h.piquet+16 blocus-6 // pm.reputation:ecoute +2.5
+helion_r @helion dialogue 1j t=1 p=34+venu_r*10+taxe_r*34 encore=venu_r,taxe_r : Convaincre la direction d'ouvrir des négociations sans condition
+! Elle attend la pénurie. Montrez-lui qu'elle peut la perdre.
++ (calcul_r) Le directeur rappelle qu'il « a toujours été ouvert ». La réunion est à quinze heures. >> table_r blocus-10 tension-8
++ Les négociations s'ouvrent, sans « préalable ». Le mot avait bloqué neuf jours à lui seul. >> table_r blocus-10 tension-8
+- « Quand la grille sera ouverte. » À la grille, on dit l'inverse. >> tension+4
+taxe_r @helion politique 0 : Laisser entendre que les superprofits pourraient être taxés
+! Une menace se croit une fois. Ayez le texte dans le tiroir.
++ L'action perd trois pour cent. Le téléphone sonne. C'est Hélion, « pour prendre des nouvelles ». >> taxe_r h.helion-14 // so.patronat -3, op.injustice -1, op.pop +.2*k
+accord_r @piquet dialogue 2j-6j t=1 p=34+table_r*20+vrai_r*10+h.piquet*.3-solidaire*8 encore=table_r,vrai_r : Pousser les deux parties à signer
+? table_r :: Ils ne se parlent pas encore.
+! 7 % et une prime. Personne ne l'a dit, tout le monde le sait.
++ 7 %, une prime et une phrase sur les « années suivantes ». On a voté à main levée, deux fois, parce que la première il y avait du vent. >> accord_r blocus-40 carburant_r+20 tension-24 // op.cat.ouvriers +1*k
+- 6,2 contre 7,4. On a passé la nuit sur 1,2. >> tension+5
+avenir @piquet technique 5s-8s a=.06 p=58 : Écrire l'avenir du site après le pétrole
+? vrai_r ou accord_r
+! Des huiles usagées, de l'hydrogène, peut-être. « Peut-être » ne nourrit personne.
++ (avenir_r) Une unité de carburant pour avions, à partir d'huiles. Quatre cents postes, les mêmes mains. La lettre a été brûlée, avec les dernières palettes. >> avenir h.piquet+22 tension-9 // id.emploi +.1, id.energie +1, en.climat -.4
++ Un plan de reconversion est écrit. Il prévoit un comité, ce que le piquet a trouvé moins convaincant que les chiffres. >> avenir h.piquet+10 // id.emploi +.05, en.climat -.3
+- Hélion préfère « étudier toutes les options ». Il en a une, en Belgique. >>
+importer argent 3j-6j a=.03 : Faire venir de l'essence d'ailleurs
+! Les dockers ont une radio.
++ Trois navires accostent. Les dockers du premier port ont reconnu le slogan. Les deux autres ont été déchargés. >> importer carburant_r+16
+alertes:
+4j (carburant_r < 58) : Deux heures de queue {lieu.a}. On parle beaucoup, dans une file. Pas de vous en bien. >> tension+9 carburant_r-8 // op.cat.employes -.4*k
+8j (solidaire et non accord_r) : Quatre raffineries sur sept votent la grève. >> blocus+16 carburant_r-14 tension+13 // so.mobilisation +3 // Quatre sur sept
+2s (non table_r) : On compare, à la télévision, le salaire du directeur et celui de l'opérateur. L'écart ne tient pas dans l'écran. >> tension+10 // op.injustice +2
+6s (avenir_r et accord_r et non avenir) : Le site annonce sa fermeture dans quatre ans, au lieu de six. L'accord portait sur 7 %. >> tension+20 lettre_r // id.emploi -.1*k, op.cat.ouvriers -1*k
+point:
+(blocus > 46) La raffinerie est bloquée.
+(blocus <= 46 et blocus > 18) Le blocage faiblit.
+(blocus <= 18) Les camions sortent.
+(carburant_r < 50) L'essence va manquer dans la région.
+(non table_r) Personne ne négocie.
+(vrai_r) La vraie peur est la fermeture du site.
+(accord_r) Un accord de salaire est signé.
+(debloque) Le piquet a été évacué par la force.
+notes:
+politique>debloquer* (non debloque et non table_r) À l'aube, trois cars, vingt minutes. La grille sera libre.
+politique>cible_r (non cible_r) Six opérateurs, pour les ambulances. Écrivez le motif. Le juge aime les motifs.
+social>venu_r (non venu_r et non debloque) Allez-y. On vous parlera de 10 % pendant une heure. Restez la deuxième heure.
+budget>taxe_r (non taxe_r) Hélion attend que l'essence manque. Rappelez-lui que nous savons écrire un impôt. Je l'ai déjà écrit, d'ailleurs.
+social>helion_r (taxe_r et non table_r) Ils prendront votre appel, maintenant. Demandez une date, pas un principe.
+social>accord_r (table_r et non accord_r) Sept pour cent, une prime. Laissez-les le trouver eux-mêmes.
+politique>avenir ((vrai_r ou accord_r) et non avenir) Il y a une lettre dont personne ne parle. Dans six ans, il n'y aura plus de raffinerie. Écrivez la suite.
+budget>importer* (carburant_r < 56 et non importer) Faisons venir trois navires. Les dockers comprendront sûrement.
+issues:
+reussite unite4 (accord_r et non debloque et blocus <= 24 et (avenir ou non avenir_r)) L'unité 4 redémarre :: On a démonté le barnum et gardé le barbecue. || Vous avez parlé à ceux qui savent démarrer l'usine. >> op.pop +.5*k, op.cat.ouvriers +2*k, op.injustice -2, so.syndicats.relation:federation +3, ex.capital +3
+echec lettre_e ((explose ou terme) et lettre_r) La deuxième lettre :: Ils avaient eu 7 %. Pour quatre ans. || On a payé la fièvre. >> op.cat.ouvriers -2*k, id.emploi -.2*k, op.pop -.4*k
+compromis sept_r (terme et (accord_r ou blocus <= 34)) Sept pour cent, ou presque :: On roule. La lettre est toujours dans une poche. || Le conflit est clos. Le sujet, pas tout à fait. >> op.cat.ouvriers +.4*k
+echec sec_r (explose) La région à sec :: On a fermé le lycée, puis l'abattoir, puis la région. || On ne rouvre pas une vanne à coups de matraque. >> op.pop -1.1*k, ec.croissance -.08, op.colere +3, so.ordre -2 // // penurie_carburant .4 0-2
+pourrissement braises (terme) Les braises :: Le piquet est parti. Le feu, on ne sait pas. || Ils sont rentrés sans accord. Ils n'ont pas oublié la date. >> op.cat.ouvriers -1*k, so.syndicats.relation:federation -4
+reel:
+- En octobre 2022, une grève pour les salaires chez TotalEnergies et Esso bloque la plupart des raffineries. Un accord majoritaire prévoit 7 % d'augmentation. Le gouvernement réquisitionne quelques salariés.
+- En octobre 2010, le tribunal administratif suspend un arrêté qui réquisitionnait presque tout le personnel de la raffinerie de Grandpuits : il revenait à supprimer le droit de grève.
+- La raffinerie de Grandpuits a cessé de traiter du pétrole en 2021 pour être reconvertie.
+sources: fr:Raffinerie de Grandpuits; fr:Droit de grève en France
+
+### hopital_greve : Les urgences débordent
+theme: sante
+scene: hopital
+ou: ville
+de: Lettre de neuf chefs de service
+duree: 5
+poids: .45 + (56-so.sante)/30
+nombres: {brancards: "38*k", heures: "19", lits: "4200", medecins: "9"}
+etat: {attente_u: "66~6", moral_u: "26~6"}
+titre: {Brancards} brancards dans le couloir {lieu.de}
+enjeu: Faire baisser l'attente cette semaine, et donner à quelqu'un une raison de revenir travailler lundi.
+une: {Heures} heures sur un brancard | Ceux qui restent
+contexte:
+- {Lieu.a}, un homme de quatre-vingt-quatre ans a attendu {heures} heures sur un brancard. {Medecins} chefs de service menacent de démissionner ensemble. Le personnel est en grève : cela se voit au brassard, pas au travail.
+- Les urgences débordent par les deux bouts. À l'entrée, faute de médecins en ville. À la sortie, faute de lits : {lits} ont fermé l'an dernier, le plus souvent faute d'infirmières. On ferme un lit quand personne ne peut s'en occuper.
+acteurs:
+infirmieres: les infirmières | des collègues, des plannings tenus | une prime de plus | h=-15 touche=ratio,ecoute_u
+chefs_u: les chefs de service | des lits en aval | un numéro vert | h=-10 touche=libere_l
+direction_u: la direction de l'hôpital | tenir le budget | choisir entre le budget et le reste | h=5 touche=regul_u
+liberaux_u: les médecins de ville | qu'on ne leur impose rien | une garde obligatoire | h=0 touche=garde_u
+deroules:
+aval 1.1 : Quarante patients guéris occupent un lit. Personne ne peut les accueillir ailleurs.
+fuite_u 1 : Onze infirmières sont parties depuis l'été. Neuf travaillent en intérim, au même étage, pour le double.
+grippe .8 : La grippe est arrivée en même temps que la bronchiolite. Elles se sont saluées dans le couloir.
+actions:
+prime_u argent 0 a=.15 : Annoncer une prime
+! C'est la quatrième. La troisième n'est pas encore arrivée.
++ Trois cents euros bruts. Une infirmière a calculé : onze minutes d'intérim. >> prime_u moral_u+4 tension-4 // so.sante +.1
+ecoute_u @infirmieres presence 1j t=1.5 : Passer une nuit de garde, en blouse
+! On ne vous fera pas de place. On n'en a pas.
++ (fuite_u) À trois heures, une infirmière vous a montré l'agence d'intérim sur son téléphone. Elle vous a dit : « Je reste encore un peu. Je ne sais pas pourquoi. » >> ecoute_u moral_u+14 h.infirmieres+18 // pm.reputation:ecoute +3
++ Vous avez poussé un brancard. Le monsieur vous a pris pour un interne. Vous n'avez pas démenti. >> ecoute_u moral_u+12 h.infirmieres+16 // pm.reputation:ecoute +3
+sortie_u technique 3j-1s p=56+aval*16 : Trouver des places à ceux qui sont guéris
+! Il faut des maisons de retraite, des aides à domicile, et quelqu'un pour téléphoner.
++ (aval) Une assistante sociale, un fichier, trente appels par jour. Quarante lits libérés en neuf jours, sans un mur de plus. On l'a embauchée. >> libere_l attente_u-24 tension-9 h.chefs_u+18
++ On libère quelques lits. Le bouchon était ailleurs. >> libere_l attente_u-8 h.chefs_u+8
+- L'ambulance est à dix heures, le lit libre à dix-huit. On garde le monsieur jusqu'à lundi. Lundi, il a de la fièvre. >> tension+5
+regul_u @direction_u autorite 1j : Filtrer l'entrée par le 15, la nuit
+! Certains n'oseront pas appeler. Ce sont ceux qu'il faudrait voir.
++ Moins de monde dans le couloir. Une régulatrice prend neuf cents appels par nuit. Elle vous a envoyé la note de sa voix. >> regul_u attente_u-14 h.direction_u+8 // op.terr.periurbain -.5
+interim_u @direction_u autorite 1s-3s p=58 : Plafonner l'intérim
+? fuite_u
+! Les services les plus fragiles tiennent avec. Ils peuvent tomber le premier jour.
++ (ratio) Le tarif de l'intérim baisse, et les équipes sont tenues. Six des neuf reviennent. L'une a repris son ancien casier. >> interim_u moral_u+22 attente_u-10 // so.sante +.6, bu.promesses -.05
++ Le tarif baisse. Trois reviennent. Un service ferme huit jours, en Creuse. >> interim_u moral_u+8 attente_u+4 // so.sante +.1
+- Les agences facturent désormais des « frais de bienveillance ». >> tension+3
+ratio @infirmieres argent 5s-8s a=.4 p=50+ecoute_u*16 : Garantir un nombre de patients par infirmière
+! On fermera des lits au début, pour en rouvrir ensuite. Le mot « ensuite » est à défendre.
++ Huit patients, pas quatorze. Les plannings sont tenus trois semaines de suite. Quelqu'un a apporté un gâteau. Il y avait assez de monde pour le finir. >> ratio moral_u+30 h.infirmieres+24 tension-9 // so.sante +1.5, id.emploi +.05
+- Le ratio est promis, le poste est vacant. Il l'était déjà. >> moral_u-6 tension+6
+garde_u @liberaux_u dialogue 2s-4s p=44+h.liberaux_u*.3 : Ouvrir des cabinets le soir, avec les médecins de ville
++ Douze cabinets jusqu'à minuit, tenus à tour de rôle. Un sur quatre de ceux qui attendaient n'avait besoin que de cela. >> garde_u attente_u-18 tension-5 // so.deserts -.5
+- « Nous en faisons déjà cinquante-cinq heures. » C'est exact, et cela ne règle rien. >> h.liberaux_u-4
+lits_u argent 5s-8s a=.35 p=34+moral_u*.6 : Rouvrir quatre cents lits
+? ratio ou libere_l :: Un lit sans infirmière est un meuble.
++ Quatre cents lits, avec des gens autour. On a repeint le couloir. On l'a découvert très large. >> lits_u attente_u-20 moral_u+8 tension-9 // so.sante +1.5
+- Les lits sont livrés. Ils sont dans le hall, sous plastique. >> tension+5
+alertes:
+5j (attente_u > 50) : Une femme de soixante-douze ans est morte dans la salle d'attente. On l'avait appelée à deux reprises. >> tension+17 mort_u // op.confiance -1.5, op.pop -.6*k, so.sante -.5 // On l'avait appelée
+2s (prime_u) : La prime a été versée. Aux agents partis. >> tension+9 moral_u-6 // me.credibilite -1.5 // La prime des absents
+3s (moral_u < 44) : Les {medecins} chefs de service déposent leur lettre, ensemble. Ils soignent jusqu'à vendredi. >> tension+15 attente_u+8 // so.sante -.6
+2m (moral_u >= 58) : Pour la première fois depuis dix mois, quelqu'un a demandé à être muté ici. >> tension-14 // so.sante +.5
+semaine: so.sante -.02*k*attente_u/50
+point:
+(attente_u > 50) On attend des heures sur un brancard.
+(attente_u <= 50 et attente_u > 30) L'attente diminue un peu.
+(attente_u <= 30) Le couloir s'est vidé.
+(moral_u < 40) Les soignants partent.
+(moral_u >= 58) Des soignants reviennent.
+(aval et non libere_l) Des patients guéris occupent des lits, faute de place ailleurs.
+(ratio) Un nombre maximum de patients par infirmière est garanti.
+(mort_u) Une patiente est morte dans la salle d'attente.
+notes:
+presse>prime_u* (non prime_u) Une prime. Cela s'annonce en une phrase, et l'on applaudit les soignants. On aime applaudir les soignants.
+social>ecoute_u (non ecoute_u) Une nuit, en blouse, sans presse. Vous comprendrez pourquoi elles partent, et surtout pourquoi certaines restent.
+social>sortie_u (non libere_l) Regardez la sortie, pas l'entrée. Quarante personnes attendent un lit en maison de retraite, dans un lit d'hôpital.
+budget>interim_u (fuite_u et ratio et non interim_u) On paie deux fois la même infirmière. Maintenant que l'équipe tient, plafonnez l'intérim.
+social>ratio (ecoute_u et non ratio) Elles ne demandent pas d'argent. Elles demandent d'être deux.
+politique>regul_u* (non regul_u) Filtrez par téléphone. Moins de monde dans le couloir, moins de monde sur la photo.
+politique>garde_u (non garde_u) Un quart des gens qui attendent ont besoin d'un médecin, pas d'un hôpital. Ouvrez des cabinets le soir.
+budget>lits_u (moral_u >= 46 et (ratio ou libere_l) et non lits_u) Maintenant qu'il y a des gens pour s'en occuper, rouvrez les lits. Dans l'autre sens, c'est de la literie.
+issues:
+reussite couloir (attente_u <= 34 et moral_u >= 52 et ratio et non prime_u et non regul_u) Le couloir est vide :: On entend les pas. Une infirmière a dit que cela faisait bizarre. || Vous avez vidé la sortie, puis gardé les gens. >> op.pop +.9*k, so.sante +4, op.confiance +2, op.cat.employes +.8*k
+compromis moins_u (terme et attente_u <= 46) Neuf heures au lieu de {heures} :: C'est mieux. On ne le dit pas à celui qui attend depuis neuf heures. || L'attente a baissé. La fatigue, moins. >> so.sante +1.2, op.pop +.1*k
+echec vendredi (explose ou (terme et moral_u < 32)) Jusqu'à vendredi :: Ils ont tenu parole. Samedi, le service était fermé. || On ne retient pas quelqu'un avec un discours sur sa vocation. >> op.pop -1.1*k, so.sante -4, op.confiance -2.5, so.deserts +1
+pourrissement brancard (terme) Le brancard 38 :: Il a une plaque, maintenant. Quelqu'un a cru bien faire. || On s'est habitué au couloir. >> so.sante -1.5, op.pop -.5*k
+reel:
+- En janvier 2020, plus de mille médecins hospitaliers démissionnent de leurs fonctions administratives pour demander des moyens. La grève des urgences avait commencé en mars 2019.
+- L'hôpital public perd des milliers de lits chaque année : environ 4 900 en 2023, selon le service statistique du ministère. Le manque de personnel est l'une des causes.
+- Une loi votée en janvier 2025 prévoit de fixer, pour l'hôpital, un nombre maximal de patients par soignant.
+sources: fr:Grève des urgences de 2019 en France; https://www.vie-publique.fr/loi/292229
+
+### hopital_ferme : La maternité doit fermer
+theme: sante
+scene: hopital
+ou: petite_ville
+de: Agence régionale de santé
+duree: 4.5
+poids: .5 + (so.deserts-30)/60
+nombres: {accouchements: "240+20*k", minutes: "55", obstetriciens: "1"}
+etat: {securite_a: "34~6", appui_a: "28~6"}
+titre: La maternité {lieu.de} ferme en juin
+enjeu: Trop petite pour être sûre, trop loin du reste pour être fermée. Les deux sont vrais.
+une: Naître {lieu.a} | {Minutes} minutes
+contexte:
+- La maternité {lieu.de} fait {accouchements} naissances par an. Il en faudrait trois cents pour être autorisée. Il reste {obstetriciens} obstétricien. Il a soixante-six ans. La suivante est à {minutes} minutes, par une route de col.
+- L'agence de santé propose de la fermer. L'Académie de médecine juge les très petites maternités moins sûres. Accoucher dans une voiture l'est moins encore. On a manifesté avec des poussettes vides.
+acteurs:
+meres: le comité des mères | accoucher sans traverser un col | des statistiques | h=-10 touche=ecoute_ma,maison
+ars: l'agence de santé | ne pas avoir un drame | en avoir un, signé | h=5 touche=audit_ma,equipe_ma
+sages: les sages-femmes | faire leur métier | des remplaçants d'une nuit | h=0 touche=maison,equipe_ma
+maire_ma: la maire | que la ville ait encore des enfants | un « centre de proximité » | h=0 touche=ecoute_ma
+deroules:
+danger_ma 1 : En deux ans, trois gardes n'ont pas eu de médecin. On ne l'avait dit à personne.
+viable_ma 1 : Une équipe de la grande ville accepterait de venir, à tour de rôle. On ne le lui avait pas demandé.
+route .9 : Le col ferme onze jours par an. En février, deux enfants sont nés dans un camion de pompiers.
+actions:
+sauver_ma @maire_ma politique 0 : Promettre que la maternité restera ouverte
+! Promettre un obstétricien est plus long que promettre une maternité.
++ Applaudissements et larmes. L'obstétricien a applaudi aussi. Il part en décembre. >> promis_ma h.maire_ma+20 h.meres+16 tension-12 appui_a+4
+audit_ma @ars verite 2s-3s p=74 : Publier l'état réel de la sécurité, garde par garde
+! C'est ce que les mères demandent, et ce qui leur fera peur.
++ (danger_ma) Trois nuits sans médecin. La présidente du comité lit la page deux fois. Elle a accouché l'une de ces nuits. >> audit_ma su_ma securite_a+10 tension+4 // me.credibilite +1.5
++ Les gardes ont été tenues, de justesse, par trois personnes. On a mis des prénoms sur « de justesse ». >> audit_ma securite_a+10 // me.credibilite +1
+- L'agence transmet un tableau dont une colonne est « confidentielle ». Laquelle, on ne sait pas. >> tension+5
+ecoute_ma @meres dialogue 1s-2s t=1.5 : Recevoir les mères et les sages-femmes ensemble
++ (route) L'une d'elles a accouché au kilomètre 31. Le pompier est devenu le parrain. Elle voudrait surtout que la route soit déneigée. >> ecoute_ma appui_a+20 h.meres+18 // pm.reputation:ecoute +2.5
++ Elles ne veulent pas une maternité dangereuse. Elles veulent qu'on arrête de choisir pour elles entre deux peurs. >> ecoute_ma appui_a+18 h.meres+18 // pm.reputation:ecoute +2.5
+fermer_ma @ars autorite 1s ferme=equipe_ma,maison : Fermer tout de suite, par sécurité
+! Le jour de la fermeture, il faudra que la route soit sûre. Vous aurez deviné quel jour ce sera.
++ On a éteint les lampes. Une sage-femme est restée assise dans la salle 2, « au cas où ». Il y a eu un cas. >> ferme_ma securite_a+4 appui_a-24 tension+18 // op.terr.periurbain -1.5, op.pop -.3*k
+equipe_ma @sages argent 5s-8s a=.02 p=30+viable_ma*34+audit_ma*12 : Partager les médecins avec l'hôpital de la grande ville
+! Il faut qu'ils aient envie de venir. Un logement, un tour de garde écrit, un bon café.
++ (viable_ma) Quatre obstétriciens viennent à tour de rôle. L'un d'eux a acheté une maison. Il dit que c'est pour les cèpes. >> equipe_ma securite_a+38 appui_a+16 h.sages+18 tension-10 // so.sante +.5, so.deserts -.5
++ Trois médecins se relaient, un an, renouvelable. On tient. On ne prévoit pas. >> equipe_ma securite_a+24 appui_a+10 tension-7 // so.deserts -.3
+- « Nous sommes déjà quatre pour neuf postes. » La grande ville aussi a sa liste. >> tension+4
+maison @sages technique 5s-9s a=.01 p=60+ecoute_ma*12 : Ouvrir une maison de naissance et garder le suivi sur place
+! Pour les grossesses sans risque, à côté d'un vrai transport. Ce n'est pas la même chose. Il faut le dire.
++ Suivi, échographies, préparation, retour : tout reste {lieu.a}. Seule la naissance se fait en bas, avec une chambre réservée huit jours avant. Une grand-mère a dit que c'était presque mieux. >> maison securite_a+22 appui_a+18 h.sages+18 h.meres+12 tension-9 // so.sante +.4
+- On inaugure une maison de naissance. Elle est ouverte le mardi. >> appui_a-6 tension+5
+helico technique 4s-6s a=.02 : Garantir la route : hélicoptère, ambulance avec sage-femme, déneigement
++ Une ambulance avec une sage-femme à bord, jour et nuit. Le chasse-neige commence désormais par le col. En janvier, il a gagné de quatre minutes. >> helico securite_a+22 appui_a+10 h.maire_ma+8 tension-6 // so.sante +.3
+alertes:
+3s (non ecoute_ma) : Trois cents poussettes vides devant la préfecture. On a entendu les roues. >> tension+11 // op.terr.periurbain -.6 // Les poussettes
+2m (danger_ma et non audit_ma) : Un médecin parle des trois nuits sans garde. L'agence le savait. Vous étiez destinataire en copie. >> tension+16 securite_a-6 // op.confiance -1.5, me.credibilite -2
+2m (route et non helico) : Un enfant naît au kilomètre 28. Il va bien. Il s'appelle Col, dit le père, puis il se ravise. >> tension+13 // op.terr.periurbain -.8 // Kilomètre 28
+3m (promis_ma et non equipe_ma) : L'obstétricien fait son pot de départ. On vous y a invité. >> tension+15 securite_a-14 // me.credibilite -2
+point:
+(securite_a < 46) Accoucher ici n'est pas assez sûr.
+(securite_a >= 70) La sécurité des mères est assurée.
+(appui_a < 40) Les habitants se sentent abandonnés.
+(appui_a >= 58) Les habitants acceptent la solution.
+(su_ma) On sait que des gardes ont manqué.
+(ferme_ma) La maternité est fermée.
+(equipe_ma) Des médecins de la grande ville viennent à tour de rôle.
+(maison) Le suivi des grossesses reste sur place.
+(route et non helico) La route est le vrai danger.
+notes:
+politique>sauver_ma* (non promis_ma et non ferme_ma) Promettez qu'elle restera ouverte. Une maternité ne se ferme pas en année électorale, et elles le sont toutes.
+budget>fermer_ma* (non ferme_ma et non equipe_ma et non maison) Deux cent quarante naissances. Le calcul est vite fait. Je l'ai fait, je n'ai pas dormi.
+social>audit_ma (non audit_ma) Dites combien de nuits sans médecin. Elles ont le droit de choisir en sachant.
+social>ecoute_ma (non ecoute_ma) Recevez-les avec les sages-femmes. Seules, elles défendent un bâtiment. Ensemble, elles parlent d'accoucher.
+politique>equipe_ma (viable_ma et non equipe_ma et non ferme_ma) Des médecins viendraient. Je leur ai téléphoné. On ne leur avait jamais posé la question.
+social>maison (non viable_ma et ecoute_ma et non maison et non ferme_ma) Gardez ici tout ce qui n'est pas l'accouchement : neuf mois sur neuf mois et un jour.
+budget>helico (non helico) Quoi que vous décidiez, il y a une route. Déneigez-la d'abord.
+issues:
+reussite naitre (securite_a >= 70 et appui_a >= 56 et non ferme_ma et non promis_ma) Naître :: Le premier de l'année s'appelle Élie. Il a pris son temps, il y avait quelqu'un. || Vous avez dit le danger, puis construit autre chose qu'un oui ou un non. >> op.pop +.5*k, so.deserts -2, so.sante +1.5, op.terr.periurbain +2.5, op.confiance +1.5
+compromis chemin (terme et securite_a >= 56) Plus loin, plus sûr :: On accouche en bas. On remonte avec l'enfant, prudemment. || On a protégé les naissances. La ville a vieilli d'un cran. >> so.deserts +.3, op.terr.periurbain -.3
+echec col (explose ou (terme et securite_a < 44)) Le col :: On a mis une croix au kilomètre 28, puis on l'a enlevée, pour l'enfant suivant. || On avait le choix entre deux risques. On a pris les deux. >> op.pop -.8*k, so.sante -1.5, so.deserts +1.5, op.confiance -2.5, op.terr.periurbain -2.5
+pourrissement juin (terme) En juin :: La fermeture est reportée à juin. Pas celui-ci. || Le provisoire a ses gardes de nuit. >> so.deserts +.6, op.confiance -.6
+reel:
+- En France, une maternité doit réaliser en principe au moins 300 accouchements par an. Le nombre de maternités est passé de plus de 1 300 en 1975 à moins de 460 en 2023.
+- En 2023, l'Académie de médecine propose de regrouper les maternités de moins de 1 000 accouchements. En mai 2025, l'Assemblée vote un moratoire de trois ans sur les fermetures.
+- En 2018, la fermeture de la maternité de Die, dans la Drôme, suscite une longue mobilisation. En février 2019, une femme y perd son bébé avant d'être héliportée.
+sources: fr:Maternité (établissement); https://www.senat.fr/rap/r23-753/r23-753.html
+
+### ecole_greve : Des classes sans professeur
+theme: ecole
+scene: cortege
+ou: banlieue
+de: Rectorat
+duree: 4.6
+poids: .5 + (58-so.ecole)/40
+nombres: {semaines: "9+3*k", postes: "3200", classes: "31"}
+etat: {absents: "60~6", metier_e: "26~6"}
+titre: {Semaines} semaines sans professeur de mathématiques
+enjeu: Trouver un adulte devant la classe jeudi, et des gens qui aient envie d'y être dans trois ans.
+une: Vingt heures de cours perdues | On cherche un professeur
+contexte:
+- Dans un collège {lieu.de}, une classe de troisième n'a pas de professeur de mathématiques depuis {semaines} semaines. Des parents occupent le bureau de la principale. Les enseignants sont en grève.
+- {Postes} postes n'ont pas été pourvus au dernier concours. Un professeur débute à un peu moins de 2 100 euros net. Les parents peuvent obtenir de l'État une indemnité par heure perdue : des tribunaux l'ont accordée.
+acteurs:
+profs: les professeurs | être moins nombreux à partir | « la passion du métier » | h=-15 touche=salaire_e,effectif
+parents_e: les parents | quelqu'un, jeudi | une plateforme | h=-10 touche=brigade,publie_e
+principale: la principale | pouvoir recruter sans attendre Versailles | un tableau de plus | h=5 touche=brigade
+eleves_e: les élèves de troisième | le brevet | qu'on les appelle « une génération sacrifiée » | h=0 touche=brigade
+deroules:
+absences 1 : Le professeur existe. Il est en formation, le mardi et le jeudi, sur la gestion des absences.
+penurie_e 1.1 : Personne ne s'est présenté. L'annonce a paru entre un cariste et un pâtissier.
+parti_e .9 : Il est parti au bout de trois semaines. Il est très heureux dans une assurance.
+actions:
+annonce_e politique 0 : Promettre un professeur devant chaque classe
+! C'est déjà arrivé, comme promesse. Une rentrée, puis une autre.
++ La phrase a été affichée dans la salle des profs, à côté de la machine en panne. >> annonce_e tension-6 // op.pop +.1*k
+brigade @principale argent 2s-4s a=.08 p=56 : Recréer des remplaçants à l'année, attachés au collège
+! On les avait supprimés pour faire des économies. Elles ont coûté cher.
++ (penurie_e) Un retraité de l'aéronautique et une doctorante. Il explique Pythagore avec un aileron. Quatre élèves veulent être ingénieurs, un veut un aileron. >> brigade absents-20 h.parents_e+18 h.principale+14 tension-9
++ Trois remplaçants, à demeure. Ils connaissent les élèves et le code de la photocopieuse. >> brigade absents-26 h.parents_e+20 h.principale+14 tension-10
+- Le premier remplaçant est venu, a regardé l'emploi du temps, et a remercié. >> tension+5
+calendrier @profs technique 1s-3s p=66 : Interdire les formations et les réunions pendant les cours
++ (absences) Une heure perdue sur trois l'était pour une formation. On les met le mercredi. Un inspecteur a découvert le mercredi. >> calendrier absents-24 tension-6
++ On gagne quelques heures. Le vide était surtout dans les postes, pas dans l'agenda. >> calendrier absents-6
+- Il faudrait changer un arrêté, un logiciel et un inspecteur. >> tension+2
+heures_sup @profs argent 1s a=.05 : Payer des heures supplémentaires pour remplacer les absents
+! Ceux qui restent font le travail de ceux qui sont partis. C'est ainsi que l'on part.
++ On remplace, au pied levé. Un professeur d'espagnol enseigne la patience. >> heures_sup absents-10 metier_e-10 h.profs-10
+salaire_e @profs argent 4s-7s a=.7 : Relever les salaires de début de carrière
+! Sept cents millions par an, pour un effet dans trois ans. Vous ne serez sans doute plus là pour le voir.
++ Deux cents euros de plus par mois au début. Au concours suivant, il y a la queue dans l'escalier. Une petite queue, un vrai escalier. >> salaire_e metier_e+26 h.profs+20 tension-8 // so.ecole +1.2, op.cat.intermediaires +.6*k
+effectif @profs technique 5s-8s p=54 : Baisser le nombre d'élèves par classe là où c'est le plus dur
+! Il faut des salles et des professeurs. On manque des deux, dans cet ordre.
++ Vingt-quatre au lieu de trente et un. Un professeur a pu entendre une question, au fond. Elle était bonne. >> effectif metier_e+18 h.profs+16 // so.ecole +1.2
+- On a dédoublé la classe. Il manque maintenant deux professeurs. >> absents+8
+publie_e @parents_e verite 1s : Publier, collège par collège, les heures perdues
+! La carte ressemblera beaucoup à celle des loyers.
++ La carte paraît. À l'ouest, neuf heures perdues. {Lieu.a}, soixante-deux. On n'avait jamais imprimé la phrase « à situation égale » aussi grand. >> publie_e h.parents_e+14 tension+3 // me.credibilite +2, op.injustice +1
+concours technique 5s-8s p=56+salaire_e*20 : Avancer le concours et payer les étudiants qui le préparent
+! Recruter plus tôt, à bac + 3, et former en payant.
++ Neuf mille candidats de plus, payés pour apprendre. Une caissière de vingt-quatre ans a eu la meilleure note en géométrie. Elle rendait la monnaie de tête. >> concours metier_e+24 absents-12 tension-7 // so.ecole +1.2
+- Les candidats sont inscrits deux fois, sous deux réformes. Certains ont été reçus à l'ancienne. >> tension+4
+alertes:
+2s (absents > 52) : Des parents font cours eux-mêmes, dans le hall. Un livreur explique les fractions avec une pizza. >> tension+8 // so.ecole -.3 // Trois huitièmes
+4s (non brigade) : Un tribunal condamne l'État : cent cinquante euros par élève, pour dix-huit heures de cours perdues. Neuf mille familles demandent l'adresse du tribunal. >> tension+12 // bu.ponctuel +.01, op.confiance -1
+2m (annonce_e et absents > 34) : Une classe a photographié sa chaise vide, chaque jeudi. Vingt-deux jeudis. >> tension+13 // me.credibilite -2.5 // Vingt-deux jeudis
+2m (metier_e < 34) : Trois jeunes professeurs démissionnent le même jour. Ils tenaient la chorale. >> tension+11 absents+8 // so.ecole -.8
+point:
+(absents > 46) Des classes restent sans professeur.
+(absents <= 46 et absents > 28) Une partie des cours est remplacée.
+(absents <= 28) Il y a un professeur devant presque toutes les classes.
+(metier_e < 40) Le métier n'attire plus personne.
+(metier_e >= 62) Des candidats reviennent.
+(non publie_e) On ne dit pas où manquent les professeurs.
+(heures_sup) Les professeurs présents remplacent les autres.
+notes:
+presse>annonce_e* (non annonce_e) « Un professeur devant chaque classe. » On me dit que c'est déjà pris. On me dit aussi que cela ressert.
+social>brigade (non brigade) Des remplaçants attachés au collège. Quelqu'un qui sache où est la craie et comment s'appelle Inès.
+budget>calendrier (absences et non calendrier) Des professeurs sont absents pour suivre une formation sur les absences. Je n'ai rien à ajouter.
+budget>heures_sup* (non heures_sup) Des heures supplémentaires. C'est moins cher qu'un professeur.
+social>salaire_e (non salaire_e) On ne trouve personne à ce prix. Dans tout autre métier, on aurait compris.
+social>publie_e (non publie_e) Publiez la carte. Elle fera mal, elle fera surtout bouger.
+politique>concours (non concours) Payez les étudiants pendant qu'ils apprennent. On perd les meilleurs entre le diplôme et le loyer.
+parlement>effectif* (non effectif et absents > 46) Dédoublons les classes. C'est très demandé.
+issues:
+reussite jeudi (absents <= 30 et metier_e >= 56 et brigade et non annonce_e et non heures_sup) Jeudi, dix heures :: Monsieur Aileron a rendu les copies. Moyenne : onze. C'était neuf. || Quelqu'un pour jeudi, et des raisons de rester. >> op.pop +.7*k, so.ecole +4, op.cat.intermediaires +1.5*k, op.confiance +2, op.injustice -1.5
+compromis rustine (terme et absents <= 42) Des remplaçants :: Il y a quelqu'un devant la classe. Ce n'est pas toujours la bonne matière. || On a bouché les trous. Le tissu est mince. >> so.ecole +1
+echec chaise (explose) La chaise :: Elle est exposée à l'entrée du collège, avec une plante dessus. || On s'aperçoit qu'une école ferme quand plus personne ne s'en étonne. >> op.pop -.9*k, so.ecole -3.5, op.injustice +2.5, op.confiance -2
+pourrissement brevet (terme) Le brevet :: On a neutralisé l'épreuve de mathématiques. Tout le monde a eu la moyenne. || On n'a pas retrouvé le professeur. On a retiré la question. >> so.ecole -1.8, op.confiance -.8
+reel:
+- Au concours de 2025, plus de 1 700 postes du second degré n'ont pas été pourvus dans le public. Un collégien perd en moyenne, faute de remplacement, une part notable de ses heures annuelles.
+- Des tribunaux administratifs ont condamné l'État à indemniser des familles pour des heures de cours non assurées.
+- En 2024, en Seine-Saint-Denis, enseignants et parents se mobilisent plusieurs semaines pour un « plan d'urgence ». Une réforme avance le concours à la fin de la licence.
+sources: https://www.ccomptes.fr/fr/publications/la-gestion-des-absences-des-enseignants; https://www.senat.fr/rap/r21-649/r21-649.html
+
+### jeunesse : Les étudiants bloquent
+theme: ecole
+scene: cortege
+ou: metropole
+de: Présidente d'université
+duree: 3
+poids: .5 + max(0,op.colere-52)/50
+objets: une hausse des frais d'inscription | une sélection à l'entrée du master | un contrat « première embauche » moins protecteur | la fin d'une aide au logement
+nombres: {facs: "9*k", repas: "1", files: "400*k"}
+etat: {elan: "48~7", violence: "20~7"}
+titre: {Facs} universités bloquées
+enjeu: Répondre à des gens qui n'ont pas de chef, avant qu'un accident ne leur en donne un.
+une: Les chaises devant la porte | Ils ont vingt ans
+contexte:
+- {Facs} universités sont bloquées contre {objet}. À l'aube, on empile les chaises. Le soir, {files} étudiants font la queue pour un panier de légumes.
+- Les présidents d'université sont maîtres de la police chez eux : la force publique n'entre qu'à leur demande. Aucun syndicat ne tient le mouvement. En 1986, un étudiant de vingt-deux ans est mort. La loi fut retirée trois jours après.
+acteurs:
+coordination: la coordination étudiante | le retrait, et la parole | un porte-parole choisi par vous | h=-15 touche=retrait_j,assemblee
+presidents_u: les présidents d'université | rouvrir sans la police | être seuls à décider | h=5 touche=presidents
+parents_j: les parents | que personne ne soit blessé | une photo de matraque | h=0 touche=doctrine
+precaires: ceux qui font la queue pour manger | manger | être « récupérés » | h=-5 touche=repas_j
+deroules:
+mesure_j 1 : Ils ont lu le texte. L'article 4 est vraiment mal écrit.
+faim 1 : La mesure n'est que l'étincelle. Un sur cinq saute des repas.
+casse_j .8 : Deux cents personnes, qui ne sont pas étudiantes, viennent pour la fin des cortèges.
+actions:
+minorite politique 0 : Parler d'une « minorité qui bloque »
+! C'est vrai au début. La phrase aide à ce que cela ne le soit plus.
++ Le lendemain, ils ont compté. Ils étaient quatre mille à l'assemblée générale. Ils vous ont envoyé le chiffre. >> minorite elan+16 tension+9 h.coordination-14
+police_j autorite 0 p=48 ferme=presidents : Faire évacuer les facultés cette nuit
+! Il faut la demande du président d'université. On peut l'aider à la rédiger.
++ Les facultés sont vides à six heures. À huit heures, on occupe la gare. >> police_j elan+18 violence+14 tension+13 h.presidents_u-16 // so.ordre -1
+- Un étudiant est tombé d'un toit en fuyant. Il est dans le coma. Il avait dix-neuf ans et un partiel. >> police_j blesse_j elan+34 violence+16 tension+30 // op.confiance -2.5, op.pop -.8*k // Le toit
+doctrine @parents_j autorite 0 : Donner une consigne aux forces de l'ordre : distance, pas de poursuite
++ On recule de cent mètres. Un commandant a dit que c'était plus difficile que d'avancer. Il avait raison, et il l'a fait. >> doctrine violence-18 h.parents_j+18 tension-4 // so.ordre +.5
+presidents @presidents_u dialogue 1j-3j ferme=police_j : Laisser chaque université négocier sa réouverture
++ Les examens sont reportés, les amphis rouverts à moitié. Dans l'autre moitié, on débat. Un doyen s'y est endormi, puis s'est réveillé d'accord. >> presidents elan-12 h.presidents_u+20 tension-6
+assemblee @coordination presence 1s t=2 p=44+doctrine*14+presidents*10-minorite*16 : Aller répondre dans un amphithéâtre
+! Mille personnes, un micro qui grésille, pas de sortie élégante.
++ Deux heures. On vous a sifflé vingt minutes, puis quelqu'un a crié : « Laissez parler ! » Ce n'était pas l'un des vôtres. >> assemblee elan-14 h.coordination+22 tension-10 // pm.reputation:ecoute +4, op.cat.inactifs +.3*k
+- Vous êtes sorti par la chaufferie. >> elan+8 tension+8 // me.credibilite -1 // Par la chaufferie
+repas_j @precaires argent 1s-3s a=.07 : Ouvrir les restaurants universitaires à un euro pour tous
++ (faim) Un euro, midi et soir, week-end compris. La file de légumes a diminué de moitié. Une étudiante a grossi de deux kilos. Elle l'a annoncé en assemblée générale. >> repas_j elan-20 h.precaires+26 tension-9 // so.pauvrete -.05, op.confiance +.8
++ Un euro pour tous. Même les fils de ministre. Il y en avait un, il est revenu. >> repas_j elan-10 h.precaires+20 tension-6 // so.pauvrete -.03
+corrige_j @coordination technique 1s-2s p=58+assemblee*16 : Réécrire l'article qui pose problème, avec eux
+? non retrait_j
+! Ils sont trente délégués et cinq avis. Prévoyez du café et une nuit.
++ (mesure_j) L'article 4 perd onze lignes et gagne un sens. Une étudiante en droit a trouvé une faute au Conseil d'État. >> corrige_j elan-28 h.coordination+16 tension-13
++ Le texte est réécrit. Ils disent que ce n'était pas seulement le texte. >> corrige_j elan-12 h.coordination+8 tension-6
+- On n'a pas réussi à désigner qui parlerait. On a voté pour savoir s'il fallait voter. >> tension+3
+retrait_j @coordination politique 0 ferme=corrige_j : Retirer la mesure
+! En 1986 et en 2006, on a retiré trop tard. En retirant tout de suite, on invente un problème neuf.
++ La mesure est retirée. Une assemblée générale vote la poursuite, contre « le reste ». Le reste est vaste. >> retrait_j elan-30 tension-18 // ex.capital -4, pm.reputation:fermete -4, pa.gr.relation:conservateurs -3
+logement_j argent 4s-7s a=.12 p=62 : Lancer des logements étudiants d'urgence
++ Des casernes, un hôtel de région, un paquebot à quai. Le paquebot est complet, surtout par beau temps. >> logement_j elan-10 tension-6 // so.logement -.6
+- Les plans sont superbes. Livraison dans trois promotions. >>
+alertes:
+5j (elan > 50) : Les lycéens arrivent. Ils n'ont pas été invités, ils ont apporté des casseroles. >> elan+12 tension+9 // op.colere +.8, so.mobilisation +2
+2s (casse_j et non doctrine) : Un cortège finit en vitrines brisées. Les étudiants balaient. On a filmé les vitrines. >> violence+18 tension+12 // so.ordre -1.5
+3s (violence > 40) : Une étudiante perd un œil. Elle faisait des études d'optique. Personne n'a osé le relever. >> blesse_j tension+22 elan+14 // op.confiance -2, op.pop -.5*k
+5s (elan <= 30) : Les partiels approchent. On rend les chaises. Une est signée. >> elan-16 tension-14
+point:
+(elan > 50) Le mouvement grandit.
+(elan <= 50 et elan > 28) Le mouvement ralentit.
+(elan <= 28) Les universités rouvrent.
+(violence > 38) Les fins de cortège deviennent dangereuses.
+(blesse_j) Une personne jeune est gravement blessée.
+(faim et non repas_j) Beaucoup d'étudiants ne mangent pas assez.
+(corrige_j) L'article contesté a été réécrit avec eux.
+(retrait_j) La mesure est retirée.
+notes:
+politique>minorite* (non minorite) Une minorité bloque, une majorité veut étudier. C'est exact ce matin.
+social>doctrine (non doctrine) Avant toute chose : que personne ne coure. En 1986, on courait.
+politique>police_j* (non police_j et non presidents) Les facs vides ce soir. Les examens lundi.
+social>presidents (non presidents et non police_j) Laissez faire les présidents d'université. Ils connaissent les prénoms.
+social>repas_j (non repas_j) Il y a {files} personnes dans la file des légumes, chaque soir. Commencez par la file.
+social>assemblee (doctrine et presidents et non assemblee) Allez-y. On vous sifflera. Attendez la vingt et unième minute.
+parlement>corrige_j ((assemblee ou presidents) et non corrige_j et non retrait_j) L'article 4 est bancal. Réécrivez-le avec eux, ils l'ont mieux lu que nous.
+parlement>retrait_j* (elan > 60 et non retrait_j et non corrige_j) Retirez tout. Mieux vaut trop tôt que trois jours après.
+budget>logement_j (repas_j et non logement_j) J'ai trouvé un paquebot. Je sais comment cela sonne.
+issues:
+reussite chaises (corrige_j et elan <= 28 et non blesse_j et non police_j et repas_j) Les chaises à leur place :: L'étudiante en droit a eu une mention. On a repris sa correction au Journal officiel. || Personne n'a couru, et vous avez relu l'article 4. >> op.pop +.4*k, so.ecole +1.5, op.confiance +2.5, ex.capital +4, pm.reputation:ecoute +3
+echec toit ((explose ou terme) et blesse_j) Un prénom :: On l'a écrit sur le fronton. La pluie ne l'efface pas. || Il n'y a pas de réforme qui vaille cela. Tous vos prédécesseurs l'ont dit ensuite. >> op.pop -1.4*k, op.confiance -4, so.ecole -1.5, op.colere +3, ex.capital -5
+compromis partiels (terme et (elan <= 38 ou retrait_j)) Les partiels :: Le calme est revenu avec les copies. || On a cédé, ou attendu. On n'a pas discuté. >> op.confiance -.4
+echec printemps (explose) Le printemps :: Cela a commencé par des chaises. || On n'arrête pas un mouvement sans chef en demandant à parler au chef. >> op.pop -1*k, op.colere +4, op.confiance -2 // // mouvement_national .3 1-4
+pourrissement amphi (terme) L'amphi 3 :: Il est toujours occupé. On y a passé un film. || Le mouvement s'est arrêté sans finir. >> op.confiance -.6, so.ecole -.6
+reel:
+- Le 6 décembre 1986, Malik Oussekine, 22 ans, meurt sous les coups de policiers pendant le mouvement contre la loi Devaquet. Le projet est retiré le 8 décembre.
+- En avril 2006, après deux mois de mobilisation, le contrat première embauche, pourtant promulgué, est remplacé.
+- Depuis le début de 2026, le repas à un euro est prévu pour tous les étudiants dans les restaurants universitaires.
+sources: fr:Affaire Malik Oussekine; fr:Mouvement contre le contrat première embauche
+
+### mouvement_national : Tout le pays s'arrête
+theme: travail
+scene: cortege
+de: Ministère de l'Intérieur, note de 7 heures
+majeure: true
+duree: 3
+suite: true
+repos: 60
+poids: 0
+nombres: {manifestants: "350*k", villes: "210", ronds: "900*k"}
+etat: {mobil: "58~6", unite: "60~7", caisses: "30~6"}
+titre: {Manifestants} 000 personnes dans {villes} villes
+enjeu: Il ne s'agit plus d'une mesure. Il faut comprendre ce que l'on vous demande, et ce que vous pouvez donner sans vous défaire.
+une: {Manifestants} 000 | Le pays dans la rue
+contexte:
+- {Manifestants} 000 manifestants, {villes} villes, des villes que l'on ne voyait jamais dans la liste. Les transports, les écoles, les ports. L'intersyndicale défile en rang, ce qui est rare.
+- Un mouvement national se gagne rarement et se perd vite. Sept Premiers ministres y ont laissé une réforme. Trois y ont laissé leur poste. Le texte en cause peut être retiré, suspendu, réécrit, soumis au vote. Il peut aussi être appliqué.
+acteurs:
+intersyndicale: l'intersyndicale | être reçue par vous, pas par un ministre | un « groupe de travail » | h=-20 touche=table_n,suspend_n
+rue: ceux qui défilent pour la première fois | qu'on les voie | être comptés à la baisse | h=-15 touche=vu,mesure_n
+majorite: votre majorité | que vous teniez, ou que vous cédiez vite | l'entre-deux | h=5 touche=vote_na
+patrons_m: les patrons | que cela s'arrête | une hausse des salaires décidée à Paris | h=0 touche=salaires_n
+deroules:
+texte_nat 1.1 : C'est bien le texte. Un article, surtout. Les gens le citent par son numéro.
+vie_nat 1 : On défile contre le texte, on parle du frigo.
+mepris 1 : Une phrase de votre ministre, entendue il y a dix jours, est sur une pancarte sur trois.
+actions:
+compter_n politique 0 : Contester le nombre de manifestants
+! Une divergence de méthode. Les gens, eux, savent s'ils y étaient.
++ Une dame de Guéret vous a écrit : « J'y étais. Comptez-moi. » Quarante mille personnes ont recopié la phrase. >> compte_n mobil+13 tension+10 // me.credibilite -2, op.confiance -1 // « Comptez-moi »
+vu @rue verite 0 t=1 : Dire à la télévision que vous avez entendu, sans rien annoncer
+! C'est le plus court des discours, et le plus surveillé.
++ (mepris) « Une phrase a blessé. Elle a été dite en mon nom. Je la retire. » On n'a pas applaudi. On a baissé les pancartes d'un cran. >> vu mobil-13 h.rue+20 tension-10 // op.confiance +1.5
++ Quatre minutes, sans annonce. On a cherché l'annonce. Puis on a relu les quatre minutes. >> vu mobil-6 h.rue+12 tension-5 // op.confiance +.8
+suspend_n @intersyndicale politique 1j ferme=passer_n : Suspendre le texte, le temps de négocier
+! Suspendre n'est pas retirer. Vos amis entendront l'un, eux l'autre.
++ Le texte est suspendu. À droite, on dit « capitulation ». À gauche, « manœuvre ». C'est donc une suspension. >> suspend_n mobil-14 unite-12 h.intersyndicale+16 tension-13 // ex.capital -2, ec.confiance_marches -2
+table_n @intersyndicale dialogue 3j-1s t=2 p=30+suspend_n*30+vu*10+h.intersyndicale*.2 encore=suspend_n : Négocier vous-même, nuit et jour, avec l'intersyndicale
+! Pas de ministre, pas de communiqué à mi-parcours. Et prévoyez la deuxième nuit.
++ (texte_nat) Deux nuits. L'article disparaît, le reste tient. À l'aube, le secrétaire de la Fédération a dit : « On va dire qu'on a gagné. Dites que vous avez avancé. » >> table_n accord_n mobil-26 unite-20 tension-20 // so.syndicats.relation:concorde +6, so.syndicats.relation:federation +3
++ Deux nuits, onze pages. Le texte est réécrit au tiers. On a surtout parlé d'autre chose, et on l'a noté. >> table_n accord_n mobil-16 unite-16 tension-13 // so.syndicats.relation:concorde +5
+- À quatre heures, quelqu'un a lu à voix haute un message de votre ministre. Il ne vous était pas destiné. >> tension+12 h.intersyndicale-10
+mesure_n @rue argent 1s a=1.6 p=70 : Annoncer un geste immédiat sur la vie quotidienne
+! Dix milliards, à la télévision, un soir. On s'en souviendra à Bruxelles.
++ (vie_nat) Le carburant, les petites retraites, une prime. On a fait les comptes à table. Beaucoup ont rangé la pancarte derrière la porte, à portée de main. >> mesure_n mobil-26 h.rue+20 tension-16 // op.cat.employes +1.6*k, bu.promesses +.9, ec.confiance_marches -4, ec.pouvoir_achat +.2
++ On prend l'argent, on garde la pancarte. Ce n'était pas la question posée. >> mesure_n mobil-9 tension-5 // op.cat.employes +.8*k, bu.promesses +.9, ec.confiance_marches -4
+- Bercy a corrigé le chiffre avant la fin de l'allocution. >> tension+14 // me.credibilite -3
+salaires_n @patrons_m dialogue 1s-2s p=40+vie_nat*14 : Réunir patrons et syndicats sur les salaires
+! En 1968, cela s'est passé rue de Grenelle. On y a mal dormi.
++ Une hausse, branche par branche. Un patron du bâtiment a dit : « J'aurais dû le faire en mars. » On l'a noté, avec la date. >> salaires_n mobil-13 h.patrons_m-4 tension-8 // ec.pouvoir_achat +.15, op.cat.ouvriers +1*k, so.patronat -3
+- « La compétitivité. » La réunion a duré onze minutes, sandwich compris. >> tension+7
+passer_n autorite 2j ferme=suspend_n,table_n : Faire adopter le texte malgré tout
+! En 2023, le texte est passé. Tout le reste, ensuite, a eu du mal.
++ Adopté. Le soir, {ronds} poubelles ont brûlé, pas toujours dans le bon sens du vent. >> passe_n mobil+16 unite+10 tension+24 // ex.capital -3, pm.reputation:fermete +5, ec.confiance_marches +3, op.colere +4, op.confiance -2.5
+vote_na @majorite politique 1s-2s p=40+accord_n*28 encore=accord_n : Faire voter l'accord par l'Assemblée
+? accord_n :: Il n'y a pas encore d'accord.
++ L'accord est voté à une large majorité, dont beaucoup de gens qui avaient voté le contraire en juin. >> vote_na mobil-14 tension-12 // ex.capital +5
+- Votre majorité s'abstient « par cohérence ». >> tension+9 // ex.solidarite -3
+alertes:
+4j (mobil > 50) : Deuxième journée. Il y avait des familles, des poussettes, un curé. Le curé a dit qu'il était là « à titre personnel ». >> mobil+7 tension+8 caisses+10 // so.mobilisation +5, op.colere +1
+9j (mobil > 52) : Les ports, puis les dépôts, puis les écoles. On découvre combien de métiers tiennent un pays. >> mobil+6 tension+11 // ec.croissance -.06, so.blocage +8
+2s (mobil > 54 et non table_n) : Un secrétaire d'État propose « un numéro vert de la colère ». Il est saturé en neuf minutes. >> tension+10 // op.pop -.4*k // Le numéro vert de la colère
+4s (unite <= 40) : L'intersyndicale publie deux communiqués. Ils se contredisent sur la date, puis sur le reste. >> mobil-12 tension-10
+6s (mobil > 60) : Un policier et un manifestant sont dans le même hôpital, au même étage. Leurs mères se sont parlé. >> tension+16 // so.ordre -2.5, op.confiance -1.5
+semaine: op.pop -.02*k*mobil/50, ec.croissance -.004*k*mobil/50
+point:
+(mobil > 54) Le mouvement est très fort.
+(mobil <= 54 et mobil > 32) Le mouvement faiblit sans s'éteindre.
+(mobil <= 32) Le mouvement s'éteint.
+(unite > 48) Les syndicats sont unis.
+(unite <= 48) Les syndicats ne sont plus d'accord entre eux.
+(suspend_n) Le texte est suspendu.
+(accord_n et non vote_na) Un accord est prêt à être voté.
+(passe_n) Le texte est adopté. La rue ne l'a pas accepté.
+notes:
+presse>compter_n* (non compte_n) Donnez nos chiffres. Ils sont plus bas, donc meilleurs.
+presse>vu (non vu) Dites que vous avez entendu. N'annoncez rien. Quatre minutes.
+politique>suspend_n (non suspend_n et non passe_n) Suspendez. On ne négocie pas avec un chronomètre qui tourne.
+politique>passer_n* (non passe_n et non suspend_n) Passons. Ils se fatigueront avant nous. Je dis « nous ».
+social>table_n (suspend_n et non accord_n) Recevez-les vous-même. Si vous envoyez un ministre, ils enverront un communiqué.
+social>mesure_n (vie_nat et non mesure_n) Regardez les pancartes : il y a « article 7 » dans un coin, et « 14 du mois » au milieu.
+budget>mesure_n* (non vie_nat et non mesure_n et tension > 55) S'il faut payer, payons ce soir. Je le dis avec une grimace que vous ne voyez pas.
+social>salaires_n (vie_nat et non salaires_n) Mettez les patrons autour de la table. Certains n'attendent que d'être obligés.
+parlement>vote_na (accord_n et non vote_na) Faites voter l'accord vite. Votre majorité votera n'importe quoi, cette semaine.
+issues:
+reussite grenelle (accord_n et vote_na et mobil <= 34 et non passe_n) Un accord :: On l'a appelé par le nom de la rue. Les gens sont rentrés, avec la pancarte sous le bras. || Vous avez vu, suspendu, négocié. Vous y avez laissé un article et gagné une majorité. >> op.pop +1.5*k, op.confiance +4, op.colere -6, ex.capital +8, pm.reputation:ecoute +5
+compromis recul_n (terme et mobil <= 38 et (suspend_n ou mesure_n)) La rue se vide :: On a repris le travail un lundi, sans rien signer. || Vous avez reculé au bon moment. Personne n'a dit merci, personne n'est tombé. >> op.colere -2, ex.capital -1
+compromis passe_ne (terme et passe_n et mobil <= 60) La loi est passée :: Elle s'applique. On change de trottoir quand vos ministres arrivent. || Vous avez votre loi. Il faudra gouverner avec ceux qui l'ont subie. >> op.confiance -3, op.colere +3, op.pop -1*k, ec.confiance_marches +2
+echec chute_n (explose) Le pays arrêté :: On ne sait plus qui a commencé. On sait qui l'on regarde. || Une colère nationale ne se gère pas. Elle se traverse, à plusieurs. >> op.pop -2.4*k, op.colere +6, op.confiance -4, ex.capital -10, ec.croissance -.25, ex.solidarite -7
+pourrissement lassitude_n (terme) La lassitude :: La dernière manifestation comptait surtout des drapeaux. || Ils ont perdu, et vous aussi. >> op.confiance -3, op.pop -1*k, op.colere +2
+reel:
+- En mai 1968, les négociations de Grenelle réunissent patronat, syndicats et gouvernement. Le salaire minimum augmente de 35 %.
+- En 1995, le gouvernement Juppé retire une partie de sa réforme après trois semaines de grève. En 2010 et en 2023, les réformes des retraites sont adoptées malgré des mobilisations de plus d'un million de personnes selon la police.
+- En décembre 2018, après trois samedis de manifestations des « gilets jaunes », le gouvernement annonce environ dix milliards d'euros de mesures.
+sources: fr:Accords de Grenelle; fr:Mouvement des Gilets jaunes; fr:Mouvement social contre la réforme des retraites en France de 2023
+
+### agriculteurs : Les tracteurs montent à Paris
+theme: agriculture
+scene: marche
+ou: culture
+de: Gendarmerie, autoroute A{no}
+duree: 2.6
+poids: .5 + (54-op.cat.agriculteurs)/50
+nombres: {no: "13", tracteurs: "700*k", normes: "1", revenu: "14"}
+etat: {barrages_a: "56~7", unis_a: "54~7"}
+titre: {Tracteurs} tracteurs sur l'autoroute
+enjeu: Trois syndicats, douze filières et une seule colère. Il faut trouver laquelle vous pouvez réellement apaiser.
+une: On marche sur la tête | {Tracteurs} tracteurs
+contexte:
+- {Tracteurs} tracteurs bloquent les grands axes. On a retourné les panneaux des communes, puis dressé une table sur les deux voies. Un éleveur sur cinq vit sous le seuil de pauvreté. Le cours du blé est tombé.
+- Les normes viennent en partie de Bruxelles, en partie de Paris, et de l'administration qui les ajoute par prudence. Les prix se font à Chicago et dans quatre centrales d'achat. Vous tenez les aides, le calendrier et le gazole.
+acteurs:
+grand_s: le grand syndicat | rester le seul interlocuteur | être débordé | h=0 touche=gazole,delais_a
+debordant: le syndicat aux bonnets jaunes | bloquer plus longtemps | que l'autre signe | h=-20 muet
+paysanne: le syndicat des petites fermes | un revenu, pas des dérogations | des cadeaux aux céréaliers | h=-10 touche=prix_a
+riverains_a: les automobilistes | passer | choisir un camp | h=5 muet
+deroules:
+papiers_a 1 : Le premier mot est « prix ». Le deuxième, au dessert, est « papiers » : quatorze réglementations pour une haie.
+prix_ag 1.1 : Le lait est payé moins cher qu'il ne coûte. Aucune norme n'y est pour rien.
+rivalite 1 : Les élections aux chambres d'agriculture ont lieu dans six semaines. Personne ne peut rentrer le premier.
+actions:
+paille @grand_s presence 1j t=1 : Aller sur un barrage, avec une botte de paille pour pupitre
+! L'image a déjà servi. Elle peut resservir, si l'on a quelque chose à dire dessus.
++ (papiers_a) On vous a montré un classeur. Il pesait onze kilos. Vous l'avez porté jusqu'à la voiture. >> paille barrages_a-6 h.grand_s+12 sujet_a // pm.reputation:ecoute +2.5
++ (prix_ag) Un éleveur vous a montré sa fiche : 38 centimes payés, 45 dépensés. Il en rit. Pas beaucoup. >> paille barrages_a-6 h.paysanne+12 sujet_a // pm.reputation:ecoute +2.5
++ Trois présidents de trois syndicats vous ont pris à part, chacun de son côté de la botte. >> paille barrages_a-4 sujet_a // pm.reputation:ecoute +2
+gazole @grand_s argent 0 a=.15 : Annuler la hausse du gazole agricole
+! Ce n'est pas la question. C'est la première réponse, toujours.
++ Applaudi par les céréaliers. Les éleveurs n'ont pas de si gros réservoirs. >> gazole barrages_a-13 h.grand_s+14 tension-6 // op.cat.agriculteurs +.6*k, en.climat +.2
+verts politique 0 : Mettre sur pause toutes les règles sur les pesticides
+! Dix ans de travail en une phrase. Les syndicats ne l'avaient pas demandé si vite.
++ Le grand syndicat est « surpris en bien ». Un apiculteur s'est levé de table. >> verts barrages_a-15 h.grand_s+18 h.paysanne-12 tension-7 // en.climat +.8, pa.gr.relation:ecolos -6, op.cat.agriculteurs +.6*k, so.sante -.3
+haie technique 1s-3s p=64 : Supprimer les règles en double, une par une, avec eux
+? sujet_a
+! C'est long. Une haie dépend de quatre ministères et d'un héron.
++ (papiers_a) Quatorze règles sur la haie deviennent une. Le classeur ne pèse plus que deux kilos. Le héron n'a pas bougé. >> haie barrages_a-22 h.grand_s+12 tension-11 // op.cat.agriculteurs +1.2*k, ex.administration +1, id.agriculture +1
++ Six règles en moins. C'est agréable. Ce n'est pas un salaire. >> haie barrages_a-9 tension-4 // op.cat.agriculteurs +.5*k
+- Chaque règle a trouvé son défenseur. L'un d'eux s'était enchaîné à la haie. >> tension+4
+prix_a @paysanne autorite 1s-3s p=44+sujet_a*12 : Imposer aux centrales d'achat de payer le coût de production
+! La loi existe déjà. Il manque quelqu'un pour la faire respecter.
++ (prix_ag) Cent contrôles en dix jours, trois centrales condamnées. Le lait passe à 46 centimes. L'éleveur vous a renvoyé sa fiche, avec un point d'interrogation au bout du chiffre. >> prix_a barrages_a-24 h.paysanne+22 tension-12 // op.cat.agriculteurs +1.6*k, id.agriculture +1.5, op.injustice -1
++ Les centrales paient mieux ce qu'elles achetaient déjà cher. >> prix_a barrages_a-8 h.paysanne+12 // op.cat.agriculteurs +.6*k
+- Les centrales ont négocié à Bruxelles, dans un hôtel que nos contrôleurs n'ont pas le droit de rembourser. >> tension+4
+delais_a @grand_s argent 1s-2s a=.09 p=72 : Verser enfin les aides en retard
+! Elles sont votées depuis dix-huit mois. Il fallait un logiciel.
++ Onze mille virements partent un vendredi. À la campagne, on a cru à une erreur. >> delais_a barrages_a-13 h.grand_s+12 tension-6 // op.cat.agriculteurs +.8*k, ex.administration +.5
+- Le logiciel refuse les fermes à cheval sur deux départements. Il y en a beaucoup. >> tension+4
+elections_a politique 1j : Avancer les annonces après les élections agricoles
+? rivalite et sujet_a
+! Tant qu'on vote, chacun doit être le dernier à partir.
++ Vous dites : « Je signerai avec le vainqueur, quel qu'il soit. » Les trois ont trouvé cela habile. Ils ont démonté une table chacun. >> elections_a unis_a-22 barrages_a-20 tension-8
+blindes autorite 0 : Dégager l'autoroute avec les blindés de la gendarmerie
+! On sort rarement grandi d'un face-à-face avec un fumier.
++ La voie est libre à midi. À quatorze heures, elle est couverte de lisier, sur neuf kilomètres. >> blindes barrages_a-10 tension+17 // op.cat.agriculteurs -2*k, so.ordre -1.5, pm.reputation:fermete +2
+alertes:
+4j (barrages_a > 46) : On bloque Rungis. Un restaurateur montre sa dernière salade, sous cloche. >> tension+8 // ec.croissance -.02
+9j (non prix_a et prix_ag) : Un éleveur s'est pendu dans son étable. Son voisin a fait la traite, matin et soir, avant de venir au barrage. >> tension+15 // op.confiance -1.5, op.cat.agriculteurs -1*k // Son voisin a fait la traite
+2s (gazole et non sujet_a) : « On a eu le gazole. On n'a pas eu l'explication. » La phrase est peinte sur une remorque. >> tension+8
+4s (barrages_a <= 30) : Il a plu. Il fallait semer. Les tracteurs ont fait demi-tour, l'un après l'autre, en mettant le clignotant. >> barrages_a-16 tension-14
+point:
+(barrages_a > 46) Les grands axes sont bloqués.
+(barrages_a <= 46 et barrages_a > 24) Des barrages sont levés.
+(barrages_a <= 24) Les tracteurs rentrent.
+(non sujet_a) Vous ne savez pas ce qui les a vraiment fait venir.
+(sujet_a et papiers_a) Ce sont surtout les papiers qui les étouffent.
+(sujet_a et prix_ag) On leur achète le lait moins cher qu'il ne coûte.
+(rivalite) Les syndicats sont en campagne les uns contre les autres.
+(verts) Vous avez suspendu les règles sur les pesticides.
+notes:
+presse>paille (non paille) Une botte de paille, un barrage. Et restez au dessert : c'est là qu'ils disent la vérité.
+budget>gazole* (non gazole) Le gazole. C'est un chiffre connu, et ils rentrent d'habitude après.
+politique>verts* (non verts) Suspendez tout ce qui est écrit en vert. Le grand syndicat signera.
+social>haie (sujet_a et papiers_a et non haie) Quatorze règles pour une haie. Enlevez-en treize, et demandez-leur laquelle garder.
+social>prix_a (sujet_a et prix_ag et non prix_a) On paie le lait moins qu'il ne coûte. C'est interdit depuis 2018. Quelqu'un devrait aller le dire.
+parlement>elections_a (rivalite et sujet_a et non elections_a) Personne ne rentrera avant les élections. Dites que vous signerez avec le gagnant.
+budget>delais_a (non delais_a) Nous leur devons de l'argent depuis dix-huit mois. Payons-le avant de discuter du reste.
+politique>blindes* (barrages_a > 50 et non blindes) Il faut rouvrir l'autoroute. Les blindés ont été révisés.
+issues:
+reussite semailles (barrages_a <= 24 et sujet_a et (haie ou prix_a ou elections_a) et delais_a et non verts et non blindes) Les semailles :: On a remis les panneaux à l'endroit. Pas tous : il y a des maires qui aimaient bien. || Vous êtes resté jusqu'au dessert. >> op.pop +.6*k, op.cat.agriculteurs +3*k, id.agriculture +2.5, op.confiance +1.5
+compromis gazole_c (terme et barrages_a <= 38) Rentrés, avec un peu de gazole :: Ils ont laissé une banderole : « On sait où est l'autoroute. » || On a calmé, pas réglé. >> op.cat.agriculteurs +.6*k // // agriculteurs .3 10-18
+echec lisier (explose) Le lisier :: Quatre préfectures à nettoyer, et l'odeur dans les dossiers. || On n'a pas demandé pourquoi, on a demandé quand. >> op.pop -.8*k, op.cat.agriculteurs -3*k, so.ordre -3, id.agriculture -1.5
+pourrissement panneau_a (terme) Le panneau à l'envers :: Il est resté. Les touristes le photographient. || La colère est rentrée à la ferme. Elle y avait sa chambre. >> op.cat.agriculteurs -1*k, id.agriculture -.8
+reel:
+- En janvier 2024, des agriculteurs bloquent les autoroutes autour de Paris. Le gouvernement renonce à la hausse de la taxe sur le gazole agricole et met en pause le plan de réduction des pesticides.
+- Le Premier ministre Gabriel Attal avait annoncé ses premières mesures à Montastruc-de-Saliès, derrière une botte de paille.
+- Près d'un ménage agricole sur six vit sous le seuil de pauvreté, selon l'Insee. Les lois Égalim visent depuis 2018 à garantir la prise en compte des coûts de production.
+sources: fr:Mouvement des agriculteurs français de 2024; https://www.insee.fr/fr/statistiques/7728857
+
+### routiers_carburant : Le prix à la pompe
+theme: pouvoir_achat
+scene: marche
+ou: axe
+de: Préfecture, opération escargot
+duree: 3
+poids: .2 + max(0,ec.carburant-1.75)*4
+nombres: {camions: "240*k", marge: "1", kilometres: "46"}
+etat: {pompe_p: "62~5", ronds_p: "44~7"}
+titre: Le gazole à deux euros
+enjeu: Aider ceux qui ne peuvent pas rouler moins, sans payer le plein de ceux qui le pourraient.
+une: Deux euros | Le rond-point {lieu.de}
+contexte:
+- Le litre a passé deux euros. {Camions} camions roulent au pas {lieu.a}. Sur les ronds-points, on a ressorti les gilets. {Kilometres} kilomètres par jour : c'est ce que fait une aide-soignante pour travailler.
+- Plus de la moitié du prix est faite de taxes. Une remise générale coûte cher et profite davantage à qui roule beaucoup, en grosse voiture. L'Europe fixe un minimum de taxe. Les pétroliers, eux, ont une marge que l'on peut lire.
+acteurs:
+transporteurs: les petits transporteurs | tenir jusqu'à la fin du mois | que leurs clients refusent la hausse | h=-10 touche=pied,artisan_c
+ronds: ceux du rond-point | se parler, et être entendus | un chèque énergie de plus | h=-15 touche=ecoute_r,cible_c
+petrol: les distributeurs | qu'on parle de taxes | qu'on parle de marges | h=5 touche=marges_c
+ecolo_c: les défenseurs du climat | que le pétrole reste cher | que les pauvres paient seuls | h=0 touche=cible_c
+deroules:
+baril 1 : Le baril a vraiment monté. Personne n'a triché. C'est plus difficile à expliquer.
+marges_p 1 : Le baril a baissé depuis trois semaines. La pompe n'est pas au courant.
+clients_p .9 : Les transporteurs ont signé des prix fixes. Leurs clients ne décrochent plus.
+actions:
+patience politique 0 : Demander un peu de patience
+! À deux euros le litre, la patience aussi se rationne.
++ « Et je la mets où, la patience ? Dans le réservoir ? » La phrase est d'une aide-soignante. Elle est très reprise. >> patience ronds_p+13 tension+9 // op.pop -.2*k // Dans le réservoir
+remise_c argent 0 a=1.1 ferme=cible_c : Baisser le prix pour tout le monde, de vingt centimes
+! Le plus gros chèque ira au plus gros réservoir.
++ (marges_p) Vingt centimes en moins à minuit. Onze centimes en moins à midi. Les neuf autres se sont évaporés chez le distributeur. >> remise_c pompe_p-11 tension-10 // op.pop +.5*k, bu.promesses +.6, op.injustice +1
++ Vingt centimes de moins. Un 4 x 4 a pris le bonjour et deux jerricans. >> remise_c pompe_p-20 tension-13 // op.pop +.7*k, bu.promesses +.6, en.climat +.2
+cible_c @ronds argent 1s-3s a=.35 ferme=remise_c p=68 : Aider seulement ceux qui roulent pour travailler, selon leurs revenus
+! Il faut un formulaire. Faites-le sur une page. Une vraie.
++ Une page, trois cases. Dix millions de personnes, cent euros. L'aide-soignante l'a rempli à un feu rouge. >> cible_c pompe_p-13 ronds_p-17 h.ronds+18 h.ecolo_c+8 tension-11 // op.cat.employes +1.2*k, op.injustice -1.5
+- La page avait un verso. >> tension+6 ronds_p+4
+marges_c @petrol technique 4j-1s p=66 : Publier chaque jour la marge des distributeurs
++ (marges_p) La courbe du baril descend, celle de la pompe regarde. Trois enseignes ont baissé leurs prix dans la soirée, « par solidarité ». >> marges_c pompe_p-17 tension-7 // op.injustice -1, me.credibilite +1.5
++ Les marges sont normales. La courbe est fidèle, hélas. On l'a publiée quand même. >> marges_c pompe_p-2 // me.credibilite +1.5
+- Chaque distributeur calcule sa marge autrement. L'un inclut les sandwichs. >> tension+3
+pied @transporteurs technique 1s-2s p=58 : Obliger les clients à payer la hausse du gazole aux transporteurs
+! La loi le prévoit. Le petit transporteur n'ose pas la citer à un gros client.
++ (clients_p) Des contrôleurs appellent les clients à sa place. Trois hypermarchés ont soudain retrouvé leur téléphone. Les camions ont repris leur vitesse. >> pied ronds_p-13 h.transporteurs+24 tension-9 // op.cat.independants +.8*k
++ La règle est rappelée. La plupart l'appliquaient. Les camions, eux, sont toujours aussi soifs. >> pied h.transporteurs+10 tension-3
+- « Nous revaloriserons au prochain appel d'offres. » Il est en mars. >> tension+3
+artisan_c @transporteurs argent 1s-2s a=.05 : Avancer de la trésorerie aux petits transporteurs
++ Un prêt, une page, sept jours. Un artisan a rappelé pour vérifier que ce n'était pas une arnaque. Il avait bien fait. >> artisan_c h.transporteurs+18 ronds_p-7 tension-5 // op.cat.independants +.5*k
+ecoute_r @ronds presence 3j-1s t=1.5 : S'arrêter à un rond-point, la nuit
+! Il y a un brasero, une soupe et un cahier. Demandez à lire le cahier.
++ Dans le cahier, il y avait des recettes, des trajets, un poème et le numéro d'un plombier. L'essence venait page 4. >> ecoute_r ronds_p-11 h.ronds+18 tension-5 // pm.reputation:ecoute +3
+rouler @ronds argent 5s-8s a=.12 p=60 : Payer le covoiturage, les cars et de petites voitures électriques
+! C'est la seule façon de ne pas revenir ici l'an prochain.
++ Des cars à cinq heures, des petites voitures à cent euros par mois. L'aide-soignante conduit la sienne en silence. Elle dit que c'est le silence qui lui plaît. >> rouler pompe_p-9 ronds_p-9 tension-6 // en.climat -.6, op.terr.periurbain +1.5
+- Les cent premières voitures sont livrées dans le septième arrondissement. >> tension+8 // op.injustice +1
+alertes:
+4j (non cible_c et non remise_c) : Une infirmière libérale calcule qu'elle travaille le lundi pour son réservoir. >> tension+9 ronds_p+7 // op.cat.employes -.5*k // Le lundi
+9j (ronds_p > 44) : Les ronds-points se téléphonent. Celui {lieu.de} a un porte-parole, puis deux. >> ronds_p+9 tension+9 // op.colere +1.2, so.mobilisation +2
+4s (remise_c) : La remise coûte huit milliards par an. Bercy a mis le chiffre dans un cadre, face à votre fauteuil. >> tension+3 // ec.confiance_marches -2
+5s (marges_p et non marges_c) : Une association compare le baril et la pompe, sur un ticket de caisse. Vous auriez pu le faire. >> tension+10 // op.injustice +1.5, me.credibilite -1
+point:
+(pompe_p > 52) Le plein pèse trop lourd pour beaucoup de gens.
+(pompe_p <= 52 et pompe_p > 38) Le prix baisse un peu.
+(pompe_p <= 38) Le plein redevient supportable.
+(ronds_p > 44) Des ronds-points s'organisent.
+(ronds_p <= 24) Les ronds-points se vident.
+(non marges_c) Personne n'a vérifié les marges.
+(remise_c) L'État paie une partie de chaque litre, pour tous.
+(cible_c) L'aide va à ceux qui roulent pour travailler.
+notes:
+presse>patience* (non patience) Demandez de la patience. Le baril baissera. Un jour.
+politique>remise_c* (non remise_c et non cible_c) Vingt centimes pour tout le monde. On le verra depuis la route, en gros chiffres.
+social>cible_c (non remise_c et non cible_c) Aidez celles qui font {kilometres} kilomètres pour travailler. Une page, pas de verso.
+budget>marges_c (non marges_c) Le baril a une courbe, la pompe en a une autre. Superposons-les.
+social>ecoute_r (non ecoute_r) Arrêtez-vous à un rond-point. En 2018, on a mis trois semaines à comprendre que ce n'était pas l'essence.
+budget>pied (clients_p et non pied) Leurs clients doivent payer la hausse. C'est la loi, et personne n'ose la leur lire.
+budget>artisan_c (non artisan_c) Un petit prêt de trésorerie. C'est remboursé, et cela évite trois dépôts de bilan par canton.
+diplomatie>rouler ((cible_c ou ecoute_r) et non rouler) Tant qu'ils n'ont pas d'autre façon d'aller travailler, le prix du Golfe se décidera chez eux.
+issues:
+reussite lundi_p (pompe_p <= 44 et ronds_p <= 26 et cible_c et non patience) Le lundi pour elle :: L'aide-soignante a recompté : elle travaille désormais le lundi matin pour son réservoir. L'après-midi est à elle. || Vous avez aidé ceux qui n'avaient pas le choix. >> op.pop +.7*k, op.cat.employes +2*k, op.terr.periurbain +2, op.injustice -2
+compromis litre (terme et pompe_p <= 50) Un peu moins de deux euros :: On regarde encore le panneau en passant. || Le prix a baissé. La dépendance, non. >> op.cat.employes +.3*k
+echec gilets (explose) Les gilets :: Ils étaient dans le coffre. C'est obligatoire. || On a répondu « litre » à des gens qui disaient « loin ». >> op.pop -1.2*k, op.colere +5, op.terr.periurbain -3, op.confiance -2 // // mouvement_national .4 1-4
+pourrissement brasero (terme) Le brasero :: Éteint, mais on ne l'a pas repris. || Le baril a baissé de lui-même. Il remontera de même. >> op.terr.periurbain -1, op.colere +.8
+reel:
+- Le mouvement des « gilets jaunes » commence en novembre 2018 contre une hausse de la taxe sur les carburants. Celle-ci est abandonnée en décembre.
+- En 2022, une remise de 18 à 30 centimes par litre pour tous coûte environ huit milliards d'euros. Elle est remplacée en 2023 par une indemnité de 100 euros pour dix millions de travailleurs modestes.
+- La loi oblige à répercuter la hausse du gazole dans les prix du transport routier.
+sources: fr:Mouvement des Gilets jaunes; https://www.vie-publique.fr/eclairage/284474-hausse-des-prix-des-carburants-les-mesures
+
+### vie_chere : La vie chère outre-mer
+theme: pouvoir_achat
+scene: marche
+ou: outremer
+de: Préfecture {lieu.de}
+duree: 5
+poids: .45 + (50-se.outremer)/50
+nombres: {ecart: "40", produits: "54", nuits: "4*k"}
+etat: {prix_o: "66~5", rue_o: "46~7"}
+titre: {Ecart} % plus cher {lieu.a}
+enjeu: Faire baisser le prix d'un paquet de pâtes dont personne ne veut dire qui a pris la différence.
+une: Le même paquet de pâtes | {Nuits} nuits {lieu.a}
+contexte:
+- {Lieu.a}, l'alimentation coûte {ecart} % de plus qu'en métropole. On barre les routes avec des chariots. {Nuits} nuits de tension. Un couvre-feu a été décidé.
+- Le prix comprend la mer, une taxe locale appelée octroi de mer, qui fait vivre les communes, et les marges. Une même famille possède parfois l'importateur, le grossiste et le supermarché. Les comptes n'ont pas été déposés. Ils n'ont pas été réclamés non plus.
+acteurs:
+collectif: le collectif contre la vie chère | des prix de métropole | un « panier » de douze produits | h=-15 touche=comptes_o,pwofit
+groupe_o: le groupe Beaurivage | qu'on parle de la mer | ses comptes | h=5 muet
+communes_o: les communes | garder l'octroi de mer | qu'on y touche | h=0 touche=octroi
+parents_o: les familles | remplir le chariot | le couvre-feu | h=-5 touche=pwofit
+deroules:
+marges_o 1.1 : Entre le quai et le rayon, le prix double. Il change trois fois de main, dans la même famille.
+fret_o 1 : Le bateau coûte vraiment cher. Il repart vide.
+histoire .8 : On parle de pâtes. On pense à autre chose, plus ancien, que le mot « Beaurivage » suffit à dire.
+actions:
+panier_o @groupe_o dialogue 1s p=70 : Négocier une liste de {produits} produits moins chers
+! Le groupe choisira la liste. Il a de l'expérience.
++ {Produits} produits, moins 20 %. On y trouve beaucoup de cirage. >> panier_o prix_o-6 tension-6 // op.terr.outremer +.3
+- Les prix de la liste baissent, ceux d'à côté montent. Ils sont côte à côte, donc on voit bien. >> tension+7
+comptes_o @groupe_o autorite 1s-3s p=56 : Obliger les groupes à publier leurs comptes, sous astreinte
+! Ils ont une villa voisine de celle de deux anciens ministres.
++ (marges_o) Les comptes arrivent dans quatre cartons. Le même paquet de pâtes est vendu trois fois avant le rayon. La troisième fois, c'est à soi-même. >> comptes_o su_o prix_o-7 h.collectif+22 tension-7 // op.confiance +1.5, op.injustice +.5
++ Les comptes sont publiés. Les marges sont hautes, sans scandale. C'est tout de même la première fois qu'on les lit. >> comptes_o prix_o-4 h.collectif+16 tension-5 // op.confiance +1.5
+- L'astreinte est de trois mille euros par jour. Ils ont demandé s'il y avait un tarif au mois. >> tension+9
+concurrence_o autorite 5s-9s p=40+su_o*34 encore=su_o : Séparer l'importateur du supermarché
+? comptes_o :: On ne découpe pas ce que l'on n'a pas vu.
++ (marges_o) Le groupe doit vendre un maillon sur trois. Un importateur de la Dominique arrive avec un petit bateau et des prix. >> concurrence_o prix_o-24 rue_o-7 tension-11 // op.injustice -2.5, op.terr.outremer +2
++ Un second grossiste s'installe. Les prix se regardent, enfin. >> concurrence_o prix_o-12 rue_o-5 // op.terr.outremer +1
+- Le tribunal de commerce est présidé par un cousin. Il s'est récusé, puis l'autre cousin aussi. >> tension+6
+fret_a argent 3s-5s a=.09 p=64 : Payer une partie du transport des produits de base
++ (fret_o) L'État paie la moitié du voyage. Le bateau repart avec des ananas et une compote que l'on trouve très bonne à Rouen. >> fret_a prix_o-20 rue_o-6 tension-8 // op.terr.outremer +1.5, id.agriculture +.3
++ Le fret baisse. Le prix du rayon baisse aussi, un peu plus tard, un peu moins. >> fret_a prix_o-7 // op.terr.outremer +.5
+- L'aide est versée à l'importateur. Le bateau n'a rien senti. >> tension+5
+octroi @communes_o dialogue 5s-8s t=1.5 p=38+h.communes_o*.3 : Réformer l'octroi de mer sans ruiner les communes
+! Il paie les écoles. On le retire des pâtes, on le met sur les voitures à gros moteur, et l'on compense.
++ Zéro sur l'alimentation, davantage sur les grosses cylindrées. Un maire a changé d'avis et de voiture. >> octroi prix_o-15 rue_o-6 h.communes_o+16 tension-6 // op.terr.outremer +1.5, pa.gr.relation:tl +2
+- « C'est notre dernière recette. » C'est vrai. Vous n'aviez pas apporté l'autre. >> h.communes_o-6
+crs_o autorite 0 : Envoyer une compagnie que l'on n'avait plus vue ici depuis 1959
+! Il y a une raison à cela. On la raconte aux enfants.
++ Ils débarquent. Une vieille dame a fermé ses volets, puis rouvert, pour regarder. Elle avait onze ans en 1959. >> crs_o rue_o+13 tension+13 h.collectif-20 // so.ordre +.3, op.terr.outremer -2 // 1959
+pwofit @collectif dialogue 1s-2s t=2 : Négocier sur place, en public, retransmis à la radio
+! C'est ainsi que cela s'est fait en 2009. On vous répondra en créole. Il faudra écouter, puis demander.
++ (histoire) Huit heures en direct. À la sixième, quelqu'un a dit le mot que tout le monde attendait. Vous ne l'avez pas corrigé. Vous avez hoché la tête, et les cuisines se sont tues. >> pwofit rue_o-24 h.collectif+24 tension-13 // pm.reputation:ecoute +4, op.terr.outremer +2.5
++ Huit heures en direct. Dans les cuisines, on commentait vos silences. Ils étaient plutôt bien notés. >> pwofit rue_o-18 h.collectif+20 tension-10 // pm.reputation:ecoute +3, op.terr.outremer +2
+champs argent 2m-3m a=.05 p=60 : Aider à produire sur place ce que l'on importe
+! On cultive la banane pour Dunkerque, et l'on importe la tomate.
++ Quatre cents hectares passent au maraîchage. La première tomate locale coûte encore cher. Elle est rouge, ce que l'autre n'était pas. >> champs prix_o-6 // op.terr.outremer +1, id.agriculture +1, id.dependance -.3
+- Les terres sont à trois familles. On les connaît déjà. >> tension+3
+alertes:
+1s (rue_o > 40) : Un supermarché brûle. On a sorti d'abord l'eau et les couches, en ordre, avec une file. >> tension+12 rue_o+7 // op.terr.outremer -1, so.ordre -1
+4s (panier_o et non comptes_o) : On pose le panier de {produits} produits sur la table du préfet. On demande qui mange du cirage. >> tension+12 // me.credibilite -1.5 // Le cirage
+2m (non comptes_o) : Le groupe Beaurivage annonce une année « satisfaisante ». Il ne dit pas pour qui. >> tension+11 // op.injustice +2
+3m (prix_o <= 40) : Une grand-mère montre son ticket à la caméra. Elle a gardé l'ancien, pour comparer. Elle le gardera encore. >> tension-14
+semaine: se.outremer -.05*k*tension/50
+point:
+(prix_o > 54) Les prix n'ont presque pas baissé.
+(prix_o <= 54 et prix_o > 38) Les prix commencent à baisser.
+(prix_o <= 38) Les prix se rapprochent de ceux de la métropole.
+(rue_o > 42) Les nuits sont tendues.
+(rue_o <= 26) Les barrages sont levés.
+(non comptes_o) Personne ne sait qui garde la différence.
+(su_o) On sait qui garde la différence.
+(crs_o) L'envoi de forces de l'ordre a réveillé de mauvais souvenirs.
+notes:
+politique>panier_o* (non panier_o) Une liste de produits moins chers. Le groupe Beaurivage est d'accord. Il l'était avant qu'on demande.
+budget>comptes_o (non comptes_o) Les comptes ne sont pas déposés depuis neuf ans. Réclamez-les. L'astreinte doit faire mal : visez le chiffre d'affaires, pas la villa.
+social>pwofit (non pwofit) Allez-y, négociez à la radio. Huit heures. Quand on vous parlera de l'histoire, n'expliquez rien.
+politique>crs_o* (rue_o > 40 et non crs_o) Il faut des renforts. Je sais qu'ils ne sont pas venus depuis longtemps. Je ne sais plus pourquoi.
+budget>concurrence_o (su_o et non concurrence_o) Le même homme se vend des pâtes trois fois. Coupez en trois.
+budget>fret_a (fret_o et non fret_a) Le bateau repart vide. Payons la moitié de l'aller, et remplissons le retour.
+parlement>octroi (comptes_o et non octroi) L'octroi de mer renchérit les pâtes et paie les écoles. Déplacez-le vers les grosses voitures. Prévenez les maires avant.
+diplomatie>champs (non champs) La tomate fait sept mille kilomètres. Elle arrive fatiguée. On pourrait en planter.
+issues:
+reussite ticket (prix_o <= 42 et rue_o <= 34 et comptes_o et non crs_o et non panier_o) Le ticket :: On l'a encadré à la caisse. La différence se compte maintenant en centimes, et on les compte. || Vous avez ouvert les comptes, puis les micros. >> op.terr.outremer +6, se.outremer +8, op.injustice -2, op.pop +.4*k, op.confiance +1.5
+compromis liste_o (terme et prix_o <= 54) Un peu moins cher :: On a obtenu des pâtes. On garde les chariots, au cas où. || Le prix a baissé, la question reste. >> op.terr.outremer +1.5, se.outremer +1 // // vie_chere .3 16-30
+echec chariots (explose) Les chariots :: Quarante-quatre jours de grève générale. On a vécu de pêche et de colère. || On leur a parlé du prix de la mer. Ils en mangent, ils la connaissent. >> op.terr.outremer -7, se.outremer -9, op.pop -.5*k, so.ordre -2
+pourrissement cirage (terme) Le cirage :: Il en reste beaucoup. || La liste est appliquée. Personne n'a faim de cette liste. >> op.terr.outremer -2.5, se.outremer -3
+reel:
+- En 2009, une grève générale de 44 jours en Guadeloupe, menée par le collectif LKP, obtient un accord de 200 euros sur les bas salaires.
+- À l'automne 2024, des manifestations contre la vie chère en Martinique aboutissent à un protocole visant 20 % de baisse sur des milliers de produits. Une compagnie de CRS y est envoyée pour la première fois depuis 1959.
+- Selon l'Insee, les prix alimentaires étaient en 2022 supérieurs de 40 % à ceux de l'Hexagone en Martinique, et de 42 % en Guadeloupe.
+sources: fr:Grève générale de 2009 aux Antilles françaises; fr:Liyannaj Kont Pwofitasyon; fr:Mouvement contre la vie chère en Martinique
+
+### epidemie : Un virus
+theme: sante
+scene: hopital
+de: Santé publique France, 21 h 14
+crise: 6
+majeure: true
+duree: 6
+repos: 400
+poids: .3
+nombres: {cas: "41*k", double: "4", masques: "110"}
+etat: {virus_r: "40~7", adhesion: "62~6", savoir_v: "14~5"}
+titre: {Cas} cas, et personne ne sait de quoi
+enjeu: Décider avant de savoir, le dire, puis changer d'avis en public quand on saura.
+une: {Cas} cas | Ce que l'on ne sait pas
+contexte:
+- {Cas} malades d'une fièvre respiratoire dans trois régions. Le nombre double tous les {double} jours. On ne sait ni comment elle se transmet, ni qui elle tue, ni si la première victime était la première.
+- Il reste {masques} millions de masques. Chaque jour gagné évite des morts ; chaque fermeture en cause d'autres, plus discrètes. En 2009, l'État a acheté 94 millions de vaccins pour rien. En 2020, il manquait des masques. On vous reprochera l'une de ces deux années.
+acteurs:
+savants: le comité scientifique | qu'on ne lui fasse pas dire plus qu'il ne sait | être un paravent | h=5 touche=conseil_v,dire_v
+hopitaux_v: les réanimations | du temps | la vague | h=0 touche=freiner,lits_r
+gens_v: les gens | comprendre pourquoi | des règles qui changent sans qu'on dise pourquoi | h=0 touche=dire_v
+commerces_v: les commerçants | rester ouverts, ou être payés | être fermés les premiers | h=-5 touche=payer_v
+deroules:
+air 1 : Il passe par l'air. On lave les tables.
+contact 1 : Il passe par les mains et les visites. On ferme des écoles.
+moins_grave .8 : Il est moins grave qu'on ne le craint. On ne le saura que dans six semaines.
+actions:
+rassurer_v politique 0 : Dire que le risque est « extrêmement faible »
+? crise
+! La phrase sera rediffusée. La date avec.
++ On vous a cru, neuf jours. >> rassure_v adhesion-16 tension-6 // me.credibilite -2
+dire_v @gens_v verite 0 t=1 : Dire ce que l'on sait, ce que l'on ignore, et quand on en saura plus
++ « Nous savons trois choses. Nous en ignorons cinq. Nous reviendrons jeudi. » Vous êtes revenu jeudi. >> dire_v adhesion+16 tension-6 h.savants+12 // me.credibilite +4, op.confiance +1.5
+enquete_v @savants technique 1j-3j p=62 : Tester largement et chercher comment il se transmet
+! Des milliers de tests, de l'argent, et une réponse qui ne sera pas simple.
++ (air) Une chorale. Cinquante-trois chanteurs, une salle fermée, quarante-neuf malades. C'est l'air. >> enquete_v savoir_v+44 mode_v // so.sante +.2
++ (contact) Une maison de retraite, un étage malade, l'autre non. Les visites. On sait quoi changer. >> enquete_v savoir_v+44 mode_v
++ (moins_grave) Pour un malade grave, quarante qui ne se savaient pas malades. On respire, avec prudence. >> enquete_v savoir_v+40 mode_v tension-6
+- Les laboratoires n'ont pas les mêmes réactifs. L'un d'eux n'a pas de réactifs. >> savoir_v+8 tension+4
+conseil_v @savants dialogue 0 : Installer un comité scientifique, et publier ses avis
+! Vous devrez expliquer les jours où vous ne le suivez pas.
++ Onze personnes, dont une sociologue et une généraliste de Maubeuge. Les avis sont publics, les désaccords aussi. >> conseil_v savoir_v+10 adhesion+10 h.savants+16
+freiner autorite 0 p=74 ferme=attendre_v : Freiner fort et court : distance, télétravail, grands rassemblements annulés
+! Cela marche si l'on commence tôt. Tôt, personne ne comprend pourquoi.
++ (contact) Trois semaines. On ferme les visites, on ouvre les fenêtres pour rien. La courbe plie tout de même. >> freiner virus_r-24 adhesion-6 tension-6 // ec.croissance -.12, op.cat.independants -1.5*k
++ Trois semaines. La courbe plie. On dira que ce n'était pas si grave, puisqu'elle a plié. >> freiner virus_r-28 adhesion-6 tension-8 // ec.croissance -.12, op.cat.independants -1.5*k
+- Un match à huis clos, quatre mille supporters devant la porte. Ils ont chanté. >> virus_r-6 tension+8
+cibler_v technique 4j-1s p=36+mode_v*44 encore=mode_v : Protéger là où cela se transmet, et rouvrir le reste
+? enquete_v :: On ne sait pas encore comment il se transmet.
++ (air) De l'air, des masques dedans, plus rien dehors. On a rendu les plages, les parcs et les tables. >> cible_v virus_r-26 adhesion+16 tension-10 // ec.croissance +.05
++ (contact) Des visites sur rendez-vous, des équipes qui ne se croisent plus. On rouvre les cinémas. Le premier film était mauvais. Personne n'est sorti. >> cible_v virus_r-26 adhesion+16 tension-10 // ec.croissance +.05
++ On protège les fragiles, on libère les autres. Les autres ont fait des courses pour les fragiles. >> cible_v virus_r-22 adhesion+18 tension-12 // ec.croissance +.05
+- Le protocole de l'école fait cinquante-quatre pages. La page 31 traite des ballons. >> adhesion-12 tension+7 // Cinquante-quatre pages
+attendre_v politique 0 ferme=freiner : Attendre d'en savoir plus avant d'agir
+? crise
+! Il double tous les {double} jours. Vous saurez beaucoup de choses, un peu tard.
++ On attend. Lui, non. >> attendre_v virus_r+26 tension+6
+lits_r @hopitaux_v argent 1s-2s a=.3 : Doubler les lits de réanimation
+? non crise
+! On prendra des soignants ailleurs. Il y aura un ailleurs.
++ Dix mille lits, des respirateurs, des vétérinaires volontaires. On déprogramme des opérations. On tient la liste de ce que l'on déprogramme. >> lits_r virus_r-6 h.hopitaux_v+20 tension-7 // so.sante -.4
+payer_v @commerces_v argent 1s a=.9 : Payer les salaires de ceux que l'on arrête
+? freiner
++ L'État paie. Une coiffeuse a gardé ses deux employées. Elle a coupé les cheveux de sa rue, dehors, gratuitement. >> payer_v adhesion+14 h.commerces_v+26 tension-7 // bu.promesses +.7, op.cat.independants +1.5*k, id.emploi +.05
+isoles technique 1s-3s p=62 : S'occuper de ceux que l'isolement abîme
+? freiner et non crise
+! Les vieux, les enfants, les femmes enfermées avec quelqu'un. On les oublie en premier.
++ Des visites possibles, une ligne pour les femmes chez le pharmacien, les écoles rouvertes d'abord. Une dame a revu son mari à travers une vitre, puis sans. >> isoles adhesion+14 tension-6 // op.confiance +1.5, en.prevention +1
+- La circulaire autorise une visite par semaine, d'une personne, derrière un plexiglas. Il n'y a pas de plexiglas. >> adhesion-8 tension+5
+vaccin argent 2m-4m a=.35 p=46+savoir_v*.3 : Commander des vaccins, avec les Européens
+! On paiera avant de savoir s'ils marchent. L'un marchera.
++ Le troisième marche. La première dose est pour une dame de soixante-dix-huit ans. Elle a demandé si cela faisait mal, puis si c'était tout. >> vaccin virus_r-24 adhesion+4 tension-15 // in.ue.credit +4, so.sante +.5
+- Le premier est retiré. On a livré les congélateurs. >> tension+7 adhesion-6
+retour_v verite 1m-2m t=1 : Faire publiquement le compte de ce qui a raté
+? non crise et (freiner ou attendre_v)
++ Vous avez lu la liste vous-même, à commencer par votre propre phrase. On a coupé le son dans une rédaction, pour écouter. >> retour_v adhesion+14 tension-8 // op.confiance +2.5, me.credibilite +4, en.prevention +3
+alertes:
+3j (non freiner) : {Cas} hier, trois fois plus ce soir. Un interne dessine la courbe au dos d'un menu. >> virus_r+16 tension+11
+1s (rassure_v) : On rediffuse « extrêmement faible ». Avec la date, dans le coin. >> adhesion-20 tension+16 // me.credibilite -5, op.confiance -2 // Extrêmement faible
+2s (freiner et non payer_v) : Un restaurateur a jeté ses clés sur le perron d'une préfecture. On les lui a rendues. Il ne les a pas reprises. >> adhesion-12 tension+9 // op.cat.independants -1.5*k
+5s (virus_r > 46) : Les réanimations trient. Le mot n'est prononcé par personne. >> tension+22 // so.sante -2.5, op.pop -.8*k, op.confiance -1.5
+2m (adhesion < 46) : On ne respecte plus grand-chose. On fait la fête dans une carrière. Le préfet a dû demander où était la carrière. >> virus_r+14 tension+9
+4m (virus_r <= 26) : Un matin, on oublie de regarder le chiffre. >> tension-18
+semaine: ec.croissance -.004*k*virus_r/40, so.sante -.015*k*virus_r/40
+point:
+(virus_r > 46) L'épidémie accélère.
+(virus_r <= 46 et virus_r > 24) L'épidémie est freinée, pas arrêtée.
+(virus_r <= 24) L'épidémie recule nettement.
+(savoir_v < 34) On ne sait pas comment le virus se transmet.
+(savoir_v >= 34) On sait où et comment il se transmet.
+(adhesion < 46) Les gens ne suivent plus les règles.
+(adhesion >= 72) Les gens comprennent et suivent.
+(freiner et non payer_v) Des commerces fermés n'ont plus de revenus.
+notes:
+presse>rassurer_v* (crise et non rassure_v) Rassurez. Le risque est faible, on ne sait pas encore de combien.
+social>dire_v (non dire_v) Dites aussi ce que vous ignorez. Et donnez l'heure du prochain rendez-vous.
+politique>enquete_v (non enquete_v) Comment passe-t-il ? Tant qu'on l'ignore, on ferme au hasard, et c'est très cher, le hasard.
+diplomatie>conseil_v (non conseil_v) Un comité, avec une généraliste. Et publiez leurs désaccords : cela nous évitera d'inventer les nôtres.
+politique>freiner (crise et non freiner et non attendre_v) Trois semaines, maintenant. On vous reprochera d'avoir exagéré. C'est le bon reproche.
+budget>attendre_v* (crise et non freiner et non attendre_v) En 2009, on a jeté des millions de vaccins. Attendons d'en savoir un peu plus.
+budget>payer_v (freiner et non payer_v) Si on les arrête, on les paie. Je n'ai pas de meilleure phrase.
+politique>cibler_v (savoir_v >= 34 et non cible_v) On sait comment il passe. Rouvrez tout le reste, vite.
+social>isoles (non crise et freiner et non isoles) Pensez à ceux qui sont enfermés avec quelqu'un. Et à ceux qui sont enfermés avec personne.
+social>lits_r (non crise et virus_r > 34 et non lits_r) Il faut des lits. Et la liste de ce qu'on repousse.
+diplomatie>vaccin (non crise et non vaccin) Commandez à vingt-sept. À un, on paie plus cher et l'on attend derrière la Suisse.
+issues:
+reussite chiffre (virus_r <= 22 et adhesion >= 62 et cible_v et non rassure_v et non crise) On a oublié le chiffre :: On ne sait pas combien de gens sont vivants à cause de vous. C'est le problème de ce métier. || Tôt, court, expliqué, puis ciblé. >> op.pop +1.4*k, op.confiance +5, so.sante +2, en.prevention +5, pm.reputation:competence +5
+compromis vague_v (terme et virus_r <= 40) La vague est passée :: On a rangé les masques dans une armoire. On a étiqueté l'armoire, cette fois. || On a tenu. On aurait pu mieux dire. >> so.sante -1, op.pop +.2*k, en.prevention +2
+echec tri (explose ou (terme et virus_r > 58)) Le tri :: Il existe une liste. Un médecin la garde chez lui. || Le virus n'attend pas la deuxième réunion. >> op.pop -2*k, so.sante -6, op.confiance -5, ec.croissance -.4, bu.ponctuel +.15
+pourrissement vague4 (terme) La quatrième vague :: On ne compte plus. On ferme le mardi, on rouvre le jeudi. || On s'est habitué à la courbe, elle non. >> so.sante -2, op.confiance -2, ec.croissance -.15
+reel:
+- En 2009, la France commande 94 millions de doses contre la grippe H1N1. Moins de six millions de personnes sont vaccinées.
+- En mars 2020, face au Covid-19, la France manque de masques et confine toute sa population le 17 mars. Le Conseil scientifique est installé le 11 mars.
+- En mars 2020, dans l'État de Washington, une répétition de chorale contamine la plupart des participants : l'un des premiers indices d'une transmission par l'air.
+sources: fr:Pandémie de Covid-19 en France; fr:Pandémie de grippe A (H1N1) de 2009-2010 en France
+
+### ehpad : La maison de retraite
+theme: sante
+scene: hopital
+ou: ville
+famille: societe
+de: Un livre, trois cent quatre-vingts pages
+duree: 4.6
+poids: .5
+nombres: {prix: "6", couches: "3", maisons: "200*k"}
+etat: {controle: "20~5", bras: "26~6"}
+titre: Trois couches par jour, pas une de plus
+enjeu: Punir un groupe qui rationne, sans oublier que les maisons publiques n'ont pas de quoi faire mieux.
+une: Chambre 14 | {Couches} par jour
+contexte:
+- Un livre décrit le quotidien d'une maison de luxe {lieu.a}. {Prix} 000 euros par mois. {Couches} couches par jour, des biscottes comptées. Le groupe gère {maisons} maisons et a touché de l'argent public pour des postes jamais pourvus.
+- L'État et le département peuvent contrôler, reprendre l'argent, nommer un administrateur, fermer. En vingt ans, une maison est contrôlée une fois. La plupart des visites étaient annoncées. Dans le public, il manque aussi quelqu'un la nuit.
+acteurs:
+familles_e: les familles | savoir pour leur mère, ce soir | un audit | h=-15 touche=visite_e,resultats_e
+groupe_e: le groupe Vermeil | que l'on distingue « des dysfonctionnements » | que l'on regarde les comptes | h=0 muet
+aides: les aides-soignantes | être deux pour lever quelqu'un | passer pour des bourreaux | h=-10 touche=bras_f,protege_e
+publics_e: les maisons publiques | qu'on pense à elles aussi | des normes sans argent | h=-5 touche=bras_f
+deroules:
+systeme_e 1.1 : Ce n'est pas une directrice. C'est un tableau, au siège, avec un seuil par résident.
+nuit_e 1 : Le pire se passe la nuit : une aide-soignante pour quatre-vingt-douze personnes.
+prevenu 1 : Une lettre d'employée décrivait tout cela. Votre administration en a accusé réception.
+actions:
+choque politique 0 : Se dire « profondément choqué »
+! Les familles l'étaient déjà. Elles attendent la suite de la phrase.
++ La phrase a tenu jusqu'au dîner. >> choque tension-2
+visite_e @familles_e autorite 1j-3j : Contrôler toutes les maisons du groupe, sans prévenir, la nuit
+! Il faut trouver des inspecteurs qui travaillent la nuit. Il y en a onze.
++ (nuit_e) Trois heures du matin. Une aide-soignante a ouvert, soulagée. « Vous tombez bien. Prenez-la par le bras gauche. » >> visite_e controle+34 vu_e tension-6 // op.confiance +1
++ (systeme_e) Dans douze maisons, le même tableau, la même couleur. La directrice a donné le mot de passe sans qu'on le demande. >> visite_e controle+36 vu_e tension-6 // op.confiance +1
++ On trouve ce que la lettre disait, au mot près. On a retrouvé l'accusé de réception. Il est de chez vous. >> visite_e controle+30 vu_e
+protege_e @aides verite 0 : Garantir par écrit qu'une soignante qui parle ne perdra pas son poste
++ Quatre cents messages en une semaine. La plupart commençaient par : « Je ne sais pas si c'est grave. » C'était grave. >> protege_e controle+18 h.aides+20 // op.confiance +.8
+resultats_e @familles_e verite 1s-3s : Publier, maison par maison, le nombre de soignants présents
+? visite_e
+! Les maisons publiques n'auront pas toujours le meilleur chiffre.
++ Un nombre sur chaque porte. Une famille a déplacé sa mère de deux kilomètres et de quatre soignants. >> resultats_e controle+20 h.familles_e+22 tension-7 // me.credibilite +2, op.confiance +1
+reprendre @groupe_e autorite 1m-2m p=34+vu_e*30+controle*.2 : Récupérer l'argent public détourné de son objet
+? visite_e :: Il faut d'abord les comptes.
+! Le groupe a de bons avocats. C'est même un poste qui n'est pas rationné.
++ (systeme_e) Cinquante-six millions, avec intérêts. Le tableau du siège a servi à faire le calcul. >> reprendre controle+14 tension-9 // op.injustice -2.5, op.pop +.3*k
++ Vingt millions. Ils iront à des postes, avec le nom de chaque poste. >> reprendre controle+10 tension-7 // op.injustice -1.5
+- Le tribunal demande de prouver que l'argent des postes n'a pas servi à des postes. >> tension+5
+administrer @groupe_e autorite 1s-2s ferme=fermer_e : Placer le groupe sous administration provisoire
+? visite_e
+! Vous devenez responsable de {maisons} maisons. Ce soir.
++ Une ancienne directrice d'hôpital prend le siège. Elle a supprimé le tableau, puis gardé la feuille de calcul, « pour les brioches ». >> administrer controle+20 tension-9 h.familles_e+12
+fermer_e autorite 1s ferme=administrer : Fermer les pires maisons
+? visite_e
+! Il faut une place pour chacun. À quatre-vingt-neuf ans, un déménagement peut tuer.
++ Quatre maisons fermées. Une dame de la chambre 14 est repartie avec un carton et un rideau. Elle est morte onze jours après, dans une très bonne maison. >> fermer_e controle+8 tension+15 h.familles_e-14 // op.confiance -1.5 // La dame de la chambre 14
+bras_f @aides argent 6s-10s a=.65 p=44+protege_e*10 : Payer un nombre minimum de soignants, jour et nuit, partout
+! C'est la seule mesure qui coûte vraiment. C'est aussi la seule qu'elles demandent.
++ Deux la nuit, au lieu d'une. Dans le public d'abord. Quelqu'un a pu rester assis dix minutes près de quelqu'un, pour rien. >> bras_f bras+44 h.aides+24 h.publics_e+22 tension-10 // so.sante +1.5, id.emploi +.05, op.cat.employes +.8*k
+- L'argent est là, les gens non. Le salaire, vu de loin, explique. >> bras+8 tension+4
+domicile argent 2m-3m a=.25 p=60 : Aider les gens à rester chez eux plus longtemps
+! C'est ce que neuf Français sur dix souhaitent. Il faut quelqu'un pour passer.
++ Deux heures de plus par semaine, réservées à autre chose que la toilette : parler, sortir, chercher les lunettes. >> domicile bras+16 tension-5 // so.sante +.8, op.cat.inactifs +.8*k
+- Les aides à domicile ne sont pas payées entre deux maisons. Elles ont fini par s'arrêter entre deux maisons. >> tension+4
+alertes:
+1s (non visite_e) : Le groupe annonce un audit, confié à un cabinet qu'il connaît bien. >> tension+10 h.familles_e-10
+2s (prevenu) : L'accusé de réception de la lettre paraît. Il disait : « Votre courrier a retenu toute notre attention. » >> tension+14 // op.confiance -1.5, me.credibilite -2 // Toute notre attention
+5s (non bras_f) : Dans une maison publique, une aide-soignante filme son couloir, la nuit : quatre-vingt-douze portes, une lampe. >> tension+13 h.publics_e-12 // op.cat.employes -.4*k // Quatre-vingt-douze portes
+2m (visite_e et controle < 60) : Un autre groupe, même tableau. Seule la couleur a changé. >> tension+12
+point:
+(controle < 36) L'État ne sait pas ce qui se passe dans ces maisons.
+(controle >= 36 et controle < 70) Les contrôles reprennent.
+(controle >= 70) Les maisons sont vraiment contrôlées.
+(bras < 40) Il n'y a pas assez de soignants, surtout la nuit.
+(bras >= 60) Il y a quelqu'un, même la nuit.
+(administrer) L'État dirige provisoirement le groupe.
+(fermer_e) Des maisons ont fermé, et des résidents ont dû partir.
+notes:
+presse>choque* (non choque) « Profondément choqué. » C'est sincère, et c'est court.
+social>visite_e (non visite_e) Allez-y la nuit, sans prévenir. Le jour, les couloirs sont très propres.
+social>protege_e (non protege_e) Les aides-soignantes savent tout. Elles se taisent parce qu'elles ont un loyer.
+politique>fermer_e* (visite_e et non fermer_e et non administrer) Fermez les quatre pires. C'est un signal très fort.
+politique>administrer (visite_e et non administrer et non fermer_e) Prenez la direction du groupe sans déplacer personne. À cet âge, on ne déménage pas pour un symbole.
+budget>reprendre ((controle >= 50) et non reprendre) Nous avons payé des postes qui n'existaient pas. J'ai les factures. Je veux l'argent, et les intérêts.
+social>resultats_e (visite_e et non resultats_e) Un chiffre par maison : combien de soignants, la nuit. Les familles ne demandent pas un label, elles demandent un nombre.
+social>bras_f (non bras_f) Il manque quelqu'un la nuit. Dans le privé, c'est un choix. Dans le public, c'est nous.
+budget>domicile (bras_f et non domicile) Deux heures de plus chez eux. Cela coûte moins qu'une chambre, et ils gardent le chat.
+issues:
+reussite dix_e (controle >= 70 et bras >= 56 et non fermer_e et (reprendre ou administrer)) Dix minutes, pour rien :: C'est écrit dans le planning : « dix minutes, pour rien ». Une aide-soignante a obtenu le mot. || Vous avez ouvert les portes la nuit, puis payé quelqu'un pour rester. >> op.pop +.7*k, so.sante +2.5, op.confiance +3, op.injustice -2, op.cat.inactifs +1.5*k
+compromis puni_e (terme et controle >= 58) Un groupe puni :: Il a changé de nom, de logo et de couleur de tableau. || On contrôle mieux. La nuit, il manque toujours quelqu'un. >> op.injustice -1, so.sante +.4
+echec porte_e (explose ou (terme et fermer_e)) Quatre-vingt-douze portes :: Le film dure onze minutes. On l'entend compter. || On a puni une adresse, pas une façon de faire. >> op.pop -.9*k, op.confiance -3, so.sante -1.5, op.cat.inactifs -1.5*k
+pourrissement attention (terme) Toute notre attention :: C'est la formule. Elle est toujours dans le modèle de lettre. || Le livre est sorti en poche. >> op.confiance -1.5, op.injustice +1
+reel:
+- En janvier 2022, le livre-enquête « Les Fossoyeurs », de Victor Castanet, décrit des rationnements dans des établissements du groupe Orpea. L'État demande le remboursement de plus de 55 millions d'euros de dotations publiques.
+- Le groupe a ensuite été repris en main par la Caisse des dépôts et rebaptisé Emeis.
+- La Cour des comptes relevait en 2022 qu'un Ehpad n'était contrôlé qu'une fois tous les vingt à trente ans en moyenne.
+sources: fr:Les Fossoyeurs; fr:Emeis; https://www.senat.fr/rap/r21-771/r21-771.html
+
+### medicament_scandale : Le médicament prescrit trop longtemps
+theme: sante
+scene: hopital
+famille: societe
+de: Lettre d'une pneumologue
+duree: 6
+poids: .45
+objets: un coupe-faim vendu contre le diabète | un antiépileptique donné aux femmes enceintes | un antidouleur aux allures de bonbon | un contraceptif de troisième génération
+nombres: {annees: "11", patients: "5", victimes: "400*k"}
+etat: {preuve_s: "24~6", reparation: 0}
+titre: Un médicament, {annees} ans, une pneumologue
+enjeu: Croire une médecin seule contre un laboratoire, une agence et onze ans d'habitude.
+une: Elle a compté toute seule | {Patients} millions d'ordonnances
+contexte:
+- Une pneumologue de province a compté, sur ses propres dossiers, les malades du cœur qui prenaient {objet}. L'agence du médicament a reçu trois alertes en {annees} ans. Le laboratoire Servanes finance la moitié des experts qui les ont lues.
+- L'agence peut suspendre une vente en un jour. {Patients} millions de personnes en ont pris. On estime à {victimes} le nombre de victimes possibles. Arrêter brutalement un traitement peut aussi tuer : il faut dire comment.
+acteurs:
+pneumologue: la pneumologue | que l'on relise ses chiffres | être décorée à la place d'être lue | h=0 touche=relire,suspend_s
+laboratoire: le laboratoire Servanes | du temps, et des « études complémentaires » | ses notes internes | h=5 muet
+victimes_s: les victimes | un diagnostic, puis réparation | prouver seules | h=-15 touche=fonds_s,prevenir_s
+agence: l'agence du médicament | que ce soit une autre équipe | l'armoire | h=0 muet
+deroules:
+certain 1.1 : Elle a raison. L'étude du laboratoire le disait déjà, en annexe, en anglais.
+partiel 1 : Elle a raison pour une partie des patients. L'autre partie a vraiment besoin du médicament.
+liens_s .9 : Le président de la commission d'experts a une maison au bord d'un lac. Il n'en parle pas dans sa déclaration.
+actions:
+attendre_s politique 0 : Demander une étude complémentaire
+! C'est la quatrième. Le laboratoire a proposé de la payer.
++ L'étude durera dix-huit mois. En dix-huit mois, on vend beaucoup de boîtes. >> attendre_s tension+9 preuve_s-4 h.pneumologue-14
+relire @pneumologue technique 3j-1s p=76 : Faire refaire ses calculs par une équipe sans lien avec personne
+! Il faut trouver des experts que Servanes n'a jamais invités. On a cherché longtemps.
++ (certain) Une équipe de Rennes et une de Copenhague. Même chiffre, à onze près. La pneumologue a demandé si elle pouvait s'asseoir. >> relire preuve_s+46 net
++ (partiel) Le danger est réel pour les femmes de plus de cinquante ans, faible pour les autres. Elle avait raison, et il fallait une phrase de plus. >> relire preuve_s+42 nuance
++ Même chiffre. L'équipe signale aussi un expert, un lac et une maison. >> relire preuve_s+42 net liens_vus
+- Deux des trois experts avaient déjeuné. >> tension+5
+suspend_s @pneumologue autorite 0 : Suspendre la vente
+! Il faut dire en même temps quoi prendre à la place, et à qui parler.
++ (relire) La vente s'arrête. Chaque pharmacie a reçu une feuille, avec un remplacement par cas. Personne n'est reparti sans rien. >> suspend_s tension-12 preuve_s+6 // op.confiance +1.5
++ La vente s'arrête à midi. À quatorze heures, un patient a tout arrêté, tout seul, y compris ce qu'il ne fallait pas. >> suspend_s tension-4 panique_s // so.sante -.4
+prevenir_s @victimes_s technique 1s-3s p=66 : Retrouver et appeler les patients un par un
+? relire ou suspend_s
+! L'Assurance maladie sait à qui l'on a remboursé quoi. C'est utile, et un peu vertigineux.
++ Quatre millions de lettres, quarante mille échographies. À Vannes, une femme a appris à temps qu'elle devait être opérée. Elle est vivante. Elle a écrit à la pneumologue. >> prevenir_s h.victimes_s+22 preuve_s+12 tension-9 // so.sante +.8, op.confiance +1
+- La lettre ressemblait à une publicité pour une mutuelle. >> tension+5
+perquis_s @laboratoire autorite 3j-1s p=58 : Transmettre au parquet, et demander que l'on aille voir les archives
++ (certain) Une note de 1998 : « Éviter le mot. » On avait entouré le mot. >> perquis_s preuve_s+22 tension-6 // op.injustice -1.5
++ Quarante cartons. On y lit l'art de demander une étude complémentaire. >> perquis_s preuve_s+16 // op.injustice -1
+- Les archives avaient déménagé la veille. Le camion était à l'heure, pour une fois. >> tension+7
+fonds_s @victimes_s argent 1m-2m a=.04 p=48+preuve_s*.3 : Créer un fonds qui indemnise d'abord et se fait rembourser ensuite
+? preuve_s >= 50 :: Il faut d'abord établir le lien.
+! L'État avance, le laboratoire paie. Il a contesté le mot « ensuite ».
++ Les victimes n'ont rien à prouver sauf l'ordonnance. L'État se retourne contre Servanes, qui se retourne contre son assureur, qui se retourne. >> fonds_s reparation+40 h.victimes_s+26 tension-11 // op.injustice -2, op.confiance +1.5
+- Trois experts par dossier. L'un travaille pour Servanes. Il a voté. >> tension+9 h.victimes_s-10
+agence_s @agence autorite 1m-2m p=54 : Refonder l'agence : plus d'expert payé par ceux qu'il juge
+! Il restera moins d'experts. Ils parleront plus longtemps.
++ (liens_s) Le président démissionne « pour se consacrer au lac ». La nouvelle règle tient en une ligne : on déclare tout, ou l'on sort. >> agence_s reparation+20 // op.confiance +1.5, en.prevention +2, so.sante +.4
++ Une nouvelle agence, des séances filmées. La première a été regardée par neuf mille personnes, dont la pneumologue. >> agence_s reparation+18 // op.confiance +1.2, en.prevention +2
+- On change le nom de l'agence. L'armoire a suivi. >> tension+5
+medaille_s @pneumologue presence 0 : Décorer la pneumologue
+! Elle vous a demandé si l'on avait suspendu le médicament.
++ (suspend_s) Elle a accepté, à condition que l'on nomme aussi sa secrétaire, qui avait compté avec elle. >> medaille_s h.pneumologue+16 // op.confiance +.4
++ Elle a refusé, en public, avec une phrase courte. >> medaille_s tension+14 // me.credibilite -2.5 // « Lisez, d'abord »
+alertes:
+1s (non suspend_s) : Quatre mille boîtes par jour. Quelqu'un a mis un compteur sur un site. >> tension+10 // op.confiance -.6
+3s (panique_s) : Un antiépileptique arrêté du jour au lendemain : un homme de trente ans, une crise, un escalier. >> tension+13 // so.sante -.5 // Du jour au lendemain
+5s (liens_s et non agence_s) : La maison du lac paraît, vue d'un drone. Elle est très belle. >> tension+13 // op.confiance -1.5, op.injustice +1.5 // La maison du lac
+3m (non fonds_s) : Une victime meurt avant l'audience. Le laboratoire demande un report « par respect ». >> tension+15 // op.injustice +2, op.confiance -1
+point:
+(preuve_s < 44) Le danger n'est pas encore établi officiellement.
+(preuve_s >= 60) Le danger est démontré.
+(non suspend_s) Le médicament est toujours vendu.
+(nuance) Une partie des patients a vraiment besoin du traitement.
+(suspend_s et non prevenir_s) Beaucoup de patients ne sont pas prévenus.
+(non fonds_s) Les victimes ne sont pas indemnisées.
+(liens_vus et non agence_s) Un expert était lié au laboratoire.
+notes:
+diplomatie>attendre_s* (non attendre_s et non relire) Une étude complémentaire. C'est ce que l'on fait, dans le doute.
+social>relire (non relire) Refaites ses calculs avec des gens que personne n'a invités à déjeuner. Si elle a tort, on le dira. Je crois qu'elle a raison.
+politique>suspend_s (relire et non suspend_s) Suspendez. Mais avec une feuille dans chaque pharmacie : quoi prendre, à qui parler.
+politique>suspend_s* (non relire et non suspend_s) Suspendez tout de suite. On expliquera ensuite.
+social>prevenir_s (suspend_s et non prevenir_s) L'Assurance maladie a leurs adresses. Appelez-les avant qu'ils ne l'apprennent à la radio.
+parlement>perquis_s (relire et non perquis_s) Il y a sûrement une note. Il y a toujours une note.
+budget>fonds_s (preuve_s >= 50 et non fonds_s) Payons les victimes d'abord, le laboratoire remboursera. J'ai lu ses comptes : il peut.
+presse>medaille_s* (non medaille_s et non suspend_s) Décorez-la. Cela montre que nous l'avons entendue.
+parlement>agence_s ((perquis_s ou fonds_s) et non agence_s) Celui qui juge ne peut pas être payé par celui qui vend. Je suis surprise de devoir l'écrire.
+issues:
+reussite compte_s (suspend_s et prevenir_s et fonds_s et agence_s et non attendre_s et non panique_s) Elle avait compté :: On a relu son premier courrier en ouverture de la séance. Il faisait une page. || Vous l'avez lue avant de la remercier. >> op.confiance +4, so.sante +1.5, op.injustice -2.5, op.pop +.5*k, en.prevention +2
+compromis retire_s (terme et suspend_s) Retiré du marché :: La boîte est au musée, la notice aussi. On n'y trouve pas le mot. || Le danger est écarté. La justice prendra douze ans. >> so.sante +.3, op.confiance +.3
+echec notice (explose ou (terme et non suspend_s)) En annexe, en anglais :: On l'a traduit. C'était très clair. || On a demandé une étude de plus à ceux qui en avaient déjà une. >> op.pop -1*k, op.confiance -4.5, so.sante -2, op.injustice +2.5
+pourrissement douze (terme) Dans douze ans :: Le procès aura lieu. Certains ont demandé une chaise pour plus tard. || Tout le monde savait, à son étage. >> op.confiance -1.5
+reel:
+- Le Mediator, un coupe-faim vendu comme antidiabétique pendant trente-trois ans, a été retiré en 2009 après l'alerte de la pneumologue Irène Frachon. Il a été pris par environ cinq millions de personnes. Le laboratoire Servier a été condamné.
+- La Dépakine, un antiépileptique, a provoqué des malformations et des troubles chez des milliers d'enfants exposés pendant la grossesse. Un fonds d'indemnisation a été créé.
+- L'affaire du Mediator a conduit à la loi de 2011 qui remplace l'agence du médicament et oblige à publier les liens d'intérêts.
+sources: fr:Affaire du Mediator; fr:Irène Frachon; https://www.vie-publique.fr/loi/20715-loi-29-decembre-2011-securite-sanitaire-medicament-produits-de-sante
+
+### medecins_liberaux : Les médecins baissent le rideau
+theme: sante
+scene: hopital
+ou: petite_ville
+de: Assurance maladie
+duree: 4
+poids: .4 + (so.deserts-30)/50
+nombres: {consult: "30", departs: "6", sans: "6"}
+etat: {acces: "30~6", cabinets: "56~7"}
+titre: {Sans} millions de gens sans médecin
+enjeu: Un médecin ne se nationalise pas, ne se fabrique pas en un an, et ne vote pas pour celui qui l'oblige.
+une: Le cabinet {lieu.de} | {Sans} millions sans médecin
+contexte:
+- Les médecins libéraux ferment leurs cabinets une semaine. L'Assemblée prépare une loi qui limiterait leur liberté d'installation. {Sans} millions de personnes n'ont pas de médecin traitant.
+- {Lieu.a}, le docteur Mauvezin a soixante et onze ans et deux mille quatre cents patients. Il cherche un successeur depuis neuf ans. Former un généraliste en prend dix. Les pharmaciens sont répartis sur le territoire par la loi. Les médecins, non.
+acteurs:
+syndicat_m: les syndicats de médecins | la liberté d'installation | le mot « coercition » | h=-10 touche=tarif_m,deux_jours
+internes: les internes | choisir où vivre | dix ans d'études puis une carte | h=-15 touche=maison_m
+elus_m: les élus ruraux | un médecin, n'importe lequel, demain | une prime de plus | h=-5 touche=deux_jours,obliger
+patients_m: les patients {lieu.de} | quelqu'un qui décroche | une borne | h=-5 touche=maison_m
+deroules:
+paperasse 1 : Il passe onze heures par semaine à remplir des certificats. Dont un, pour le ping-pong.
+seul_m 1.1 : Les jeunes ne refusent pas la campagne. Ils refusent d'y être seuls.
+mur_m .8 : On en a trop peu formé pendant trente ans. Le nombre avait été fixé par quelqu'un qui n'est plus joignable.
+actions:
+obliger @elus_m autorite 4s-7s p=48 ferme=deux_jours : Interdire l'installation là où il y a déjà assez de médecins
+! Ils peuvent choisir l'hôpital, le salariat, la Suisse.
++ La loi est votée. Un tiers des internes l'accepte, un tiers la contourne, un tiers regarde la Suisse, qui regarde aussi. >> obliger acces+14 cabinets-14 tension+10 h.internes-24 h.syndicat_m-20 // so.deserts -.8, op.pop +.4*k, op.cat.cadres -.6*k
+- Trois semaines de grève, et l'été. L'obligation est devenue une incitation. Elle l'était déjà. >> tension+12 cabinets-8
+deux_jours @syndicat_m dialogue 1s-3s t=1.5 p=46+h.syndicat_m*.3 ferme=obliger : Obtenir que chacun donne deux jours par mois dans une zone qui en manque
+! Ce n'est pas une installation. C'est une camionnette, un vestiaire et une clé.
++ Trois cents zones, deux jours par mois. Le premier à venir {lieu.a} est un allergologue parisien. Il a vu quarante et une personnes et une poule. >> deux_jours acces+18 h.elus_m+14 h.syndicat_m+8 tension-9 // so.deserts -.8
+- « Avec quels frais de déplacement ? » On a buté sur la poule. >> tension+3
+tarif_m @syndicat_m argent 1s-3s a=.35 p=66 : Payer davantage la consultation, là où elle manque
+! Une consultation plus chère ne dure pas plus longtemps. Elle en a parfois l'air.
++ Trente-six euros en zone rurale, contre trente ailleurs. Les rideaux se relèvent. >> tarif_m cabinets+14 h.syndicat_m+20 tension-13 // bu.promesses +.05
+- « C'est une aumône. » La négociation s'est interrompue pour consulter. >> tension+4
+certificats technique 1s-3s p=70 : Supprimer les certificats inutiles et payer des assistants
++ (paperasse) Onze heures de moins par semaine. Le docteur Mauvezin a pris soixante patients de plus et une sieste. Pour le ping-pong, on fait désormais confiance. >> certificats acces+18 cabinets+16 tension-7 // so.deserts -.6, ex.administration +.5
++ Quatre mille assistants médicaux. Ils savent où est la carte Vitale. >> certificats acces+10 cabinets+10 tension-4 // so.deserts -.4
+- Il faut un certificat pour dispenser du certificat. >> tension+2
+maison_m @internes argent 2m-3m a=.06 p=56+certificats*8 : Monter des équipes : médecin, infirmière, kiné, sous un même toit
++ (seul_m) Deux généralistes de trente ans s'installent ensemble {lieu.a}. Elles ont demandé une crèche et la fibre. La fibre est arrivée la première. Le docteur Mauvezin leur a laissé son tabouret. >> maison_m acces+26 cabinets+18 h.internes+20 h.patients_m+22 tension-10 // so.deserts -1.5, op.terr.periurbain +1.5
++ Une maison de santé ouvre. Elle est moitié pleine, donc deux fois plus qu'avant. >> maison_m acces+14 cabinets+10 h.patients_m+14 tension-6 // so.deserts -.8
+- La maison est superbe. Il manque un médecin. On l'a inaugurée. >> tension+8 // so.deserts +.1 // Inaugurée, sans médecin
+infirmieres_p technique 3s-5s p=62 : Laisser infirmières et pharmaciens faire davantage
+! Les médecins diront que l'on brade. Une infirmière dira qu'elle le fait déjà.
++ Le renouvellement d'une ordonnance, une angine, un vaccin : on n'attend plus onze semaines. L'infirmière dit qu'elle le faisait déjà. >> infirmieres_p acces+16 h.syndicat_m-10 tension-3 // so.deserts -.5, op.cat.employes +.3*k
+- Le décret distingue l'angine blanche de l'angine rouge. C'est un très beau décret. >> h.syndicat_m-4
+former_m argent 5s-9s a=.1 : Former davantage de médecins, y compris là où l'on en manque
+! Effet dans dix ans. Quelqu'un vous remerciera, sans savoir pourquoi.
++ (mur_m) Des facultés s'ouvrent dans neuf villes qui n'en avaient pas. On étudie où l'on a grandi, on reste où l'on a étudié. C'est aussi simple que cela, en dix ans. >> former_m cabinets+12 h.internes+10 tension-6 // so.sante +.6, op.terr.periurbain +.8
++ Deux mille places de plus. Il faudra des professeurs, des stages et des microscopes. >> former_m cabinets+6 // so.sante +.4
+cabine_m @patients_m argent 1s a=.02 : Installer une cabine de téléconsultation dans la gare
+! Il n'y a plus de gare. On la mettra au supermarché.
++ La cabine est entre les surgelés et les piles. Le médecin est très bien, il est à Lyon. Une dame s'est rhabillée devant un caissier. >> cabine_m acces+4 h.patients_m-8 // op.confiance -.3
+alertes:
+1s (non tarif_m) : Le cabinet {lieu.de} est fermé. Le docteur Mauvezin est à l'intérieur : il a laissé la porte de derrière. >> tension+5
+4s (acces < 44) : Aux urgences de la grande ville, un sur deux vient « parce qu'il n'y a personne d'autre ». >> tension+9 // so.sante -.6
+2m (seul_m et non maison_m) : Le docteur Mauvezin a fait un malaise, dans son cabinet. C'est son dernier patient qui l'a soigné. Il était vétérinaire. >> tension+13 acces-10 // so.deserts +.8, op.terr.periurbain -.8 // Le vétérinaire
+10s (obliger) : Le nombre d'internes en médecine générale baisse de 9 %. En dermatologie, il va très bien. >> cabinets-12 tension+9 // so.deserts +.5
+point:
+(acces < 44) Trop de gens n'ont personne à appeler.
+(acces >= 44 et acces < 74) L'accès aux soins s'améliore par endroits.
+(acces >= 74) On trouve de nouveau un médecin.
+(cabinets < 48) Des cabinets ferment pour de bon.
+(cabinets >= 74) Des cabinets ouvrent.
+(obliger) L'installation est limitée par la loi.
+(deux_jours) Des médecins viennent deux jours par mois.
+notes:
+parlement>obliger* (non obliger et non deux_jours) Votons l'obligation. Quatre députés sur cinq sont pour, dont trois médecins retraités.
+social>deux_jours (non obliger et non deux_jours) Demandez deux jours par mois. On refuse une carte, on accepte un planning.
+budget>tarif_m (non tarif_m) Payez mieux là où il n'y a personne. Pas partout : je tiens au mot « là ».
+social>certificats (non certificats) On a mis dix ans à le former et on lui fait signer des papiers pour le ping-pong.
+social>maison_m (seul_m et non maison_m) Ils ne fuient pas la campagne, ils fuient la solitude. Installez-en deux.
+politique>maison_m* (non seul_m et non maison_m) Une maison de santé, avec un ruban. Le médecin suivra.
+politique>infirmieres_p (non infirmieres_p) Les infirmières font déjà la moitié du travail. Donnons-leur le droit de le signer.
+presse>cabine_m* (non cabine_m) Une cabine connectée. C'est très moderne, et cela se photographie.
+budget>former_m (mur_m et non former_m) On en a formé trop peu pendant trente ans, pour économiser. J'étais jeune, je trouvais cela malin.
+issues:
+reussite tabouret (acces >= 72 et cabinets >= 66 et non obliger) Le tabouret :: Le docteur Mauvezin vient le jeudi, « juste pour voir ». Il a ses propres patients : les deux jeunes médecins. || Vous leur avez rendu du temps, puis de la compagnie. >> op.pop +.6*k, so.deserts -3, so.sante +1.5, op.terr.periurbain +3, op.confiance +1.5
+compromis jeudi_m (terme et acces >= 52) Le jeudi, il y a quelqu'un :: C'est écrit à la craie devant la mairie. || C'est mieux. Il ne faut pas tomber malade le lundi. >> so.deserts -.8, op.terr.periurbain +.6
+echec veto (explose ou (terme et acces < 36)) Chez le vétérinaire :: Il a demandé une formation. Il a obtenu un certificat. || On a confondu soigner et répartir. >> op.pop -.6*k, so.deserts +2, so.sante -1.2, op.terr.periurbain -2.5
+pourrissement onze_s (terme) Dans onze semaines :: Le prochain rendez-vous. Pour une angine, c'est prudent. || La grève a cessé. On n'a pas vu la différence. >> so.deserts +.8, op.terr.periurbain -.8
+reel:
+- Environ six millions de personnes n'ont pas de médecin traitant. L'installation des pharmacies est régulée depuis 1941.
+- En mai 2025, l'Assemblée vote une proposition de loi régulant l'installation des médecins. Le gouvernement lui oppose un plan demandant jusqu'à deux jours par mois de présence dans des zones prioritaires.
+- Le nombre d'étudiants admis en deuxième année de médecine est passé d'environ 8 500 en 1971 à 3 500 en 1993. Le numerus clausus a été supprimé en 2020 et 2021.
+sources: fr:Désert médical; fr:Numerus clausus; https://www.vie-publique.fr/loi/297916
+
+### retraites_colere : Les retraites, encore
+theme: travail
+scene: cortege
+majeure: true
+de: Conseil d'orientation des retraites
+duree: 6
+repos: 260
+poids: .5
+nombres: {deficit: "15", horizon: "2035", age: "63"}
+etat: {solde: "30~4", accord_re: "30~6"}
+titre: Il manquera {deficit} milliards
+enjeu: Trois leviers seulement : l'âge, l'argent, le montant. Tout le reste est une façon d'en parler.
+une: Encore | L'âge, l'argent, le montant
+contexte:
+- Le régime de retraite manquera de {deficit} milliards d'euros par an vers {horizon}, selon les prévisions. Il y a un peu moins de deux actifs par retraité ; ils étaient quatre en 1960. La réforme de 2023 a été suspendue ; personne n'est sûr de l'âge auquel il partira.
+- On peut travailler plus longtemps, cotiser davantage ou moins revaloriser les pensions. Chacun a son levier préféré : celui des autres. Les partenaires sociaux ont négocié quatre mois en 2025, sans accord.
+acteurs:
+concorde_r: la Concorde | la pénibilité, puis le reste | le report de l'âge seul | h=so.syndicats.relation:concorde*.5 touche=penible,conclave_r
+federation_r: la Fédération du travail | 60 ans | 64 | h=so.syndicats.relation:federation*.5-15 muet
+patronat_r: les patrons | l'âge | les cotisations | h=5 touche=age_r
+retraites_r: les retraités | que l'on ne touche à rien | être « mis à contribution » | h=0 muet
+deroules:
+penible_d 1.1 : Le blocage n'est pas l'âge. C'est l'âge pour un couvreur.
+chiffres_r 1 : Trois rapports, trois déficits. Chacun cite le sien.
+fatigue_r .9 : Sept réformes en trente ans. On ne discute plus le texte, on discute le fait qu'il y en ait encore un.
+actions:
+chiffres @retraites_r technique 1s-3s p=70 : Établir un seul chiffre, signé par tous
+! Il ne plaira à personne. C'est à cela qu'on le reconnaîtra.
++ (chiffres_r) Un chiffre, onze signatures, dont celle de la Fédération, au crayon. Pour la première fois, on se dispute sur la solution. >> chiffres accord_re+18 tension-7 // me.credibilite +2.5, op.confiance +1
++ {Deficit} milliards. On s'en doutait. On ne se le disait pas. >> chiffres accord_re+10 // me.credibilite +1.5
+- « À législation constante, hors conventions. » Personne n'a signé cette phrase. Son auteur non plus. >> tension+4
+penible @concorde_r technique 3s-5s a=.2 p=62 : Commencer par les métiers qui usent
+! Les couvreurs, les aides-soignantes, les caissières. Chaque liste oublie quelqu'un.
++ (penible_d) Un couvreur de cinquante-neuf ans a montré ses genoux à la commission. Il part à soixante. Le reste de la réunion a duré vingt minutes. >> penible accord_re+30 solde-4 h.concorde_r+24 tension-13 // op.cat.ouvriers +1.5*k
++ Quatorze métiers partent plus tôt. Le quinzième a manifesté. >> penible accord_re+16 solde-4 h.concorde_r+16 tension-7 // op.cat.ouvriers +.8*k
+- Le « compte de prévention » exige de mesurer les vibrations. On a prêté un appareil au couvreur. Il est tombé. >> tension+5
+age_r @patronat_r autorite 3s-5s ferme=conclave_r : Relever l'âge de départ par la loi
+! C'est le levier le plus efficace. C'est aussi celui que l'on voit sur les pancartes.
++ Soixante-quatre. On a retrouvé les pancartes de 2023 dans les garages. Elles n'avaient pas bougé d'un chiffre. >> age_r solde+36 accord_re-26 tension+26 h.concorde_r-20 h.federation_r-20 h.patronat_r+16 // op.colere +3, op.cat.employes -2*k, op.cat.ouvriers -2.5*k, ec.confiance_marches +5
+gel_r @retraites_r argent 1s-2s p=56 : Revaloriser moins les pensions les plus élevées
+! Ils votent. C'est la note de bas de page de tous les rapports.
++ Au-dessus de deux mille cinq cents euros, on gèle. Un ancien ministre a écrit une tribune. Une ancienne caissière aussi, plus courte. >> gel_r solde+16 accord_re+4 tension+4 h.retraites_r-14 // op.cat.inactifs -1.8*k, op.cat.employes +.5*k, op.injustice -1
+- Le seuil est descendu à mille quatre cents pendant la nuit. On ne sait pas qui l'a poussé. >> tension+14 // op.cat.inactifs -1.5*k
+cotiser @patronat_r argent 1s-3s p=60 : Augmenter un peu les cotisations
+! Un quart de point. Un café par mois, disent les uns. Un emploi sur mille, disent les autres.
++ Un quart de point, partagé. Les patrons ont protesté dans la journée, puis demandé la date. >> cotiser solde+16 accord_re+12 h.patronat_r-14 // so.patronat -5, ec.pouvoir_achat -.1, ec.croissance -.03
+- « Jamais. » C'est le mot le plus court de la négociation. >> tension+3
+conclave_r @concorde_r dialogue 5s-8s t=1.5 p=8+accord_re*.7+chiffres*12 encore=chiffres,penible ferme=age_r : Laisser patrons et syndicats négocier, avec une date de fin
+! S'ils échouent, vous aurez perdu deux mois. S'ils réussissent, il faudra tenir parole.
++ Un accord à cinq sur huit. Il parle de genoux avant de parler d'âge. À la page 12, il parle d'âge. >> conclave_r solde+22 accord_re+28 tension-20 // so.syndicats.relation:concorde +8, so.patronat +3, op.confiance +2
+- Le patronat s'est levé à la page 12. Il n'y avait plus personne à la page 13. >> tension+9 accord_re-6
+passer_r autorite 1s ferme=voter_re : Passer par le 49.3
+? age_r ou conclave_r
+! On connaît le film. Il était long.
++ Adopté. Le soir même, une poubelle brûlait devant une plaque « Rue de la Concorde ». >> passer_r solde+4 tension+24 accord_re-20 // pa.joker493 -1, op.confiance -3, op.pop -.8*k, op.colere +3
+voter_re politique 2s-4s p=26+accord_re*.55 ferme=passer_r : Faire voter le texte
+? age_r ou conclave_r ou (penible et cotiser)
++ Voté. On a cherché la dernière fois qu'une réforme des retraites avait été votée sans qu'on casse une vitrine. On cherche encore. >> voter_re tension-14 // ex.capital +7, ec.confiance_marches +5
+- Il manque neuf voix. Les neuf ont des parents. >> tension+11
+rien_r politique 0 : Dire que l'on verra après la prochaine élection
+! Tout le monde respire. Le régime aussi, un peu plus court.
++ Applaudi par ceux qui partent avant {horizon}. >> rien_r tension-9 solde-8 // ec.confiance_marches -5, op.pop +.3*k, ec.ecart +.04
+alertes:
+1s (non chiffres) : On se bat à la télévision, à coups de courbes. Deux d'entre elles sont à l'envers. >> tension+5
+3s (age_r) : Un million de personnes. Un couvreur porte une pancarte : « Venez voir la vue. » >> tension+15 // so.mobilisation +10, op.colere +2 // « Venez voir la vue »
+2m (solde < 34) : Une agence de notation cite les retraites, page 2, puis pages 3, 4 et 5. >> tension+6 // ec.confiance_marches -3
+3m (fatigue_r et non conclave_r) : Un sondage demande aux gens s'ils comprennent. Ils ont répondu qu'ils étaient fatigués. Ce n'était pas une case. >> tension+8 accord_re-6
+point:
+(solde < 40) Le régime reste nettement en déficit.
+(solde >= 40 et solde < 60) Une partie du trou est comblée.
+(solde >= 60) Le régime est presque équilibré.
+(accord_re < 40) Personne n'est d'accord avec personne.
+(accord_re >= 62) Un accord est possible.
+(age_r) L'âge de départ est relevé.
+(penible) Les métiers les plus durs partent plus tôt.
+(conclave_r et non voter_re) Un accord entre patrons et syndicats attend un vote.
+notes:
+budget>chiffres (non chiffres) Il y a trois déficits. Je n'en veux qu'un. Signé.
+social>penible (non penible) Commencez par les genoux. Tant que l'on parle d'âge, on parle de lui, sur son toit.
+budget>age_r* (non age_r et non conclave_r) L'âge. C'est le levier le plus lourd. Je n'ignore pas sur quoi il tombe.
+politique>rien_r* (non rien_r et non age_r et non conclave_r) Attendons la prochaine élection. Le trou est de {deficit} milliards, il n'ira pas plus loin.
+budget>gel_r (chiffres et non gel_r) Gelez les plus grosses pensions. La mienne en sera. J'ai vérifié, avec une loupe.
+social>cotiser (chiffres et non cotiser) Un quart de point, partagé. On me dit que c'est impossible. On me le dit depuis 1993.
+parlement>conclave_r ((chiffres et penible) et non conclave_r et non age_r) Laissez-les négocier avec un chiffre commun et une date de fin. Et sortez de la pièce.
+parlement>voter_re ((conclave_r ou (penible et cotiser)) et accord_re >= 58 et non voter_re et non passer_r) Faites-le voter. Je veux voir cela une fois dans ma vie.
+politique>passer_r* ((age_r ou conclave_r) et non passer_r et non voter_re) Passons par le 49.3. Une fois de plus, une fois de moins.
+issues:
+reussite genoux (voter_re et solde >= 56 et penible et non passer_r et non rien_r) Les genoux :: Le couvreur est parti à soixante ans. Il a repeint sa cuisine, assis. || Vous avez parlé des genoux avant de parler de l'âge. >> op.pop +.8*k, op.confiance +4, ec.confiance_marches +6, bu.promesses -.25, ex.capital +8, op.cat.ouvriers +1.5*k
+compromis demi_r (terme et (voter_re ou passer_r ou solde >= 50)) Une réforme de plus :: C'est la huitième. On a gardé le classeur, il reste des intercalaires. || Les comptes vont mieux. L'humeur, non. >> bu.promesses -.15, ec.confiance_marches +3, op.confiance -.8
+echec vue (explose) La vue :: Le couvreur a été invité partout. Il a décliné : il travaillait. || Une réforme juste sur le papier se perd sur un toit. >> op.pop -1.6*k, op.colere +5, op.confiance -3, ex.capital -7 // // mouvement_national .45 0-3
+pourrissement apres_r (terme) Après l'élection :: On l'a écrit dans les dossiers de passation. En gras. || Le trou n'a pas bougé. Vous, un peu. >> ec.confiance_marches -4, bu.promesses +.1
+reel:
+- La réforme de 2023, qui porte l'âge légal à 64 ans, est adoptée par l'article 49.3. En décembre 2025, le Parlement en suspend l'application jusqu'en janvier 2028.
+- Le Conseil d'orientation des retraites prévoit un déficit d'environ 6,6 milliards d'euros en 2030. La Cour des comptes l'estime à près de 15 milliards en 2035.
+- De février à juin 2025, le « conclave » entre syndicats et patronat s'achève sans accord, notamment sur la pénibilité.
+sources: fr:Réforme des retraites en France en 2023; fr:Retraite en France; https://www.ccomptes.fr/fr/publications/situation-financiere-et-perspectives-du-systeme-de-retraites
+
+### assurance_chomage : Trois mois de moins
+theme: travail
+scene: usine
+de: Ministère du Travail
+duree: 4
+poids: .45
+objets: la durée d'indemnisation | la rupture conventionnelle | les contrats très courts
+nombres: {economie: "3", inscrits: "2", jours: "120"}
+etat: {economie_ch: 0, negocie: "36~6"}
+titre: Moins indemniser pour embaucher plus ?
+enjeu: Décider si l'on punit des gens qui ne cherchent pas, ou des gens que l'on ne prend pas.
+une: Les chômeurs, encore eux | {Economie} milliards à trouver
+contexte:
+- Votre ministère propose de réduire l'indemnisation pour économiser {economie} milliards. Le débat porte sur {objet}. {Inscrits} millions et demi de personnes sont indemnisées ; près de la moitié des chômeurs ne le sont pas.
+- Patrons et syndicats fixent les règles, sur une lettre de cadrage que vous écrivez. S'ils échouent, vous décidez par décret : on appelle cela la carence. Le régime est excédentaire quand l'emploi va bien, et on lui prend alors son excédent.
+acteurs:
+syndicats_c: les syndicats | ne pas signer une baisse | la carence, avec soulagement | h=-10 touche=cadrage,bonus_c
+patrons_c: les patrons | embaucher et débaucher sans facture | la surtaxe des contrats courts | h=5 touche=seuils_c
+chomeurs: ceux qui cherchent | un appel qui aboutit | être soupçonnés | h=-15 touche=accompagner,verite_ch
+bercy_c: Bercy | {Economie} milliards avant l'été | la nuance | h=10 muet
+deroules:
+postes_vides 1 : Il y a trois cent mille postes vacants. Ils demandent un permis, un diplôme, ou d'être au bon endroit.
+courts 1.1 : Le régime se ruine en contrats d'un jour. La même entreprise a embauché la même serveuse deux cent quatorze fois.
+seniors_c .9 : À cinquante-huit ans, on envoie cent quatre-vingts lettres. On a reçu quatre réponses, dont une d'un robot.
+actions:
+paresse politique 0 : Dire qu'il suffit de « traverser la rue »
+! La phrase existe déjà. Quelqu'un l'a suivie, avec une caméra.
++ Il a traversé onze rues. Son film dure neuf minutes. >> paresse tension+13 negocie-12 h.chomeurs-20 // op.pop -.4*k, op.injustice +1.5, me.credibilite -1.5 // Onze rues
+verite_ch @chomeurs verite 1s-2s : Publier ce que l'on sait vraiment sur ceux qui cherchent
++ (courts) Un tiers de la dépense vient de contrats de moins d'un mois. La serveuse a deux cent quatorze contrats dans une boîte à chaussures. >> verite_ch su_c negocie+12 tension-4 // me.credibilite +2
++ (postes_vides) Six sur dix ne sont pas indemnisés. Neuf sur dix cherchent. Le dixième est surtout malade. >> verite_ch su_c negocie+10 tension-4 // me.credibilite +2
++ (seniors_c) Passé cinquante-sept ans, on met deux ans à retrouver un emploi, quand on en retrouve un. >> verite_ch su_c negocie+10 tension-4 // me.credibilite +2
+cadrage @syndicats_c dialogue 1s ferme=decret_c : Écrire une lettre de cadrage qui leur laisse un vrai choix
+! Si la lettre contient déjà la réponse, ils ne répondront pas.
++ Une page. Un montant, une date, aucun chapitre imposé. On a cru qu'il manquait la suite. >> cadrage negocie+22 h.syndicats_c+14 h.patrons_c+4 tension-6
+decret_c autorite 2s-4s ferme=cadrage : Réduire les droits par décret
+! Quatrième baisse en six ans. On n'a pas fini d'évaluer la deuxième.
++ Publié un dimanche. Trois milliards sur le papier. Le papier était recto. >> decret_c economie_ch+34 negocie-26 tension+17 h.syndicats_c-18 // op.cat.employes -1.5*k, so.pauvrete +.12, so.syndicats.relation:concorde -5
+seuils_c @patrons_c technique 2s-4s p=60 : Durcir les règles seulement quand l'emploi va bien
+! On réduit quand il y a du travail, on rétablit quand il n'y en a plus. Encore faut-il rétablir.
++ La règle suit la courbe, dans les deux sens. Les syndicats ont fait écrire « dans les deux sens » trois fois. >> seuils_c economie_ch+16 h.patrons_c+10 // op.cat.employes -.4*k
+- La courbe est calculée sur trois trimestres glissants. On a glissé. >> tension+4
+bonus_c @syndicats_c argent 2s-4s p=60+su_c*14 : Faire payer les entreprises qui abusent des contrats courts
+? su_c
+! Les hôteliers ont votre numéro. Les loueurs de chapiteaux aussi.
++ (courts) La serveuse a été embauchée. Son patron a calculé que la deux cent quinzième fois lui coûterait plus cher qu'un vrai contrat. >> bonus_c economie_ch+26 negocie+14 h.syndicats_c+20 h.patrons_c-14 tension-9 // so.patronat -4, op.cat.employes +1*k, op.injustice -1.5
++ Une surtaxe sur les contrats d'un jour. Certains sont devenus des contrats de deux jours. >> bonus_c economie_ch+12 negocie+8 h.syndicats_c+12 h.patrons_c-14 // so.patronat -4
+- Sept secteurs sur sept demandent à être exemptés. >> tension+4
+accompagner @chomeurs argent 5s-8s a=.12 p=56 : Donner un vrai conseiller à ceux que l'on ne prend pas
+! Un conseiller pour cinquante personnes, pas pour trois cent cinquante.
++ (seniors_c) Elle a cinquante-huit ans, un conseiller et une période d'essai. Son patron dit qu'elle arrive à l'heure et qu'elle « sait déjà ». >> accompagner economie_ch+14 h.chomeurs+22 negocie+8 tension-7 // id.emploi +.12, ec.chomage -.05
++ (postes_vides) On paie des permis de conduire. Neuf cents soudeurs, trois mille chauffeurs de car. Le car est arrivé à l'heure, avec un chauffeur. >> accompagner economie_ch+16 h.chomeurs+22 negocie+8 tension-7 // id.emploi +.15, ec.chomage -.06
++ Des retours à l'emploi plus rapides de deux mois. L'économie dépasse le coût, à la surprise d'Astruc. >> accompagner economie_ch+12 h.chomeurs+18 tension-5 // id.emploi +.1, ec.chomage -.04
+- Le logiciel propose à un boulanger un poste de boulonneur. >> tension+4
+signer_c @syndicats_c politique 2s-4s p=negocie*.8-4+bonus_c*14 encore=bonus_c,su_c : Les laisser conclure
+? cadrage :: Personne ne négocie sans lettre.
++ Trois syndicats sur cinq, trois organisations patronales sur trois. L'accord économise un peu moins que prévu et ne punit personne en particulier. >> signer_c economie_ch+12 tension-17 // so.syndicats.relation:concorde +7, so.patronat +2, op.confiance +1.2
+- Les uns veulent bien baisser les droits, les autres veulent bien taxer les contrats. Il faudrait que ce soient les mêmes. >> tension+4 negocie-4
+prendre_ex argent 1s : Prendre l'excédent du régime
+! C'est leur argent. Il est, disons, à portée de main.
++ Deux milliards changent de poche. Le régime sera déficitaire à la prochaine crise. On s'étonnera. >> prendre_ex economie_ch+22 negocie-18 tension+8 h.syndicats_c-12 h.patrons_c-10 // so.patronat -3, op.confiance -.8
+alertes:
+3s (non cadrage et non decret_c) : Bercy a déjà inscrit les {economie} milliards dans une colonne. On ne sait pas qui a dit oui. >> tension+7
+6s (decret_c) : Une mère de famille perd {jours} jours de droits. Elle a retrouvé du travail le {jours}e. Les deux camps citent son cas. >> tension+12 // so.pauvrete +.05
+5s (courts et non bonus_c) : La serveuse montre sa boîte à chaussures au journal. Elle a dû prendre une plus grande boîte. >> tension+10 // op.injustice +1.5 // Deux cent quatorze contrats
+3m (economie_ch < 20) : La colonne de Bercy est toujours vide. On a vérifié : c'était bien un trois. >> tension+7 // bu.promesses +.05
+point:
+(economie_ch < 24) Presque aucune économie n'est trouvée.
+(economie_ch >= 24 et economie_ch < 46) Une partie de l'économie est faite.
+(economie_ch >= 46) L'économie demandée est atteinte.
+(negocie < 36) Patrons et syndicats ne négocient pas vraiment.
+(negocie >= 60) Un accord entre patrons et syndicats est proche.
+(non su_c) On discute sans savoir d'où vient la dépense.
+(decret_c) Vous avez réduit les droits par décret.
+notes:
+presse>paresse* (non paresse) Il y a du travail, il suffit de traverser la rue. C'est imagé.
+social>verite_ch (non verite_ch) Regardez d'abord qui ils sont. On parle d'eux depuis trente ans avec des anecdotes.
+parlement>cadrage (non cadrage et non decret_c) Une lettre d'une page, sans la réponse dedans. Ils ne l'ont jamais reçue, ils ne sauront pas quoi dire de mal.
+budget>decret_c* (non decret_c et non cadrage) Trois milliards, un dimanche. La colonne est prête.
+social>bonus_c (su_c et courts et non bonus_c) La même serveuse, deux cent quatorze contrats. Ce n'est pas elle qui coûte cher.
+budget>seuils_c (cadrage et non seuils_c) Liez les règles à l'emploi. Dans les deux sens. Je l'écris pour ne pas être tenté.
+social>accompagner (non accompagner) Trois cent cinquante personnes par conseiller. On appelle cela un accompagnement. C'est une salle d'attente.
+parlement>signer_c (cadrage et negocie >= 56 et non signer_c) Ils peuvent signer. Éloignez votre ministre du téléphone.
+budget>prendre_ex* (non prendre_ex) Il y a deux milliards dans leur caisse. Nous les rendrions, bien sûr.
+issues:
+reussite boite (signer_c et economie_ch >= 44 et non paresse et non prendre_ex) La boîte à chaussures :: La serveuse y range des chaussures. || Vous avez cherché d'où venait la dépense. Ce n'était pas d'où l'on criait. >> op.pop +.4*k, bu.promesses -.2, id.emploi +.15, so.syndicats.relation:concorde +5, ex.capital +4, op.injustice -1.5
+compromis colonne (terme et economie_ch >= 34) La colonne est pleine :: Bercy est content. On n'a pas demandé aux autres. || On a trouvé l'argent. >> bu.promesses -.18, op.cat.employes -.5*k
+echec rues (explose) Onze rues :: On l'invite dans les écoles. Il en a traversé une douzième. || On a parlé d'eux. On n'a pas parlé avec eux. >> op.pop -.8*k, op.injustice +3, op.colere +2, so.syndicats.relation:concorde -5
+pourrissement carence (terme) Carence :: Les règles sont prolongées. Le mot dit bien ce qu'il dit. || Tout le monde attend que quelqu'un d'autre décide. >> op.confiance -.8
+reel:
+- Les règles de l'assurance chômage sont négociées par les partenaires sociaux dans le cadre d'une lettre du gouvernement. En cas d'échec, l'État les fixe par décret, comme en 2019 et en 2023.
+- Depuis 2023, la durée d'indemnisation a été réduite d'un quart, avec un rétablissement prévu si le chômage remonte.
+- Un bonus-malus sur les cotisations, lié au recours aux contrats courts, s'applique depuis 2022 dans certains secteurs.
+sources: fr:Assurance chômage en France; https://www.vie-publique.fr/loi/286355
+
+### fonctionnaires : Les agents publics
+theme: travail
+scene: cortege
+de: Ministère de la Fonction publique
+duree: 3.6
+poids: .5
+nombres: {agents: "5", perte: "15*k+5", delai_f: "90"}
+etat: {estime: "30~6", facture: "40~4"}
+titre: Un agent sur cinq en grève
+enjeu: Un point d'indice coûte deux milliards par tranche d'un pour cent. Un mépris est gratuit et se paie plus cher.
+une: Le guichet est fermé | Un sur cinq
+contexte:
+- {Agents} millions d'agents publics : une moitié au guichet, à l'école, à l'hôpital. Leur salaire se calcule avec un « point », presque gelé depuis quinze ans. Il a perdu environ {perte} % face aux prix. Ils demandent un rattrapage.
+- Une phrase de votre ministre sur « l'absentéisme » a rempli les cortèges. Augmenter le point de 1 % coûte deux milliards à l'État, aux villes et aux hôpitaux. Seul l'État a le droit d'emprunter pour cela.
+acteurs:
+agents_f: les agents | le point | une prime « au mérite » | h=-15 touche=point_f,bas_f,excuse_f
+villes_f: les maires | qu'on ne décide pas à leur place et à leurs frais | la facture | h=0 touche=payer_villes
+usagers_f: les usagers | un guichet ouvert | un site | h=0 touche=guichets
+bercy_f: Bercy | zéro | un et demi | h=5 muet
+deroules:
+mot_f 1 : Ce n'est pas l'argent, d'abord. C'est la phrase.
+bas_d 1.1 : Le bas de la grille est passé sous le salaire minimum. On embauche en dessous du seuil et on complète, chaque mois, à la main.
+depart_f .9 : Un concours sur trois n'est plus rempli. L'informaticien de la préfecture a donné sa démission par courriel. Personne n'a su l'ouvrir.
+actions:
+absents_f politique 0 : Défendre la phrase de votre ministre
+! Il y a des chiffres. Ils disent surtout que l'on est plus malade à l'hôpital.
++ On a comparé avec les absences à l'Assemblée. Personne n'aurait dû. >> absents_f estime-20 tension+13 // op.cat.intermediaires -1*k, op.cat.employes -.8*k, me.credibilite -1.5
+excuse_f @agents_f verite 0 ferme=absents_f : Corriger la phrase, en public
++ (mot_f) « Une infirmière est absente parce qu'elle est malade, et elle est malade parce qu'elle soigne. » La salle a mis un temps à comprendre que c'était de vous. >> excuse_f estime+26 h.agents_f+20 tension-13 // op.confiance +1, op.cat.intermediaires +.6*k
++ La phrase est corrigée. Le ministre a « tenu à préciser ». >> excuse_f estime+12 h.agents_f+10 tension-6
+point_f @agents_f argent 0 a=2 : Augmenter tout le monde de 2 %
+! Quatre milliards par an. Un directeur recevra six fois plus qu'une agente de cantine.
++ Deux pour cent. L'agente de cantine a gagné trente-quatre euros. Le directeur a remercié. >> point_f estime+20 facture+34 tension-16 h.agents_f+18 h.villes_f-18 // op.cat.intermediaires +1.2*k, op.cat.employes +1*k, bu.promesses +.4, pa.senat -4
+bas_f @agents_f argent 1s-3s a=.5 p=66 : Relever seulement le bas et le milieu de la grille
++ (bas_d) On ne complète plus à la main. Une agente a montré son bulletin de paie à sa mère, qui avait le même en 1994, en francs. >> bas_f estime+22 facture+10 h.agents_f+18 tension-12 // op.cat.employes +1.5*k, op.injustice -1.5, bu.promesses +.1
++ Le bas de la grille remonte. Le milieu trouve que le bas s'est rapproché. >> bas_f estime+14 facture+10 h.agents_f+10 tension-7 // op.cat.employes +1*k, bu.promesses +.1
+- L'échelon 3 se retrouve sous l'échelon 2. Il a écrit. >> tension+4 facture+4
+merite argent 3s-5s a=.2 p=44 : Distribuer des primes aux meilleurs
+! Il faudra dire qui sont les autres.
++ Huit cents euros pour les uns. On a choisi les autres. >> merite estime+4 facture+6 // op.cat.cadres +.4*k
+- Le chef de service s'est mis en tête de liste. « Par souci d'objectivité. » >> estime-8 tension+7 // Par souci d'objectivité
+payer_villes @villes_f argent 1s-2s a=.3 : Rembourser aux villes ce que vous décidez pour elles
+? point_f ou bas_f
++ Les maires ont reçu un virement et une lettre. Certains ont encadré la lettre, par incrédulité. >> payer_villes facture+6 h.villes_f+24 tension-5 // pa.senat +6, op.terr.periurbain +.5
+guichets @usagers_f technique 5s-8s a=.05 p=58 : Rouvrir des guichets avec des gens dedans
+! Le site répond à tout, sauf à ceux qui ne savent pas quoi demander.
++ (depart_f) Quatre cents guichets, un humain à chacun. Une dame est venue pour une carte grise et a demandé si l'on pouvait relire une lettre. On l'a relue. >> guichets estime+16 h.usagers_f+22 tension-6 // op.confiance +1.5, op.cat.inactifs +.6*k
++ Quatre cents guichets rouverts. On y fait la queue, avec un certain plaisir. >> guichets estime+12 h.usagers_f+18 // op.confiance +1
+- On a installé une borne à la place du guichet. Elle demande le numéro que l'on vient chercher. >> tension+5 // op.confiance -.5
+trier_f technique 5s-9s p=54+excuse_f*10 : Demander aux agents ce qu'il faut arrêter de faire
+! On découvrira des formulaires que personne ne lit. Certains ont des auteurs.
++ Neuf mille réponses. On arrête onze cents procédures. L'une produisait un tableau envoyé chaque lundi à un service fermé en 2011. >> trier_f facture-18 estime+18 tension-6 // ex.administration +4, bu.promesses -.12
+- Le questionnaire faisait trente pages. C'était la réponse à la question 1. >> tension+2
+supprimer_f autorite 1s : Annoncer cent mille suppressions de postes
+! Il faudra dire lesquels. On vous citera l'infirmière en premier.
++ Vous avez cité un chiffre. Chacun a pensé à un visage. >> supprimer_f facture-20 estime-26 tension+20 // op.cat.intermediaires -1.5*k, ec.confiance_marches +2, pa.gr.relation:conservateurs +4, so.mobilisation +5
+alertes:
+1s (mot_f et non excuse_f) : Une aide-soignante lit la phrase du ministre dans son vestiaire, à six heures, avec deux heures de sommeil. Elle la relit calmement. >> tension+14 // op.cat.employes -.8*k // Six heures, un vestiaire
+3s ((point_f ou bas_f) et non payer_villes) : Un maire coupe l'éclairage à vingt-deux heures. Il a affiché votre photo sur le lampadaire. >> tension+9 h.villes_f-10 // pa.senat -3
+2m (depart_f et non bas_f) : La préfecture {ministre.a} cherche un informaticien. Trois candidats. Le troisième était l'ancien. >> tension+6 // ex.administration -2
+2m (point_f) : Les prix ont augmenté de deux pour cent. >> tension+5 estime-4
+point:
+(estime < 36) Les agents se sentent méprisés.
+(estime >= 36 et estime < 64) Les agents attendent de voir.
+(estime >= 64) Les agents se sentent respectés.
+(facture > 64) La facture devient très lourde.
+(facture <= 34) La mesure est financée par de vraies économies.
+((point_f ou bas_f) et non payer_villes) Les villes paient ce que vous avez décidé.
+notes:
+politique>absents_f* (non absents_f et non excuse_f) Soutenez votre ministre. Le chiffre est exact. L'infirmière aussi, malheureusement.
+social>excuse_f (non excuse_f et non absents_f) Corrigez la phrase avant de parler d'argent. Sinon, l'argent aura l'air d'une amende.
+budget>point_f* (non point_f et non bas_f) Deux pour cent pour tous. Si vous le faites, faites-le vite et sans me regarder.
+social>bas_f (non bas_f et non point_f) Une agente de cantine est payée sous le minimum, et l'on complète à la main. Commencez par elle.
+presse>merite* (non merite) Des primes au mérite. Tout le monde est pour. Tout le monde se croit concerné.
+parlement>payer_villes ((point_f ou bas_f) et non payer_villes) Remboursez les villes. Elles n'ont pas été invitées, elles ont reçu l'addition.
+budget>trier_f (non trier_f) Demandez-leur ce qui ne sert à rien. J'envoie un tableau chaque lundi. J'aimerais savoir qui le lit.
+social>guichets (non guichets) Remettez quelqu'un derrière la vitre. Un site ne voit pas quand on pleure.
+issues:
+reussite guichet_f (estime >= 64 et facture <= 48 et non merite et non supprimer_f) Un guichet ouvert :: Le tableau du lundi s'est arrêté. Personne ne l'a réclamé, sauf Astruc, par politesse. || Vous avez corrigé une phrase, relevé le bas, arrêté l'inutile. >> op.pop +.4*k, ex.administration +5, op.confiance +2, op.cat.employes +1.2*k, pm.reseau:administration +6
+compromis point_c (terme et estime >= 46) Deux pour cent et un silence :: On est retourné au guichet. Il y avait la queue. || On a payé. On n'a pas parlé. >> op.cat.intermediaires +.4*k
+echec vestiaire (explose ou (terme et estime < 24)) Le vestiaire :: On a retrouvé la phrase découpée, dans des milliers de casiers. || On peut geler un salaire quinze ans. Un mot, non. >> op.pop -.7*k, op.cat.intermediaires -2*k, op.cat.employes -1.5*k, ex.administration -5, so.sante -.6
+pourrissement indice (terme) Le point :: Il est toujours au même endroit. C'est le propre d'un point. || Rien n'a bougé, sauf les démissions. >> ex.administration -2, op.cat.intermediaires -.6*k
+reel:
+- Le point d'indice des fonctionnaires a été presque gelé de 2010 à 2022, puis relevé de 3,5 % en 2022 et de 1,5 % en 2023. Une hausse de 1 % coûte environ deux milliards d'euros par an.
+- À l'automne 2024, l'annonce de trois jours de carence en cas de maladie provoque une grève. La mesure est abandonnée en décembre.
+sources: fr:Fonction publique française; https://www.vie-publique.fr/fiches/20240-comment-est-remunere-un-fonctionnaire
+
+### creches : Une crèche
+theme: sante
+scene: hopital
+ou: metropole
+famille: societe
+de: Inspection générale des affaires sociales
+duree: 5
+poids: .4
+nombres: {places: "200", ratio_c: "8", postes: "10"}
+etat: {surete_c: "32~6", places_c: "42~5"}
+titre: Une auxiliaire, seule, à sept heures quarante
+enjeu: Il manque {places} 000 places. Ouvrir plus vite et garder mieux demandent les mêmes personnes, qui ne sont pas là.
+une: Sept heures quarante | Une seule
+contexte:
+- Dans une crèche privée {lieu.de}, un enfant de onze mois est mort à l'ouverture. Une professionnelle était seule, épuisée. L'enquête judiciaire est en cours. Vous n'avez pas à la commenter.
+- Il manque {places} 000 places et {postes} 000 professionnelles. La règle permet une adulte pour {ratio_c} enfants qui marchent. Une auxiliaire gagne à peine plus que le salaire minimum. Des groupes privés ouvrent vite, avec de l'argent public et des prix au rabais.
+acteurs:
+parents_c: les parents | travailler, et dormir | choisir entre les deux | h=-10 touche=controle_c,places_f
+auxiliaires: les auxiliaires | être deux à l'ouverture | un numéro d'écoute | h=-15 touche=deux_c,salaire_c
+groupes_c: les groupes privés | des places vite | des normes | h=5 muet
+protection_m: les médecins des tout-petits | des visites | un formulaire d'ouverture | h=0 touche=controle_c
+deroules:
+rabais 1.1 : Des villes ont choisi le moins cher : la crèche s'engage à garder un enfant pour deux euros de moins que son coût.
+usure_c 1 : Elles partent. Un arrêt sur trois est un dos.
+derogation 1 : Une dérogation permet d'embaucher sans diplôme. Elle devait durer un an. C'était en 2022.
+actions:
+fermer_c autorite 0 : Fermer toutes les crèches du groupe
+! Neuf mille enfants, demain matin, avec des parents en cravate.
++ Neuf mille enfants dans des bureaux. Une réunion de Bercy s'est tenue avec un hochet. Elle a été plus courte. >> fermer_c places_c-16 tension+14 h.parents_c-16 // ec.croissance -.01, op.pop -.2*k
+deux_c @auxiliaires autorite 1s-2s : Interdire qu'une adulte soit jamais seule, dès l'ouverture
+! Certaines crèches ouvriront à huit heures trente. Il faudra l'assumer.
++ (usure_c) Elles sont deux, à sept heures quarante. L'une d'elles a dit qu'elle pouvait enfin aller aux toilettes. On n'y avait pas pensé, au ministère. >> deux_c surete_c+26 places_c-6 h.auxiliaires+18 tension-8 // op.confiance +1
++ Deux adultes, toujours. Neuf cents crèches décalent leur ouverture d'une demi-heure. >> deux_c surete_c+24 places_c-6 h.auxiliaires+14 tension-7 // op.confiance +1
+controle_c @protection_m technique 1s-3s : Contrôler toutes les crèches, sans prévenir
++ (derogation) Dans une sur cinq, on trouve une dérogation périmée. Dans l'une, elle était signée par quelqu'un qui n'existe pas. >> controle_c surete_c+20 su_cr tension-6 // op.confiance +.8
++ (rabais) Le lait est compté, les couches aussi. Les tableaux ressemblent à ceux que l'on a vus dans des maisons de retraite. C'est parfois le même actionnaire. >> controle_c surete_c+18 su_cr tension-6 // op.confiance +.8
++ La plupart tiennent, à bout de bras. On a pris des photos des bras. >> controle_c surete_c+14 su_cr tension-5
+salaire_c @auxiliaires argent 3s-6s a=.3 p=60 : Augmenter celles qui gardent les enfants
+! Cent cinquante euros par mois. C'est ce qu'une ville économisait en prenant le moins cher.
++ (usure_c) Celles qui étaient parties vendre des chaussures reviennent. « Au moins, ici, on me dit bonjour en bavant. » >> salaire_c surete_c+14 places_c+18 h.auxiliaires+24 tension-8 // op.cat.employes +.8*k, id.emploi +.05
++ Cent cinquante euros. Les écoles d'auxiliaires affichent complet, dans deux villes sur trois. >> salaire_c surete_c+10 places_c+14 h.auxiliaires+20 tension-7 // op.cat.employes +.6*k, id.emploi +.05
+- Les groupes privés ont touché l'aide. Les auxiliaires ont touché une lettre. >> tension+8 h.auxiliaires-8 // op.injustice +1
+rabais_c @groupes_c autorite 3s-5s p=62+su_cr*12 : Interdire les crèches au rabais : un prix minimum par enfant
+? su_cr
++ (rabais) Une ville ne peut plus acheter un berceau moins cher qu'il ne coûte. Deux groupes ont protesté, au nom des familles, à la Bourse. >> rabais_c surete_c+18 h.groupes_c-18 tension-5 // op.injustice -1.5
++ Un prix plancher. Les villes paient un peu plus. Les enfants n'ont rien vu, ce qui est le but. >> rabais_c surete_c+10 h.groupes_c-14
+- Un avocat a démontré que l'enfant est un service comme un autre. Il en a trois. >> tension+5
+normes_c @groupes_c politique 0 : Assouplir les normes pour ouvrir plus vite
+! Un mois après l'enfant de onze mois.
++ Le communiqué parle de « souplesse ». On l'a imprimé et accroché à la grille, à côté des fleurs. >> normes_c places_c+14 surete_c-22 tension+19 h.auxiliaires-14 // op.confiance -2, op.pop -.4*k // À côté des fleurs
+places_f @parents_c argent 2m-4m a=.35 p=40+salaire_c*24 : Ouvrir trente mille places publiques
+! Un mur se fait en un an. Une auxiliaire aussi. Il faut commencer par elle.
++ Trente mille places, avec quelqu'un derrière. Une mère a repris son travail et un café chaud, le même jour. >> places_f places_c+30 h.parents_c+22 tension-9 // id.emploi +.1, op.cat.employes +.8*k, ec.croissance +.02
+- On inaugure des berceaux. Il y a deux auxiliaires pour trente. >> places_c+6 surete_c-6 tension+5
+conge_p argent 2m-3m a=.4 p=62 : Mieux payer un congé de naissance, pour les premiers mois
+! Onze mois sans crèche, c'est onze mois avec quelqu'un. Encore faut-il que ce quelqu'un soit payé.
++ Deux mois de plus chacun, bien payés. On voit des pères avec des écharpes de portage, un peu de travers. >> conge_p places_c+20 h.parents_c+16 tension-6 // op.cat.intermediaires +.8*k, op.cat.employes +.6*k, so.pauvrete -.02
+- Il est ouvert à condition de renoncer à l'ancien, qui était conditionné au nouveau. >> tension+3
+alertes:
+1s (non deux_c) : Une auxiliaire montre son planning : seule de sept heures à neuf heures, quatre jours sur cinq. Elle floute les prénoms des enfants, un par un. >> tension+13 // op.cat.employes -.4*k // Quatre jours sur cinq
+4s (non controle_c) : Un ancien inspecteur publie sa lettre de 2023. Il y manquait un tampon. >> tension+11 // me.credibilite -1.5, op.confiance -1
+2m (places_c < 40) : Une mère refuse un poste. Elle a la lettre d'embauche et vingt-sept lettres de crèches. >> tension+9 // op.cat.employes -.4*k // Vingt-sept lettres
+3m (non salaire_c) : Neuf sections ferment dans la même ville. Personne n'a été renvoyé. Personne n'est venu. >> places_c-10 tension+9
+point:
+(surete_c < 48) Des enfants sont gardés dans de mauvaises conditions.
+(surete_c >= 74) Les crèches sont sûres.
+(places_c < 40) Il manque de plus en plus de places.
+(places_c >= 62) Des places ouvrent vraiment.
+(non deux_c) Une adulte peut encore être seule à l'ouverture.
+(non salaire_c) Le métier n'attire plus.
+(normes_c) Vous avez assoupli les normes.
+notes:
+social>deux_c (non deux_c) Jamais seule. C'est la première ligne, il ne faut pas de rapport pour l'écrire.
+politique>fermer_c* (non fermer_c) Fermez le groupe. Demain matin, on verra pour les neuf mille.
+social>controle_c (non controle_c) Sans prévenir, à l'ouverture. C'est à cette heure-là que tout se joue.
+budget>rabais_c (su_cr et non rabais_c) On a acheté de la garde d'enfants comme de la moquette. J'ai signé des marchés comme cela. On peut l'interdire.
+budget>salaire_c (non salaire_c) Un berceau sans auxiliaire coûte aussi cher et ne garde personne. Payez-les.
+budget>normes_c* (non normes_c et places_c < 44) Assouplissons. Cela ouvre vingt mille places sans un euro.
+social>places_f (salaire_c et non places_f) Maintenant qu'elles reviennent, ouvrez. Dans l'autre ordre, on inaugurait des berceaux vides.
+politique>conge_p (non conge_p) Deux mois de plus à la maison, vraiment payés. C'est la moitié des places de bébés.
+issues:
+reussite deux_ad (surete_c >= 72 et places_c >= 54 et salaire_c et non normes_c et non fermer_c) Deux, à sept heures quarante :: L'une ouvre les volets, l'autre les bras. || La sécurité d'abord, le salaire ensuite, les murs à la fin. >> op.pop +.6*k, op.confiance +3, op.cat.employes +1.5*k, id.emploi +.1, so.sante +.6
+compromis surveille (terme et surete_c >= 60) Mieux gardés, pas plus nombreux :: Les crèches sont sûres. Vingt-sept lettres disent non. || On a protégé ceux qui sont dedans. >> op.confiance +.8, op.cat.employes -.2*k
+echec grille (explose ou (terme et normes_c)) La grille :: Les fleurs ont été remplacées. D'autres parents. || On a compté des places. On n'a pas compté les adultes. >> op.pop -1*k, op.confiance -4, op.cat.employes -1*k, so.sante -.6
+pourrissement plan_c (terme) Le plan crèche :: C'est le cinquième. Les deux premiers ont servi à écrire le troisième. || On a promis des places. On cherche toujours les mains. >> op.confiance -1
+reel:
+- En juin 2022, à Lyon, une enfant de onze mois est tuée dans une crèche par une professionnelle qui était seule à l'ouverture. Elle a été condamnée en 2025.
+- En avril 2023, l'Inspection générale des affaires sociales décrit une qualité d'accueil très inégale et des taux d'encadrement insuffisants. En 2022, un arrêté avait permis de recruter des personnes non diplômées.
+sources: fr:Établissement d'accueil du jeune enfant; https://www.vie-publique.fr/rapport/288918-qualite-de-l-accueil-et-prevention-de-la-maltraitance-dans-les-creches
+
+### intermittents : Les spectacles s'arrêtent
+theme: travail
+scene: cortege
+ou: ville
+de: Ministère de la Culture
+duree: 2.4
+poids: .35
+repos: 160
+nombres: {heures: "507", festivals: "40*k", retombees: "9"}
+etat: {ete: "56~7", regime: "50~5"}
+titre: Le festival {lieu.de} commence dans neuf jours
+enjeu: Un régime particulier qui coûte un milliard, et une saison qui en rapporte {retombees}.
+une: {Heures} heures | Le rideau
+contexte:
+- Artistes et techniciens menacent d'annuler {festivals} festivals. Une réforme porterait à davantage que {heures} le nombre d'heures à travailler pour être indemnisé entre deux contrats.
+- Le régime coûte environ un milliard de plus qu'il ne rapporte. Autour, il y a les hôtels, les restaurants, les loueurs de chaises. En 2003, Avignon a été annulé. On en parle encore, avec des chiffres et des larmes.
+acteurs:
+techniciens: les techniciens et artistes | les {heures} heures | un « assainissement » | h=-15 touche=suspend_i,calcul_i
+directrice_f: la directrice du festival | lever le rideau | choisir un camp | h=0 touche=scene_i
+hoteliers: les hôteliers {lieu.de} | juillet | août sans juillet | h=0 muet
+societes_a: les grandes sociétés de production | qu'on ne regarde pas leurs contrats | un contrôle | h=5 touche=permanents
+deroules:
+abus_i 1.1 : De grandes chaînes emploient les mêmes personnes toute l'année, sous ce régime. Un présentateur est intermittent depuis 1997.
+petits_i 1 : Une régisseuse fait {heures} heures, à trois près, chaque année. Trois heures de plus, et elle quitte le métier.
+date_i .9 : La réforme peut attendre septembre. Personne n'y avait pensé.
+actions:
+culture_i politique 0 : Rappeler que « la culture a un coût »
+! Une comédienne a déjà la réplique. C'est son métier.
++ « Et l'inculture ? » Elle l'a dit sans forcer. La salle s'est levée. >> culture_i tension+11 h.techniciens-10 // op.pop -.2*k, op.cat.cadres -.4*k // « Et l'inculture ? »
+suspend_i @techniciens politique 0 : Reporter la réforme à l'automne
+! L'automne viendra.
++ (date_i) La réforme attendra septembre. Dans le théâtre, on a remis les projecteurs sans rien dire. Puis quelqu'un a testé le rouge, un peu longtemps. >> suspend_i ete+30 tension-18 h.techniciens+16
++ Reportée à septembre. On répète la grève et la pièce, en alternance. >> suspend_i ete+16 tension-9 h.techniciens+10
+calcul_i @techniciens technique 1s-2s : Faire les calculs avec eux, sur leurs propres fiches de paie
+! Ils connaissent la règle mieux que le ministère. Elle fait quarante pages et ils en vivent.
++ (petits_i) La régisseuse a ouvert son cahier : 504 heures, 507, 509, 507. On a refait vos tableaux avec le cahier. Ils ont changé de conclusion. >> calcul_i su_i regime+18 h.techniciens+18 tension-6 // pm.reputation:ecoute +2.5
++ (abus_i) Une ligne revient : le même nom, la même chaîne, deux cent vingt jours par an. Ce n'est pas un clown. >> calcul_i su_i regime+16 h.techniciens+16 tension-6 // pm.reputation:ecoute +2
++ Trois scénarios sortent. Un seul ne met personne dehors. Il n'était pas dans votre note. >> calcul_i su_i regime+14 h.techniciens+14 tension-5
+permanents @societes_a autorite 3s-5s p=50+su_i*22 : Obliger les grandes sociétés à embaucher leurs faux intermittents
+? su_i :: On ne sait pas encore qui abuse.
+! Elles ont des studios, des avocats et une émission le dimanche.
++ (abus_i) Quatre mille contrats permanents. Trois cents millions d'économies. Le présentateur a eu un badge. Il ne savait pas où le mettre. >> permanents regime+34 h.societes_a-20 tension-7 // op.injustice -1.5, bu.promesses -.1
++ Six cents embauches. L'abus existait, en plus petit. >> permanents regime+14 h.societes_a-14 // bu.promesses -.03
+- « Chaque émission est une œuvre éphémère. » Celle-ci a vingt-six ans. >> tension+4
+scene_i @directrice_f presence 1j-3j p=48+suspend_i*22 : Accepter un débat public, sur la scène du festival
+! Mille deux cents places. Le micro est excellent, on entendra tout.
++ On vous a installé sous un projecteur blanc. Un éclairagiste gréviste l'a baissé d'un tiers, parce que cela vous faisait mal aux yeux. >> scene_i ete+22 tension-10 h.directrice_f+18 // pm.reputation:ecoute +3
+- Ils ont joué le premier acte devant vous. Vous étiez dedans. >> tension+8 ete-6 // me.credibilite -1
+aide_f @hoteliers argent 1j a=.02 : Indemniser les commerces si les festivals tombent
+! C'est annoncer que vous n'y croyez plus.
++ Les hôteliers prennent l'argent. Un restaurateur a servi gratuitement les grévistes, puis les festivaliers. Il ne faisait plus la différence. >> aide_f ete-6 tension-4 h.hoteliers+16
+assurer_i @techniciens argent 1s-3s a=.06 p=60+su_i*10 : Créer un filet pour ceux qui ratent le seuil de quelques heures
+? calcul_i
++ (petits_i) Entre 480 et {heures} heures, on garde l'essentiel. La régisseuse a fermé son cahier, puis l'a rouvert : elle y dessine. >> assurer_i regime+20 h.techniciens+18 ete+10 tension-9 // op.cat.employes +.3*k
++ Un filet pour les accidents de parcours. On en a surtout parlé entre funambules. >> assurer_i regime+10 h.techniciens+12 ete+6 tension-5
+- Bercy propose un filet dont les mailles font neuf heures. >>
+passer_i autorite 0 ferme=suspend_i : Appliquer la réforme le 1er juillet
+! C'est aussi la date de la première.
++ Appliquée. À la première, on a joué dans le noir complet, par conviction. La critique a été bonne. >> passer_i ete-34 regime+10 tension+20 // ex.capital -1, op.cat.cadres -.6*k
+alertes:
+5j (ete < 60 et non suspend_i) : Un premier festival est annulé. La billetterie rembourse. Une vieille dame a gardé son billet, « pour la réplique ». >> ete-16 tension+13 // ec.croissance -.01
+2s (ete < 40) : Quarante festivals fermés. Dans la cour, les gradins sont vides. Un chat a pris la meilleure place. >> tension+15 // ec.croissance -.03, op.cat.independants -.5*k // Le chat
+4s (abus_i et non permanents) : On apprend qui touche quoi. Le présentateur a parlé de « statut d'artiste » entre deux publicités. >> tension+10 // op.injustice +1.5
+6s (suspend_i et regime < 66) : Septembre arrive. La réforme aussi. Ils avaient gardé les banderoles, avec les costumes. >> tension+14
+point:
+(ete < 46) Les festivals tombent les uns après les autres.
+(ete >= 74) L'été aura lieu.
+(regime < 60) Le régime reste fragile et contesté.
+(regime >= 78) Un régime plus juste est trouvé.
+(suspend_i) La réforme est reportée.
+(su_i et abus_i et non permanents) De grandes sociétés abusent du régime.
+notes:
+presse>culture_i* (non culture_i) « La culture a un coût. » C'est mesuré.
+politique>suspend_i (non suspend_i et non passer_i) Il vous manque un été, pas une réforme. Septembre existe.
+budget>calcul_i (non calcul_i) Faites les comptes avec eux. Ils savent la règle par cœur, moi non, et c'est moi qui l'ai écrite.
+budget>permanents (su_i et abus_i et non permanents) Le trou n'est pas chez les clowns. Il est dans des studios, à Saint-Denis.
+social>assurer_i (petits_i et calcul_i et non assurer_i) Elle rate le seuil de trois heures. Trois. Mettez un filet.
+social>scene_i (suspend_i et non scene_i) Allez sur la scène. On vous éclairera mal, puis mieux.
+budget>passer_i* (non passer_i et non suspend_i) Le 1er juillet, comme prévu. Un milliard, tout de même.
+budget>aide_f* (non aide_f et ete < 60) Indemnisons les hôtels d'avance. Cela rassure.
+issues:
+reussite rideau (ete >= 70 et regime >= 72 et non passer_i et non aide_f) Le rideau :: L'éclairagiste a mis du bleu sur le mur, à la fin. Ce n'était pas dans la mise en scène. || Vous avez gagné un été, et trouvé où était le trou. >> op.pop +.3*k, op.cat.cadres +.8*k, bu.promesses -.08, op.confiance +1, ec.croissance +.02
+compromis ete_c (terme et ete >= 58) L'été, puis septembre :: On a joué. Dans les loges, on a gardé la valise à demi ouverte. || La saison est sauvée. Le problème a une date. >> ec.croissance +.01
+echec gradins (explose ou (terme et ete < 40)) Les gradins vides :: On a fait visiter la cour, en silence. C'était très beau. C'était 2003. || On a économisé dix millions, on en a perdu cinq cents. >> op.pop -.5*k, ec.croissance -.06, op.cat.cadres -1*k, op.terr.metropoles -1
+pourrissement repet (terme) Une répétition générale :: De la prochaine grève. || Personne n'a gagné. Il y a eu trois bonnes pièces. >> op.cat.cadres -.3*k
+reel:
+- En 2003, une réforme de l'assurance chômage des intermittents provoque l'annulation du festival d'Avignon et de plusieurs autres.
+- Un intermittent doit travailler 507 heures en douze mois pour ouvrir ses droits. En 2014, un nouveau conflit perturbe les festivals ; un accord est trouvé en 2016.
+- Des « permanents employés sous ce régime », surtout dans l'audiovisuel, ont été relevés à plusieurs reprises par la Cour des comptes.
+sources: fr:Intermittent du spectacle; fr:Festival d'Avignon
+
+### pecheurs : Les bateaux restent à quai
+theme: agriculture
+scene: marche
+ou: port_peche
+de: Comité des pêches
+duree: 3.4
+poids: .4
+nombres: {quota: "30+10*k", bateaux: "90*k", dauphins: "6"}
+etat: {stock_p: "38~5", quai: "40~7"}
+titre: Moins {quota} % de poisson
+enjeu: Laisser revenir le poisson, sans que ceux qui le pêchent soient partis entre-temps.
+une: Le port {lieu.de} | Moins {quota} %
+contexte:
+- Bruxelles propose de réduire de {quota} % les quotas de merlu et de sole. {Bateaux} bateaux restent à quai {lieu.a}. Le Conseil d'État vous oblige aussi à fermer la pêche un mois en hiver dans le golfe de Gascogne : chaque hiver, environ {dauphins} 000 dauphins meurent dans des filets.
+- Les quotas se négocient une fois par an, en décembre, de nuit, à vingt-sept. Le bar était presque perdu ; il est revenu après des années de restriction. Le gazole pèse un tiers des frais d'un chalutier.
+acteurs:
+patrons_p: les patrons pêcheurs | sortir | la casse | h=-15 touche=nuit_p,moteur
+scientifiques_p: les scientifiques de la mer | qu'on lise le tableau jusqu'au bout | « l'arbitrage » | h=0 touche=ensemble_p
+commission_p: la Commission européenne | un chiffre défendable | un caprice | h=in.ue.credit-55 touche=nuit_p,ensemble_p
+ecolos_p: les défenseurs des océans | les dauphins et les fonds | des aides au gazole | h=0 touche=balises
+deroules:
+chiffre_p 1 : Le chiffre de Bruxelles s'appuie sur une campagne d'il y a quatre ans. Le navire scientifique était en panne depuis.
+vrai_p 1 : Le poisson manque vraiment. Un vieux patron le sait, il jette ses filets plus loin chaque année.
+industriel .9 : Trois navires-usines étrangers prennent en une nuit la part d'un port entier.
+actions:
+bruxelles_p politique 0 : Dire que c'est la faute de Bruxelles
+! Vous y serez en décembre, assis à la table.
++ Le commissaire a envoyé un lien : votre ministre avait voté pour l'an dernier. Il souriait sur la photo. >> bruxelles_p h.commission_p-12 tension+5 // in.ue.credit -2, me.credibilite -1.5
+ensemble_p @scientifiques_p technique 1s-3s p=70 : Envoyer scientifiques et pêcheurs sur le même bateau
+! Quatre jours de mer, une cabine, un seul café. Prévoyez un arbitre et du sucre.
++ (chiffre_p) Au retour, ils avaient le même tableau. Il y a plus de soles qu'on ne le croyait, moins de merlus. Ils se sont mis à deux pour l'expliquer. >> ensemble_p su_p stock_p+8 h.scientifiques_p+16 h.patrons_p+16 tension-6
++ (vrai_p) Le vieux patron a montré à la chercheuse où il pêchait en 1985. Il n'y avait rien. Il l'a laissée l'écrire. >> ensemble_p su_p stock_p+10 h.scientifiques_p+18 h.patrons_p+10
++ Au large, ils ont croisé un navire de cent quarante mètres. Personne n'a plus parlé des dauphins jusqu'au soir. >> ensemble_p su_p stock_p+8 h.scientifiques_p+14 h.patrons_p+14
+- La chercheuse a eu le mal de mer, puis le patron aussi, par orgueil. >> tension+2
+nuit_p @commission_p diplomatie 3s-6s t=1.5 p=34+su_p*26+h.commission_p*.4 encore=su_p : Négocier les quotas à Bruxelles, espèce par espèce
+! Trente-six heures. Le dernier debout gagne douze tonnes de sole.
++ (chiffre_p) Avec les nouveaux chiffres, la sole ne baisse presque pas. Le merlu baisse davantage. Personne ne fête, donc c'est un bon accord. >> nuit_p quai+22 stock_p+16 h.patrons_p+16 tension-13 // in.ue.credit +2
++ La baisse est étalée sur trois ans. À cinq heures, le Danois a offert des harengs. >> nuit_p quai+16 stock_p+10 h.patrons_p+12 tension-10
+- À quatre heures, on vous a proposé d'échanger du merlu contre un vote sur les batteries. >> tension+7
+gazole_p @patrons_p argent 0 a=.02 : Payer une partie du gazole
+! C'est l'aide la plus rapide, et celle qui aide surtout les plus gros moteurs.
++ Vingt centimes par litre. Trois chalutiers sortent. Il n'y a toujours pas plus de poisson. >> gazole_p quai+10 stock_p-7 tension-8 h.ecolos_p-12 // en.climat +.05
+arret_p @patrons_p argent 1s-2s a=.02 p=70 : Payer les équipages pendant la fermeture d'hiver
+! Un mois à quai, payé. C'est le poisson qui travaille.
++ Les équipages sont payés, y compris les matelots, ce qui n'allait pas de soi. On repeint les coques. Le port n'a jamais été aussi beau, ni aussi silencieux. >> arret_p quai+14 stock_p+16 h.patrons_p+8 h.ecolos_p+12 tension-8
+- L'aide va aux armateurs. Un matelot a demandé quel mot il n'avait pas compris. >> tension+7 quai-5
+balises @ecolos_p technique 4s-6s a=.01 p=58 : Équiper les filets pour écarter les dauphins, avec des caméras à bord
+! « Une caméra sur mon bateau ? » Vous entendrez la phrase. Laissez-la finir.
++ Des balises qui parlent aux dauphins. On ne sait pas ce qu'elles disent. Ils s'écartent. Un patron regarde la vidéo, le soir, avec sa fille. >> balises stock_p+12 h.ecolos_p+18 tension-4 // en.climat -.1
+- Les balises attirent les phoques. >> tension+3
+moteur @patrons_p argent 5s-9s a=.05 p=56 : Aider les jeunes à racheter des bateaux plus petits et plus sobres
+! La moyenne d'âge des bateaux est de trente ans. Celle des patrons, on n'ose pas.
++ Un matelot de vingt-quatre ans a racheté le bateau du vieux patron. Le vieux patron est resté à bord, « pour les trois premiers jours ». C'était en mars. >> moteur quai+20 h.patrons_p+16 tension-7 // id.agriculture +1, op.cat.independants +.4*k
+- La banque demande une garantie. Il propose le poisson. >> tension+2
+casse_p argent 3s-5s a=.04 : Payer la destruction de bateaux
+! On l'a déjà fait. On ne reconstruit jamais un port.
++ Quarante bateaux à la pelle mécanique. Les propriétaires sont venus, en veste. L'un d'eux a repris la cloche. >> casse_p quai-14 stock_p+16 tension+10 // op.cat.independants -.6*k // La cloche
+geants autorite 4s-7s p=44+su_p*16 : Interdire les navires géants près des côtes
+? industriel
++ (industriel) Interdits à moins de cent kilomètres. La nuit, on ne voit plus leurs lumières. Au port, on a cru à une panne. >> geants stock_p+18 quai+14 h.patrons_p+18 tension-8 // in.pays.relation:royaume_uni -1
+- Le navire est néerlandais, son pavillon polonais, son armateur introuvable. >> tension+4
+alertes:
+4j (quai < 48) : On déverse quatre tonnes de poisson invendu devant la sous-préfecture. La sous-préfète a proposé de le donner. On l'a donné. Il en reste. >> tension+9
+2s (non arret_p) : Trois cents dauphins sur les plages. Un enfant a voulu en remettre un à l'eau. >> tension+10 // op.cat.cadres -.4*k // Trois cents dauphins
+5s (non nuit_p) : À Bruxelles, on vote sans vous. La baisse est de {quota} %, comme écrit. >> tension+13 quai-14 // op.cat.independants -.4*k
+2m (stock_p < 42) : Le vieux patron rentre avec onze kilos. Il a appelé cela « une sortie ». >> tension+8 quai-8
+point:
+(stock_p < 46) Le poisson continue de manquer.
+(stock_p >= 74) Le poisson revient.
+(quai < 42) Des bateaux ne ressortiront peut-être pas.
+(quai >= 72) Le port travaille.
+(non su_p) Pêcheurs et scientifiques ne croient pas les chiffres des uns et des autres.
+(su_p et non nuit_p) Vous avez des chiffres que tous acceptent. Il faut les défendre à Bruxelles.
+(non arret_p) La fermeture d'hiver n'est pas payée aux équipages.
+notes:
+presse>bruxelles_p* (non bruxelles_p) C'est la faute de Bruxelles. Personne ne vérifie. Enfin, d'habitude.
+social>ensemble_p (non ensemble_p) Mettez-les sur le même bateau. Quatre jours. Ils reviendront avec un chiffre, ou à la nage.
+diplomatie>nuit_p (su_p et non nuit_p) Allez à Bruxelles avec leur tableau commun. Dormez avant. Le Danois, lui, dort après.
+budget>gazole_p* (non gazole_p) Le gazole. Vingt centimes, et ils ressortent. Pour pêcher quoi, je ne sais pas.
+social>arret_p (non arret_p) Un mois à quai, c'est supportable si l'on est payé. N'oubliez pas les matelots.
+politique>geants (industriel et non geants) Trois navires prennent en une nuit la part du port. Cela, ils ne vous le pardonneront pas.
+diplomatie>balises (non balises) Des balises pour les dauphins. Et des caméras. Expliquez que ce n'est pas pour les regarder, eux.
+budget>casse_p* (non casse_p et stock_p < 50) Moins de bateaux, donc plus de poisson. C'est une soustraction.
+social>moteur (non moteur) Un matelot de vingt-quatre ans voudrait acheter un bateau. Il est le seul du port. Prêtez-lui.
+issues:
+reussite sortie_p (stock_p >= 72 et quai >= 66 et non casse_p et non gazole_p) Une sortie :: Le bar est revenu, puis la sole. Le vieux patron dit que c'est le jeune qui a de la chance. || Vous avez attendu le poisson en gardant les pêcheurs. >> op.pop +.3*k, id.agriculture +2, en.climat -.3, op.cat.independants +1.5*k, in.ue.credit +2, op.confiance +1
+compromis quai_c (terme et (quai >= 58 ou stock_p >= 62)) On sort, un peu :: Trois jours sur cinq. C'est ce que font aussi les poissons. || L'un des deux est sauvé : le port, ou la mer. >> op.cat.independants +.2*k
+echec cloche (explose ou (terme et quai < 30)) La cloche :: Elle est au musée de la mer. On peut la faire sonner. || Il y aura bientôt plus de résidences que de casiers. >> op.cat.independants -1.5*k, id.agriculture -1.2, op.pop -.3*k
+pourrissement decembre (terme) En décembre prochain :: On se reverra, à quatre heures du matin. || Même chiffre, mêmes gens, un an de plus pour les moteurs. >> id.agriculture -.5
+reel:
+- Les quotas de pêche de l'Union sont fixés chaque année en décembre par les ministres. Un tribunal ou le Conseil d'État peut imposer des mesures : depuis 2024, la pêche est fermée environ un mois en hiver dans le golfe de Gascogne pour protéger les dauphins.
+- En 2023, un « plan de sortie de flotte » lié au Brexit a envoyé une quatre-vingtaine de bateaux français à la casse.
+- Selon l'Ifremer, un peu plus de la moitié des volumes de poisson débarqués en France proviennent de populations qui ne sont pas surpêchées.
+sources: fr:Politique commune de la pêche; https://www.conseil-etat.fr/actualites/captures-accidentelles-de-dauphins; https://www.vie-publique.fr/en-bref/300123
