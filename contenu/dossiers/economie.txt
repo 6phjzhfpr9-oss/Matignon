@@ -1327,3 +1327,774 @@ reel:
 - Les principales concessions prennent fin entre 2031 et 2036. L'autorité de régulation des transports demande depuis 2020 que leur fin soit préparée.
 - Le Sénat a publié en 2020 un rapport très critique sur la rentabilité des concessions.
 sources: https://www.senat.fr/rap/r19-709-1/r19-709-1.html; https://www.vie-publique.fr/questions-reponses/294043-peages-concessions-les-autoroutes-en-7-questions
+
+### prix_electricite : La facture d'électricité
+theme: energie
+scene: marche
+de: Commission de régulation de l'énergie
+duree: 7
+poids: .4 + (52-id.energie)/60
+nombres: {hausse: "11+6*k", boulangers: "3*k+2", export: "5"}
+etat: {facture: "62~5", industrie: "46~6"}
+titre: La facture de courant augmente de {hausse} %
+enjeu: Le courant français coûte peu à produire. Il faut que quelqu'un, quelque part, s'en aperçoive.
+une: Le pain, le four et la facture | {Hausse} % de plus en février
+contexte:
+- Le tarif régulé augmente de {hausse} %. Il est calculé par une autorité indépendante. Vous pouvez jouer sur les taxes et sur les règles du marché, pas sur le calcul.
+- En Europe, la dernière centrale appelée fixe le prix, souvent au gaz. La France exporte beaucoup, {export} milliards d'euros par an certaines années. Un boulanger signe un contrat d'un an sans savoir lire la courbe. Personne ne lui en veut.
+acteurs:
+menages_e: les ménages | une facture qui ne bouge plus | un dépliant sur les économies d'énergie | h=-10 touche=taxe_b,contrats_l
+usines_e: les grandes usines | un prix connu pour dix ans | s'installer au Texas | h=0 touche=contrats_l
+electricien: l'électricien national | vendre à un prix qui paie les futurs réacteurs | être une caisse sociale | h=5 touche=contrats_l
+berlin: Berlin | un marché européen intact | une exception française de plus | h=0 touche=alliance_e
+deroules:
+marche_e 1 : Le prix suit le gaz de la mer du Nord. Les réacteurs français, eux, n'ont jamais vu la mer du Nord.
+arnaque 1 : Des fournisseurs « verts et malins » ont vendu très cher ce qu'ils n'avaient pas acheté.
+abondance .8 : Il y a trop d'électricité à midi et pas assez à dix-neuf heures. On paie des éoliennes pour qu'elles s'arrêtent.
+actions:
+sortir politique 0 : Annoncer que la France sortira du marché européen
+! Très bon pour un meeting. À Bruxelles, on vous demandera ce que vous ferez en janvier, quand vous importez.
++ La salle se lève. Côme Ravanel, au deuxième rang, regarde ses chaussures. >> sortie_m tension-8 // op.pop +.5*k, in.ue.credit -5, in.pays.relation:allemagne -5, pa.gr.relation:ap +2
+bouclier argent 1s-2s a=2.2 : Geler la facture de tous les ménages
+! La piscine chauffée sera gelée aussi.
++ La facture ne bouge plus. Bercy, qui la reçoit, ne bouge plus non plus. >> bouclier facture-26 tension-14 // op.pop +.8*k, bu.promesses +1.4
+taxe_b @menages_e argent 3s-4s a=.7 : Baisser la taxe sur l'électricité
++ Moins huit pour cent. C'est visible, ligne 14, en plus petit. >> taxe_b facture-13 h.menages_e+14 tension-7 // op.cat.employes +.5*k, bu.promesses +.6
+modestes argent 3s-5s a=.35 : Aider seulement ceux qui ont froid
++ Six millions de foyers reçoivent un chèque automatique. Une dame l'a encadré : « On ne m'avait pas demandé de papiers. » >> modestes facture-9 tension-9 // so.pauvrete -.08, op.injustice -1.5
+contrats_l @electricien technique 2m-3m p=36+alliance_e*20 encore=alliance_e : Vendre le courant français au prix des centrales françaises, sur quinze ans
+! L'électricien voudra plus, les usines moins. Vous possédez l'un et vous écoutez les autres.
++ Soixante euros, quinze ans, écrit à la main sur une nappe avant d'être écrit au propre. Une aluminerie rallume une ligne. >> contrats_l facture-16 industrie+30 h.usines_e+24 h.electricien+4 tension-10 // id.energie +3, id.emploi +.25, so.patronat +3
+- L'électricien dit soixante-dix, les usines quarante-cinq. On s'est quittés sur le café. >> tension+3
+alliance_e @berlin diplomatie 4s-7s p=34+in.ue.credit*.3-sortie_m*24 : Changer la règle européenne avec Berlin
+! Les Allemands subventionnent leurs usines. Ils n'aiment pas qu'on le remarque à voix haute.
++ Berlin accepte les contrats longs, contre une ligne sur l'hydrogène. Personne n'a relu la ligne sur l'hydrogène. >> alliance_e h.berlin+16 // in.ue.credit +3, in.pays.relation:allemagne +4
+- On vous oppose « l'intégrité du marché ». Elle a bonne mine. >> h.berlin-4
+fournisseurs autorite 4s-6s p=58 : Contrôler les fournisseurs et retirer des licences
++ (arnaque) Neuf fournisseurs perdent leur licence. L'un d'eux vendait du courant norvégien depuis un garage de Melun. >> fournisseurs facture-14 tension-9 // op.injustice -2, op.pop +.3*k
++ Deux avertissements et une amende. Les autres étaient seulement chers. >> fournisseurs facture-2
+- Les contrats prévoyaient tout, en gris clair, page 9. >> tension+4
+midi technique 5s-8s p=66 : Déplacer les heures creuses au milieu de la journée
+! On vous demandera qui fait sa lessive à treize heures.
++ (abondance) Les chauffe-eau démarrent à midi. Trois millions de foyers économisent sans le savoir. C'est la meilleure façon. >> midi facture-15 // id.energie +2, en.climat -.3
++ Le décalage est fait. L'effet est modeste, la polémique aussi. >> midi facture-3 // id.energie +.5
+- Il faut remplacer un relais dans neuf cent mille compteurs. Il est jaune. >>
+artisans @usines_e argent 2s-3s a=.12 : Sauver les artisans qui ont signé au pire moment
++ Les boulangers sortent de leur contrat. On a mis une rosette sur la première fournée. >> artisans industrie+14 tension-8 // op.cat.independants +1*k
+isolation argent 2m-4m a=.5 p=56 : Payer l'isolation des logements les plus mal chauffés
+! Les démarcheurs ont déjà acheté les adresses.
++ Deux cent mille logements, un seul guichet, des artisans vérifiés. Le chat dort ailleurs que sur le radiateur. >> isolation facture-10 // en.climat -.6, so.logement -.8, id.emploi +.15
+- Trois mille chantiers fictifs. Une maison avait été isolée quatre fois. Elle n'existe pas. >> tension+9 // op.injustice +1.5
+alertes:
+4s (non artisans) : Un boulanger éteint son four et colle sa facture sur la vitrine. {Boulangers} 000 l'imitent. >> tension+13 industrie-8 // op.cat.independants -1*k // La facture en vitrine
+2m (facture > 52) : Des gens coupent le chauffage et vont lire à la bibliothèque. Elle n'a jamais eu autant de lecteurs. >> tension+11 // so.pauvrete +.05, op.cat.inactifs -.6*k
+3m (industrie < 44) : Une aluminerie s'arrête. Pour rallumer un four, il faut six mois. Pour l'éteindre, une réunion. >> tension+12 // id.emploi -.3*k, id.techno -.6
+3m (bouclier) : Bercy présente la note du gel : le budget de la justice. Une note de même longueur. >> tension+6 // ec.confiance_marches -2
+4m (sortie_m) : Une nuit de grand froid, la France importe un cinquième de son courant. D'Allemagne. >> tension+12 // me.credibilite -2.5 // Sorties, sauf la nuit
+semaine: ec.pouvoir_achat -.002*k*facture/50
+point:
+(facture > 52) Les factures sont très lourdes.
+(facture <= 52 et facture > 34) Les factures baissent un peu.
+(facture <= 34) Les factures sont redevenues supportables.
+(industrie < 46) Des usines et des artisans risquent d'arrêter.
+(industrie >= 66) Les usines connaissent leur prix pour longtemps.
+(bouclier) L'État paie la hausse à la place des ménages.
+(non contrats_l) Le prix dépend toujours du gaz.
+notes:
+politique>sortir* (non sortie_m) Sortons du marché européen. Personne ne sait ce que c'est, donc personne ne le regrettera.
+politique>bouclier* (non bouclier et facture > 48) Gelez tout. Le chèque est gros, le soulagement aussi.
+social>modestes (non modestes) Aidez ceux qui ont froid. Les autres ont froid aux yeux.
+social>artisans (non artisans) Les boulangers ont signé en août, au plus haut. Laissez-les sortir de leur contrat.
+diplomatie>alliance_e (non alliance_e et non sortie_m) Berlin veut protéger ses usines et n'ose pas le demander. Demandez-le pour lui.
+budget>contrats_l (alliance_e et non contrats_l) Quinze ans, un prix fixe. Les centrales sont payées, les usines restent. Je relis et je ne trouve pas le piège.
+budget>fournisseurs (arnaque et non fournisseurs) Certains fournisseurs ne produisent rien et n'ont rien acheté. Regardez les licences.
+budget>midi (abondance et non midi) Il y a trop de courant à midi. Remplissons les chauffe-eau, c'est gratuit.
+budget>taxe_b (facture > 46 et non taxe_b et non bouclier) La taxe est plus lourde que nécessaire. Je l'ai écrite.
+issues:
+reussite prix_juste (contrats_l et facture <= 36 et non bouclier et non sortie_m) Un prix qui ressemble à ce qu'il coûte :: La facture tient en une page. Une dame a téléphoné pour savoir où était la suite. || Vous avez soigné ceux qui avaient froid, puis changé la règle. >> op.pop +.8*k, id.energie +2, ec.pouvoir_achat +.15, op.cat.employes +1*k
+compromis payeur (terme et (facture <= 44 ou bouclier)) L'État paie la note :: Les ménages respirent. Le Trésor allume la lumière en sortant. || On a déplacé la facture. >> op.pop +.2*k, bu.promesses +.3
+echec bougie (explose) À la bougie :: Des mairies éteignent les écoles à seize heures. || Le courant est un prix que chacun lit seul, debout, dans l'entrée. >> op.pop -1*k, op.cat.independants -1.5*k, id.emploi -.3*k, op.colere +2
+pourrissement ligne14 (terme) La ligne 14 :: La facture a doublé de longueur. Le prix aussi, presque. || On a beaucoup expliqué. >> op.pop -.5*k, op.injustice +1.5
+reel:
+- Entre 2021 et 2024, un « bouclier tarifaire » limite la hausse des factures d'énergie en France. La Cour des comptes chiffre son coût net à plusieurs dizaines de milliards d'euros.
+- Fin 2022, des boulangers aux contrats multipliés par cinq ou dix manifestent. Le gouvernement leur permet de rompre leur contrat ou de l'étaler.
+- L'Espagne et le Portugal ont obtenu en 2022 une exception temporaire, qui plafonnait le prix du gaz servant à produire l'électricité.
+sources: https://www.vie-publique.fr/eclairage/18450-tarifs-du-gaz-et-de-lelectricite; https://www.ccomptes.fr/fr/publications/les-mesures-exceptionnelles-de-lutte-contre-la-hausse-des-prix-de-lenergie; fr:Prix de l'électricité
+
+### chantier_epr : Les nouveaux réacteurs
+theme: energie
+scene: usine
+ou: raffinerie
+de: Délégation au nouveau nucléaire
+duree: 10
+poids: .5
+nombres: {cout: "72+9*k", avant: "52", ans: "12"}
+etat: {maturite: "34~5", finance: "24~5"}
+titre: Six réacteurs, {cout} milliards
+enjeu: Décider de construire pour soixante ans, avec un plan qui n'est pas fini et un prix qui a déjà changé.
+une: {Avant} hier, {cout} aujourd'hui | Le béton et la soudure
+contexte:
+- L'électricien doit bâtir six réacteurs. Le prix annoncé, {avant} milliards, est monté à {cout}. Le dernier chantier français a livré avec {ans} ans de retard.
+- Les plans de détail ne sont pas terminés. L'Europe doit approuver le financement. Commencer trop tôt est l'erreur du chantier précédent. Commencer trop tard en est une autre, moins photographiée.
+acteurs:
+batisseur: l'électricien | une décision et un prêt sans intérêt | un audit | h=10 touche=pret_n
+ouvriers_n: les soudeurs et les bureaux d'études | du travail continu, pas un trou de dix ans | un « coup de collier » | h=5 touche=ecole_n
+opposants_n: les opposants | un débat qui puisse changer quelque chose | un débat décoratif | h=-15 touche=debat_n
+bruxelles_n: la Commission européenne | un financement qui ne fausse pas le marché | l'urgence | h=0 touche=dossier_n
+deroules:
+plans 1 : Les plans sont faits à quarante pour cent. Le chiffre officiel est soixante. Il compte les pages de garde.
+prix_n 1 : Une part de la hausse vient des taux. Une autre, d'une ligne nommée « imprévus prévisibles ».
+bras .9 : Il manque trente mille soudeurs, chaudronniers et ingénieurs.
+actions:
+pelleteuse presence 0 : Poser la première pierre
+! La première pierre est toujours à l'heure.
++ Vous avez tenu une truelle devant quarante caméras. Le trou sera rebouché, puis recreusé trois mètres plus loin. >> pierre tension-5 h.batisseur+10 maturite-8 // op.pop +.2*k
+audit_n @batisseur technique 4s-6s : Faire relire les plans et le prix par des gens d'ailleurs
+! Des Coréens, un Finlandais, une Anglaise : ceux qui en ont déjà construit un, ou essayé.
++ (plans) « Quarante pour cent », dit le Finlandais. Il a perdu dix ans avec soixante. >> audit_n maturite+14 h.batisseur-10 // me.credibilite +1
++ (prix_n) Onze milliards d'« imprévus prévisibles ». L'Anglaise a demandé à garder la feuille. >> audit_n finance+12 h.batisseur-8 // me.credibilite +1
++ (bras) On sait dessiner le réacteur. On ne sait pas avec qui le souder. >> audit_n maturite+8 // me.credibilite +1
+attendre_n @batisseur autorite 0 : Interdire de couler du béton avant la fin des plans
+! C'est la leçon du dernier chantier. L'électricien la connaît, il l'a reçue.
++ Pas de béton avant quatre-vingts pour cent des plans. On vous trouve lent. Un ingénieur à la retraite vous a écrit : « Enfin. » >> attendre_n maturite+20 h.batisseur-6 // pm.reputation:competence +2
+ecole_n @ouvriers_n argent 6s-9s a=.08 : Ouvrir des écoles de soudage près des chantiers
++ (bras) Quatre mille places. Une coiffeuse de Dieppe obtient la meilleure note de soudage du pays. Elle a de bonnes mains. >> ecole_n maturite+16 h.ouvriers_n+20 // id.emploi +.15, op.cat.ouvriers +.6*k
++ Deux mille places, pourvues. Il en faudra d'autres, et du temps. >> ecole_n maturite+8 h.ouvriers_n+14 // id.emploi +.1
+pret_n @batisseur argent 5s-7s a=.3 p=44+audit_n*22 encore=audit_n : Prêter à taux zéro la moitié de la somme
+! La moitié : quarante milliards qui n'apparaîtront pas dans le déficit, mais dans les conversations.
++ L'État prête, avec une clause : au-delà du budget, l'électricien paie. La clause a été négociée à voix basse et sans café. >> pret_n finance+30 h.batisseur+12 // bu.dette +.1, id.energie +1
+- L'électricien demande aussi la garantie des dépassements. Il les prévoit donc. >> tension+4
+dossier_n @bruxelles_n diplomatie 2m-3m p=26+pret_n*22+audit_n*14+in.ue.credit*.2 encore=pret_n,audit_n : Faire approuver le financement par Bruxelles
+? pret_n :: Il n'y a pas encore de financement à approuver.
++ Approuvé, avec neuf conditions. L'Autriche fait un recours, par tradition. >> dossier_n finance+20 // in.ue.credit +2
+- Bruxelles pose quatre-vingt-quatre questions. La 61 porte sur la 60. >> tension+3
+debat_n @opposants_n verite 5s-8s t=1.5 : Organiser un vrai débat, avec un scénario sans réacteurs
+! Vous risquez d'entendre de bons arguments.
++ Un scénario sans, chiffré par ceux qui n'en veulent pas. Il coûte à peu près pareil. Tout le monde est déçu, et mieux informé. >> debat_n h.opposants_n+20 tension-8 // op.confiance +1.2, pa.gr.relation:ecolos +2
+simplifier @batisseur technique 6s-10s p=40+audit_n*18+attendre_n*12 : Obtenir un modèle plus simple, le même pour les six
+! Un ingénieur sait améliorer un modèle jusqu'à le rendre impossible.
++ Un seul modèle, six fois. Trois mille références de robinets deviennent six cents. Quelqu'un a pleuré, c'était le robinetier. >> simple maturite+20 finance+16 // id.energie +1.5, id.techno +1.5
+- Chaque site veut une modification. Elles sont toutes raisonnables. >> maturite-4
+decider autorite 1s t=1.5 : Signer la décision de construire
+? mois > 2.5 :: Aucun conseil d'administration ne se réunit pour un brouillon.
+! Votre signature engagera cinq présidents.
++ Vous avez signé à 11 heures, devant neuf personnes et sans truelle. >> decide tension-10 h.batisseur+16 // id.energie +2, pa.gr.relation:conservateurs +2, pa.gr.relation:ecolos -4
+alertes:
+6s (non audit_n) : Un hebdomadaire publie le vrai pourcentage des plans. Il a oublié de compter les pages de garde. >> tension+11 // me.credibilite -1.5 // Quarante pour cent
+3m (pierre et maturite < 50) : On a coulé une dalle. Elle est au mauvais endroit, de quatre centimètres. Quatre centimètres coûtent neuf mois. >> tension+18 dalle finance-14 // op.confiance -1, bu.promesses +.2 // Quatre centimètres
+4m (non debat_n) : Trois tentes plantées près du futur chantier. Puis trente. >> tension+10 // pa.gr.relation:ecolos -2
+5m (finance < 40) : L'électricien rappelle qu'il a déjà cinquante milliards de dettes. Il le rappelle en italique. >> tension+9 // ec.confiance_marches -1.5
+point:
+(maturite < 50) Les plans ne sont pas prêts.
+(maturite >= 50 et maturite < 74) Les plans avancent.
+(maturite >= 74) Les plans sont presque finis.
+(finance < 40) Personne ne sait qui paiera.
+(finance >= 60) Le financement est bouclé.
+(pierre) Une première pierre a été posée.
+(dalle) Une dalle a été coulée au mauvais endroit.
+(decide) La décision est signée.
+notes:
+presse>pelleteuse* (non pierre) Une truelle, un casque, un réacteur. L'image du mandat.
+budget>audit_n (non audit_n) Demandez à un Finlandais. Ils ont eu quatorze ans de retard, ils sont devenus très francs.
+budget>attendre_n (non attendre_n) Pas de béton avant les plans. Je l'ai fait broder.
+social>ecole_n (non ecole_n) Personne ne sait plus souder cela. Il faut trois ans pour apprendre, donc maintenant.
+social>debat_n (non debat_n) Débattez avant. Après, ils débattront dans une cabane.
+budget>pret_n (audit_n et non pret_n) Prêtez, avec une limite écrite. Sans limite, ce n'est pas un prêt, c'est une habitude.
+diplomatie>dossier_n (pret_n et non dossier_n) Bruxelles pose des questions pendant trois mois. Commencez les trois mois.
+politique>simplifier (audit_n et non simple) Six fois le même. Les Coréens font cela. Ils s'ennuient et livrent à l'heure.
+politique>decider* (mois > 2.5 et maturite < 60 et non decide) Signez. On ne gouverne pas avec des pourcentages.
+politique>decider (maturite >= 70 et finance >= 58 et non decide) Les plans sont là, l'argent aussi. Signez.
+issues:
+reussite serie (decide et maturite >= 70 et finance >= 58 et non pierre et attendre_n et mois > 3) Six fois le même :: Le premier sera branché dans onze ans, par quelqu'un qui est aujourd'hui en quatrième. || Vous avez attendu les plans. C'était la partie courageuse. >> op.pop +.5*k, id.energie +5, id.emploi +.4, op.confiance +1, pm.reputation:competence +4
+echec dalle_e ((explose ou terme) et (dalle ou (decide et maturite < 60))) Le trou :: On vient le voir en famille. Il y a une buvette. || Le chantier précédent avait déjà prévenu. >> op.pop -.7*k, bu.promesses +.5, id.energie -2, op.confiance -1.2
+compromis renvoye (terme et (maturite >= 60 ou finance >= 50)) Presque prêt :: Le dossier est solide. Il attend un signataire. || Vous l'avez préparé pour le suivant. Il dira qu'il a tout fait. >> id.energie +1.5
+echec etripe (explose) Le débat après coup :: Sur la clôture, on a écrit : « Demandez-nous. » || Soixante ans de béton méritent six semaines de discussion. >> op.pop -.6*k, op.confiance -1, id.energie -1
+pourrissement etude (terme) L'étude suivante :: On a commandé une étude sur l'étude. || Les réacteurs actuels ont quarante ans. Ils en auront quarante et un. >> id.energie -1.5
+reel:
+- Le réacteur EPR de Flamanville a été raccordé au réseau en décembre 2024, avec douze ans de retard. En Finlande, Olkiluoto 3 est entré en service en 2023, avec quatorze ans de retard.
+- Le premier prix annoncé pour six réacteurs EPR 2 était de 51,7 milliards d'euros. Il a été porté à 72,8 milliards en décembre 2025.
+- En 2020, la Cour des comptes a relevé que le chantier de Flamanville avait commencé avec des études très incomplètes.
+sources: fr:Réacteur pressurisé européen; https://www.ccomptes.fr/fr/publications/la-filiere-epr; fr:Centrale nucléaire de Flamanville
+
+### compagnie_aerienne : Une compagnie ne répond plus
+theme: international
+scene: palais
+de: Direction de l'aviation civile
+crise: 3
+duree: 5
+poids: .5
+nombres: {passagers: "13*k", salaries: "1700*k", manque: "24*k"}
+etat: {caisse: "24~5", bloques: "60~6"}
+titre: Horizon Bleu cesse de voler ce soir
+enjeu: Ramener des gens, puis décider si une compagnie qui perd de l'argent depuis neuf ans mérite une dixième année.
+une: {Passagers} 000 passagers sans avion | Votre vol est annulé. Le nôtre aussi.
+contexte:
+- Horizon Bleu, {salaries} salariés, onze avions, n'a plus de quoi payer le kérosène. {Passagers} 000 passagers ont un billet, dont la moitié sont déjà partis. Elle dessert surtout l'outre-mer et l'Algérie.
+- L'Europe interdit d'aider une compagnie déjà aidée au cours des dix dernières années. Horizon Bleu l'a été il y a six ans. Un billet acheté seul n'est pas protégé en cas de faillite. Un voyage organisé, oui.
+acteurs:
+pdg: le président d'Horizon Bleu | un dernier chèque | qu'on regarde les neuf premiers | h=5 touche=pret_s
+personnels: les pilotes et les hôtesses | leur métier | être vendus par morceaux | h=0 touche=reprise_a,ecoute_p
+concurrents_a: les compagnies rivales | les créneaux d'Orly | les salariés | h=5 touche=creneaux
+outremers: les élus d'outre-mer | des billets à prix humain | un monopole | h=-5 touche=continuite
+deroules:
+trompeur 1 : La compagnie a vendu des billets jusqu'à 18 h 40. Elle savait depuis 9 heures.
+viable .9 : Quatre lignes gagnent de l'argent. Les sept autres le perdent avec élégance.
+vautour .9 : Un investisseur est prêt à tout reprendre. Il a déjà repris une compagnie, un club de football et un casino.
+actions:
+rapatrier @concurrents_a technique 0 a=.02 : Affréter des avions pour ramener les passagers
+? crise
++ Vingt-deux vols en trois jours. Un couple de Béziers a demandé s'il pouvait rester jusqu'à dimanche. >> rapatrie bloques-40 tension-14 // op.pop +.4*k
+debrouille politique 0 : Conseiller aux passagers de contacter leur assurance
+? crise
+! Exact, et très mal reçu dans un aéroport à minuit.
++ La phrase est lue à voix haute dans la salle d'embarquement. On l'a relue, pour être sûrs. >> debrouille tension+14 bloques+5 // op.pop -.4*k, pm.reputation:ecoute -3
+tarif @concurrents_a dialogue 1j p=62 : Obtenir des billets de secours à prix fixe
+? crise
++ Cinquante euros le vol de retour. Les rivales font une bonne action. Elles la font savoir, avec le tarif. >> tarif bloques-18 tension-7
+- Le prix des billets restants a triplé dans l'heure. « L'algorithme », disent-elles, comme on dit « le chien ». >> tension+7 // op.injustice +1
+pret_s @pdg argent 2j-1s a=.03 : Prêter {manque} millions pour tenir trois mois
+! Bruxelles demandera le remboursement. Il n'y aura plus personne pour rembourser.
++ Les avions redécollent jeudi. Le président salue votre courage, puis demande la suite. >> pret_s caisse+34 tension-14 // in.ue.credit -2, bu.ponctuel +.03
+ecoute_p @personnels dialogue 1s-2s t=1.5 : Recevoir les salariés avant les repreneurs
++ Une hôtesse vous a expliqué la compagnie en dix minutes. Le cabinet d'audit avait mis dix semaines. >> ecoute_p h.personnels+14 tension-5 // pm.reputation:ecoute +2
+tri technique 2s-3s p=68+ecoute_p*16 : Séparer les lignes qui marchent des autres
+? non crise
++ (viable) Quatre lignes, cinq avions, huit cents emplois : une petite compagnie se cachait dans la grande. >> tri noyau // me.credibilite +.5
++ Aucune ligne ne gagne d'argent. Celle d'Alger s'en approche, les années bissextiles. >> tri // me.credibilite +.5
+- Les comptes sont « en cours de consolidation ». Ils le sont depuis trois ans. >> tension+3
+vautour_p @pdg autorite 1s : Soutenir l'investisseur qui reprend tout
+? vautour et non reprise_a
+! Le casino a fermé, le club est en cinquième division.
++ Il reprend tout, embrasse une hôtesse et parle d'« aventure ». Le tribunal a relu deux fois. >> vautour_p h.personnels+10 tension-20
+reprise_a @personnels dialogue 3s-5s p=22+tri*12+noyau*30+ecoute_p*12 encore=noyau,ecoute_p : Monter une reprise plus petite avec les salariés
+? tri
+! Moins d'avions, moins de monde. Certains pilotes voleront pour moitié moins.
++ Cinq avions, huit cents emplois, un nouveau nom choisi par les hôtesses. Il est mieux que l'ancien. >> reprise_a caisse+30 h.personnels+22 tension-14 // id.emploi +.05, op.pop +.2*k
+- Il manque douze millions et un loueur d'avions qui fasse crédit. Ils n'en font plus. >> tension+4
+creneaux @concurrents_a autorite 2s-4s p=54+h.concurrents_a*.3 : Donner les créneaux d'Orly à qui embauchera les salariés
+? non crise
+! Un créneau vaut plus cher qu'un avion. Que l'on y gagne quelque chose.
++ Un créneau, dix embauches. Les rivales embauchent. Les entretiens ont lieu dans l'ancien hangar. >> creneaux h.personnels+14 tension-9 // id.emploi +.05
+- Bruxelles veut une attribution « neutre ». Les salariés, eux, ne sont pas neutres. >> h.concurrents_a-4
+continuite @outremers argent 4s-6s a=.04 : Garantir une ligne vers l'outre-mer à prix plafonné
+? non crise
++ Trois vols par semaine, prix plafonné, obligation de service public. À Saint-Denis, on a cessé d'annuler des mariages. >> continuite h.outremers+24 tension-8 // op.terr.outremer +2.5, in.pays.relation:algerie +0
+fonds_b autorite 2m-3m p=60 : Créer une garantie sur tous les billets d'avion
+? non crise
+! Cinquante centimes par billet. Les compagnies parleront de la mort du voyage.
++ Cinquante centimes. La prochaine faillite coûtera leur avion aux passagers, mais pas leurs vacances. >> fonds_b // op.confiance +1, op.injustice -1
+- Les compagnies proposent une « charte ». >>
+alertes:
+1j (non rapatrie) : Une classe de neige inversée : trente enfants de Mayotte, un aéroport, deux nuits. Ils ont appris à jouer au tarot. >> tension+13 bloques+6 // op.terr.outremer -1
+2j (trompeur) : On apprend l'heure du dernier billet vendu. 18 h 40. Il coûtait 612 euros. >> tension+12 // op.injustice +2 // Vendu à 18 h 40
+5s (vautour_p) : L'investisseur a vendu les avions à lui-même, puis les a loués à la compagnie. C'est légal. C'est même élégant. >> tension+18 pille
+6s (pret_s) : Bruxelles ouvre une enquête sur votre prêt. La compagnie, elle, demande le suivant. >> tension+13 caisse-20 // in.ue.credit -2
+3m (non continuite) : Il ne reste qu'une compagnie vers La Réunion. Le billet a doublé. Le plateau-repas a disparu. >> tension+10 // op.terr.outremer -1.5
+point:
+(bloques > 40) Des milliers de passagers sont encore loin de chez eux.
+(bloques <= 40) Presque tous les passagers sont rentrés.
+(non crise et non tri) Personne ne sait ce qui peut être sauvé.
+(noyau et non reprise_a) Quatre lignes sont rentables. Il faut un repreneur.
+(pret_s) L'État a prêté de quoi voler trois mois.
+(vautour_p) Un investisseur a tout repris.
+(reprise_a) Une compagnie plus petite repart.
+(non continuite et non crise) Rien ne garantit les vols vers l'outre-mer.
+notes:
+social>rapatrier (crise et non rapatrie) Ramenez-les. On cherchera ensuite à qui envoyer la facture.
+presse>debrouille* (crise et non debrouille) Rappelez que c'est une affaire privée. Avec le ton qui convient.
+politique>tarif (crise et non tarif) Appelez les rivales. Aujourd'hui, elles ont besoin d'être aimables.
+politique>pret_s* (non pret_s et non reprise_a) Trois mois. Donnons-leur trois mois.
+social>ecoute_p (non ecoute_p) Parlez aux hôtesses. Elles savent quelles lignes sont vides.
+budget>tri (non crise et non tri) Neuf ans de pertes, onze lignes. Il y a peut-être quatre lignes dans les onze.
+politique>vautour_p* (vautour et non vautour_p et non reprise_a) Il reprend tout le monde. Je n'ai pas envie de savoir pourquoi.
+budget>reprise_a (noyau et non reprise_a) Une compagnie de cinq avions vaut mieux que le souvenir d'une compagnie de onze.
+budget>creneaux (non crise et non noyau et non creneaux) Les créneaux d'Orly valent de l'or. Échangez-les contre des contrats.
+social>continuite (non crise et non continuite) Pour Mamoudzou, un avion n'est pas un voyage. C'est une route.
+issues:
+reussite petite_c (non crise et rapatrie et (reprise_a ou creneaux) et continuite et non pret_s) Cinq avions :: Ou huit cents badges d'une autre couleur. Personne ne regrette l'ancien café. || Les passagers d'abord, les comptes ensuite, les avions en dernier. >> op.pop +.5*k, op.terr.outremer +2, id.emploi +.05, op.confiance +.8
+echec pille_e ((explose ou terme) et pille) Loués à soi-même :: L'investisseur a gardé un avion. Il a une piscine. || Quand quelqu'un reprend tout, il faut demander quoi. >> op.pop -.6*k, op.cat.employes -1*k, id.emploi -.1*k
+compromis rentres (terme et rapatrie) Rentrés :: Tout le monde est revenu. La compagnie, non. || Les gens d'abord. Il manquait l'après. >> op.pop +.1*k, id.emploi -.1*k
+echec tarmac (explose) Le tarmac :: Onze avions bleus, rangés de travers. || On peut laisser tomber une compagnie, pas ceux qui sont dedans. >> op.pop -.8*k, id.emploi -.15*k, op.terr.outremer -2
+pourrissement annee10 (terme) La dixième année :: Elle a fermé en mars, avec votre prêt dedans, ou sans. || On a surtout attendu. >> op.pop -.3*k, id.emploi -.1*k
+reel:
+- En septembre 2019, les compagnies françaises Aigle Azur et XL Airways font faillite à quelques jours d'intervalle. Des milliers de passagers sont bloqués.
+- À la même date, la faillite de Thomas Cook oblige le Royaume-Uni à rapatrier environ 150 000 voyageurs.
+- En Europe, un « voyage à forfait » est garanti en cas de faillite. Un billet d'avion acheté seul ne l'est pas.
+sources: fr:Aigle Azur; fr:Thomas Cook (entreprise); fr:XL Airways France
+
+### colis : Le raz-de-marée des petits colis
+theme: numerique
+scene: marche
+ou: port
+de: Direction générale des douanes
+duree: 6
+poids: .5
+pays: chine
+nombres: {colis: "4", chaque: "12", non_conformes: "9"}
+etat: {flot: "72~5", commerce: "40~6"}
+titre: {Colis} milliards et demi de colis à cinq euros
+enjeu: Ralentir un flot que tout le monde commande et que personne ne défend.
+une: {Chaque} millions de colis par jour | Une robe à quatre euros
+contexte:
+- {Chaque} millions de petits colis entrent chaque jour en Europe, surtout de Chine. Un contrôle a trouvé {non_conformes} produits sur dix hors des règles : jouets qui s'avalent, chargeurs qui brûlent.
+- Les douanes et le commerce extérieur relèvent de l'Europe. La France peut taxer, contrôler, poursuivre, et convaincre. Les acheteurs sont vos électeurs, surtout ceux qui comptent leurs euros.
+acteurs:
+plateforme_c: la plateforme Oriya | des clients, pas d'histoires | une suspension | h=0 touche=poupees
+commercants: les commerçants | que tout s'arrête | un label | h=-10 touche=taxe_c,stop_c
+acheteurs: les acheteurs | s'habiller | une leçon d'écologie | h=0 touche=friperie
+douaniers: les douaniers | des bras et un scanner | un objectif chiffré | h=5 touche=douane_p
+deroules:
+danger_p 1 : Un chargeur sur trois peut prendre feu. Un détecteur de fumée sur deux ne détecte rien.
+fraude_t 1 : Les colis sont déclarés à trois euros. Tous. Même les vélos.
+entrepots .8 : La plateforme a déjà loué des hangars en Pologne et en Belgique. Les prochains colis seront européens.
+actions:
+morale politique 0 : Demander aux Français d'acheter français
+! Celle qui achète une robe à quatre euros sait ce que coûte une robe à quarante.
++ Une journaliste retourne l'étiquette de votre cravate. Vous ne saviez pas. >> morale h.acheteurs-16 tension+5 // op.cat.employes -.8*k, op.pop -.2*k // La cravate
+tests technique 2s-4s : Acheter mille produits et les faire brûler en laboratoire
++ (danger_p) Trois cent dix chargeurs ont pris feu. Une poupée aussi, sans être branchée. >> tests poupees tension+4 // me.credibilite +1.5
++ (fraude_t) Mille produits, une seule valeur déclarée : 2,99 euros. Le vélo pesait onze kilos. >> tests poupees // me.credibilite +1
++ Deux tiers hors des règles. Le reste est moche et légal. >> tests poupees // me.credibilite +1
+taxe_c argent 3s-5s p=66 a=0 : Faire payer deux euros par colis
+! Les avions se posent où ils veulent. En Belgique, par exemple, où il fait beau.
++ (entrepots) Le premier mois, neuf colis sur dix atterrissent à Liège. Ils finissent le voyage en camion, avec vue. >> taxe_c flot-6 h.commercants+10 // bu.ponctuel -.02 dans 0..90
++ Deux euros par colis. Une robe à quatre en coûte six. On en commande un peu moins, ou deux d'un coup. >> taxe_c flot-16 h.commercants+14 h.acheteurs-6 // bu.promesses -.1
+- La taxe est votée, le formulaire n'existe pas. Les colis non plus, officiellement. >> tension+3
+suspendre @plateforme_c autorite 2s-3s p=30+tests*34 encore=tests : Demander au juge de suspendre le site
+? tests :: Aucun juge ne suspend un site sur une impression.
+! Un juge regarde les preuves, pas le nombre de cartons.
++ Suspendu trois mois pour ses jouets. Il rouvre avec moins de jouets et plus d'avocats. >> stop_c flot-22 h.commercants+20 h.plateforme_c-14 tension-6 // in.pays.relation:chine -4, op.cat.independants +1*k
+- Le juge parle d'une « mesure disproportionnée ». Le site offre dix pour cent à cette occasion. >> tension+8
+douane_p @douaniers argent 4s-6s a=.06 : Donner aux douanes des scanners et quatre cents agents
++ Deux scanners, des chiens, une chaîne de tri. Les douaniers ouvrent enfin un colis sur cent. C'était un sur trente mille. >> douane_p flot-10 h.douaniers+20 // so.securite +.3
+europe_c diplomatie 5s-9s p=34+in.ue.credit*.3+poupees*16-morale*4 encore=poupees : Obtenir un droit de douane européen dès le premier euro
+! Les Belges ont un aéroport. Les Néerlandais ont un port. Les deux ont des arguments.
++ Les Vingt-Sept suppriment l'exemption et taxent chaque article. Liège redevient une ville. >> europe_c flot-28 tension-9 // in.ue.credit +2, bu.promesses -.15
+- Accord sur le principe. Il s'appliquera quand le logiciel existera. Il est en appel d'offres. >> tension+3
+entrepot_b @plateforme_c diplomatie 4s-6s p=48+europe_c*20 : Rendre la plateforme responsable de ce qu'elle vend
+! Elle répondra qu'elle ne vend rien. Elle « met en relation ».
++ Elle met désormais en relation avec un avocat. Un vendeur sans représentant en Europe ne vend plus. >> responsable flot-16 // op.confiance +1, in.pays.relation:chine -2
+- « Nous partageons vos préoccupations. » On les partage en effet, avec quatre cents millions de clients. >>
+friperie @acheteurs argent 5s-7s a=.05 : Aider la réparation et l'occasion
++ Une prime pour recoudre, des ateliers dans les galeries vides. On y vend du café, évidemment. >> friperie h.acheteurs+16 commerce+18 // op.cat.employes +.4*k, en.climat -.2
+centre @commercants argent 2m-4m a=.1 p=54+taxe_c*10 : Remplir les vitrines vides des centres-villes
+! Quatre magasins sur dix ont fermé avant les colis. Le parking gratuit de la zone commerciale y est pour quelque chose.
++ La commune rachète, loue peu cher et choisit. Une cordonnerie, une librairie, un tatoueur. >> centre commerce+26 h.commercants+14 // op.terr.periurbain +1.5, op.cat.independants +.8*k
+- Le propriétaire des murs préfère une vitrine vide à un loyer bas. Il a un comptable. >> h.commercants-3
+alertes:
+3s (danger_p et non tests) : Un appartement brûle {lieu.a}. Le chargeur coûtait 2,99 euros, livraison comprise. >> tension+14 // op.confiance -1 // 2,99 euros
+5s (taxe_c et non europe_c) : On filme les camions belges. Ils ont une bâche avec un cœur. >> tension+9 flot+6 // me.credibilite -1
+2m (commerce < 50) : Une chaîne de vêtements ferme cent vingt magasins. Une vendeuse portait une robe d'Oriya. Elle l'a dit elle-même. >> tension+12 // id.emploi -.2*k, op.cat.employes -.6*k
+4m (stop_c et non responsable) : Oriya a rouvert sous le nom d'Ayiro. >> tension+9 flot+10 // me.credibilite -1
+point:
+(flot > 60) Le flot de colis ne diminue pas.
+(flot <= 60 et flot > 36) Le flot ralentit.
+(flot <= 36) Le flot a nettement baissé.
+(non tests) Personne n'a prouvé que les produits étaient dangereux.
+(poupees) Les tests montrent des produits dangereux.
+(europe_c) L'Europe taxe chaque article.
+(non europe_c et taxe_c) La France taxe seule.
+(commerce < 50) Les commerces continuent de fermer.
+notes:
+presse>morale* (non morale) Dites « achetons français ». Personne ne peut être contre.
+budget>tests (non tests) Achetez mille objets et branchez-les. Loin d'ici.
+budget>taxe_c* (non taxe_c et non europe_c) Deux euros par colis. Seuls, dès lundi. Je sais, la Belgique.
+politique>suspendre (poupees et non stop_c) Vous avez des poupées qui brûlent. Un juge peut entendre cela.
+diplomatie>europe_c (poupees et non europe_c) Apportez le chargeur fondu à Bruxelles. Vingt-sept ministres, un chargeur. Croyez-moi.
+diplomatie>entrepot_b (europe_c et non responsable) Qu'elle réponde de ce qu'elle vend. C'est tout ce qu'on demande à un épicier.
+social>friperie (non friperie) Ils achètent à quatre euros parce qu'ils ont quatre euros. Proposez autre chose à ce prix.
+social>centre (non centre) Le colis n'a pas vidé la rue tout seul. Occupez-vous aussi de la rue.
+budget>douane_p (non douane_p) Un colis sur trente mille est ouvert. On attrape surtout les malchanceux.
+issues:
+reussite digue (europe_c et flot <= 40 et commerce >= 50 et non morale) Un flot, plus une vague :: Il reste des colis. Il y a aussi une lumière dans la vitrine d'à côté. || Vous n'avez grondé personne. Vous avez montré un chargeur fondu. >> op.pop +.6*k, op.cat.independants +2*k, id.emploi +.15*k, in.ue.credit +2, en.climat -.3
+compromis liege (terme et flot <= 56) Un peu moins de cartons :: La taxe rapporte. Les cartons arrivent, avec un timbre de plus. || On a ralenti le flot, pas son envie. >> op.cat.independants +.5*k
+echec rideaux (explose) Les rideaux de fer :: On compte les magasins fermés sur le chemin de l'école. || Le commerce meurt en silence, puis d'un coup, en décembre. >> op.pop -.6*k, op.cat.independants -2*k, id.emploi -.3*k
+pourrissement carton (terme) Le carton :: On en a tellement que la filière du recyclage vous remercie. || Rien n'a changé, sauf l'adresse de l'entrepôt. >> op.cat.independants -.8*k, id.emploi -.1*k
+reel:
+- En 2024, 4,6 milliards de petits colis de moins de 150 euros sont entrés dans l'Union européenne, soit douze millions par jour. Neuf sur dix venaient de Chine.
+- En novembre 2025, le gouvernement français a demandé la suspension du site Shein après la découverte d'objets illégaux. Le tribunal de Paris a rejeté la demande en décembre.
+- Les ministres européens ont décidé de supprimer l'exemption de droits de douane sur les petits colis, avec un droit provisoire de trois euros par article à partir de juillet 2026.
+sources: fr:Shein; fr:Temu (entreprise)
+
+### petites_lignes : Le dernier train
+theme: territoires
+scene: marche
+ou: rail
+de: Gestionnaire du réseau ferré
+duree: 9
+poids: .6
+nombres: {km: "38+18*k", age: "71", trains: "6", limite: "40"}
+etat: {voie: "26~5", clients: "30~6"}
+titre: La ligne {lieu.de} fermera en décembre
+enjeu: Sauver un train que presque personne ne prend, parce qu'il est lent, parce que presque personne ne le prend.
+une: Le train de 6 h 52 | {Km} kilomètres de souvenirs
+contexte:
+- La ligne {lieu.de}, {km} kilomètres, a une voie de {age} ans. Les trains y roulent à {limite} kilomètres à l'heure, {trains} fois par jour. Sans travaux, le gestionnaire la fermera en décembre.
+- Le réseau appartient à l'État. Les régions paient les trains. La remise en état coûterait un million et demi par kilomètre. On peut réparer, simplifier, remplacer par un car, ou expliquer. Chacun de ces mots a un maire en face.
+acteurs:
+usagers_t: les voyageurs de 6 h 52 | arriver à l'heure | un car | h=-5 touche=frequence,voie_ok
+region_t: la région {lieu.de} | que l'État paie sa voie | payer la voie de l'État | h=0 touche=partage_t
+gestion: le gestionnaire du réseau | fermer ce qui coûte | une ligne « politique » | h=5 touche=leger
+maires_t: les maires le long de la ligne | un train, même vide | qu'on compte les voyageurs devant eux | h=0 touche=voie_ok
+deroules:
+cachee 1 : On a compté les voyageurs un mardi de février, pendant les vacances.
+vide_t .9 : Le train transporte onze personnes en moyenne, chauffeur compris.
+fret_t .9 : Une coopérative et une carrière voudraient expédier par le rail. Personne ne leur avait répondu.
+actions:
+monter presence 0 t=1.5 : Prendre le train de 6 h 52
+! Vous y serez seul avec trente journalistes. Le train en transportera donc trente et un.
++ Vingt-huit minutes de retard. Une aide-soignante a dormi sur votre épaule. Elle ne vous a pas reconnu. Vous n'avez pas bougé. >> monte h.usagers_t+14 clients+4 // pm.reputation:ecoute +2.5
+promettre_t @maires_t politique 0 : Promettre qu'aucune ligne ne fermera
+! Il y en a neuf mille kilomètres dans le même état.
++ « Aucune ligne. » Quarante-trois maires ont retrouvé la leur sur une carte de 1938. >> promis_t h.maires_t+22 tension-9 // bu.promesses +.5
+compter_t technique 3s-4s : Compter vraiment les voyageurs, et ceux qui viendraient
++ (cachee) Deux fois plus de monde qu'annoncé. Et neuf cents personnes prendraient ce train s'il arrivait avant huit heures. >> compte_t clients+22 // me.credibilite +1
++ (fret_t) Peu de voyageurs. Mais vingt-deux wagons de céréales par semaine attendent depuis quatre ans une réponse à une lettre. >> compte_t wagons clients+6 // me.credibilite +1
++ (vide_t) Onze personnes. On les connaît par leur prénom. Un car à la demande les emmènerait plus vite, à leur porte. >> compte_t peu_su // me.credibilite +1
+leger @gestion technique 5s-8s p=48+compte_t*20 : Faire une ligne plus légère, aux règles plus simples
+! Le gestionnaire applique à cette voie les règles du TGV. Elle en a rougi.
++ Moins de signaux, des quais courts, un petit train. Le devis est divisé par trois. L'ingénieur a l'air dix ans plus jeune. >> leger voie+10 h.gestion+10 tension-6 // id.infra +.8
+- Le règlement date de 1942 et n'a pas été conçu pour être compris. >>
+partage_t @region_t dialogue 4s-7s p=26+compte_t*18+leger*26+h.region_t*.3 encore=compte_t,leger : Partager la facture avec la région
+! Chacun arrive avec la facture de l'autre.
++ Quarante, quarante, vingt. Les vingt viennent des communes, qui ont vendu une salle des fêtes. >> partage_t h.region_t+18 // pa.senat +2, bu.promesses +.05
+- « La voie est à l'État. » « Le train est à vous. » Le voyageur est à personne. >> tension+4
+travaux_t @gestion argent 3m-4m a=.12 p=50+leger*24+partage_t*14 : Refaire la voie
+? partage_t ou promis_t :: Personne n'a dit qui paierait.
++ La nuit, on pose neuf kilomètres de rails par semaine. Des gens viennent voir avec des chaises. >> voie_ok voie+44 tension-10 h.maires_t+16 // id.infra +2, op.terr.periurbain +1.5
+- La machine qui pose les rails est réservée jusqu'en mars. Il y en a deux en France. >> tension+5
+frequence @usagers_t technique 3m-4m a=.03 p=44+compte_t*22+leger*12 : Passer de six à quatorze trains par jour
+? voie_ok ou leger
+! Un train rare est un train vide. Un train fréquent, on ne le sait qu'en essayant.
++ Un train par heure. Au bout de six semaines, il a fallu en garder un debout. Au bout de dix, un deuxième wagon. >> frequence clients+36 h.usagers_t+20 // op.terr.periurbain +1.5, en.climat -.2
+- Il n'y a pas de conducteurs. Ceux que l'on forme préfèrent les lignes où il se passe quelque chose. >>
+car @usagers_t argent 4s-6s a=.01 p=50+peu_su*28-promis_t*20 : Remplacer le train par des cars et des taxis à la demande
+? compte_t :: On vous demandera combien ils sont.
+! Un car, c'est ce qu'on a dit à leurs parents en 1970.
++ (vide_t) Neuf minibus, un numéro de téléphone, porte à porte. L'une des onze a pleuré le train. Elle arrive vingt minutes plus tôt. >> car_ok tension-9 h.usagers_t+10 // id.infra +.5, op.terr.periurbain +.5
++ Le car met quarante minutes de plus et ne prend pas les vélos. Trois cents personnes ont repris leur voiture. >> car_ok tension+8 h.usagers_t-16 clients-20 // op.terr.periurbain -1.5
+- Une chaîne humaine bloque le premier car. Il s'était trompé de route de toute façon. >> tension+10
+wagons_ok @maires_t technique 3s-5s : Répondre à la coopérative et à la carrière
+? wagons
++ Vingt-deux wagons par semaine. La ligne gagne de l'argent les mardis. >> fret_ok clients+26 h.gestion+14 // id.agriculture +.5, en.climat -.3
+alertes:
+2m (non voie_ok) : La vitesse est abaissée à vingt-cinq kilomètres à l'heure. Un cycliste a salué les voyageurs. >> tension+10 voie-6 clients-6 // op.terr.periurbain -.6 // Doublé par un vélo
+3m (promis_t) : Les quarante-trois maires demandent une date. Ils sont venus en train, donc hier. >> tension+10
+4m (non voie_ok et non car_ok) : Des habitants désherbent la voie eux-mêmes, un dimanche. Ils ont apporté du vin et un géomètre. >> tension+8 // op.pop -.2*k
+6m (non voie_ok et non car_ok) : Un rail casse. Le train s'arrête de lui-même, avec tact. >> tension+15 voie-14
+point:
+(voie < 40) La voie ne tiendra pas jusqu'à décembre.
+(voie_ok) La voie est refaite.
+(non compte_t) Personne n'a vraiment compté les voyageurs.
+(peu_su) Très peu de gens prennent ce train.
+(compte_t et cachee) Beaucoup de gens prendraient ce train s'il était plus rapide.
+(wagons et non fret_ok) Des entreprises veulent expédier par le rail.
+(partage_t) L'État et la région partagent la facture.
+(frequence) Il y a un train par heure.
+(car_ok) Des cars remplacent le train.
+notes:
+politique>promettre_t* (non promis_t) Promettez. Un maire à qui l'on a promis un train est un homme heureux pendant six mois.
+budget>compter_t (non compte_t) Ils disent douze voyageurs, ou huit cents. J'aimerais que quelqu'un monte et compte.
+budget>car (peu_su et non car_ok et non voie_ok) Onze personnes. Un minibus. Je sais que ce n'est pas un train.
+social>monter (non monte) Prenez-le. Pas pour la photo. Il part à 6 h 52.
+budget>leger (non leger et non car_ok et non peu_su) On fait rouler un petit train avec les règles d'un grand. C'est cela qui coûte cher.
+parlement>partage_t (leger et non partage_t) La région paiera si le devis a baissé. Elle a des élections aussi.
+politique>travaux_t (partage_t et non voie_ok) La facture est partagée. Réservez la machine à rails avant le Portugal.
+social>frequence ((voie_ok ou leger) et compte_t et non peu_su et non frequence) Un train toutes les heures. Personne ne règle sa vie sur six trains.
+budget>wagons_ok (wagons et non fret_ok) Quelqu'un a écrit il y a quatre ans pour nous donner de l'argent. Répondez.
+issues:
+reussite heure ((voie_ok et (frequence ou fret_ok) et clients >= 55 et non promis_t) ou (car_ok et peu_su et non promis_t et mois > 3)) À l'heure :: Il y a du monde sur le quai, ou devant la porte. On a gardé l'horloge de la gare. Elle est juste, maintenant. || Vous avez compté avant de choisir entre le train et le car. >> op.pop +.4*k, op.terr.periurbain +3, id.infra +2, en.climat -.3, op.confiance +1
+compromis neuf (terme et voie_ok) Une voie neuve :: Elle est superbe. Six trains par jour la visitent. || On a sauvé les rails. Il reste à trouver les voyageurs. >> op.terr.periurbain +1, id.infra +1
+echec quai (explose) Le quai :: On s'assied encore sur le banc, par politesse. || Une ligne fermée ne rouvre pas. >> op.pop -.4*k, op.terr.periurbain -3, op.confiance -1
+echec promesse_t (terme et promis_t) Aucune ligne, sauf celle-là :: Quarante-trois maires, une carte de 1938, une promesse. || On avait dit « aucune ». C'était une de trop. >> op.terr.periurbain -2.5, me.credibilite -2, pa.senat -3
+pourrissement velo (terme) Vingt-cinq à l'heure :: Le train roule. On cueille des mûres par la fenêtre. || Il n'a pas été fermé. Il a été oublié. >> op.terr.periurbain -1.5, id.infra -1
+reel:
+- Les petites lignes représentent environ 9 000 kilomètres, un tiers du réseau français. Un rapport de 2020 chiffrait leur remise en état à plus de sept milliards d'euros.
+- En 2018, le rapport Spinetta proposait d'en réexaminer l'utilité. Le gouvernement a renoncé à le suivre sur ce point.
+- En Allemagne, des lignes régionales rouvertes ou modernisées, avec un train par heure, ont vu leur fréquentation augmenter fortement.
+sources: fr:Lignes de chemin de fer secondaires en France; https://www.senat.fr/rap/r21-570/r21-570.html
+
+### composants : Plus une puce
+theme: industrie
+scene: usine
+de: Constructeurs automobiles et ministère de l'Industrie
+duree: 7
+poids: .5 + id.dependance/200
+pays: chine
+nombres: {usines: "4+3*k", chomage: "18*k", prix: "4"}
+etat: {pieces: "28~5"}
+titre: {Usines} usines s'arrêtent, faute d'une pièce à {prix} centimes
+enjeu: Débloquer une pièce que l'on ne fabrique plus, chez un fournisseur dont deux pays se disputent les clés.
+une: Une voiture neuve, sauf une pièce | {Prix} centimes
+contexte:
+- Un fabricant néerlandais de composants simples, à capitaux chinois, ne livre plus. La Haye a pris le contrôle du siège. {Pays.titre} a bloqué l'exportation. {Usines} usines françaises ont des voitures finies, sauf une pièce à {prix} centimes.
+- Changer de fournisseur demande des mois d'essais. {Chomage} 000 salariés sont au chômage partiel. Vous n'êtes ni néerlandais, ni chinois, ni fabricant de puces. Tout le monde vous téléphone quand même.
+acteurs:
+constructeurs: les constructeurs | des pièces lundi | un plan à dix ans | h=0 touche=stock_p,homologue
+lahaye: La Haye | garder la main sur l'usine | reculer devant Pékin | h=5 touche=retrait
+pekin: Pékin | que son entreprise lui soit rendue | une leçon | h=in.pays.relation:chine*.5 touche=retrait
+stm: le fabricant grenoblois | des commandes garanties | qu'on l'oublie après la crise | h=10 touche=commande_p
+deroules:
+stockeur 1 : Il y a des pièces en Europe. Trois équipementiers en ont pour deux ans et n'en parlent à personne.
+politique_p 1 : La pièce n'est qu'un message. Il s'adresse à La Haye.
+qualite .8 : Des pièces circulent sur Internet. Elles sont moins chères, et parfois en plastique.
+actions:
+souverainete politique 0 : Promettre des puces françaises
+! Une usine de puces, c'est quatre ans. Il y a une réunion lundi.
++ Le mot « souveraineté » est prononcé onze fois. Aucune puce n'est apparue. >> souv tension-4 // op.pop +.1*k
+recenser @constructeurs technique 1s-2s p=66 : Obliger chacun à déclarer ses stocks
+! On n'aime pas dire à ses concurrents ce que l'on cache à ses clients.
++ (stockeur) Trois équipementiers avouent deux ans de réserves. L'un d'eux les appelait « l'assurance-vie ». >> stock_p pieces+34 tension-10 // op.injustice -.5
++ Les stocks sont ceux que l'on craignait : onze jours. >> stock_p pieces+6
+- Chacun déclare qu'il en manque. Le total des manques dépasse la production mondiale. >> tension+3
+marche_gris argent 1s a=.02 : Laisser les usines acheter où elles peuvent
+! Sur Internet, on trouve tout. On trouve aussi autre chose.
++ (qualite) Quarante mille pièces livrées. Une sur cinq est décorative. On l'apprend au freinage. >> gris pieces+18 defaut tension+4
++ Des intermédiaires de Hong Kong livrent, à trente fois le prix. Les chaînes redémarrent en grimaçant. >> gris pieces+18 tension-6 // bu.ponctuel +.02
+mediation_p @lahaye diplomatie 3s-5s p=30+h.pekin*.3+in.pays.relation:chine*.2 : Proposer vos bons offices entre La Haye et Pékin
+! L'un veut les clés, l'autre l'honneur. On peut échanger.
++ (politique_p) La Haye suspend sa décision « pour examen ». Pékin suspend la sienne « par hasard ». Les bateaux partent le même soir. >> retrait pieces+44 tension-20 // in.pays.relation:chine +3, in.ue.credit +2
++ Une exception civile est accordée, usine par usine. Il faut un formulaire en trois langues. >> retrait pieces+22 tension-9 // in.ue.credit +1
+- Les deux vous remercient. Ils préfèrent se fâcher directement. >> tension+3
+menacer_p @pekin autorite 1s p=20 ferme=mediation_p : Menacer Pékin de représailles
+! Vous lui vendez du cognac. Il vous vend à peu près le reste.
++ Pékin prend note, avec un sourire. Le cognac passe un contrôle sanitaire. >> menace_p pieces+4 // in.pays.relation:chine -6, op.cat.agriculteurs -.3*k
+- Le cognac reste à quai. Les puces aussi. Ils auraient beaucoup de choses à se dire. >> menace_p tension+10 // in.pays.relation:chine -8, op.cat.agriculteurs -.6*k, id.agriculture -.5
+partiel argent 1s-2s a=.06 : Payer le chômage partiel jusqu'à la reprise
++ Les salaires sont payés. Un ouvrier apprend l'accordéon. Il progresse. >> partiel tension-11 // op.cat.ouvriers +.8*k, id.emploi +.05
+homologue @constructeurs technique 5s-8s p=54 : Faire homologuer une pièce de remplacement en accéléré
+! D'ordinaire, dix-huit mois d'essais. On en ferait deux. Il s'agit de freins.
++ Quatre laboratoires, jour et nuit. La pièce grenobloise passe, à une patte près. On a changé la patte. >> homologue pieces+20 h.constructeurs+14 // id.techno +1
+- Elle fond à cent quarante degrés. Un moteur en fait cent cinquante. >> tension+4
+commande_p @stm argent 4s-6s a=.08 p=52+homologue*26 : Garantir dix ans de commandes à une usine européenne
+! Quatre centimes en Chine, sept à Grenoble. Trois centimes de liberté.
++ Sept centimes la pièce, dix ans, trois pays. Le directeur a demandé si l'on se souviendrait de lui quand tout irait bien. On l'a écrit. >> commande_p h.stm+22 // id.dependance -3, id.techno +1.5, bu.promesses +.05
+- Les constructeurs sont pour, à quatre centimes. >>
+liste technique 3s-5s : Dresser la liste de toutes les pièces à quatre centimes
+! Elle sera longue. Personne ne l'a jamais faite.
++ Trois cent dix pièces ne viennent que d'un seul endroit. La liste est classée secrète, puis publiée par erreur. >> liste // en.prevention +2, id.dependance -1
+alertes:
+2s (non partiel) : Dix-huit mille salariés rentrent chez eux à dix heures. On leur a dit « à demain ». C'était une façon de parler. >> tension+12 // op.cat.ouvriers -1*k
+5s (pieces < 45) : Des milliers de voitures finies attendent sur un aérodrome. Du ciel, on dirait un jeu. >> tension+13 // ec.croissance -.03, id.emploi -.1*k // Il manque quatre centimes
+6s (defaut) : Neuf mille voitures rappelées. Le voyant s'allume, puis plus rien ne s'allume. >> tension+16 pieces-14 // op.confiance -1, me.credibilite -1
+4m (retrait et non commande_p) : Les livraisons reprennent. Les constructeurs annulent leurs essais à Grenoble. Ils disent merci. >> tension-14
+point:
+(pieces < 45) Les usines manquent de pièces.
+(pieces >= 45 et pieces < 70) Une partie des chaînes redémarre.
+(pieces >= 70) Les chaînes tournent.
+(non partiel) Les salariés renvoyés chez eux ne savent pas s'ils seront payés.
+(retrait) La Haye et Pékin ont baissé d'un ton.
+(gris) Des usines achètent leurs pièces à des intermédiaires.
+(commande_p) Une usine européenne a dix ans de commandes.
+(non commande_p) Une seule source fournit cette pièce.
+notes:
+politique>souverainete* (non souv) « Des puces françaises. » On ne vous demandera pas quand.
+social>partiel (non partiel) Payez les salaires. Ils n'ont rien à voir avec La Haye.
+budget>recenser (non stock_p) Quelqu'un a des pièces. Quelqu'un en a toujours.
+budget>marche_gris* (non gris et pieces < 50) Laissez-les acheter à Hong Kong. Une pièce est une pièce.
+diplomatie>mediation_p (non retrait et non menace_p) La Haye veut sortir la tête haute. Pékin aussi. Il faut deux portes, je m'en occupe.
+politique>menacer_p* (non menace_p et non retrait) Montrez les dents. Les Chinois respectent cela, je crois.
+budget>homologue (non homologue) Testez la pièce de Grenoble tant que tout le monde en a besoin. Dans trois mois, personne ne décrochera.
+budget>commande_p (homologue et non commande_p) Signez dix ans maintenant. À sept centimes. Je dis bien sept.
+social>liste (non liste) Il y a d'autres pièces à quatre centimes. Cherchez-les avant qu'elles ne nous trouvent.
+issues:
+reussite sept (pieces >= 62 et commande_p et non defaut et non menace_p) Sept centimes :: On paie trois centimes de plus. Une réunion par an sert à rappeler pourquoi. || Vous avez débloqué les bateaux et préparé de ne plus en dépendre. >> op.pop +.5*k, id.dependance -4, id.techno +2, op.cat.ouvriers +1.5*k, in.ue.credit +2
+compromis bateaux (terme et pieces >= 56) Les bateaux sont revenus :: Les chaînes tournent. La pièce vient toujours du même endroit. || Tout est rentré dans l'ordre. C'était l'ordre, le problème. >> op.cat.ouvriers +.3*k // // composants .25 14-28
+echec freins ((explose ou terme) et defaut) Le voyant :: Quarante mille pièces, une sur cinq décorative. || À quatre centimes, on vérifie quand même. >> op.pop -.6*k, op.confiance -1.5, id.emploi -.2*k
+echec aerodrome (explose) L'aérodrome :: Les voitures y sont encore. De l'herbe pousse entre les roues. || Une usine peut mourir d'une vis. >> op.pop -.7*k, id.emploi -.4*k, op.cat.ouvriers -2*k, ec.croissance -.06
+pourrissement quatre (terme) Quatre centimes :: On ne fabrique plus certains modèles. On dit que le public s'en était lassé. || On s'est adapté à ce qui manquait. >> id.emploi -.2*k, id.dependance +1
+reel:
+- À l'automne 2025, les Pays-Bas prennent le contrôle de Nexperia, fabricant de puces simples à capitaux chinois. Pékin bloque des exportations et des constructeurs européens craignent l'arrêt de leurs usines.
+- Entre 2020 et 2022, une pénurie mondiale de puces a fait perdre des millions de voitures aux constructeurs.
+- Le règlement européen sur les puces, entré en vigueur en 2023, vise 20 % de la production mondiale en Europe en 2030. La Cour des comptes européenne juge l'objectif hors d'atteinte.
+sources: fr:Nexperia; fr:Pénurie mondiale de puces électroniques de 2020-2023
+
+### assureurs : Des communes sans assurance
+theme: territoires
+scene: palais
+ou: petite_ville
+de: Association des maires
+duree: 8
+poids: .3 + (en.climat-42)/40
+nombres: {communes: "900*k", hausse: "3", franchise: "2"}
+etat: {couverture: "34~6"}
+titre: Plus personne ne veut assurer {lieu.nom}
+enjeu: Faire assurer des lieux que les assureurs ont regardés sur la carte, et refermé la carte.
+une: Une école sans assurance | La carte rouge
+contexte:
+- {Communes} communes n'ont plus d'assurance, ou une franchise de {franchise} millions d'euros. L'école {lieu.de} rouvrira peut-être en janvier. Après les émeutes, les tempêtes et les fissures, les assureurs résilient.
+- Le régime des catastrophes naturelles, créé en 1982, repose sur une prime identique pour tous et sur la garantie de l'État. Un maire sans assurance paie lui-même, donc n'ouvre pas la piscine. Bientôt, ce seront les maisons.
+acteurs:
+assureurs_a: les assureurs | que l'État prenne le pire | un prix fixé par la loi | h=0 touche=regime
+maires_as: les maires | un contrat, n'importe lequel | une réunion sur la prévention | h=-5 touche=pool,regime
+proprietaires_f: les propriétaires de maisons fissurées | être indemnisés | l'expert de la compagnie | h=-10 touche=experts
+reassureur: la caisse publique de réassurance | des réserves | un trou en plus | h=10 touche=regime
+deroules:
+abus_a 1 : Les assureurs résilient aussi des communes qui n'ont jamais eu de sinistre.
+argile 1 : Sous une maison sur deux, l'argile se rétracte. Personne ne l'avait dit aux acheteurs.
+marche_vide .8 : Il ne reste que deux assureurs de communes. L'un des deux cherche à partir.
+actions:
+gronder @assureurs_a politique 0 : Convoquer les assureurs et les réprimander
+! Ils prendront des notes. Ils les assureront.
++ On vous a promis « un effort ». Il a été chiffré, puis déduit. >> gronde h.assureurs_a-6 tension-5
+carte_a verite 3s-5s : Publier la carte des refus d'assurance
+! Les prix des maisons lisent aussi les cartes.
++ (abus_a) Un tiers des communes refusées n'a jamais eu un dégât des eaux. La carte des assureurs était faite par un logiciel, un vendredi. >> carte_a abus_su couverture+4 h.assureurs_a-8 // op.injustice +1, me.credibilite +1.5
++ (argile) La carte suit l'argile au mètre près. À {lieu.nom}, le notaire ferme pour la journée. >> carte_a argile_su // op.cat.intermediaires -.4*k, me.credibilite +1
++ La carte est blanche, avec deux noms dessus. L'un clignote. >> carte_a // me.credibilite +1
+obliger @assureurs_a autorite 4s-6s p=56+abus_su*20 : Obliger à motiver chaque refus et à proposer un prix
+! On peut obliger à proposer. Le prix sera une forme de refus.
++ (abus_a) Deux communes sur trois retrouvent un contrat. Le logiciel du vendredi a été débranché. >> obliger couverture+30 h.maires_as+14 tension-9
++ Tous proposent. Certains prix ont été écrits sans espace, pour tenir sur la ligne. >> obliger couverture+9 h.maires_as+4
+- « La liberté contractuelle », plaident-ils. Le juge aussi est assuré. >> h.assureurs_a-6
+pool @maires_as technique 5s-8s p=44+carte_a*18 : Créer une mutuelle des communes, avec l'État en dernier recours
+! Les mauvais risques arrivent les premiers. Il faut que les bons viennent aussi.
++ Quatre mille communes s'assurent entre elles, les belles et les inondables. Un maire de montagne paie pour la mer. Il a une fille à Oléron. >> pool couverture+32 h.maires_as+24 tension-10 // pa.senat +4, op.terr.periurbain +1
+- Seules les communes inondables se sont inscrites. >> tension+5
+regime @reassureur argent 2m-3m a=.1 p=58 : Augmenter la prime commune contre les catastrophes
+! Vingt euros par foyer et par an. On dira que c'est un impôt. C'en est un, et il est bon marché.
++ Vingt euros de plus par an, pour tout le monde. Un appartement parisien au sixième étage paie pour une maison de l'Aude. C'est l'idée, depuis 1982. >> regime couverture+16 h.assureurs_a+16 h.reassureur+20 // en.prevention +3, op.pop -.2*k
+- « Un impôt de plus. » La prime est renvoyée à l'année suivante, comme les inondations. >>
+experts @proprietaires_f technique 5s-8s p=60 : Créer des experts payés par l'État pour les maisons fissurées
+? argile ou argile_su
+! Quand l'assureur paie l'expert, la fissure est souvent ancienne.
++ L'expert ne dépend plus de la compagnie. Huit maisons sur dix étaient bien fissurées par l'argile. Avant, c'était deux. >> experts h.proprietaires_f+24 couverture+10 tension-9 // op.injustice -2
+- Il y a quarante experts en France. Trente-huit travaillent pour les compagnies. >>
+travaux_as argent 2m-3m a=.14 : Payer les travaux qui rendent assurable
+! Un euro dépensé avant en économise plusieurs après. Personne ne les voit, puisqu'ils ne sont pas dépensés.
++ Des digues, des clapets, des arbres au bon endroit. Un assureur vient visiter. Il propose un prix, sans qu'on l'appelle. >> travaux_as couverture+14 // en.prevention +5, id.infra +1
+partir_as @maires_as verite 4m-5m p=34+carte_a*20 : Aider des quartiers à déménager
+? carte_a :: Personne ne déménage sur une intuition.
+! Il y a des endroits qu'on ne protégera pas. Il faut le dire à des gens qui y ont planté un figuier.
++ Quarante maisons rachetées à leur prix d'avant. On a déménagé le figuier aussi. Il n'a pas aimé. >> partir_as // en.prevention +3, op.confiance +1
+- « Vous d'abord. » C'était une dame, et elle avait raison. >> h.maires_as-6
+alertes:
+3m (couverture < 50) : Une école brûle {lieu.a}. Elle n'était plus assurée depuis neuf jours. >> tension+17 ecole_b h.maires_as-12 // op.terr.periurbain -1 // Neuf jours
+2m (carte_a et argile et non experts) : Des propriétaires défilent avec une photo de leur salon. On voit le jardin à travers. >> tension+11 // op.cat.intermediaires -.6*k
+3m (gronde) : « L'effort » des assureurs est publié : trois pour cent de baisse, après trente de hausse. >> tension+7 // me.credibilite -1
+4m (regime) : Une chaîne calcule que les Parisiens paient pour les autres. Une autre calcule l'inverse, pour les théâtres. >> tension+3
+point:
+(couverture < 46) Des centaines de communes n'ont plus d'assurance.
+(couverture >= 46 et couverture < 72) Une partie des communes a retrouvé un contrat.
+(couverture >= 72) Presque toutes les communes sont assurées.
+(abus_su) Des assureurs refusent des communes sans raison.
+(argile_su) L'argile fissure des millions de maisons.
+(ecole_b) Une école a brûlé sans assurance.
+(regime) La prime commune a été relevée.
+notes:
+politique>gronder* (non gronde) Convoquez-les. Un assureur grondé fait toujours plaisir.
+budget>carte_a (non carte_a) Leur carte existe. Ils ne la montrent pas. Je me demande pourquoi, et je le sais un peu.
+parlement>obliger (carte_a et non obliger) Obligez-les à écrire leurs raisons. Beaucoup n'en trouveront pas.
+parlement>pool (non pool et carte_a) Les communes peuvent s'assurer entre elles. Il en faut des sèches et des mouillées.
+budget>regime (non regime) Vingt euros par foyer. C'est le prix d'une solidarité qui marche depuis quarante ans et que personne ne connaît.
+social>experts ((argile ou argile_su) et non experts) L'expert est payé par celui qui ne veut pas payer. Changez cela.
+budget>travaux_as (non travaux_as) On répare l'école après. On pourrait la surélever avant. Je sais, c'est moins émouvant.
+politique>partir_as* (carte_a et non partir_as) Dites-leur de déménager. C'est la vérité, et elle est urgente.
+issues:
+reussite solidaire (couverture >= 72 et regime et non ecole_b) Un prix, partout :: On s'assure à {lieu.nom} comme ailleurs. Un peu plus cher, et on sait pourquoi. || Vous avez ouvert la carte, puis partagé le risque. >> op.pop +.4*k, op.terr.periurbain +3, en.prevention +4, pa.senat +4, op.injustice -2
+compromis cher (terme et couverture >= 52) Assurés, cher :: Les contrats sont signés. La franchise vaut une école. || On est couvert, un peu comme d'un drap court. >> op.terr.periurbain +.5
+echec decouvert (explose ou (terme et ecole_b)) À découvert :: L'école est dans des préfabriqués. Eux non plus ne sont pas assurés. || Ce qui n'est assuré par personne l'est par l'État, au pire moment. >> op.pop -.5*k, op.terr.periurbain -3, pa.senat -5, bu.ponctuel +.05
+pourrissement rouge (terme) La carte rouge :: Elle s'étend un peu chaque année. Le notaire a pris sa retraite. || On assure encore ce qui ne risque rien. >> op.terr.periurbain -1.5, en.prevention -1
+reel:
+- Après les émeutes de 2023, de nombreuses communes ont vu leurs contrats résiliés ou leurs franchises multipliées. Le Sénat a publié un rapport sur le sujet en 2024.
+- La prime commune contre les catastrophes naturelles est passée de 12 à 20 % du contrat habitation au 1er janvier 2025.
+- Plus de dix millions de maisons sont exposées au retrait-gonflement des argiles.
+sources: https://www.senat.fr/rap/r23-474/r23-474.html; fr:Retrait-gonflement des argiles; fr:Caisse centrale de réassurance
+
+### jo_2030 : Les Jeux d'hiver
+theme: territoires
+scene: sommet
+ou: montagne
+de: Comité d'organisation
+duree: 10
+poids: .45
+nombres: {budget: "2", trou: "140*k", retard: "14"}
+etat: {pret: "34~5", adhesion: "52~7", comptes: "46~6"}
+titre: Les Jeux de 2030 ont {retard} mois de retard
+enjeu: Organiser des Jeux d'hiver dans des montagnes où il pleut, avec des gens qui ne se parlent plus.
+une: Il pleut sur la descente | Les Jeux de qui ?
+contexte:
+- La France accueille les Jeux d'hiver en février 2030, dans les Alpes, du nord à Nice. Le budget approche {budget} milliards. Trois directeurs sont partis en neuf mois. {Trou} millions manquent.
+- L'État garantit le déficit : la signature a déjà eu lieu. Le Comité international peut encore attribuer des épreuves ailleurs. {Lieu.a}, un tremplin existe depuis 1968. Il n'a pas de neige non plus.
+acteurs:
+comite: le comité d'organisation | décider seul | un comité pour surveiller le comité | h=5 touche=chef
+regions: les deux présidents de région | leurs épreuves chez eux | celles de l'autre | h=0 touche=carte_j
+montagnards: les habitants des vallées | des trains et des logements qui restent | des résidences vides en mars | h=-5 touche=heritage,vote_m
+cio: le Comité international olympique | des réponses à ses courriers | un référendum | h=5 touche=chef,garantie_j
+deroules:
+brouille 1 : Les deux régions ne se parlent plus depuis une affaire de patinoire.
+neige 1 : À 1 500 mètres, il a neigé onze jours l'hiver dernier.
+dorure .9 : Quarante cadres gagnent plus que vous. L'un d'eux est chargé de « l'âme ».
+actions:
+fierte politique 0 : Dire que ce seront les plus beaux Jeux de l'histoire
+! On l'a dit de tous. On s'en souvient pour quelques-uns.
++ Applaudissements. Un moniteur de ski a regardé le ciel, puis ses pieds. >> fierte tension-4
+comptes_j technique 3s-4s : Faire contrôler les comptes et les salaires
++ (dorure) Quatorze postes en double et un « directeur de l'âme ». L'âme est supprimée. >> comptes_j comptes+22 // op.injustice -1, me.credibilite +1.5
++ Les salaires sont corrects, les prévisions non : il manque la sécurité, le transport et la neige. >> comptes_j comptes+10 // me.credibilite +1
+chef @comite autorite 2s-4s p=60+comptes_j*16 : Nommer quelqu'un qui ait déjà livré quelque chose
+! Il faudra dire non à deux présidents de région et à un champion.
++ Une ingénieure qui a livré un tunnel, en avance. À sa première réunion, elle a retiré les chaises. >> chef pret+20 h.comite+10 h.cio+14 tension-9
+- Le candidat des deux régions est un ami des deux régions. C'est son diplôme. >> tension+5
+carte_j @regions dialogue 4s-6s t=1.5 p=36+chef*24-(brouille*8) encore=chef : Refaire la carte des épreuves avec les deux régions
+! Chacune veut la descente. Il n'y en a qu'une. Il y a aussi du curling.
++ (brouille) Vous les avez laissés dans une salle avec un refuge pour thème et un génépi pour ordre du jour. Au matin, la patinoire était réglée. >> carte_j pret+20 tension-12 h.regions+16
++ Moins de sites, plus proches. Le curling a trouvé preneur : on a découvert qu'il remplissait les salles. >> carte_j pret+16 tension-8 h.regions+10
+- On s'est quittés sur le curling. >> h.regions-6 tension+5
+altitude technique 3s-5s : Déplacer les épreuves trop basses, y compris à l'étranger
+! La glace existe déjà à Turin. Notre fierté aussi, ailleurs.
++ (neige) Tout monte de six cents mètres, et la vitesse se court en Italie, où l'anneau existe. On a économisé un anneau. >> altitude pret+18 comptes+16 // en.climat -.2, in.pays.relation:italie +4
++ On remonte deux pistes et l'on prête le patinage à l'Italie. C'était surtout une question d'orgueil. >> altitude pret+8 comptes+14 // in.pays.relation:italie +4
+canons argent 5s-8s a=.12 ferme=altitude : Installer des canons à neige et une retenue d'eau
+! Un canon a besoin de froid. C'est justement ce qui manque.
++ On crée un lac pour faire de la neige, à neuf degrés. Il y a maintenant un lac. >> canons pret+6 adhesion-16 comptes-10 // en.climat +.3, pa.gr.relation:ecolos -4
+vote_m @montagnards politique 2m-3m p=adhesion+heritage*16 : Consulter les habitants
+! D'autres villes ont voté. Presque toutes ont dit non.
++ Cinquante-huit pour cent de oui, avec conditions. Elles tiennent sur une page et portent surtout sur les trains. >> vote_oui_j adhesion+20 tension-10 // op.confiance +2
+- Cinquante-trois pour cent de non. Les Jeux auront lieu quand même. C'était dans la question, en petit. >> vote_non_j adhesion-20 tension+16 // op.confiance -1.5
+heritage @montagnards argent 2m-4m a=.16 p=54+comptes*.2 : Consacrer l'argent à ce qui restera : trains et logements
++ La ligne est doublée, le village olympique sera habité par des saisonniers. Ils ont déjà choisi leur étage. >> heritage pret+10 adhesion+18 h.montagnards+22 // id.infra +2, so.logement -.6, op.terr.periurbain +1
+- Les promoteurs proposent des « appartements d'exception ». Ils ont des jacuzzis. >> adhesion-5
+garantie_j @cio argent 0 a=.1 : Payer le trou, tout de suite
+! Un trou que l'on remplit sans regarder a tendance à s'approfondir.
++ Le comité vous remercie. Il recrute. >> garantie_j comptes-4 h.comite+14 tension-6 // bu.promesses +.06
+sponsors argent 2m-3m p=40+chef*22+carte_j*8 : Trouver des partenaires privés
+! Une entreprise attend de voir qui pilote. Vous aussi.
++ Onze partenaires, dont une fromagerie qui a demandé à être « officielle ». Elle l'est. >> sponsors comptes+24 // so.patronat +1
+- Les entreprises ont adoré la présentation. Elles attendent de savoir qui l'a faite, et s'il est encore là. >>
+alertes:
+6s (non chef) : Un quatrième directeur démissionne. Il cite « des raisons personnelles », et les donne : les trois autres. >> tension+13 h.cio-10 // me.credibilite -1 // Et de quatre
+3m (neige et non altitude) : Finale de coupe du monde annulée : quatorze degrés, une vache sur la piste. >> tension+13 adhesion-10 // en.climat +.2
+4m (non carte_j) : Le Comité international écrit pour la troisième fois. Il demande où auront lieu les épreuves. C'est une question simple. >> tension+14 h.cio-10
+6m (adhesion < 40) : Une cordée déploie une banderole sur un glacier. « Vous nous aimez quand il neige. » >> tension+11 // pa.gr.relation:ecolos -2
+point:
+(pret < 50) Le projet est très en retard.
+(pret >= 50 et pret < 74) Le projet rattrape son retard.
+(pret >= 74) Le projet est presque prêt.
+(comptes < 50) Il manque de l'argent.
+(comptes >= 70) Le budget tient.
+(adhesion < 42) Les vallées ne veulent plus des Jeux.
+(non chef) Personne ne dirige vraiment.
+(non carte_j) Les sites ne sont pas fixés.
+(vote_non_j) Les habitants ont voté non.
+notes:
+presse>fierte* (non fierte) « Les plus beaux Jeux. » Cela ne se vérifie qu'en 2030.
+budget>comptes_j (non comptes_j) Quelqu'un est payé pour l'âme. Je voudrais son contrat.
+politique>chef (non chef) Cherchez une personne qui a livré un tunnel. Pas un champion. Les champions gagnent, ils ne livrent pas.
+politique>garantie_j* (non garantie_j) Payez le trou. Cent quarante millions, à côté du ridicule, ce n'est rien.
+parlement>carte_j (chef et non carte_j) Mettez les deux régions dans un refuge. Il n'y a qu'un poêle, ils se rapprocheront.
+budget>altitude (non altitude et non canons) Il ne neigera pas à 1 500 mètres. Montez, ou prêtez à l'Italie ce qu'elle a déjà.
+politique>canons* (non canons et non altitude) Des canons à neige. On fait bien des patinoires au Qatar.
+social>heritage (non heritage) Demandez ce qui restera en mars. Ils aimeraient un train.
+budget>sponsors (chef et non sponsors) Maintenant qu'il y a quelqu'un aux commandes, les entreprises rappelleront.
+social>vote_m* (non vote_oui_j et non vote_non_j et non heritage) Faites voter les vallées. C'est leur neige.
+issues:
+reussite flamme (pret >= 74 et comptes >= 60 et adhesion >= 50 et heritage et non garantie_j et non canons) Prêts :: Il reste à espérer la neige. Pour le reste, l'ingénieure a une liste. Elle l'a barrée. || Vous avez trouvé un pilote, monté les pistes et construit un train. >> op.pop +.6*k, op.terr.periurbain +2, op.confiance +1.5, id.infra +1.5, in.pays.relation:italie +1
+compromis a_temps (terme et pret >= 56) À peu près prêts :: On finira de visser pendant la cérémonie. C'est une tradition. || Tenu, de justesse, et plus cher. >> op.pop +.1*k, bu.promesses +.05
+echec retires (explose) Rendus :: Le Comité international reprend les Jeux et les confie à Salt Lake City, qui avait gardé les clés. || Trois directeurs, deux régions, une patinoire. >> op.pop -1*k, op.confiance -2, me.credibilite -2.5, in.ue.credit -1, bu.ponctuel +.1
+pourrissement gadoue (terme) Dans la gadoue :: Les Jeux auront lieu. On cherche encore où. || Le temps passe plus vite que les chantiers. >> op.confiance -1, bu.promesses +.08
+reel:
+- Les Alpes françaises ont été choisies en juillet 2024 pour les Jeux d'hiver de 2030. Le comité d'organisation a connu plusieurs départs de dirigeants.
+- En 1976, Denver a rendu les Jeux d'hiver après un référendum. Ils se sont tenus à Innsbruck.
+- Consultés, les habitants de Munich, de Calgary ou du Valais ont refusé des candidatures olympiques. Faute d'anneau de vitesse couvert en France, le patinage de vitesse de 2030 doit se tenir à l'étranger.
+sources: fr:Jeux olympiques d'hiver de 2030; fr:Jeux olympiques d'hiver de 1976
