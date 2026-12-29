@@ -1,0 +1,1476 @@
+// Gouvernement, Parlement, presse, institutions, questions de société.
+
+### affaire_ministre : Affaire visant un ministre
+theme: budget
+scene: palais
+famille: medias
+poste: risque
+de: Appel d'un journaliste, 19 h 20
+duree: 5
+poids: ministre.risque*.5
+repos: 40
+objets: un logement prêté pendant six ans | un prêt sans intérêt | un marché attribué à un beau-frère | des conférences payées deux fois | un compte oublié, puis retrouvé
+nombres: {questions: "11"}
+etat: {preuve: "36~10", parti: "50~8"}
+titre: Un journal enquête sur {ministre.le} {ministre.poste}
+enjeu: Savoir si c'est vrai avant les lecteurs. Puis choisir ce que l'on perd.
+une: {Ministre.nom} et {objet} | {Questions} questions à {ministre.nom}
+contexte:
+- Un journaliste a envoyé {questions} questions sur {ministre.nom}. Elles portent sur {objet}. La septième contient la réponse.
+- Vous ne dirigez ni la justice, ni la presse. Un ministre reste présumé innocent. Depuis 1992, l'usage veut qu'un ministre mis en examen démissionne. L'usage a connu des exceptions, dont on parle encore.
+acteurs:
+mis_en_cause: {ministre.nom} | rester, et que vous le disiez | qu'on demande à voir les papiers | h=20 touche=soutien_m
+journaliste: la journaliste | une réponse datée | un avocat à la place d'une réponse | h=0 touche=reponse
+parti_m: son parti | un poste, avec ou sans <m:lui|elle> | être humilié | h=5 touche=place
+juges: le parquet financier | travailler | un mot du gouvernement | h=0 muet
+deroules:
+vrai_a 1.1 : <m:Il|Elle> vous a juré que tout était faux. <m:Il|Elle> a hésité sur une date.
+faux_a .9 : <m:Il|Elle> vous a tendu la main et <m:un|une> chemise cartonnée. Elle est mince.
+flou 1 : Tout est exact et rien n'est interdit. C'est le pire des cas pour s'expliquer.
+actions:
+soutien_m @mis_en_cause politique 0 : Lui apporter votre confiance « totale »
+! Le mot « totale » sera retrouvé, si nécessaire.
++ Vous avez dit « totale ». <m:Il|Elle> vous a <m:remercié|remercié> d'un message, avec un point d'exclamation. >> soutien_m h.mis_en_cause+20 parti+8 tension-7
+papiers @mis_en_cause verite 1j-3j t=1.5 p=62-soutien_m*16 : Exiger tous les papiers, à votre bureau, ce soir
+! Une question posée ainsi ne se reprend pas.
++ (vrai_a) Trois dossiers sur quatre. Vous demandez le quatrième. Le silence dure plus que l'entretien. >> su coupable preuve+20 h.mis_en_cause-16
++ (faux_a) Des reçus, des dates, un acte notarié. Tout tient. <m:Il|Elle> est surtout <m:blessé|blessée> d'avoir dû les montrer. >> su innocent preuve-24 h.mis_en_cause-6
++ (flou) C'est légal. Votre directrice de cabinet dit : « Alors, bonne chance pour l'expliquer. » >> su legal
+- « Mon avocat vous rappellera. » Vous n'aviez pas demandé un avocat. >> h.mis_en_cause-10 tension+4
+reponse @journaliste verite 1j-3j p=70 : Répondre aux questions, une par une, avec les pièces
+? su :: On ne répond pas à la place de quelqu'un sans savoir.
+! Une réponse exacte peut être une mauvaise nouvelle.
++ (faux_a) L'article paraît, plus court que prévu, page 8. Il dit que les pièces ont été fournies. >> reponse preuve-24 tension-20 // me.credibilite +3
++ (flou) L'article raconte tout, avec vos pièces. Personne n'y trouve d'infraction. Beaucoup y trouvent un appartement. >> reponse tension-6 // me.credibilite +2, op.injustice +.8
++ Vous confirmez avant la parution. Le titre porte sur <m:lui|elle>. Le paragraphe sur vous est correct. >> reponse tension+4 // me.credibilite +3
+- La réponse arrive après le bouclage. Elle paraît le lendemain, sous une publicité. >> tension+4
+plainte @journaliste autorite 0 : Annoncer une plainte en diffamation
+! En diffamation, celui qui accuse peut prouver. Il aura alors un procès pour le faire.
++ La journaliste a versé la plainte au dossier de l'article suivant. >> plainte tension+8 h.journaliste-20 // me.couverture -1.5
+retrait_m @mis_en_cause dialogue 1j-3j t=1.5 p=34+su*26-soutien_m*14 : Obtenir qu'<m:il|elle> parte de <m:lui|elle>-même
+! Une démission choisie laisse un nom. Une démission arrachée laisse un ennemi.
++ La lettre fait neuf lignes. La dernière vous remercie. Vous l'aviez relue ensemble. >> parti_m tension-26 h.mis_en_cause+4 parti-10 // ex.solidarite -1, op.confiance +1.5
+- « Si je pars, on dira que c'est vrai. » Ce n'est pas faux. >> h.mis_en_cause-8 parti-5
+place @parti_m politique 1s-2s : Promettre à son parti de garder le poste
+! On ne vous a rien demandé. On l'avait seulement mentionné deux fois.
++ Le parti retrouve son calme et propose trois noms. Les trois sont cousins, politiquement. >> place parti+22 h.parti_m+18 // pa.gr.relation:conservateurs +2
+charte technique 3s-5s : Faire contrôler les intérêts de tous les ministres
+! On ne cherche jamais à un seul étage.
++ Deux autres déclarations sont corrigées dans la semaine. L'une concernait un étang. >> charte tension-6 // op.confiance +1.5, ex.solidarite -2, ex.min.dossier -.15
+alertes:
+4j (non reponse et non parti_m) : L'article paraît à six heures. À sept heures, trois ministres ont éteint leur téléphone. >> tension+14 paru // me.credibilite -1.5, op.pop -.3*k // {Ministre.nom} : ce que l'on sait
+3s (vrai_a et non parti_m) : Une ancienne assistante parle. Elle a gardé les agendas, par habitude professionnelle. >> preuve+24 tension+16 // op.confiance -1 // Les agendas
+5s (vrai_a et non parti_m et preuve > 48) : Perquisition au ministère. Dix agents, quatre cartons et une plante verte, déplacée. >> tension+20 perq // op.pop -.5*k
+2m (soutien_m et vrai_a et non parti_m) : On diffuse en boucle le mot « totale ». Vous le prononcez bien. >> tension+15 // me.credibilite -4, pm.reputation:probite -3
+2m (parti_m et faux_a) : L'enquête est classée. {Ministre.nom} donne un entretien, très digne. Chaque phrase commence par « malgré ». >> tension+8 remords // op.confiance -.6
+2m (faux_a et reponse) : Le journal publie une rectification. Quatre lignes, en bas, à gauche. >> tension-24 blanchi
+semaine: ex.solidarite -.12*k*tension/50, op.pop -.05*k*tension/50
+point:
+(non su) Vous ne savez pas si c'est vrai.
+(coupable et non parti_m) Vous savez que c'est vrai.
+(innocent) Les papiers donnent raison {ministre.a}.
+(legal) Tout est légal, et difficile à expliquer.
+(preuve > 60) Les éléments s'accumulent.
+(parti_m) {Ministre.nom} a quitté le gouvernement, ou s'y prépare.
+(remplace et non parti_m) Vous avez changé de ministre.
+(parti < 40) Son parti le prend pour un affront.
+notes:
+presse>soutien_m* (non soutien_m et non parti_m) Dites « confiance totale ». L'adjectif compte.
+politique>papiers (non su et non remplace) Ce soir, dans votre bureau, sans avocat. Regardez les mains, pas les papiers.
+politique>retrait_m (coupable et non parti_m et non remplace) C'est vrai. Il faut que cela vienne de <m:lui|elle>. Laissez-<m:lui|lui> la première phrase.
+presse>reponse (su et non coupable et non reponse) Nous avons les pièces. Envoyez-les toutes, même celle qui est gênante. Surtout elle.
+parlement>place ((parti_m ou remplace) et non place) Son parti compte onze députés et une rancune. Gardez-leur le poste.
+presse>plainte* (non plainte) Attaquez en diffamation. Cela fait sérieux.
+budget>charte (non charte) Vérifiez les autres. J'ai commencé par moi, c'était rapide.
+politique>retrait_m* (innocent et non parti_m et tension > 50) Même innocent, <m:il|elle> vous coûte. Personne ne vous reprochera la prudence.
+issues:
+reussite blanchi_f (blanchi et non parti_m et non remplace) Quatre lignes, page 8 :: <m:Il|Elle> est resté<m:|e>. <m:Il|Elle> vous parle un peu moins. || Vous avez demandé les papiers avant de parler. >> me.credibilite +2, op.confiance +1, ex.solidarite +3
+reussite nette ((parti_m ou remplace) et su et non faux_a et mois > 1 et parti >= 40 et non soutien_m) Une sortie nette :: L'affaire continue au palais de justice, qui est fait pour cela. || Vous l'avez su avant les autres, et vous n'avez pas attendu les agendas. >> op.confiance +2, pm.reputation:probite +5, me.credibilite +2
+echec totale ((explose ou terme) et vrai_a et non parti_m et non remplace) « Totale » :: <m:Il|Elle> est parti<m:|e> en direct, un mardi. Vous l'avez appris par une alerte. || Celui qu'on garde trop longtemps vous garde aussi. >> op.pop -1.2*k, op.confiance -3, me.credibilite -5, op.injustice +2, pm.reputation:probite -6
+compromis sacrifie ((terme ou remords) et (parti_m ou remplace)) Un poste vide, puis un autre nom :: Le portrait a été décroché. Le clou est resté. || L'affaire est finie pour vous. Pour <m:lui|elle>, c'est moins clair. >> ex.solidarite -2, op.confiance +.3
+compromis use (terme) Resté, et usé :: <m:Il|Elle> est toujours là. On ne l'invite plus aux inaugurations. || Vous <m:l'avez gardé|l'avez gardée>. Il aurait fallu savoir pourquoi. >> ex.solidarite -1, me.credibilite -1
+echec contagion_m (explose) Le gouvernement des explications :: On ne vous pose plus qu'une question. Vous y répondez de mieux en mieux. || Une affaire sans réponse devient l'affaire de tous. >> op.pop -1*k, op.confiance -2.5, ex.solidarite -6
+pourrissement silence_m (terme) Le sujet s'est éteint :: Faute de combustible. || Personne n'a rien appris. >> op.confiance -.5
+reel:
+- En décembre 2012, le ministre du Budget Jérôme Cahuzac est accusé de détenir un compte à l'étranger. Il nie devant l'Assemblée, démissionne en mars 2013 et avoue en avril.
+- La « jurisprudence Bérégovoy-Balladur » est un usage, pas une règle : un ministre mis en examen démissionne. Il n'a pas toujours été suivi.
+- La Haute Autorité pour la transparence de la vie publique, créée en 2013, contrôle les déclarations des ministres.
+sources: fr:Affaire Cahuzac; fr:Haute Autorité pour la transparence de la vie publique
+
+### fuite : Une note secrète dans le journal
+theme: securite
+scene: palais
+famille: medias
+de: Le journal de ce matin, page 3
+duree: 3
+poids: me.fuites/70
+objets: la suppression d'un jour férié | la fermeture de quarante tribunaux | la vente d'un musée | un impôt sur les résidences secondaires | l'augmentation du ticket modérateur
+nombres: {copies: "14", pages: "6"}
+etat: {suspicion: "20~5", ampleur: "48~8"}
+titre: Votre note confidentielle est en page 3
+enjeu: Le document est vrai, l'idée n'était pas décidée, et quelqu'un de votre entourage le sait mieux que personne.
+une: Le document que Matignon voulait garder | {Objet}, noir sur blanc
+contexte:
+- Un journal publie {pages} pages de votre cabinet. Elles envisagent {objet}. En marge, votre écriture : « à voir ». Il existait {copies} copies.
+- Le secret des sources est protégé par la loi de 1881 : chercher la source chez le journaliste est interdit, sauf nécessité impérieuse. Chercher chez vous est permis. Cela se voit aussi.
+acteurs:
+redaction: la rédaction du journal | la suite du document | un juge | h=5 touche=publier_n
+equipe: votre cabinet | travailler sans être fouillé | un polygraphe | h=20 touche=confiance_c
+concernes: les gens concernés par la note | savoir si c'est vrai | « ce n'est qu'une hypothèse » | h=-15 touche=trancher
+deroules:
+ministre_f 1 : La copie n° 9 avait un défaut d'impression. Elle était pour un ministre.
+combattant .9 : Quelqu'un, dans la maison, ne voulait pas de cette mesure. Il a trouvé un moyen de le dire.
+negligence 1 : Une copie a été laissée dans un train. Le train allait à Lille.
+actions:
+dementir politique 0 : Dire que le document est un faux
+! Votre écriture est dans la marge.
++ Le journal publie le lendemain la page suivante. On y voit mieux votre écriture. >> dementi ampleur+20 tension+18 // me.credibilite -5, op.confiance -1.5 // « À voir »
+hypothese politique 0 ferme=dementir : Expliquer que ce n'était qu'une piste
+! C'est exact. C'est aussi ce que l'on dit d'une mauvaise idée découverte à temps.
++ On vous croit à moitié. La moitié qui y croit est inquiète. >> hypothese ampleur-8 tension-4
+trancher @concernes autorite 0 : Dire si vous le ferez, oui ou non
+! Une idée fuit parce qu'elle flotte.
++ « Non. » Une syllabe. Le débat s'arrête faute de matière. Au budget, Lucien Astruc raye une ligne au crayon. >> trancher renonce ampleur-28 tension-18 h.concernes+20 // bu.promesses +.05
+assumer_n @concernes verite 1j-2j t=1.5 ferme=trancher : Défendre l'idée, puisqu'elle est à vous
+! Il faut y croire. Et pouvoir l'expliquer sans la marge.
++ Vous la défendez quarante minutes. On est contre, mais contre quelque chose. C'est plus reposant pour tout le monde. >> assume ampleur-12 tension+3 // pm.reputation:audace +3, op.pop -.4*k, me.credibilite +2
+publier_n @redaction verite 1j-2j : Publier la note entière, avec les notes contraires
++ On découvre que trois conseillers sur cinq étaient contre. Dont vous, page 5. >> publier_n ampleur-22 // me.credibilite +4, op.confiance +1.5
+police_c @equipe autorite 1j-3j ferme=confiance_c : Faire fouiller les ordinateurs du cabinet
+! On trouve toujours quelque chose. Rarement ce qu'on cherche.
++ (ministre_f) On trouve onze recherches d'emploi, deux idylles et aucune fuite. >> fouille suspicion+30 h.equipe-26 // pm.reseau:administration -4
++ (combattant) On trouve le nom. C'était votre meilleur conseiller. On trouve aussi que tout le monde le savait. >> fouille trouve suspicion+24 h.equipe-20
++ On trouve un billet de train pour Lille. >> fouille trouve suspicion+16 h.equipe-14
+confiance_c @equipe dialogue 1j t=1.5 ferme=police_c : Réunir le cabinet et parler franchement
++ (combattant) Quelqu'un reste après les autres. Il dit que la note l'empêchait de dormir. Vous parlez deux heures. >> confiance_c trouve h.equipe+20 suspicion-10
++ (negligence) Une jeune conseillère lève la main. Elle cherchait son sac depuis neuf jours. >> confiance_c trouve h.equipe+18 suspicion-12
++ Personne ne dit rien. On a pourtant l'impression que l'air est meilleur. >> confiance_c h.equipe+16 suspicion-8
+filigrane technique 3j-1s : Marquer chaque copie d'un signe différent
++ (ministre_f) La semaine suivante, une fausse note paraît, avec une faute qui n'existait que sur la copie n° 9. Le ministre la lit au petit déjeuner. >> filigrane trouve suspicion+6 // me.fuites -8
++ Les copies sont marquées. On n'en fait plus que trois. Il en circulait vraiment beaucoup. >> filigrane suspicion+4 // me.fuites -6
+source_j @redaction autorite 0 : Demander à la justice de chercher la source du journal
+! La loi protège les sources. Toute la profession connaît l'article par cœur.
++ Onze rédactions publient la même page blanche. La vôtre comprise, si vous en aviez une. >> source_j tension+20 h.redaction-30 // me.couverture -4, op.confiance -1.5, pa.gr.relation:tl -2 // Une page blanche
+traiter @equipe autorite 0 : Régler le cas de celui qui a parlé
+? trouve :: Vous ne savez pas qui.
+! Le renvoyer fait un témoin. Le garder fait une leçon.
++ Il change de bureau et de sujet. On n'en a jamais parlé. C'est la seule chose qui n'ait pas fuité. >> traite suspicion-16 // me.fuites -4
+alertes:
+2j (non trancher et non assume et non publier_n) : Une pétition contre l'idée, qui n'existait pas dimanche, a trois cent mille signatures. >> ampleur+12 tension+13 h.concernes-10 // op.colere +.6
+1s (suspicion > 44) : Les conseillers ne s'écrivent plus. Ils descendent se parler dans la cour. Il pleut. >> tension+8 h.equipe-8 // ex.administration -1
+2s (non filigrane et non trouve) : Une deuxième note paraît. Elle porte sur la recherche de la première. >> tension+16 ampleur+12 seconde // me.credibilite -1.5, me.fuites +4 // La note sur les notes
+point:
+(non trancher et non assume et non hypothese) On ne sait pas si vous comptez le faire.
+(renonce) Vous avez renoncé à l'idée.
+(assume) Vous défendez l'idée.
+(ampleur > 60) Le sujet prend beaucoup de place.
+(ampleur <= 30) Le sujet s'éteint.
+(suspicion > 44) Votre cabinet se méfie de lui-même.
+(trouve et non traite) Vous savez d'où vient la fuite.
+(non trouve) Vous ne savez pas qui a parlé.
+notes:
+presse>dementir* (non dementi et non hypothese et non trancher et non assume) Dites que c'est un faux. Le doute nous suffit.
+politique>trancher (non trancher et non assume) Ce n'est pas la fuite qui fait mal, c'est le conditionnel. Décidez.
+social>publier_n (non publier_n et non dementi) Publiez les six pages. Celle où vous hésitez est la meilleure.
+politique>police_c* (non fouille et non confiance_c) Prenez les ordinateurs. La peur est un bon classeur.
+social>confiance_c (non fouille et non confiance_c) Parlez-leur. Quatorze copies, quatorze personnes. L'une d'elles dort mal.
+budget>filigrane (non filigrane) Marquez les copies. Une faute différente sur chacune. J'en fais naturellement.
+presse>source_j* (non source_j) Un juge peut les faire parler. En principe.
+politique>traiter (trouve et non traite) Déplacez-le sans bruit. Un renvoi donne un entretien de trois pages.
+issues:
+reussite close (ampleur <= 26 et suspicion <= 34 et trouve et (traite ou negligence) et non fouille et non hypothese et non dementi et non source_j) Page 3, puis rien :: L'affaire a duré neuf jours. On a changé d'imprimante. || Vous avez répondu à la question que posait la note, pas à celle de savoir qui l'avait posée. >> me.credibilite +3, op.confiance +.8, me.fuites -6
+echec marge ((explose ou terme) et (dementi ou source_j)) Votre écriture :: Un graphologue est passé à la télévision. Il vous trouve « volontaire ». || On ne dément pas sa propre main. >> me.credibilite -5, op.confiance -2, op.pop -.6*k
+compromis paranoia (terme et suspicion > 44) La cour :: Plus rien ne fuit. Plus rien ne circule non plus. || Vous avez trouvé le silence. >> me.fuites -8, ex.administration -4, ex.solidarite -2
+echec serie_n (explose) Le feuilleton :: Une note par semaine. On attend la prochaine, vous aussi. || Une idée que personne ne défend appartient à ceux qui l'attaquent. >> op.pop -.7*k, me.credibilite -3, me.fuites +6
+pourrissement classeur (terme) Le classeur :: Le document est rangé, à l'endroit d'où il était parti. || On a changé de sujet. La source, elle, n'a pas changé de bureau. >> me.fuites +3
+reel:
+- La loi du 29 juillet 1881, modifiée en 2010, protège le secret des sources des journalistes. On ne peut y porter atteinte qu'en cas d'« impératif prépondérant d'intérêt public ».
+- En 2010, les services français ont examiné les relevés téléphoniques d'un journaliste du Monde. Leur directeur a été condamné.
+- La « lettre de cadrage » et les notes internes des cabinets sont régulièrement publiées par la presse. Elles restent des documents de travail.
+sources: fr:Protection des sources d'information des journalistes; https://www.legifrance.gouv.fr/loda/id/JORFTEXT000021601325
+
+### fronde : Vos propres députés
+theme: budget
+scene: hemicycle
+famille: politique
+depute: true
+de: Odile Fabrègues, à voix basse
+duree: 4
+poids: max(0,56-ex.solidarite)/16 + max(0,24-op.pop)/24
+objets: la baisse des dotations aux communes | la hausse d'une taxe | une réforme promise et reportée | un article ajouté la nuit
+nombres: {d: "9*k"}
+etat: {frondeurs: "46~7", chef_f: "50~8"}
+titre: {D} députés de la majorité prennent leurs distances
+enjeu: Séparer ceux qui ont un problème de ceux qui en cherchent un.
+une: {D} signatures | Le dîner du septième arrondissement
+contexte:
+- {D} députés de votre socle refusent {objet}. Ils se sont réunis dans un restaurant du septième arrondissement, autour de {depute}. Le serveur a parlé.
+- Aucun règlement n'oblige un député à voter comme son groupe : tout mandat impératif est nul. Vous avez des arguments, des circonscriptions, des amendements et des déjeuners.
+acteurs:
+meneur: {depute} | exister, puis compter | être ignoré | h=-15 touche=mission
+inquiets: les députés inquiets | rentrer chez eux avec quelque chose | qu'on leur parle d'unité | h=0 touche=ecoute_d,geste_c
+chefs_g: les présidents de groupe | garder leur groupe | que vous appeliez à leur place | h=10 touche=chefs
+deroules:
+territoire 1 : Quatre sur cinq ont reçu, le même week-end, une claque au marché.
+ambition 1 : {Depute} a commandé un sondage. La question portait sur votre poste.
+oubli 1 : On a voté l'article à trois heures du matin. Personne ne les avait prévenus. Certains ont voté pour.
+actions:
+menacer_f politique 0 : Rappeler que l'on peut perdre l'investiture
+! Un député menacé vote en souriant. Il se souvient en pleurant.
++ Six rentrent dans le rang et deux cessent de vous dire bonjour. {Depute} a enregistré. >> menace_f frondeurs-10 chef_f+16 tension+9 h.inquiets-18 // ex.solidarite -2, pa.dep.loyaute -1
+listes @chefs_g politique 2j-1s : Faire le compte exact avec les présidents de groupe
++ (ambition) Neuf vrais, douze curieux, et un sondage. Le reste était venu pour le restaurant. >> chefs compte_f h.chefs_g+12
++ Ils sont bien aussi nombreux qu'ils le disent. C'est rare, et ennuyeux. >> chefs compte_f h.chefs_g+12
+ecoute_d @inquiets dialogue 1s t=1.5 : Les recevoir trois par trois, sans collaborateur
+! C'est long. C'est donc que cela compte, pensent-ils.
++ (territoire) On vous raconte la claque, le marché, la boulangère. Vous notez le nom de la boulangère. >> ecoute_d frondeurs-16 h.inquiets+20 tension-6 // pm.reputation:ecoute +2.5
++ (oubli) « On ne nous dit rien. » C'était vrai jusqu'à cette phrase comprise. >> ecoute_d frondeurs-18 h.inquiets+22 tension-7 // pm.reputation:ecoute +2.5
++ On vous dit que tout va bien. {Depute} a demandé qui vous aviez reçu avant. >> ecoute_d frondeurs-8 h.inquiets+10
+geste_c @inquiets argent 1s-2s a=.12 p=58+ecoute_d*20 : Corriger la mesure sur le point qui les gêne
+! Si l'on corrige pour vingt, trente autres auront un point.
++ (territoire) On protège les petites communes. Quarante lignes, la boulangère a été vengée. >> geste_c frondeurs-22 tension-10 // op.terr.periurbain +.8, pa.senat +1
++ Le point est corrigé. Ils en découvrent un autre, moins gênant. >> geste_c frondeurs-14 tension-6
+- Bercy a corrigé autre chose. >> tension+4
+mission @meneur politique 1s p=38+chef_f*.3 : Confier une mission à {depute}
+! On l'éloigne ou on l'installe. Cela dépend du titre.
++ (ambition) Une mission sur l'avenir de l'Europe spatiale. {Depute} accepte dans l'heure. Le dîner suivant est annulé. >> mission chef_f-34 frondeurs-14 h.meneur+20 // ex.solidarite +1
++ {Depute} accepte, et continue. Avec une voiture. >> mission chef_f-10 h.meneur+10
+- « Je ne suis pas à vendre. » La phrase était prête. Le journaliste aussi. >> chef_f+12 tension+7
+face @meneur dialogue 1s t=1.5 : Proposer à {depute} un vrai désaccord, en public
+? ecoute_d :: Écoutez d'abord les autres. C'est à eux qu'on parlera.
+! Il faut avoir raison, ou au moins un argument.
++ (ambition) Deux heures devant le groupe. À la question « que feriez-vous ? », {depute} a consulté ses notes. Il n'y en avait pas. >> face chef_f-28 frondeurs-10 tension-8 // pm.reputation:audace +2
++ Deux heures devant le groupe. On ne s'est pas mis d'accord. On sait sur quoi. >> face chef_f-10 frondeurs-8 tension-6 // pm.reputation:ecoute +1
+prevenir_d @chefs_g technique 1s-2s : Associer les députés aux textes avant qu'ils ne sortent
++ Un déjeuner par semaine, les textes sur la table, le café tiède. On n'a jamais aussi bien relu les virgules. >> prevenir_d frondeurs-12 h.chefs_g+14 h.inquiets+10 // ex.solidarite +3
+force_v autorite 0 : Passer en force sur la mesure
+! Vous aurez la mesure. Ils auront la suite.
++ La mesure passe. Dix-neuf bras restent croisés, à la tribune d'honneur d'eux-mêmes. >> force_v frondeurs+16 chef_f+14 tension+13 // ex.solidarite -4, pm.reputation:fermete +2
+alertes:
+1s : Leur tribune paraît dimanche. Trois signataires disent ne pas l'avoir lue. Deux, ne pas l'avoir signée. >> tension+8 // ex.solidarite -1 // {D} contre un
+3s (non ecoute_d) : Le président les a reçus. Il ne vous l'a pas dit. Il vous l'a fait dire. >> tension+10 frondeurs+8 // ex.president -3
+5s (chef_f > 50) : {Depute} fait la une d'un hebdomadaire, en bras de chemise, devant un arbre. >> chef_f+12 tension+10 // me.exposition -1 // {Depute}, l'air de rien
+2m (frondeurs > 40) : Ils s'abstiennent sur un texte sans importance. C'était une répétition. >> tension+13 // ex.solidarite -3, pa.p_censure +.5
+semaine: ex.solidarite -.08*k*frondeurs/50
+point:
+(frondeurs > 40) Le groupe des mécontents s'élargit.
+(frondeurs <= 40 et frondeurs > 20) Une partie est rentrée dans le rang.
+(frondeurs <= 20) Il ne reste que quelques irréductibles.
+(chef_f > 55) {Depute} se voit déjà à votre place.
+(chef_f <= 26) {Depute} s'occupe désormais d'autre chose.
+(non compte_f) Vous ne savez pas combien ils sont vraiment.
+(force_v) Vous êtes passé en force.
+notes:
+parlement>listes (non compte_f) Une fronde se compte le jeudi. Laissez-moi trois jours et un trombinoscope.
+politique>menacer_f* (non menace_f) Rappelez-leur qui signe les investitures.
+social>ecoute_d (non ecoute_d) Trois par trois. Sans téléphone. Ils n'ont pas vu un Premier ministre assis depuis longtemps.
+budget>geste_c (ecoute_d et non geste_c) Corrigez le point qui revient dans toutes les conversations. Un seul. J'ai chiffré.
+politique>mission (ambition et compte_f et non mission) {Depute} veut un titre. Nous en avons un, avec le mot « spatial ».
+politique>face (non ambition et ecoute_d et non face) Discutez devant le groupe. Ils ne demandent pas à gagner, ils demandent à parler.
+parlement>prevenir_d (non prevenir_d) Montrez-leur les textes avant. Le café sera mauvais, ils viendront.
+presse>force_v* (non force_v) Passez en force. On admirera le geste.
+issues:
+reussite rang (frondeurs <= 20 et chef_f <= 44 et non force_v et non menace_f) Rentrés, presque tous :: Le restaurant du septième a perdu une table. || Vous avez écouté les inquiets et occupé l'ambitieux. >> ex.solidarite +8, ex.capital +3, pa.gr.cohesion:conservateurs +3
+compromis treve_f (terme et frondeurs <= 38) Une trêve :: Ils votent. Ils soupirent avant. || On a compté juste, cette fois. >> ex.solidarite +2
+echec groupe (explose ou (terme et force_v)) Un groupe de plus :: Ils ont trouvé quinze signatures, un nom et un bureau au-dessus du vôtre. || On ne perd pas sa majorité dans l'hémicycle. On la perd dans un restaurant. >> ex.solidarite -10, ex.capital -5, pa.gr.relation:conservateurs -5, pa.gr.relation:cap -4, op.pop -.4*k
+pourrissement diner (terme) Le dîner mensuel :: Il est devenu une institution. On vous y a invité, par erreur. || Rien n'est rompu. Tout est comptable. >> ex.solidarite -4
+reel:
+- L'article 27 de la Constitution dispose que « tout mandat impératif est nul ». Un député ne peut pas être contraint par son parti.
+- Entre 2014 et 2016, une quarantaine de députés socialistes, dits « frondeurs », se sont opposés au gouvernement de leur camp.
+- Il faut quinze députés pour former un groupe à l'Assemblée nationale.
+sources: fr:Frondeurs du Parti socialiste; fr:Groupe parlementaire à l'Assemblée nationale (France)
+
+### alliance_menace : Un allié sur le seuil
+theme: budget
+scene: hemicycle
+famille: politique
+de: Odile Fabrègues et deux journalistes
+duree: 3
+majeure: true
+poids: max(0,46-ex.solidarite)/12 + max(0,6-pa.gr.relation:conservateurs)/30
+repos: 60
+nombres: {salle: "200", heure: "20"}
+etat: {depart_a: "52~7", ministres_a: "50~8"}
+titre: Les Républicains de France réunissent leur bureau, sans vous
+enjeu: Leur donner une raison de rester qui ne soit pas une raison, pour les autres, de partir.
+une: Dedans, dehors | Jeudi, {heure} heures
+contexte:
+- Les Républicains de France votent bientôt sur leur maintien au gouvernement. La salle est réservée pour {salle} personnes. Leurs ministres disent qu'ils resteront quoi qu'il arrive. Ils vous le disent à vous.
+- S'ils partent, vous perdez des ministres et des voix. Ils peuvent aussi partir du gouvernement et ne pas vous censurer : cela s'appelle le soutien sans participation, et cela se négocie.
+acteurs:
+president_p: le président de leur parti | partir au bon moment | que ses ministres décident pour lui | h=-10 touche=programme,date_ok
+ministres_r: leurs ministres | garder leur bureau | choisir entre deux chefs | h=20 touche=garanties
+autres_g: vos autres alliés | que l'on ne paie pas pour les bruyants | un cadeau de trop | h=5 touche=transparent
+deroules:
+poste_a 1 : Un poste avait été promis à deux personnes. Elles l'ont appris l'une par l'autre.
+texte_a 1 : Ils ont découvert vos conversations avec la gauche. Ils n'étaient pas contre. Ils étaient vexés.
+elysee 1.1 : La présidentielle approche. Leur candidat ne peut pas être aussi votre allié.
+actions:
+supplier dialogue 0 : Rappeler publiquement combien vous avez besoin d'eux
+! Un prix monte quand l'acheteur le dit.
++ Ils vous remercient et ajoutent deux lignes à leur liste. >> supplie depart_a+8 h.president_p+6 // ex.capital -2
+raison @president_p dialogue 1j-3j t=1.5 p=56 : Demander à leur chef, seul à seul, ce qu'il lui faut vraiment
+! Il faut entendre la phrase qu'il ne dira pas dehors.
++ (elysee) « Je dois partir un jour. Pas forcément jeudi. » Vous parlez de dates, pas de ruptures. >> raison date_a depart_a-10 h.president_p+14
++ (poste_a) « On m'a fait passer pour un imbécile. » C'est tout ? C'est tout. Vous vous excusez. >> raison depart_a-22 h.president_p+20 tension-10
++ (texte_a) « Prévenez-moi. » Il aurait dit oui. Il voulait qu'on le lui demande. >> raison depart_a-16 h.president_p+18 tension-7
+- Il a parlé quarante minutes de l'Europe. Ses mains disaient autre chose. >>
+programme @president_p politique 1s-2s t=1.5 p=34+raison*26 encore=raison : Signer trois priorités communes, avec un calendrier
+! Trois. À la quatrième, ce n'est plus un accord, c'est une reddition.
++ Trois lignes, trois dates, deux signatures. On a barré la quatrième d'un commun accord. >> programme depart_a-24 tension-12 // ex.solidarite +5, pa.gr.relation:conservateurs +6
+- Ils en voulaient neuf. Vous en aviez une. >> tension+5
+acheter @ministres_r argent 2j a=.3 : Leur offrir un ministère de plus et une baisse d'impôt
+! Vos autres alliés savent lire un organigramme.
++ Un ministère de plus. Il a fallu trouver de quoi il s'occuperait. >> achete depart_a-16 ministres_a+16 h.autres_g-26 // ex.solidarite -3, bu.promesses +.15, pa.gr.relation:humanistes -5, op.pop -.3*k
+garanties @ministres_r politique 1j-3j p=ministres_a : Obtenir des ministres qu'ils restent, même sans leur parti
+! Ils seront exclus de leur parti. Ils auront un chauffeur.
++ Trois restent, une part, un attend de voir. Leur parti les exclut par communiqué, à deux fautes. >> garanties ministres_a+24 h.president_p-24 // ex.solidarite +2, pa.gr.cohesion:conservateurs -6
+- « Je vous dirai jeudi. » Il a regardé son téléphone en le disant. >> ministres_a-6
+soutien_sp @president_p politique 1s-2s p=30+raison*22+date_a*24 encore=raison,date_a : Négocier un départ sans censure
+? raison :: Ne proposez pas de sortie à quelqu'un qui n'a pas encore dit qu'il voulait sortir.
+! Ils quitteront la photo, pas le vote. C'est plus rare et plus honnête.
++ Ils partiront, à une date écrite, et ne censureront pas avant un an. Tout le monde a l'air battu, donc c'est équilibré. >> date_ok depart_a-30 tension-16 // ex.solidarite -2, pa.gr.relation:conservateurs +4, pa.p_censure -1
+- « Ce serait incompris. » Par qui ? Il n'a pas su. >>
+transparent @autres_g dialogue 2j-1s : Tenir les autres alliés au courant de tout
++ Vous leur dites ce que vous donnez et ce que vous refusez. Le MoDem local a demandé la même franchise le lundi. >> transparent h.autres_g+22 // ex.solidarite +3
+ultimatum @president_p autorite 0 : Leur donner jusqu'à jeudi midi pour choisir
+! Ils choisissaient jeudi soir. Vous leur donnez une excuse de huit heures.
++ L'ultimatum est lu en ouverture de leur réunion. Il a servi d'ordre du jour. >> ultimatum depart_a+18 tension+12 // pm.reputation:fermete +3
+alertes:
+1s p=.7 : Le vote est repoussé d'une semaine. La salle était prise par un club de bridge. >> tension+4
+2s (depart_a > 48) : Un de leurs ministres vide ses tiroirs « pour les ranger ». >> tension+13 ministres_a-8 // ex.solidarite -2 // Des tiroirs
+3s (achete) : Le groupe humaniste réclame lui aussi un ministère. Il propose « des Liens ». >> tension+12 h.autres_g-10 // ex.solidarite -3
+5s (depart_a <= 30) : Leur président déclare qu'il n'a jamais été question de partir. On retrouve la salle. >> tension-16
+point:
+(depart_a > 60) Leur départ est presque décidé.
+(depart_a <= 60 et depart_a > 32) Ils hésitent.
+(depart_a <= 32) Ils restent, pour l'instant.
+(non raison) Vous ne savez pas ce qui les fâche vraiment.
+(date_a et non date_ok) Leur chef partira un jour. Il discute de la date.
+(date_ok) Leur départ est daté, et sans censure.
+(garanties) Des ministres resteront sans leur parti.
+(h.autres_g < -10) Vos autres alliés trouvent que vous payez trop.
+notes:
+politique>raison (non raison) Voyez-le seul. Il y a ce qu'ils disent, et il y a ce qui lui a fait mal.
+presse>supplier* (non supplie) Dites que la majorité a besoin d'eux. C'est vrai, et c'est aimable.
+parlement>programme (raison et non elysee et non programme) Trois priorités, trois dates. Ils cherchent quelque chose à montrer jeudi.
+politique>soutien_sp (raison et elysee et non date_ok) Il partira de toute façon. Achetez la date et la promesse de ne pas vous abattre.
+budget>acheter* (non achete) Un ministère de plus. Cela ne coûte qu'un étage.
+social>transparent (non transparent) Dites aux autres ce que vous donnez. Ils l'apprendront de toute façon, avec un zéro de plus.
+politique>ultimatum* (non ultimatum) Donnez-leur une heure limite. On respecte les heures limites.
+parlement>garanties (depart_a > 50 et raison et non garanties) Assurez-vous des ministres, un par un. Un bureau attache davantage qu'une conviction.
+issues:
+reussite reste ((programme ou (raison et depart_a <= 32)) et h.autres_g >= 0 et mois > .8 et non achete) Restés :: Jeudi, on a voté à main levée. On a compté deux fois, par plaisir. || Vous avez cherché l'offense sous la revendication. >> ex.solidarite +8, pa.gr.relation:conservateurs +6, ex.capital +4
+compromis datee (date_ok et mois > .8) Séparés à l'amiable :: Ils sont partis le jour prévu. Leur chef a dit du bien de vous, au passé. || Quand quelqu'un doit partir, la date vaut plus que la raison. >> pa.gr.relation:conservateurs +3, ex.solidarite -3, ex.capital +1
+echec porte (explose ou (terme et depart_a > 52)) La porte claquée :: Quatre ministres sont partis ensemble, avec la même phrase. || On ne retient pas quelqu'un en augmentant son prix. >> pa.gr.relation:conservateurs -20, ex.solidarite -12, op.pop -.9*k, ec.confiance_marches -4, pa.p_censure +2
+compromis paye_a (terme et achete) Restés, à leur prix :: Le nouveau ministère a une plaque et bientôt un téléphone. || Ils sont restés. Ils savent maintenant combien. >> ex.solidarite -2, pa.gr.relation:conservateurs +3
+pourrissement seuil (terme) Sur le seuil :: Ils ne partent pas. Ils laissent la porte ouverte, il y a du vent. || Une menace qui dure devient une manière de gouverner. >> ex.solidarite -4 // // alliance_menace .3 10-20
+reel:
+- En octobre 2025, le parti Les Républicains hésite publiquement à participer au gouvernement de Sébastien Lecornu. Les ministres qui restent sont mis à l'écart du parti.
+- En août 1976, Jacques Chirac démissionne de Matignon en déclarant ne pas disposer des moyens nécessaires.
+- Un parti peut soutenir un gouvernement sans y participer. Les communistes l'ont fait en 1936, à l'égard du Front populaire.
+sources: fr:Gouvernement Sébastien Lecornu (2); fr:Soutien sans participation
+
+### president_phrase : Une phrase du président
+theme: international
+scene: palais
+famille: politique
+de: Dépêche de 13 h 04
+duree: 2
+poids: .75
+objets: la retraite à la carte | la sortie d'un traité | la fin de la redevance sur l'eau | un référendum « sur l'essentiel » | des soldats français plus à l'est
+nombres: {secondes: "11"}
+etat: {confusion: "54~8"}
+titre: Le président a annoncé une chose que vous ignoriez
+enjeu: Donner un sens à une phrase de {secondes} secondes sans contredire celui qui l'a prononcée, ni celui qui devra l'appliquer.
+une: {Secondes} secondes | Ce que le président a voulu dire
+contexte:
+- En déplacement, le président a évoqué {objet}. {Secondes} secondes, entre un buffet et une voiture. Trois ministres ont déjà commenté. Ils ne disent pas la même chose.
+- La Constitution dit que le gouvernement « détermine et conduit la politique de la nation ». Elle dit aussi que le président est le chef des armées et négocie les traités. Entre les deux, il y a le téléphone.
+acteurs:
+elysee_c: l'Élysée | qu'on applaudisse la phrase | le mot « maladresse » | h=ex.president*.6 touche=appel_e,texte_com
+ministres_c: vos ministres | savoir ce qu'il faut penser | l'apprendre par la radio | h=10 touche=consigne_u
+partenaires_c: ceux que la phrase concerne | savoir si c'est vrai | un « éclaircissement » | h=-10 touche=texte_com
+deroules:
+ballon 1 : C'était un essai. On regarde qui s'indigne.
+fatigue_p .9 : Il était fatigué. Le conseiller qui l'accompagnait a fermé les yeux à la sixième seconde.
+piege_p 1 : La phrase visait quelqu'un. Vous habitez en face.
+actions:
+applaudir politique 0 : Saluer « une vision »
+! Une vision oblige à regarder dans la même direction. Laquelle ?
++ Vous avez salué une vision. On vous a demandé de la décrire. >> applaudi confusion+8 // ex.president +3, me.credibilite -1.5
+corriger politique 0 ferme=applaudir : Rectifier en public
+! Vous aurez raison. À deux cents mètres, on aura entendu autre chose.
++ « Ce n'est pas la politique du gouvernement. » Un silence, puis neuf téléphones. >> corrige confusion-14 tension+13 h.elysee_c-24 // ex.president -7, pm.reputation:audace +3, me.credibilite +1.5, op.pop +.2*k
+appel_e @elysee_c dialogue 0 t=1 p=54+ex.president*.4 : Appeler le président avant de parler
+! Il décroche. C'est ce qui se passe ensuite qui compte.
++ (fatigue_p) « J'ai dit cela ? » Il l'a dit. On cherche ensemble ce qu'il voulait dire. On trouve quelque chose de très bien. >> appel_e sens confusion-12 h.elysee_c+12 // ex.president +2
++ (ballon) « Voyons comment cela prend. » Cela ne prend pas. Il en convient. >> appel_e sens confusion-8 h.elysee_c+6
++ (piege_p) Il vous écoute avec une amabilité qui vous renseigne. >> appel_e vise
+- Il est en réunion. On vous le passera. On vous le passera. >> confusion+4
+consigne_u @ministres_c autorite 0 p=72 : Demander aux ministres de se taire
+! Trois ont déjà parlé. Le quatrième est dans un studio.
++ Silence radio, sauf un secrétaire d'État, qui n'avait pas vu le message. Personne ne l'avait invité. >> consigne_u confusion-16 h.ministres_c+8
+- Le mot « consigne » est lu en direct par celui qui l'a reçue. >> confusion+10 // ex.solidarite -1
+texte_com @elysee_c technique 1j-2j p=30+appel_e*34+consigne_u*10 encore=appel_e : Écrire avec l'Élysée une version commune
+! Deux paragraphes. Quatre heures. Une bataille pour « notamment ».
++ Deux paragraphes. On y retrouve la phrase, habillée. Elle a l'air d'avoir été pensée. >> texte_com confusion-30 tension-16 h.partenaires_c+14 // ex.president +3, me.credibilite +1
+- L'Élysée renvoie votre texte avec un seul mot changé. C'était le verbe. >> tension+4
+saisir technique 1s-2s : Faire de l'idée un vrai travail, avec un calendrier
+! On enterre très bien une idée en la prenant au sérieux.
++ Une commission, un rapport en juin, un ancien ministre content. L'idée est entre de bonnes mains, elles sont croisées. >> saisir confusion-16 tension-8 // ex.president +2
+partenaires_a @partenaires_c diplomatie 0 : Rassurer ceux que la phrase concerne
++ Huit appels. On vous demande chaque fois si c'est vrai. Vous répondez chaque fois un peu mieux. >> partenaires_a h.partenaires_c+16 confusion-10
+repondre_p @elysee_c politique 1j : Lui faire savoir que vous avez compris le message
+? vise :: Vous ne savez pas encore si la phrase vous visait.
+! Il y a des guerres qui se gagnent en ne les commençant pas.
++ Le mercredi, vous posez la dépêche sur la table du Conseil. Pliée. Personne n'a rien dit. La semaine suivante, il vous a demandé votre avis. >> repondu tension-14 // ex.president +2, ex.capital +3, pm.reputation:fermete +1.5
+alertes:
+1j (non consigne_u) : Un quatrième ministre explique la phrase. Il en change le sujet. >> confusion+14 tension+7
+4j (non texte_com et non corrige) : L'Élysée publie seul un communiqué. Il précise la pensée du président et la vôtre. >> confusion-10 tension+11 depasse // ex.capital -2, me.credibilite -1
+2s (corrige et non texte_com) : Le président vous salue de loin, pendant une cérémonie. C'était une petite cérémonie. >> tension+9 // ex.president -3
+3s (confusion > 50) : Un humoriste joue les deux rôles, avec deux chaises. Vous êtes la petite. >> tension+11 // me.reseaux +4, op.pop -.3*k // Deux chaises
+point:
+(confusion > 58) Chaque ministre donne une version différente.
+(confusion <= 58 et confusion > 28) On commence à comprendre ce qui sera fait.
+(confusion <= 28) Tout le monde dit à peu près la même chose.
+(sens) Vous savez ce que le président voulait dire.
+(vise) La phrase était pour vous.
+(non sens et non vise) Vous ne lui avez pas parlé.
+(corrige) Vous l'avez contredit en public.
+notes:
+politique>appel_e (non appel_e) Appelez-le avant de parler. Ensuite, vous pourrez toujours ne pas être d'accord.
+presse>applaudir* (non applaudi et non corrige) Dites que c'est une vision. On ne demande jamais le détail d'une vision.
+politique>consigne_u (non consigne_u) Faites taire les autres. Commencez par ceux qui ont une matinale demain.
+presse>corriger* (non corrige et non applaudi) Rectifiez. Cela fera le vingt heures, et pas le sien.
+diplomatie>texte_com (sens et non texte_com) Deux paragraphes, signés par personne. C'est ainsi que l'on répare les grandes phrases.
+diplomatie>partenaires_a (non partenaires_a) Appelez les intéressés. Ils ont besoin d'une voix qui ne vienne pas d'une dépêche.
+budget>saisir (sens et non saisir) Une commission. Elle ne coûte presque rien et l'idée non plus.
+politique>repondre_p (vise et non repondu) Il vous a testé. Ne répondez pas dehors. Pliez la dépêche.
+issues:
+reussite accordes (confusion <= 26 et (texte_com ou repondu) et non corrige et non applaudi) Une seule voix :: Elle a un léger accent des deux côtés. || Vous avez téléphoné avant de parler. >> ex.president +4, ex.capital +4, me.credibilite +2, in.ue.credit +1
+compromis rangee (terme et confusion <= 44) La phrase est rangée :: On l'a mise avec les autres. Le tiroir ferme mal. || On a réparé les mots, pas l'habitude. >> ex.president +1
+echec tete2 (explose ou (terme et corrige)) L'exécutif à deux têtes :: Elles parlent en même temps. || Avoir raison contre le président est un luxe. Il se paie au Conseil suivant. >> ex.president -8, ex.capital -4, op.pop -.5*k, op.confiance -1.2
+pourrissement onze_s (terme) Onze secondes :: Elles ont duré six semaines. || Personne ne sait toujours ce que cela voulait dire. >> me.credibilite -1.5, op.confiance -.5
+reel:
+- L'article 20 de la Constitution dispose que « le Gouvernement détermine et conduit la politique de la nation ». Les articles 5, 15 et 52 donnent au président un rôle d'arbitre, le commandement des armées et la négociation des traités.
+- Le « domaine réservé » du président n'est pas écrit dans la Constitution. L'expression vient de Jacques Chaban-Delmas, en 1959.
+sources: fr:Domaine réservé; fr:Constitution française du 4 octobre 1958
+
+### gaffe : La gaffe d'un ministre
+theme: pouvoir_achat
+scene: palais
+famille: medias
+poste: faible
+de: Votre téléphone, quarante messages
+duree: 1.6
+derive: 1
+poids: max(0,(64-ministre.competence_min))/28
+objets: que l'on pouvait « manger des pommes quand le beurre est cher » | qu’<m:il|elle> ne connaissait « personne au salaire minimum, mais beaucoup de gens charmants » | que la pénibilité « commence à la troisième réunion » | que les trains en retard « laissent le temps de lire » | que la campagne est « très bien pour le week-end »
+nombres: {vues: "6*k", secondes: "9"}
+etat: {moquerie: "58~8"}
+titre: {Ministre.nom}, neuf secondes de trop
+enjeu: Une phrase idiote s'oublie en quatre jours, à condition de ne pas en ajouter une deuxième.
+une: La petite phrase | {Vues} millions de vues
+contexte:
+- {Ministre.nom}, {ministre.le} {ministre.poste}, a dit au micro d'une radio {objet}. {Vues} millions de vues depuis ce matin. On en fait des chansons.
+- Rien n'est illégal, rien n'est grave, et personne ne parle d'autre chose. Vous présentez un texte dans dix jours. {Ministre.nom} propose de « s'expliquer longuement ».
+acteurs:
+gaffeur: {ministre.nom} | s'expliquer | se taire | h=10 touche=excuse_g,rire
+moques: ceux dont on s'est moqué | des excuses sans « si » | un tweet | h=-20 touche=excuse_g,stage
+opposition_g: l'opposition | que cela dure | un nouveau sujet | h=-20 muet
+deroules:
+isolee 1 : C'était maladroit, et prononcé à six heures cinquante.
+pattern .9 : C'est la troisième. On vend un calendrier.
+sincere .9 : Le plus gênant, c'est que la phrase était sincère.
+actions:
+expliquer_g @gaffeur dialogue 0 : Laisser {ministre.nom} s'expliquer longuement
+! L'explication dure plus longtemps que la phrase. C'est arithmétique.
++ Quarante minutes, en direct. On en a extrait trois autres phrases. >> expliquer_g moquerie+26 tension+16 // me.credibilite -1.5, op.pop -.3*k // La version longue
+excuse_g @gaffeur autorite 0 p=62-sincere*16 : Obtenir une excuse courte, aujourd'hui
+! Sans « si j'ai pu blesser ». Toute la difficulté est là.
++ « C'était idiot. Je le regrette. » Six mots. Un éditorialiste a cherché le piège. >> excuse_g moquerie-28 tension-14 h.moques+18 // op.confiance +.5
+- « Si certains ont pu se sentir blessés. » Les certains se sont comptés. >> moquerie+12 tension+7 h.moques-10
+rire @gaffeur presence 1j p=40+excuse_g*30 : Accepter l'invitation d'un humoriste
+! L'autodérision est un métier. Le sien est ailleurs.
++ {Ministre.nom} a lu la chanson, faux, avec cœur. On a ri d'autre chose que de <m:lui|elle>. >> rire moquerie-24 tension-10 // op.pop +.2*k, me.couverture +1
+- Il y a eu un blanc de quatre secondes. On l'a mis en boucle. >> moquerie+18
+stage @moques presence 3j-1s t=.5 : Envoyer {ministre.nom} une journée là où l'on compte ses euros
+! Sans caméra. Si une caméra apparaît, ce sera la quatrième.
++ (sincere) <m:Il|Elle> revient avec un carnet rempli et moins d'adjectifs. Au Conseil, <m:il|elle> parle du prix des couches. Au centime. >> stage moquerie-14 h.moques+20 tension-8 // ex.min.competence:{poste} +8
++ <m:Il|Elle> a rempli des rayons de quatre à neuf heures. Personne ne l'a su, sauf ceux qui y étaient. >> stage moquerie-8 h.moques+14 tension-5 // ex.min.competence:{poste} +4
+silence_g @gaffeur autorite 0 : L'interdire de micro pendant trois semaines
+! C'est long, pour <m:lui|elle>.
++ Trois semaines sans matinale. <m:Il|Elle> a relu ses dossiers. On a senti la différence. >> silence_g moquerie-12 h.gaffeur-10 // ex.min.competence:{poste} +3
+defendre_g politique 0 ferme=excuse_g : Dénoncer une phrase « sortie de son contexte »
+! Le contexte existe. Il est pire.
++ On a retrouvé le contexte. Il dure deux minutes et il est pire. >> defendu moquerie+16 tension+9 // me.credibilite -1.5
+diversion politique 1j-3j p=46 : Annoncer autre chose, de sérieux
+! Il faut que ce soit vrai. On vérifiera deux fois.
++ Une mesure utile, prête depuis un mois. Elle intéresse enfin quelqu'un. >> diversion moquerie-18 tension-8
+- La mesure est annoncée. On vous demande ce qu'en pense {ministre.nom}. >> moquerie+5
+alertes:
+2j (non excuse_g) : La phrase est imprimée sur un tee-shirt. Il se vend mieux que la chanson. >> moquerie+9 tension+6 // me.reseaux +3
+1s (pattern et non silence_g) : Le calendrier est épuisé. On en réimprime. Le mois d'octobre n'est pas encore choisi. >> moquerie+12 tension+9 // ex.solidarite -1 // Le calendrier
+2s (moquerie <= 36) : Un footballeur se marie. On vous oublie tous les deux. >> moquerie-22 tension-16
+point:
+(moquerie > 60) On ne parle que de cela.
+(moquerie <= 60 et moquerie > 28) On en parle moins.
+(moquerie <= 28) C'est presque oublié.
+(non excuse_g) Personne ne s'est excusé.
+(sincere et stage) <m:Le ministre|La ministre> a vu de près ce dont <m:il|elle> parlait.
+notes:
+politique>excuse_g (non excuse_g et non defendu) Six mots, aujourd'hui, sans « si ». Je veux les lire avant.
+presse>expliquer_g* (non expliquer_g) Laissez-<m:le|la> s'expliquer. Les gens ne demandent qu'à comprendre.
+presse>defendre_g* (non defendu et non excuse_g) Parlez du contexte. Il y a toujours un contexte.
+social>stage (non stage) Envoyez-<m:le|la> une journée en caisse. Sans moi, sans vous, sans photographe.
+politique>silence_g (pattern et non silence_g) Trois semaines sans micro. Dites que c'est la gorge.
+presse>rire (excuse_g et non rire) Maintenant que c'est dit, <m:il|elle> peut en rire. Après, jamais avant.
+budget>diversion (non diversion et moquerie > 34) Nous avons une bonne mesure dans un tiroir. Elle n'intéressait personne. Profitons-en.
+issues:
+reussite oublie (moquerie <= 26 et excuse_g et non expliquer_g) Oubliée :: On se souvient d'une phrase, pas de qui l'a dite. C'est le mieux qui puisse arriver. || Une excuse courte, puis du travail. >> op.confiance +.6, me.credibilite +1, ex.solidarite +2
+echec chanson (explose ou (terme et moquerie > 62)) La chanson de l'été :: On la chante aux mariages. {Ministre.nom} aussi, une fois. || Chaque explication lui a ajouté un couplet. >> op.pop -.6*k, op.confiance -1, me.credibilite -1.5, op.injustice +1
+compromis lasse (terme et moquerie <= 44) Lassitude :: Le sujet est mort de vieillesse, à trois semaines. || On n'a pas gagné. On a attendu que cela passe. >> op.pop -.1*k
+pourrissement adjectif (terme) Un adjectif de plus :: Son nom est devenu un verbe, dans certains lycées. || Le ridicule ne tue pas. Il accompagne. >> op.pop -.3*k, op.cat.employes -.4*k
+reel:
+- En 2008, 2014 ou 2017, plusieurs responsables français ont dû s'expliquer pendant des jours sur une phrase courte visant les pauvres, les ouvrières illettrées ou « ceux qui ne sont rien ».
+- L'expression « petite phrase » désigne une formule brève, détachée de son contexte, qui circule dans les médias.
+sources: fr:Petite phrase; fr:Langue de bois
+
+### commission_enquete : Convoqué par une commission
+theme: sante
+scene: hemicycle
+famille: politique
+de: Huissier du Sénat
+duree: 2.6
+poids: .7
+objets: la vente d'une usine d'eau | l'achat de masques périmés | un logiciel payé trois fois | la fermeture d'une prison neuve
+nombres: {heures: "3", documents: "1400*k", ans: "5"}
+etat: {maitrise: "26~6", climat_c: "44~7"}
+titre: Une commission d'enquête veut vous entendre
+enjeu: Trois heures sous serment, devant des gens qui ont déjà lu ce que vous n'avez pas encore retrouvé.
+une: Sous serment | La question de 11 h 40
+contexte:
+- Une commission d'enquête du Sénat travaille sur {objet}. Elle vous convoque, sous serment, en public. Elle a {documents} documents. Vous avez signé l'un d'eux.
+- Refuser de venir est puni de deux ans de prison et de 7 500 euros d'amende. Mentir sous serment, de cinq ans. Se taire est possible sur le secret de la défense et sur une enquête judiciaire en cours.
+acteurs:
+rapporteur: le rapporteur | une réponse, et un rapport cité dix ans | être pris pour un procureur | h=-5 touche=pieces,preparation_c
+senat_c: les sénateurs | du respect | être appelés « l'opposition » | h=pa.senat-50 touche=pieces
+service_c: l'ancien service responsable | ne pas porter seul le chapeau | vous entendre dire « mes services » | h=5 touche=porter
+deroules:
+signature 1 : Vous avez signé sans lire. C'était le onzième parapheur de la journée.
+systeme 1 : Personne n'a fauté. Chacun a transmis au suivant, avec un tampon.
+vole .9 : Quelqu'un s'est enrichi. Il figure à la page 811.
+actions:
+ignorer_c politique 0 : Répondre que le Sénat outrepasse ses pouvoirs
+! C'est un délit, et un cadeau.
++ Le président du Sénat a relu l'article à voix haute. Vous viendrez. >> boude climat_c-22 h.senat_c-20 h.rapporteur-12 tension+13 // pa.senat -6, op.confiance -1
+archives_c technique 2j-1s : Retrouver tout ce qui a été écrit, avant eux
+! Il faut aussi chercher ce que l'on préférerait ne pas trouver.
++ (signature) Votre signature, page 640. Un agrafage de travers cache la phrase importante. >> archives_c trouve_c maitrise+24
++ (vole) Page 811, une société, un beau-frère, une île. Le rapporteur n'y est pas encore. >> archives_c trouve_c maitrise+20
++ (systeme) Onze tampons, aucun auteur. C'est la vérité, et elle ne tient pas en une phrase. >> archives_c trouve_c maitrise+20
+pieces @rapporteur verite 1s : Transmettre les pièces gênantes avant l'audition
+? trouve_c
+! Vous choisissez au moins le jour.
++ (vole) Le rapporteur lit la page 811 et vous appelle. Pour la première fois, il a dit « nous ». >> pieces climat_c+26 h.rapporteur+22 tension-8 // op.confiance +1.5
++ Le rapporteur vous remercie sèchement. Il devra écrire une nouvelle question. >> pieces climat_c+18 h.rapporteur+14 // op.confiance +1
+repetition technique 1s t=1.5 : Vous entraîner avec Odile Fabrègues dans le rôle du rapporteur
++ Elle a été odieuse, pendant deux heures. Puis elle vous a offert un thé. >> preparation_c maitrise+24
+eluder politique 0 : Préparer des réponses qui n'en sont pas
+! Le rapporteur a une fiche sur les réponses qui n'en sont pas.
++ On a compté dans vos notes quatorze « naturellement ». Il y avait quinze questions. >> eluder maitrise+4 climat_c-6
+porter @service_c autorite 1j : Assumer la décision à la place du service
+! On vous reprochera une faute que vous n'avez peut-être pas commise.
++ « Ils ont fait ce qu'on leur demandait. On, c'était nous. » Dans un couloir, un sous-directeur s'est assis. >> porter h.service_c+30 climat_c+8 // pm.reseau:administration +5, ex.administration +2, pm.reputation:probite +3
+charger @service_c autorite 0 ferme=porter : Désigner le responsable administratif
+! Il a gardé les courriels.
++ Le haut fonctionnaire est entendu le lendemain. Il a apporté les courriels, et des intercalaires. >> charge h.service_c-34 climat_c-14 tension+14 // pm.reseau:administration -8, ex.administration -3
+audition presence 1s t=2 p=maitrise+climat_c*.4-10 : Vous présenter devant la commission
+? mois > .3 :: L'audition a une date. Elle vient à vous.
+! Trois heures, un verre d'eau, un serment.
++ (porter) Trois heures. À 11 h 40, la question. Vous répondez « oui, c'était moi » et l'on entend un stylo tomber. >> entendu bien climat_c+20 tension-24 // op.pop +.5*k, op.confiance +1.5, me.credibilite +4
++ Trois heures, aucune phrase à reprendre. Le rapporteur referme son classeur avant la fin. >> entendu bien climat_c+14 tension-22 // op.confiance +1, me.credibilite +3
+- À 11 h 40, vous avez dit « je ne m'en souviens pas ». On vous a rappelé la date, l'heure et le restaurant. >> entendu mal tension+22 climat_c-16 // op.pop -.6*k, me.credibilite -4, op.confiance -1.5 // Le restaurant
+suites_c technique 3s-5s : Appliquer tout de suite les conclusions du rapport
+? entendu :: Il n'y a pas encore de rapport.
+! La plupart finissent dans une très belle bibliothèque.
++ Neuf recommandations sur douze sont signées avant que le rapport ne soit relié. L'imprimeur a dû ajouter une page. >> suites_c tension-10 h.rapporteur+16 // ex.administration +2, op.confiance +1.5, pa.senat +5
+alertes:
+2s (non pieces) : Une pièce « égarée par Matignon » est retrouvée par un stagiaire. Au Sénat. >> climat_c-14 tension+12 // me.credibilite -2 // La pièce égarée
+3s (vole et non pieces) : Le rapporteur trouve la page 811. Il demande depuis quand vous la connaissez. >> tension+14 climat_c-10
+5s (non entendu) : La commission fixe votre audition. C'est demain, à neuf heures. L'huissier a confirmé deux fois. >> tension+8
+2m (entendu et non suites_c) : Le rapport paraît : deux cent douze pages. Votre nom revient vingt-neuf fois, dont une en note. >> tension+7
+point:
+(non archives_c) Vous ne savez pas ce qu'ils savent.
+(trouve_c et non pieces) Vous avez retrouvé des pièces gênantes. Ils ne les ont pas.
+(maitrise < 50) Vous n'êtes pas prêt pour l'audition.
+(maitrise >= 66) Vous connaissez le dossier mieux qu'eux.
+(climat_c < 34) La commission est mal disposée.
+(entendu et bien) L'audition s'est bien passée.
+(entendu et mal) L'audition s'est mal passée.
+notes:
+parlement>archives_c (non archives_c) Ils ont {documents} documents. Trouvez au moins ceux qui portent votre signature.
+parlement>pieces (trouve_c et non pieces) Donnez-les avant qu'ils ne les trouvent. Une pièce remise est une preuve de bonne foi. Retrouvée, c'est une preuve.
+parlement>repetition (non preparation_c et non entendu) Je ferai le rapporteur. Je serai désagréable. J'y prendrai plaisir.
+presse>eluder* (non eluder et non entendu) Trois éléments de langage, et l'on retombe toujours dessus.
+politique>charger* (non charge et non porter et non entendu) Il y a un haut fonctionnaire tout désigné. Il part à la retraite en juin.
+social>porter (non porter et non charge et non entendu) Ne dites pas « mes services ». Ils vous écoutent, et ils ont les courriels.
+politique>audition (maitrise >= 66 et non entendu) Vous êtes prêt. Demandez à passer tôt : l'après-midi, il y a davantage de monde.
+politique>ignorer_c* (non boude et non entendu) Le Sénat n'a pas à vous convoquer. On peut le dire.
+budget>suites_c (entendu et non suites_c) Appliquez le rapport. Personne n'y pensera, c'est donc une surprise.
+issues:
+reussite cite (entendu et bien et suites_c et non charge et non boude) Cité en exemple :: Page 140 du rapport : « réponse claire ». On l'a fait relier. || Vous avez cherché avant eux, donné avant eux et signé après eux. >> op.confiance +2, me.credibilite +4, pa.senat +6, pm.reputation:probite +4, ex.capital +3
+compromis propre_c (terme et entendu et bien) Une audition propre :: On ne se souvient pas de ce que vous avez dit. C'est ce que l'on vous souhaitait. || Bien répondu. Rien n'a changé ensuite. >> me.credibilite +2
+echec serment ((explose ou terme) et (mal ou charge)) Sous serment :: Le parquet a reçu la transcription, surlignée. || Le plus grave n'était pas la faute. C'était la troisième réponse. >> op.pop -.8*k, op.confiance -2.5, me.credibilite -5, pm.reputation:probite -6 // // casserole .25 3-9
+echec absent_c (explose ou (terme et non entendu)) La chaise vide :: Ils ont filmé la chaise. Trois heures. || On ne laisse pas un serment sans réponse. >> op.pop -.8*k, op.confiance -2, pa.senat -10
+pourrissement relie (terme) Un rapport relié :: Il est dans une très belle bibliothèque. || Rien ne vous est arrivé. À d'autres non plus. >> op.confiance -.6
+reel:
+- L'ordonnance du 17 novembre 1958 punit de deux ans de prison et de 7 500 euros d'amende le refus de comparaître devant une commission d'enquête. Le faux témoignage est puni de cinq ans.
+- En 2018, la commission des lois du Sénat, dotée de ces pouvoirs, entend plusieurs responsables de l'Élysée dans l'affaire Benalla.
+- En mai 2025, le Premier ministre François Bayrou est entendu cinq heures et demie par la commission d'enquête sur les violences dans les établissements scolaires.
+sources: fr:Commission d'enquête parlementaire en France; fr:Affaire Benalla
+
+### casserole : Votre passé revient
+theme: budget
+scene: palais
+famille: medias
+de: Une journaliste, en numéro masqué
+duree: 3
+majeure: true
+poids: pm.risque*.16
+repos: 160
+objets: une subvention signée la veille d'une élection | un emploi de votre premier mandat | un rapport que vous aviez fait retirer | un voyage payé par une entreprise
+nombres: {ans: "11", montant: "14*k"}
+etat: {verite_c: "20~5", fidelite: "56~7"}
+titre: On vous interroge sur votre passé
+enjeu: Choisir entre un aveu court et une vérité qui sortira par morceaux.
+une: Ce qui s'est passé avant | Il y a {ans} ans
+contexte:
+- La journaliste connaît la date, le montant et le prénom de la secrétaire. Il s'agit d'un point ancien : {objet}. Il y a {ans} ans. {Montant} 000 euros.
+- Vous seul savez si c'est vrai. Votre cabinet, lui, vous regarde. Hortense Vial a posé la question une fois. Elle n'a pas aimé la durée de votre silence.
+acteurs:
+enqueteuse: la journaliste | que vous répondiez avant jeudi | être rappelée par votre avocat | h=0 touche=recit_c,rendu
+ancien_ami: votre ancien collaborateur | que vous l'appeliez | l'apprendre par la presse | h=0 touche=ami
+cabinet_c: votre cabinet | savoir ce qu'il doit défendre | l'apprendre en direct | h=20 touche=dit_cabinet
+electeurs_c: les électeurs | une phrase simple | trois versions | h=0 touche=recit_c
+deroules:
+faute_c 1 : C'était une faute. Pas un crime. Vous le saviez à l'époque.
+usage_c 1.1 : Tout le monde le faisait. C'est vrai. C'est aussi la pire phrase possible.
+faux_c .7 : Vous n'y êtes pour rien. Votre nom figure pourtant en bas de la page.
+actions:
+nier_c politique 0 ferme=recit_c : Tout démentir
+! On ne dément qu'une fois. Ensuite, on complète.
++ « C'est entièrement faux. » L'adverbe a été souligné par la rédaction. >> nie_c tension-8 verite_c-6
+usage politique 0 : Expliquer que tout le monde le faisait
+! C'est une statistique, pas une excuse.
++ On a trouvé quelqu'un qui ne le faisait pas. Il tient une quincaillerie. Il est très clair. >> usage_d tension+11 // op.injustice +2, op.pop -.4*k // Le quincaillier
+dit_cabinet @cabinet_c verite 0 t=1 : Tout dire à votre cabinet, ce soir
+! Six personnes le sauront. Elles le savaient à moitié.
++ (faux_c) Vous racontez. Odile demande une date, puis sort. Elle revient avec un vieux registre : vous étiez à Lisbonne ce jour-là. >> dit_cabinet preuve_c verite_c+26 fidelite+18
++ Vous racontez. Personne ne parle. Astruc finit par dire : « Bon. Combien, exactement ? » >> dit_cabinet verite_c+22 fidelite+18
+ami @ancien_ami dialogue 1j-3j p=56 : Appeler votre ancien collaborateur
+! Il attend cet appel depuis {ans} ans.
++ Il ne demande rien. Il voulait que vous demandiez de ses nouvelles. Vous parlez longtemps de sa fille. >> ami h.ancien_ami+30 fidelite+10 tension-5
+- « Tiens. Tu as retrouvé mon numéro. » Il raccroche. Il l'avait retrouvé, lui, chez la journaliste. >> tension+9 fidelite-14
+recit_c @enqueteuse verite 1j t=1.5 ferme=nier_c p=44+verite_c*.6 encore=dit_cabinet : Tout raconter vous-même, avant l'article
+! Une fois, entièrement, avec le montant. Rien ne devra s'y ajouter.
++ (faux_c) Vous donnez le registre, Lisbonne et le nom de celui qui a signé. L'article est court. Il n'a plus de personnage. >> recit_c innocente tension-34 // me.credibilite +4, pm.reputation:probite +5
++ Vingt minutes, le montant, la date, et ce que vous en pensez aujourd'hui. La dernière question était : « C'est tout ? » C'était tout. >> recit_c tension-20 // me.credibilite +4, op.pop -.5*k, pm.reputation:probite +2
+- Vous avez oublié un détail. Elle ne l'avait pas oublié. >> tension+14 oubli_c // me.credibilite -3
+rendu argent 1j-3j : Rembourser, sans qu'on vous le demande
+? faute_c ou usage_c
+! Un chèque peut être un aveu. Faites-le précéder d'une phrase.
++ (recit_c) Le chèque part avec un mot de trois lignes. On publie le mot. >> rendu tension-10 // pm.reputation:probite +3, op.injustice -1
++ Le chèque arrive avant l'explication. On ne parle que du chèque. >> rendu tension+9 // me.credibilite -1.5
+avocat @enqueteuse autorite 0 : Faire répondre votre avocat
+! Il est très cher. Cela se verra dans l'article.
++ Il a répondu « sans commentaire » en deux pages. >> avocat tension+8 h.enqueteuse-14 // me.credibilite -2
+juge_moi autorite 1s : Saisir vous-même la Haute Autorité
+? recit_c ou dit_cabinet
+! Elle prendra son temps. Elle trouvera tout.
++ (faute_c) Elle relève une faute, ancienne, et « une démarche rare ». On a encadré le second mot. >> juge_moi tension-10 // op.confiance +2, pm.reputation:probite +4
++ Elle ne trouve rien de plus que ce que vous aviez dit. C'est la phrase importante. >> juge_moi tension-13 // op.confiance +2, pm.reputation:probite +4
+alertes:
+6j (non recit_c) : L'article paraît. Cinq pages. Votre version y tient en une ligne, au conditionnel. >> tension+16 paru_c // op.pop -.6*k, me.credibilite -1.5 // {Pm.nom} : ce qui s'est passé avant
+2s (nie_c et non faux_c) : Un document signé de votre main contredit l'adverbe. >> tension+24 deux_versions // me.credibilite -6, op.pop -.8*k, pm.reputation:probite -6 // La deuxième version
+3s (non ami) : Votre ancien collaborateur donne un entretien. Il vous trouve « attachant ». Le reste est pire. >> tension+13 // op.confiance -.8
+5s (non dit_cabinet) : Hortense Vial défend votre première version à la radio, à 8 h 10. La seconde paraît à 8 h 15. >> tension+12 fidelite-26 // ex.administration -1
+point:
+(non dit_cabinet) Votre cabinet ne sait pas ce qu'il défend.
+(preuve_c) Vous pouvez prouver que ce n'était pas vous.
+(paru_c et non recit_c) L'article est paru sans votre récit.
+(nie_c) Vous avez tout démenti.
+(deux_versions) Il existe deux versions, et elles sont de vous.
+(recit_c) Vous avez tout raconté.
+(rendu) Vous avez remboursé.
+notes:
+politique>dit_cabinet (non dit_cabinet) Dites-le-nous. Tout. Nous sommes six, et nous sommes payés pour ne pas pâlir.
+presse>nier_c* (non nie_c et non recit_c) Démentez. Net, court, avec un adverbe.
+social>ami (non ami) Appelez-le. Pas pour lui demander de se taire. Pour lui demander comment il va.
+presse>recit_c (dit_cabinet et non recit_c) Racontez-le vous-même, en entier. La première version est la seule qu'on écoute.
+budget>rendu (recit_c et non faux_c et non rendu) Maintenant, remboursez. Un chèque après une phrase, c'est propre. Avant, c'est louche.
+presse>usage* (usage_c et non usage_d) Rappelez le contexte de l'époque. Tout le monde le faisait.
+parlement>juge_moi ((recit_c ou dit_cabinet) et non juge_moi) Saisissez vous-même la Haute Autorité. On ne poursuit pas quelqu'un qui est déjà assis dans la salle d'attente.
+politique>avocat* (non avocat) Laissez parler votre avocat. C'est son métier.
+issues:
+reussite aveu ((recit_c et juge_moi et (rendu ou faux_c)) et non deux_versions et non usage_d) L'aveu, et la suite :: On vous en parle encore, parfois. Vous répondez la même chose. C'est l'intérêt. || Une vérité entière, dite une fois. >> pm.reputation:probite +6, me.credibilite +4, op.confiance +2, op.pop +.3*k
+echec versions ((explose ou terme) et (deux_versions ou usage_d ou oubli_c)) La troisième version :: Elle était peut-être vraie. On avait cessé d'écouter. || Ce n'est pas la faute qui coûte. C'est le nombre d'épisodes. >> op.pop -1.6*k, me.credibilite -8, op.confiance -3, pm.reputation:probite -10
+compromis dit_c (terme et recit_c) C'est dit :: L'histoire est sortie, entière. Elle vous suit, en silence. || Vous l'avez raconté. Il manquait de le réparer. >> op.pop -.3*k, me.credibilite +1
+echec passe_c (explose) Le passé, tous les jours :: Votre biographie en ligne a pris quatre paragraphes. || Le silence laisse la parole à celui qui vous a connu. >> op.pop -1.4*k, op.confiance -2.5, pm.reputation:probite -7
+pourrissement conditionnel (terme) Au conditionnel :: « Aurait. » On l'écrit toujours comme cela, à côté de votre nom. || Personne n'a prouvé. Personne n'a oublié. >> op.confiance -1.5, me.credibilite -3
+reel:
+- En 2017, François Fillon, soupçonné d'emplois fictifs, voit sa campagne présidentielle s'effondrer après plusieurs explications successives.
+- La Haute Autorité pour la transparence de la vie publique reçoit et contrôle les déclarations de patrimoine et d'intérêts des membres du gouvernement.
+sources: fr:Affaire Fillon; fr:Haute Autorité pour la transparence de la vie publique
+
+### loi_censuree : Le Conseil constitutionnel censure
+theme: budget
+scene: palais
+famille: politique
+de: Décision publiée à 16 h 00
+duree: 5
+poids: .55
+objets: la loi sur le séjour des étrangers | la loi sur les aides sociales | la loi sur la sécurité des manifestations | la loi sur le logement | la loi sur les successions
+nombres: {articles: "9*k+5", total: "61", cavaliers: "6*k+3"}
+etat: {respect: "56~6", texte_n: 0}
+titre: {Articles} articles censurés sur {total}
+enjeu: Il reste un morceau de loi. Il faut choisir ce que l'on refait, comment, et ce que l'on dit des juges.
+une: Censurée | {Articles} articles en moins
+contexte:
+- Le Conseil constitutionnel a censuré {articles} articles de {objet}. {Cavaliers} d'entre eux n'avaient pas de lien avec le texte : ce sont des « cavaliers ». Les autres heurtent un principe.
+- Sa décision s'impose à tous, sans recours. On peut réécrire l'article autrement, dans une autre loi. On peut aussi changer la Constitution : il faut les deux chambres, puis un référendum ou les trois cinquièmes du Congrès. Seul le président peut lancer cela, sur votre proposition.
+acteurs:
+sages_c: le Conseil constitutionnel | que sa décision soit lue | que l'on manifeste devant sa porte | h=0 muet
+votants: les députés qui ont voté la loi | ne pas avoir voté pour rien | un cours de droit | h=-10 touche=reecrire,vote_n
+president_l: le président | rester le gardien des institutions | une révision qu'il ne maîtrise pas | h=ex.president*.4 touche=reecrire
+juristes: vos juristes | qu'on les écoute avant | qu'on les convoque après | h=5 touche=lire_d
+deroules:
+cavalier 1.1 : Presque tout ce qui est tombé avait été ajouté la nuit, au Sénat, par amendement.
+principe 1 : Le Conseil a cité l'égalité, onze fois.
+savait .8 : Une note de vos juristes l'annonçait. Vous l'aviez annotée : « on verra ».
+actions:
+juges politique 0 : Dénoncer « le gouvernement des juges »
+! La phrase plaît. Elle use quelque chose dont vous aurez besoin un jour.
++ Ovation. Le soir, quelqu'un a tagué la porte du Conseil. Il avait votre ponctuation. >> juges respect-26 tension+13 // op.confiance -2.5, op.pop +.3*k, pa.gr.relation:ap +3, pa.gr.relation:tl -4, so.ordre -1
+prendre_acte verite 0 ferme=juges : Dire que la décision s'applique, et en rester là
++ Une phrase. Elle n'a fait aucun titre. Un professeur de droit vous a mis une note. >> acte respect+14 tension-8 h.sages_c+6 // op.confiance +.8
+lire_d @juristes technique 2j-1s : Lire la décision, paragraphe par paragraphe
+! Soixante-douze pages. La clé est toujours vers la quarantième.
++ (cavalier) Page 41 : ces articles ne sont pas mauvais, ils sont mal rangés. On peut les revoter ailleurs. >> lire_d facile
++ (principe) Page 44 : la mesure est possible, si elle vaut pour tous et avec un délai. C'est presque un mode d'emploi. >> lire_d mode
++ (savait) Page 38, mot pour mot, la note de vos juristes. Ils ont eu l'élégance de ne pas le dire. >> lire_d mode
+reecrire @juristes technique 3s-5s t=1.5 p=34+lire_d*40 encore=lire_d : Réécrire les articles pour qu'ils tiennent
+! Moins fort, plus solide. Certains de vos amis ne verront que « moins ».
++ (cavalier) Une petite loi de douze articles, tous à leur place. Un rapporteur a cherché la nuit où ajouter le sien. >> reecrire texte_n+50 h.votants+10
++ Des délais, des critères, une même règle pour tous. C'est la mesure, avec des roues. >> reecrire texte_n+44 h.votants+6
+- Vos juristes ont réécrit le texte. Il est inattaquable. Il ne dit plus rien. >> h.votants-8
+avis_ce technique 3s-4s p=66 : Le soumettre d'abord au Conseil d'État
+? reecrire
+! Il rend un avis. On n'est pas obligé de le suivre, on est seulement obligé de le regretter.
++ Avis favorable, avec trois virgules. Vous avez pris les trois. >> avis_ce texte_n+26
+- « Fragilité sérieuse à l'article 4. » Vous retirez l'article 4. Il ne manque à personne. >> texte_n+14
+vote_n @votants politique 4s-7s p=30+texte_n*.4+h.votants*.3 : Faire revoter la loi corrigée
+? reecrire :: Il n'y a rien à faire voter.
++ Adoptée, un jeudi, sans bruit. Le Conseil l'a validée en neuf paragraphes. >> vote_n tension-20 // ex.capital +3, op.confiance +1
+- Ils avaient voté la première avec passion. Ils ont raté la seconde de sept voix. >> tension+10 h.votants-8
+revision @president_l politique 3s-5s t=1.5 p=8+ex.president*.2 ferme=vote_n : Proposer de changer la Constitution
+! Les trois cinquièmes du Congrès : cinq cent cinquante-cinq voix environ. Vous peinez à en trouver deux cent quatre-vingt-neuf.
++ Le président accepte d'ouvrir le débat. Le Sénat pose une condition, puis la sienne. >> revision tension+5 // ex.president +2
+- Le président vous répond que l'on ne révise pas la Constitution « comme on change un pneu ». Il a l'air content de l'image. >> tension+9 // ex.president -4, ex.capital -2
+decret_x autorite 1s : Faire la même chose par décret, sans le Parlement
+! Ce que la loi ne peut pas, le décret le peut encore moins.
++ Le Conseil d'État le suspend en onze jours. Il en faut dix pour l'imprimer. >> decret_x respect-14 tension+15 // me.credibilite -3, op.confiance -1.5
+excuses_v @votants dialogue 1s t=1 : Reconnaître devant vos députés que vous aviez été prévenu
+? savait et lire_d
++ « La note était claire. Je ne l'ai pas suivie. » Un silence, puis une question sur la suite. On était passé à la suite. >> excuses_v h.votants+20 // pm.reputation:probite +3, ex.solidarite +2
+alertes:
+4j (savait et non excuses_v) : La note des juristes paraît, avec votre « on verra ». >> tension+13 // me.credibilite -2.5 // « On verra »
+2s (non acte et non juges) : Vos alliés demandent si vous défendez encore la loi. Ils demandent aussi si eux la défendent. >> tension+8 h.votants-8
+5s (juges) : Des menaces de mort sont envoyées à deux membres du Conseil. L'un des messages vous cite. >> tension+18 menaces // op.confiance -2, so.ordre -1.5 // Une lettre au Conseil
+2m (non reecrire) : Ce qui reste de la loi entre en vigueur. L'article 12 renvoie à l'article 11, qui n'existe plus. >> tension+11 // ex.administration -1.5
+point:
+(non lire_d) Personne n'a lu toute la décision.
+(facile) Les articles étaient seulement mal placés.
+(mode) Le Conseil a presque dit comment faire.
+(juges) Vous avez attaqué les juges.
+(acte) Vous avez pris acte de la décision.
+(reecrire et non vote_n) Un texte corrigé est prêt.
+(menaces) Des membres du Conseil sont menacés.
+notes:
+politique>juges* (non juges et non acte) « Le gouvernement des juges. » Cela fonctionne depuis un siècle.
+parlement>prendre_acte (non juges et non acte) Dites que la décision s'applique. Le jour où vous aurez besoin d'eux, ils s'en souviendront. Ou pas, et c'est leur métier.
+parlement>lire_d (non lire_d) Lisez tout. Ils écrivent presque toujours comment il aurait fallu faire.
+budget>decret_x* (non decret_x) Un décret. C'est plus court et cela ne passe devant personne.
+parlement>reecrire (lire_d et non reecrire) Réécrivez avec leur page 41 sous les yeux. Moins fort, et vivant.
+politique>excuses_v (savait et lire_d et non excuses_v) Vous aviez la note. Dites-le à vos députés avant le journal.
+parlement>avis_ce (reecrire et non avis_ce) Montrez-le au Conseil d'État. Il vaut mieux être corrigé que censuré.
+politique>vote_n ((avis_ce ou texte_n >= 60) et non vote_n) C'est le moment. Un texte sage se vote un jeudi, quand personne ne regarde.
+politique>revision* (principe et non revision) Changez la Constitution. Elle a déjà été changée vingt-cinq fois.
+issues:
+reussite tient_l (vote_n et non juges et non decret_x) Elle tient :: La nouvelle loi est plus courte. Personne ne l'a attaquée. Un avocat s'en est plaint. || Vous avez lu la censure comme un mode d'emploi. >> op.confiance +2, ex.capital +4, pa.senat +3, pm.reputation:competence +4
+compromis reste_l (terme et (acte ou reecrire)) Ce qui en reste :: On applique les articles survivants, avec un renvoi vers le vide. || La règle a été respectée. L'idée, non. >> op.confiance +.5, ex.capital -1
+echec porte_c ((explose ou terme) et (juges ou decret_x ou menaces)) Une porte taguée :: Le Conseil siège derrière des barrières. Elles ont été livrées par vos services. || On a affaibli l'arbitre pour un match perdu. >> op.confiance -3, so.ordre -2, op.pop -.4*k
+echec moquee (explose) L'article 11 :: Il manque, et tout le monde s'en sert. || Une loi à trous se remarque davantage qu'une loi absente. >> op.pop -.6*k, me.credibilite -2.5, ex.capital -3
+pourrissement jo (terme) Au Journal officiel :: Elle y est, en italique, avec ses notes. || Personne ne sait ce qu'elle permet. >> ex.administration -1, me.credibilite -1
+reel:
+- Le 25 janvier 2024, le Conseil constitutionnel censure totalement ou partiellement 35 articles sur 86 de la loi sur l'immigration, la plupart comme « cavaliers législatifs ».
+- Ses décisions s'imposent aux pouvoirs publics et ne sont susceptibles d'aucun recours (article 62 de la Constitution).
+- Pour réviser la Constitution (article 89), les deux chambres doivent voter le même texte, puis l'approuver par référendum ou à la majorité des trois cinquièmes du Congrès.
+sources: https://www.conseil-constitutionnel.fr/decision/2024/2023863DC.htm; fr:Cavalier législatif; fr:Révision constitutionnelle
+
+### referendum : Consulter les Français
+theme: pouvoir_achat
+scene: hemicycle
+famille: politique
+de: L'Élysée, par votre directeur de cabinet
+duree: 6
+repos: 200
+majeure: true
+poids: .3 + max(0,(46-op.confiance))/60
+objets: la réduction du nombre de parlementaires | l'âge du départ à la retraite | le mode d'élection des députés | une règle d'or budgétaire
+nombres: {jours: "60"}
+etat: {oui: "56~4", clarte: "40~6"}
+titre: Un référendum sur {objet} ?
+enjeu: Poser une question à laquelle les gens répondent, et non celle à laquelle ils pensent.
+une: Oui, non, ou autre chose | Que répondrez-vous ?
+contexte:
+- Le président envisage un référendum sur {objet}. L'article 11 de la Constitution lui en donne le pouvoir, « sur proposition du gouvernement » : c'est vous qui signez la proposition. Le champ est limité à certains sujets.
+- Les Français répondent rarement à la question. En 1969, ils ont répondu à de Gaulle. En 2005, à tout le reste. Le « oui » part devant. Il part toujours devant.
+acteurs:
+president_r: le président | une victoire à son nom | que vous ayez l'air d'hésiter | h=ex.president*.4 touche=proposer
+juges_r: le Conseil constitutionnel | un champ respecté | être mis devant le fait | h=0 muet
+camp_non: ceux qui voteront non | vous dire non, à vous | une question claire | h=-10 touche=neutre
+citoyens_r: les abstentionnistes | qu'on leur explique en une page | une affiche | h=-5 touche=livret
+deroules:
+sujet_ok 1 : La question est claire et beaucoup de gens s'y intéressent vraiment.
+plebiscite 1 : Dans les conversations, on ne dit pas « le référendum ». On dit « le vote sur eux ».
+hors_champ .8 : Vos juristes doutent que l'article 11 permette cette question. Ils doutent par écrit.
+actions:
+proposer @president_r politique 1j ferme=dissuader : Signer la proposition tout de suite
+! Il l'annoncera en marchant. Vous serez derrière, à gauche.
++ Le président l'annonce à 20 heures. Il a dit « je ». Vous avez signé « nous ». >> proposer tension+6 // ex.president +8
+dissuader @president_r dialogue 1j-3j t=1.5 p=30+plebiscite*16+hors_champ*16 ferme=proposer : Le convaincre d'y renoncer
+! Il a déjà choisi la couleur du pupitre.
++ Vous avez parlé de 1969, sans insister. Il a regardé le portrait. >> renonce_r tension-26 // ex.president -3, ex.capital +1
+- « Vous avez peur. » Il l'a dit gentiment. >> // ex.president -5
+question technique 1s-2s p=62 : Réécrire la question pour qu'elle tienne en une ligne
+! Une question courte est une question que l'on peut perdre.
++ Dix-neuf mots, un verbe, pas de « notamment ». Une institutrice l'a testée sur une classe. >> question clarte+30
+- Chaque ministère a ajouté un mot. Il y en a soixante et onze. >> clarte-10
+saisir_cc @juges_r technique 1s-2s : Consulter le Conseil constitutionnel avant l'annonce
+! S'il dit non, vous aurez évité une humiliation. Personne ne vous en félicitera.
++ (hors_champ) « Hors du champ de l'article 11. » On change trois mots, et l'on y rentre. C'était donc les trois mots. >> saisir_cc valide_r clarte+10
++ Pas d'objection sur la question. Une réserve sur l'enveloppe. >> saisir_cc valide_r
+livret @citoyens_r verite 3s-5s p=66 : Envoyer un livret avec les deux avis
+? proposer
+! Les arguments du non, imprimés à vos frais. C'est la règle du jeu. Elle est belle, vue de loin.
++ Quatre pages, deux colonnes, même longueur. On en parle à table. On n'est pas d'accord, donc on l'a lu. >> livret clarte+22 h.citoyens_r+20 oui+2 // op.confiance +2
+- Le livret arrive après le vote dans deux départements. >> clarte-4 // op.confiance -.6
+jeu politique 0 : Mettre votre poste en jeu
+! Vous transformez une question en une autre, plus tentante.
++ « Si c'est non, j'en tirerai les conséquences. » On a senti une envie de non. >> jeu oui-16 tension+13 clarte-10 // me.exposition +8
+neutre @camp_non politique 1s ferme=jeu : Annoncer que le gouvernement appliquera le résultat, quel qu'il soit
+? proposer
++ « Oui ou non, on l'appliquera. » Le camp du non a perdu son meilleur argument. Il en cherche un sur le sujet. >> neutre oui+6 h.camp_non+14 // op.confiance +1.5
+terrain_r presence 2s-4s t=1.5 : Faire quinze réunions, sans estrade
+? proposer
++ (plebiscite) On vous a parlé d'essence, d'école et d'un voisin. Puis, vers 22 heures, de la question. >> terrain_r oui+5 clarte+10
++ On vous a posé de vraies questions. Vous en avez rapporté deux que l'on n'avait pas prévues. >> terrain_r oui+8 clarte+10 // pm.reputation:ecoute +2.5
+voter_r politique 2m : Fixer la date du vote
+? proposer et mois > .4 :: Il n'y a pas encore de référendum.
+! {Jours} jours de campagne. Après, on ne pourra plus rien.
++ (oui > 52) Le oui l'emporte. On a voté, en plus. Un pays s'est parlé pendant deux mois, avec des gros mots et des arguments. >> vote_r gagne_r tension-24
++ (oui <= 52) Le non l'emporte. Dans les bureaux, on a trouvé des bulletins avec des dessins. L'un était ressemblant. >> vote_r perdu_r tension+15
+alertes:
+2s (proposer et hors_champ et non valide_r) : Le Conseil constitutionnel fait savoir que la question sort du champ. Il le fait savoir à la radio. >> tension+20 oui-6 casse_r // me.credibilite -3, ex.president -5 // Hors du champ
+5s (proposer et clarte < 48) : Deux Français sur trois ne savent pas ce que l'on demande. Ils savent quoi répondre. >> oui-7 tension+8
+2m (proposer) : Le oui perd un point par semaine, avec la ponctualité d'un train suisse. >> oui-6 tension+5
+point:
+(non proposer et non renonce_r) Le président attend votre signature.
+(renonce_r) Le président a renoncé.
+(hors_champ et non valide_r) Vos juristes doutent que la question soit permise.
+(clarte < 48) Les gens ne comprennent pas la question.
+(proposer et oui > 56) Le oui est devant.
+(proposer et oui <= 56 et oui > 48) Le résultat est incertain.
+(proposer et oui <= 48) Le non est devant.
+(jeu) Votre poste est dans la balance.
+notes:
+parlement>saisir_cc (hors_champ et non valide_r) Demandez au Conseil avant. Trois mots peuvent nous rendre très ridicules.
+politique>dissuader (plebiscite et non proposer et non renonce_r) Ils ne répondront pas à la question. Ils répondront à vous deux. Dites-le-lui avec 1969.
+politique>proposer* (non proposer et non renonce_r et non valide_r et hors_champ) Signez. Il est de bonne humeur.
+politique>proposer (non proposer et non renonce_r et question et (valide_r ou non hors_champ) et non plebiscite) La question est claire, elle est permise. Signez.
+social>question (non question) Une ligne. Ma mère doit pouvoir la lire au téléphone à ma tante.
+social>livret (proposer et non livret) Envoyez les deux avis. Oui, le leur aussi.
+presse>jeu* (proposer et non jeu et non neutre) Mettez-vous en jeu. Le courage paie, au cinéma.
+parlement>neutre (proposer et non neutre et non jeu) Dites que vous appliquerez le résultat. En 2005, on ne l'a pas fait, on nous en parle encore.
+social>terrain_r (proposer et non terrain_r) Des gymnases, des chaises, pas d'estrade. Le oui se perd à la télévision et se retrouve au troisième rang.
+politique>voter_r (proposer et clarte >= 62 et non vote_r) Fixez la date. Chaque semaine coûte un point.
+issues:
+reussite vote_ok (vote_r et gagne_r et clarte >= 60) Ils ont répondu à la question :: Soixante et un pour cent de participation. Les autres avaient piscine, ou une opinion. || Vous avez demandé une chose, clairement, en acceptant qu'on vous dise non. >> op.confiance +5, op.pop +.8*k, ex.president +5, ex.capital +6
+compromis sage (renonce_r) Pas cette fois :: Le pupitre est resté dans sa housse. || Vous avez évité une défaite que personne ne verra. >> ex.capital +1, op.confiance -.3
+compromis vote_non ((vote_r et neutre) ou (terme et vote_r et gagne_r)) Un vote, et l'on s'y tient :: Oui ou non, on a compté, et l'on fait ce qui est écrit. || Perdre un vote que l'on respecte coûte moins qu'en gagner un que l'on oublie. >> op.confiance +2, ex.president -2, ex.capital -2
+echec contre_vous (explose ou (terme et (perdu_r ou casse_r))) Ils ont répondu à autre chose :: À vous, principalement. || Quand on demande aux gens s'ils vous aiment, il faut être prêt. >> op.pop -1.6*k, ex.president -9, ex.capital -8, op.confiance -1.5
+pourrissement pupitre (terme) Un référendum en réserve :: On l'annonce de temps en temps. Il vieillit très bien. || Une promesse de vote n'est pas un vote. >> op.confiance -1.5, me.credibilite -1
+reel:
+- L'article 11 de la Constitution permet au président, sur proposition du gouvernement, de soumettre au référendum un projet de loi sur l'organisation des pouvoirs publics, la politique économique, sociale ou environnementale, ou la ratification d'un traité.
+- Le 27 avril 1969, le non l'emporte à 52,4 %. Le général de Gaulle démissionne le lendemain.
+- Le 29 mai 2005, les Français rejettent à 54,7 % le traité constitutionnel européen. Un traité proche est ratifié par le Parlement en 2008.
+sources: fr:Référendum en France; fr:Référendum français sur le traité établissant une constitution pour l'Europe; fr:Référendum français sur la création des régions et la rénovation du Sénat
+
+### nomination : Un nom pour un poste
+theme: budget
+scene: palais
+famille: politique
+de: Secrétariat général du gouvernement
+duree: 1.8
+derive: 1.2
+poids: .6
+objets: la SNCF | la Caisse des dépôts | l'autorité des marchés | France Télévisions régionale | l'agence de la transition
+nombres: {candidats: "9", noms: "3"}
+etat: {valeur_n: 0, soupcon: "36~7"}
+titre: Qui pour diriger {objet} ?
+enjeu: Neuf candidats, trois amis, une compétente. Un seul fauteuil, et trois cinquièmes des commissions pour dire non.
+une: Un fauteuil, neuf prétendants | Le nom qui circule
+contexte:
+- Il faut nommer quelqu'un à la tête de {objet}. {Candidats} candidats. Le président a une préférence, votre parti aussi, l'administration en a deux.
+- Pour une cinquantaine de postes, l'article 13 de la Constitution prévoit l'avis public des commissions du Parlement. Si les trois cinquièmes votent contre, la nomination tombe. C'est rare. On s'en souvient d'autant mieux.
+acteurs:
+president_n: l'Élysée | placer un fidèle | une « procédure » | h=ex.president*.4 touche=fidele
+commissions: les commissions du Parlement | qu'on les prenne au sérieux | un nom déjà imprimé | h=0 touche=appel_n,entretien_n
+maison: les salariés de {objet} | quelqu'un du métier | un recasé | h=-5 touche=competente,interne
+bande: vos amis | un signe | l'oubli | h=20 touche=ami_n
+deroules:
+perle 1 : La meilleure candidate n'a écrit à personne. Elle a rempli le formulaire.
+panier_n 1 : Le candidat de l'Élysée est compétent. C'est ennuyeux, on avait préparé autre chose.
+vide_n .8 : Personne de bon ne veut du poste. Le salaire est plafonné, les ennuis non.
+actions:
+ami_n @bande autorite 0 : Nommer un ami sûr
+! Il est loyal. C'est la première ligne de son dossier, et la dernière.
++ Il vous a serré les deux mains. À {objet}, on a cherché son parcours. On a trouvé le vôtre. >> ami_n soupcon+34 valeur_n+16 h.maison-20 tension+9 // op.confiance -1.5, op.injustice +1.5 // Un ami à {objet}
+fidele @president_n politique 0 : Accepter le nom de l'Élysée
+! Un service se rend. Il faut seulement que quelqu'un le note.
++ (panier_n) Il connaît le métier et parle peu. L'Élysée est presque déçu de ne pas avoir eu à se battre. >> fidele valeur_n+66 soupcon+10 // ex.president +6
++ L'Élysée apprécie. Les commissions, moins : il a confondu deux filiales à l'entretien. >> fidele valeur_n+24 soupcon+22 // ex.president +7
+appel_n technique 1s-2s : Ouvrir un vrai appel à candidatures
+! Trois semaines de plus. Les candidats naturels trouveront cela blessant.
++ (perle) Quarante-deux dossiers. Le trente-huitième vient d'une ingénieure de Metz. Pas de lettre de soutien. On relit deux fois. >> appel_n connue soupcon-14
++ (vide_n) Onze dossiers, dont deux de la même personne. >> appel_n soupcon-10
++ Dix-huit dossiers sérieux. Celui de l'Élysée arrive deuxième, sans tricher. >> appel_n connue soupcon-12
+entretien_n dialogue 1s t=1.5 : Recevoir les trois derniers, avec les mêmes questions
+? appel_n
++ (perle) L'ingénieure de Metz a répondu à une question par « je ne sais pas ». Les deux autres savaient tout. >> entretien_n clair_n valeur_n+10
++ L'un parle de vision, l'autre de conviction. Le troisième demande combien de trains sont en retard. >> entretien_n clair_n valeur_n+10
+competente autorite 1j ferme=ami_n,fidele : Choisir la meilleure des trois
+? clair_n :: Vous n'avez rencontré personne.
+! Elle ne vous devra rien. C'est la meilleure raison, et la moins confortable.
++ Elle a demandé si c'était une plaisanterie. Puis si elle pouvait lire les comptes ce week-end. >> competente valeur_n+58 h.maison+20 h.bande-12 // ex.president -3, op.confiance +1
+interne @maison dialogue 1s ferme=ami_n,fidele : Promouvoir quelqu'un de la maison
+? vide_n
+! Il connaît tous les défauts de la maison. Il en est un.
++ Trente ans de maison, un bureau sans fenêtre. Le lendemain, on l'applaudissait dans l'escalier. >> competente interne valeur_n+52 h.maison+26 // ex.president -2
+auditions @commissions politique 1s-2s p=valeur_n+30-soupcon*.5 : Présenter le nom aux commissions
+? ami_n ou fidele ou competente :: Il faut un nom.
+! À main levée ? Non. Au bulletin secret.
++ Quarante-six pour, dix-neuf contre. Un sénateur a demandé son numéro au candidat. Pour les trains. >> confirme tension-22 // pa.senat +1
+- Trois cinquièmes contre. Cela n'était arrivé presque jamais. On vous remercie pour l'expérience. >> rejete tension+26 soupcon+14 // ex.capital -5, me.credibilite -2.5, ex.president -2 // Trois cinquièmes
+lettre_n @maison technique 1s-2s : Écrire une lettre de mission, publique et chiffrée
+? confirme
++ Six objectifs, des dates. La première page est affichée à la cantine. Quelqu'un a coché le premier en mars. >> lettre_n tension-9 // ex.administration +2, op.confiance +.6
+alertes:
+1s : Un nom circule dans la presse. Ce n'est pas le bon. Son propriétaire a déjà accepté des félicitations. >> soupcon+7 tension+5
+2s (ami_n) : On publie une photo de vacances, à Hossegor. Vous y êtes tous les deux. Vous teniez la bouée. >> soupcon+18 tension+12 // op.confiance -1, op.pop -.3*k // La bouée
+3s (non confirme et non rejete) : Le poste est vide depuis deux mois. {Objet} fonctionne. Certains y voient une piste d'économies. >> tension+6
+point:
+(non ami_n et non fidele et non competente) Aucun nom n'est choisi.
+(connue et non clair_n) De bonnes candidatures attendent un entretien.
+(soupcon > 46) On parle de copinage.
+((ami_n ou fidele ou competente) et non confirme et non rejete) Les commissions doivent se prononcer.
+(confirme) Le nom est confirmé.
+(rejete) Le Parlement a rejeté votre choix.
+notes:
+politique>ami_n* (non ami_n et non fidele et non competente) Nous avons quelqu'un de sûr. Il attend depuis deux ans, avec élégance.
+diplomatie>fidele (panier_n et non fidele et non competente et non ami_n) Le candidat de l'Élysée est bon. J'ai vérifié deux fois, cela m'a contrarié.
+social>appel_n (non appel_n et non ami_n et non fidele) Ouvrez les candidatures. Les meilleurs n'écrivent jamais au cabinet.
+politique>entretien_n (appel_n et non entretien_n) Recevez-les. Mêmes questions pour tous, et posez-en une à laquelle il n'y a pas de réponse.
+budget>competente (clair_n et non competente et non vide_n) Prenez celle qui a dit « je ne sais pas ». C'est très rare, à ce niveau de salaire.
+social>interne (vide_n et appel_n et non competente) Personne ne veut venir. Quelqu'un y est déjà, au troisième étage.
+parlement>auditions ((ami_n ou fidele ou competente) et non confirme et non rejete) Présentez le nom. Si le dossier est bon, ils grogneront et voteront.
+budget>lettre_n (confirme et non lettre_n) Écrivez ce que vous attendez, avec des chiffres. Sinon, on lui demandera de la vision.
+issues:
+reussite bon_n (confirme et lettre_n et valeur_n >= 56) Quelqu'un du métier :: On n'en a plus jamais entendu parler. {Objet} marche un peu mieux. || Vous avez choisi quelqu'un qui ne vous devait rien. >> op.confiance +1.5, ex.administration +3, me.credibilite +2, id.infra +.5
+compromis nomme (terme et confirme) Nommé :: Une photo, un bouquet, un parapheur. || C'est fait. On verra ce que cela vaut. >> ex.administration +.5
+echec copain (explose ou (terme et (rejete ou ami_n))) La bouée :: On l'a encadrée, dans un café de Hossegor. || Un service rendu à un ami se paie en public. >> op.pop -.6*k, op.confiance -2.5, op.injustice +2, ex.capital -3
+pourrissement interim (terme) L'intérim :: L'intérimaire a commandé des cartes de visite. || Ne nommer personne est aussi une nomination. >> ex.administration -1.5
+reel:
+- Depuis 2008, l'article 13 de la Constitution soumet certaines nominations du président à l'avis des commissions des deux chambres. Un vote contraire des trois cinquièmes les bloque.
+- En 2025, la nomination de Richard Ferrand à la présidence du Conseil constitutionnel n'a échappé au rejet que d'une voix.
+sources: fr:Article 13 de la Constitution de la Cinquième République française; https://www.vie-publique.fr/fiches/19456-quels-sont-les-pouvoirs-de-nomination-du-president
+
+### conseiller : Un conseiller tombe
+theme: budget
+scene: palais
+famille: medias
+de: Une vidéo, vue à 7 h 12
+duree: 2.4
+poids: .45 + me.fuites/140
+objets: a frappé un manifestant, avec un brassard qui n'était pas à lui | a déjeuné douze fois avec le même laboratoire | a réservé trois logements de fonction | a corrigé la copie d'un concours que passait sa nièce
+nombres: {heures: "31", secondes: "42"}
+etat: {proximite: "56~7", explication: "20~5"}
+titre: Votre conseiller {objet}
+enjeu: Le renvoyer prend une minute. Expliquer pourquoi vous saviez, ou pourquoi vous ne saviez pas, prend tout le mois.
+une: L'homme derrière la porte | {Secondes} secondes de vidéo
+contexte:
+- Un membre de votre cabinet {objet}. La vidéo dure {secondes} secondes. Il est derrière vous sur quarante photos.
+- Un agent public qui découvre un délit doit le signaler sans délai à la justice : c'est l'article 40 du code de procédure pénale. Votre directrice de cabinet dit l'avoir su « il y a quelque temps ». Combien de temps est la question.
+acteurs:
+fautif: votre conseiller | que vous l'appeliez | porter la faute seul | h=30 muet
+parquet_c: le procureur | un signalement daté | un coup de fil | h=0 touche=signaler
+oppos_c: l'opposition | savoir qui savait | la réponse « personne » | h=-20 touche=chrono
+equipe_c: votre cabinet | que cela ne soit pas son tour demain | le silence | h=15 touche=regles_c
+deroules:
+savait_c 1 : Hortense Vial l'a su il y a cinq semaines. Elle a cru l'avoir dit.
+ignorait 1 : Personne ne savait. On a du mal à le croire, vous aussi.
+protege .8 : Il a un ami au-dessus de vous. L'ami a déjà appelé deux fois.
+actions:
+minimiser_c politique 0 : Parler d'un « simple collaborateur »
+! Quarante photos.
++ On a remis les quarante photos dans l'ordre. Sur la dix-septième, il porte votre manteau. >> minimise proximite+16 tension+13 // me.credibilite -3 // La dix-septième photo
+signaler @parquet_c verite 0 : Transmettre les faits au procureur, aujourd'hui
+! La date du signalement sera lue avant son contenu.
++ (savait_c) Le procureur accuse réception. Il demande depuis quand vous le saviez. Vous écrivez : « Moi, ce matin. Mon cabinet, depuis cinq semaines. » >> signaler explication+16 // op.confiance +1
++ Le procureur accuse réception. La date est celle du jour. Elle a rendu service. >> signaler explication+20 tension-7 // op.confiance +1
+virer @fautif autorite 0 : Mettre fin à ses fonctions
++ (protege) Il est parti à midi. À treize heures, l'ami vous a demandé si c'était « bien nécessaire ». >> virer proximite-20 tension-8 // ex.president -3
++ Il est parti à midi, avec une plante. Il a laissé son badge et le code de la photocopieuse. >> virer proximite-20 tension-11
+suspendre_c @fautif autorite 0 ferme=virer : Le suspendre quinze jours, sans bruit
+! Quinze jours. On connaît au moins un précédent.
++ Quinze jours. On le voit le mardi suivant dans l'autobus des vainqueurs d'un tournoi. >> suspendu_c tension+17 proximite+10 // op.confiance -2, me.credibilite -3 // Quinze jours
+chrono verite 1j-3j t=1.5 p=44+signaler*16 : Publier qui savait quoi, et quand
+! Il faut commencer par sa propre ligne.
++ (savait_c) Une page, neuf dates, deux noms. Hortense Vial a écrit la sienne elle-même. Elle vous a proposé de partir. Vous avez refusé. >> chrono explication+44 tension-14 // me.credibilite +5, op.confiance +2
++ Une page, quatre dates. L'opposition l'a lue et demandé la suite. Il n'y en avait pas. >> chrono explication+36 tension-14 // me.credibilite +4, op.confiance +1.5
+- Une date est fausse, de bonne foi. On ne vous a pas demandé votre foi. >> tension+13 explication-10 // me.credibilite -2.5
+ami_haut autorite 0 p=58 : Refuser d'écouter l'ami qui appelle
+? protege
++ Vous avez répondu que la ligne était mauvaise. Elle l'est restée. >> ami_haut explication+10 // ex.president -3, pm.reputation:fermete +2
+- L'ami en a parlé à un autre ami. Ils sont nombreux. >> tension+6
+regles_c @equipe_c technique 1s-3s : Écrire des règles pour les conseillers, et les faire signer
++ Une page : les cadeaux, les déjeuners, les brassards. Tristan a demandé si le café comptait. >> regles_c h.equipe_c+12 tension-6 // op.confiance +.8, pm.reseau:administration +2
+commission_c politique 1s-2s t=1 p=explication+20 : Aller répondre vous-même à la commission des lois
+? chrono ou signaler
+! Ils ont préparé trente questions. Une seule est bonne.
++ « Depuis quand ? » Vous donnez l'heure. Le président de la commission a regardé sa montre, comme pour vérifier. >> commission_c tension-18 // pa.senat +4, me.credibilite +2
+- « Je devrai vérifier. » On vérifie aussi, de l'autre côté de la table. >> tension+12
+alertes:
+2j (non virer et non signaler) : Une deuxième vidéo. L'angle est meilleur. >> tension+14 proximite+8 // op.confiance -1
+5j (savait_c et non chrono) : Un journal écrit que votre cabinet savait depuis cinq semaines. Il a la date. C'était un jeudi. >> tension+18 cache_c // me.credibilite -4, op.confiance -2 // Cinq semaines
+3s (virer et non chrono) : L'ancien conseiller parle. Il vous trouve « très bien informé ». >> tension+13 // op.pop -.4*k
+5s (chrono) : L'opposition cherche un autre conseiller. Elle en trouve un, chez elle. >> tension-18
+point:
+(non signaler) La justice n'a pas été saisie par vous.
+(non virer et non suspendu_c) Il est toujours dans votre équipe.
+(suspendu_c) Il est suspendu quinze jours. On le voit partout.
+(explication < 40) Personne ne sait qui savait, ni depuis quand.
+(explication >= 62) Tout le monde sait qui savait, et depuis quand.
+(cache_c) On sait que votre cabinet savait.
+notes:
+parlement>signaler (non signaler) L'article 40, maintenant. L'heure du courrier sera la première pièce du dossier.
+presse>minimiser_c* (non minimise) « Un simple collaborateur. » On ne connaît pas son nom. On connaît votre manteau, malheureusement.
+politique>virer (non virer et non suspendu_c) Il doit partir ce midi. Je m'en veux de ne pas l'avoir dit plus tôt.
+politique>suspendre_c* (non virer et non suspendu_c) Quinze jours de suspension. Le temps que cela passe.
+politique>chrono (signaler et non chrono) Écrivons qui savait et quand. Je commence. Mettez mon nom.
+politique>ami_haut (protege et non ami_haut) On vous appellera d'en haut. La ligne peut être mauvaise.
+social>regles_c (non regles_c) Des règles, sur une page. Les gens honnêtes seront soulagés. Les autres auront une page.
+parlement>commission_c ((chrono et signaler) et non commission_c) Allez-y vous-même. Ils ont trente questions. Répondez d'abord à celle qu'ils poseront en dernier.
+issues:
+reussite heure_c (virer et signaler et chrono et (commission_c ou regles_c) et non minimise) Quatre dates, une page :: L'affaire porte son nom à lui. || Vous avez dit l'heure avant qu'on ne la demande. >> op.confiance +2.5, me.credibilite +4, pm.reputation:probite +5, ex.capital +2
+echec manteau ((explose ou terme) et (minimise ou suspendu_c ou cache_c)) L'affaire de Matignon :: Elle a pris l'adresse, puis le nom de la rue. || On pardonne une faute à un conseiller. On n'en pardonne pas deux à celui qui explique. >> op.pop -1.1*k, op.confiance -3, me.credibilite -5 // // commission_enquete .35 2-6
+compromis parti_c (terme et virer) Parti :: Il donne des conférences. Vous n'êtes pas cité, ou si peu. || Il est parti. La question « depuis quand ? » est restée. >> op.confiance -.5
+echec couloir_c (explose) Le couloir :: On filme la porte, au cas où quelqu'un d'autre sortirait. || Une affaire qui n'est pas expliquée cherche d'autres personnages. >> op.pop -.8*k, op.confiance -2, ex.solidarite -3
+pourrissement badge (terme) Le badge :: Il fonctionne encore. Personne n'a pensé à l'annuler. || On a surtout évité le sujet. >> op.confiance -1
+reel:
+- En juillet 2018, une vidéo montre Alexandre Benalla, collaborateur de l'Élysée, frappant des manifestants le 1er mai. Il avait été suspendu quinze jours. La crise dure tout l'été et bloque l'Assemblée.
+- L'article 40 du code de procédure pénale oblige tout fonctionnaire qui acquiert la connaissance d'un crime ou d'un délit à en avertir le procureur sans délai.
+sources: fr:Affaire Benalla; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006574933
+
+### cabinets_conseil : Un milliard de conseils
+theme: budget
+scene: palais
+famille: medias
+de: Rapport du Sénat
+duree: 5
+poids: .55
+nombres: {total: "894", rapport: "496", jour: "1500"}
+etat: {dependance_c: "66~5", colere_f: "48~7"}
+titre: L'État a payé {jour} euros par jour pour des post-it
+enjeu: Reprendre le travail à ceux à qui on l'a confié, sans découvrir trop tard que plus personne ne sait le faire.
+une: {Total} millions de conseils | Le jeu du bateau pirate
+contexte:
+- Un rapport chiffre à {total} millions d'euros en un an les missions de conseil payées par l'État. L'une d'elles a coûté {rapport} 000 euros : elle a produit un document de cinquante pages sur « l'avenir du métier d'enseignant ». Un cabinet n'a pas payé d'impôt sur les sociétés depuis dix ans.
+- Certaines missions étaient utiles : l'informatique, l'urgence. D'autres animaient des ateliers. Pendant ce temps, les ministères ont perdu leurs ingénieurs, un départ à la retraite à la fois.
+acteurs:
+consultants: les cabinets de conseil | rester dans les couloirs | une liste publique | h=5 muet
+agents: les agents des ministères | qu'on leur demande leur avis | un consultant qui le leur demande | h=-15 touche=corps,ecoute_a
+hauts: les directeurs d'administration | des bras la semaine prochaine | une interdiction | h=0 touche=corps,plafond_c
+commission_s: la commission du Sénat | une loi | un communiqué | h=-5 touche=liste_c,loi_co
+deroules:
+drogue 1 : Aucun ministère ne sait plus faire tourner son propre logiciel.
+gratuites 1 : Un cabinet travaillait gratuitement pour vous. Il travaillait ensuite pour d'autres, moins gratuitement.
+atelier .9 : On a retrouvé une facture pour un atelier « bateau pirate ». Vingt directeurs ont dû choisir une île.
+actions:
+interdire_c autorite 0 ferme=plafond_c : Interdire tous les contrats de conseil, demain
+! Lundi, trois logiciels n'auront plus de père.
++ (drogue) Le mardi, la paie de quarante mille agents ne part pas. Personne n'a le mot de passe. Il est chez le consultant. >> interdit dependance_c-10 panne_c tension+20 colere_f+14 // ex.administration -4, op.confiance -1 // Le mot de passe
++ Les contrats s'arrêtent. Quelques directeurs découvrent leurs propres équipes. Il y a des larmes, surtout des dossiers en retard. >> interdit dependance_c-24 tension+4 // ex.administration -2, op.pop +.3*k
+defendre_c politique 0 : Expliquer que ces missions étaient utiles
+! Certaines l'étaient. On vous interrogera sur l'autre.
++ On vous a demandé le nom de votre île. >> defendu_c tension+15 colere_f+12 // op.injustice +2, op.pop -.4*k
+liste_c verite 1s-2s : Publier la liste des missions, avec prix et résultats
++ (atelier) Mille trois cents lignes. La ligne 611 est le bateau pirate. Trois ministres nient y avoir participé. L'un avait gardé le chapeau. >> liste_c tension-7 // op.confiance +1.5, me.credibilite +3
++ Mille trois cents lignes. Des gens passent leur dimanche dessus. Un tiers des rapports n'a jamais été ouvert. >> liste_c tension-7 // op.confiance +1.5, me.credibilite +3
+ecoute_a @agents dialogue 1s-3s t=1.5 : Demander aux agents ce qu'ils savent faire
++ On découvre un statisticien payé pour photocopier et deux architectes de réseau au service du courrier. Ils n'avaient rien dit. On n'avait rien demandé. >> ecoute_a colere_f-16 h.agents+20 dependance_c-8 // pm.reseau:administration +3
+corps @agents argent 2m-3m a=.06 p=56+ecoute_a*18 : Créer une équipe interne de mille ingénieurs et analystes
+! Il faut les payer presque comme dehors. Le mot « presque » fera l'objet d'une réunion.
++ Mille postes, neuf mille candidats. Certains étaient consultants la semaine dernière. Ils gardent leur île. >> corps dependance_c-34 colere_f-12 h.hauts+14 // ex.administration +4, bu.promesses +.03
+- La grille des salaires date de 1994. Un ingénieur a cru à un acompte. >> colere_f+4
+plafond_c @hauts technique 4s-6s : Fixer un plafond et exiger une preuve que personne ne sait le faire
++ Il faut désormais écrire pourquoi l'on ne peut pas faire soi-même. La plupart des demandes s'arrêtent à la deuxième ligne. >> plafond_c dependance_c-16 // bu.promesses -.1, ex.administration +1
+fisc_c @consultants autorite 4s-7s p=58 : Lancer un contrôle fiscal du cabinet qui ne paie pas d'impôt
++ On saisit des disques durs, avec un bordereau. Le cabinet propose de conseiller l'administration sur la saisie. >> fisc_c tension-6 // op.injustice -2.5, op.pop +.3*k
+- Tout est légal. C'est même leur spécialité. >> // op.injustice +1
+don_c verite 0 : Révéler les missions offertes à votre propre camp
+? gratuites
+! Ce n'était pas interdit. Ce n'était pas gratuit non plus.
++ « Oui, ils ont travaillé pour nous. Voici les dates. » On cherchait autre chose, on avait déjà tout. >> don_c tension-6 // me.credibilite +4, op.pop -.3*k, pm.reputation:probite +4
+loi_co @commission_s politique 5s-9s p=44+liste_c*16+plafond_c*10 : Faire voter la loi du Sénat sur les cabinets de conseil
++ Déclaration d'intérêts, interdiction des missions gratuites, publication des rapports. Le texte dormait depuis quatre ans. On l'a réveillé doucement. >> loi_co tension-9 // pa.senat +6, op.confiance +1.5
+- La navette continue. Elle a fait trois fois le tour. >>
+alertes:
+1s (gratuites et non don_c) : On publie des courriels : un cabinet travaillait pour votre campagne, sans facture. >> tension+16 cache_co // me.credibilite -3, op.confiance -1.5, op.injustice +2 // Sans facture
+4s (colere_f > 46) : Des agents posent devant le ministère avec des post-it. On peut y lire : « Demandez-nous. » >> tension+9 // ex.administration -1
+2m (dependance_c > 58) : Un nouveau contrat est signé. Son objet : réduire le recours aux cabinets de conseil. >> tension+14 // me.credibilite -2.5, op.pop -.3*k // Un cabinet pour s'en passer
+point:
+(dependance_c > 58) L'État ne sait plus se passer des cabinets.
+(dependance_c <= 58 et dependance_c > 32) L'État reprend une partie du travail.
+(dependance_c <= 32) L'État sait de nouveau faire seul.
+(panne_c) L'interdiction a bloqué la paie.
+(colere_f > 46) Les agents sont vexés.
+(non liste_c) La liste des missions n'est pas publique.
+(cache_co) On vous reproche des missions gratuites.
+notes:
+presse>interdire_c* (non interdit et non plafond_c) Interdisez tout. Un mot, zéro post-it.
+budget>liste_c (non liste_c) Publiez les mille trois cents lignes. J'en ai lu neuf cents. J'ai dû m'arrêter pour rire, puis pour autre chose.
+social>ecoute_a (non ecoute_a) Demandez aux agents ce qu'ils savent faire. Il y a un architecte au courrier.
+politique>don_c (gratuites et non don_c et non cache_co) Ils ont travaillé pour nous, sans facture. Dites-le ce soir. Demain, ce sera une enquête.
+budget>corps (ecoute_a et non corps) Mille ingénieurs à nous coûtent un quart de ce que nous payons. J'ai refait le calcul, c'était un cinquième.
+budget>plafond_c (non plafond_c et non interdit) Un plafond, et une ligne à remplir : « pourquoi pas vous ? »
+politique>defendre_c* (non defendu_c) Certaines missions étaient utiles. Expliquons.
+parlement>loi_co (liste_c et non loi_co) Le Sénat a un texte prêt. Il sera flatté qu'on s'en souvienne.
+issues:
+reussite faire (dependance_c <= 32 et liste_c et non interdit et non defendu_c et non cache_co) Savoir faire :: Un ministère a refait son logiciel. Il est laid et il marche. || Vous avez demandé aux gens de la maison avant d'appeler dehors. >> ex.administration +6, op.confiance +2, bu.promesses -.3, op.injustice -2, pm.reseau:administration +5
+compromis moins_c (terme et dependance_c <= 54) Moins de post-it :: On a divisé la facture. On en a gardé un, sur l'écran du directeur : « Rappeler. » || Moins cher, pas encore mieux. >> bu.promesses -.1, op.confiance +.5
+echec pirate ((explose ou terme) et (defendu_c ou cache_co ou panne_c)) Le bateau pirate :: Le chapeau est exposé au Sénat, sous vitrine. || On n'explique pas un chapeau. >> op.pop -.7*k, op.injustice +3, op.confiance -1.5, ex.administration -2
+echec sousTraite (explose) L'État en sous-traitance :: Les agents ont cessé de proposer. C'était leur dernière façon de rester. || À force de demander ailleurs, on n'est plus personne. >> ex.administration -5, op.pop -.4*k
+pourrissement synthese (terme) Une synthèse :: Un cabinet l'a rédigée. Elle recommande de poursuivre la réflexion. || Rien n'a changé, sauf le logo. >> op.injustice +1, ex.administration -1
+reel:
+- En mars 2022, une commission d'enquête du Sénat évalue à 893,9 millions d'euros les dépenses de conseil des ministères en 2021. Elle cite une mission de 496 800 euros sur l'évolution du métier d'enseignant.
+- La même commission relève que des entités françaises de McKinsey n'ont pas payé d'impôt sur les sociétés entre 2011 et 2020.
+- Le rapport du Sénat mentionne des ateliers utilisant le jeu du « bateau pirate » et des post-it.
+sources: https://www.senat.fr/rap/r21-578-1/r21-578-1.html; fr:Affaire McKinsey
+
+### maire_agresse : Un maire démissionne
+theme: territoires
+scene: inondation
+ou: petite_ville
+de: Lettre d'un maire, postée le matin
+duree: 5
+poids: .6
+nombres: {demissions: "11*k", agressions: "2500", indemnite: "1100"}
+etat: {fatigue_m: "62~6", protection: "24~5"}
+titre: Le maire {lieu.de} a rendu son écharpe
+enjeu: Empêcher qu'un maire soit frappé, et que les autres se demandent pourquoi ils restent.
+une: Sa voiture, puis sa maison | « Je n'en peux plus »
+contexte:
+- La voiture du maire {lieu.de} a brûlé devant chez lui. Sa fille dormait. Il démissionne. {Demissions} autres maires du département disent y penser. {Agressions} agressions d'élus ont été recensées l'an dernier.
+- Un maire touche environ {indemnite} euros par mois pour une petite commune, travaille trente heures et répond la nuit. La loi de 2024 a durci les peines. Les plaintes, elles, sont souvent classées.
+acteurs:
+maire_ag: le maire {lieu.de} | qu'on lui dise qui a fait cela | une médaille | h=-5 touche=enquete_ag,venu_ag
+maires_f: les autres maires | du temps, un numéro qui répond | une « charte » | h=-5 touche=referent,statut_m
+procureur_ag: le procureur | des moyens | une instruction politique | h=0 touche=enquete_ag
+habitants_ag: les habitants {lieu.de} | choisir encore un maire | personne sur la liste | h=5 touche=venu_ag
+deroules:
+chantier_ag 1 : Il avait refusé un permis de construire à quelqu'un de connu. Très connu, à trois rues.
+rumeur_ag .9 : Une rumeur disait qu'on ouvrirait un centre d'accueil. Il n'en était pas question.
+usure 1 : L'incendie n'est que la fin. Il y avait onze ans de lettres, de seaux d'eau et de réunions sur les sens interdits.
+actions:
+medaille @maire_ag presence 0 : Le décorer
+! Il vous a demandé un nom. On lui propose un ruban.
++ Il l'a reçue. Il l'a posée dans la boîte à gants de la nouvelle voiture. >> medaille tension-3 h.maire_ag-6
+venu_ag @maire_ag presence 0 t=1.5 : Aller le voir chez lui, sans presse
++ (usure) Vous parlez de sens interdits jusqu'à minuit. En partant, il vous a dit : « Vous, au moins, vous écoutez. Cela ne sert à rien, mais vous écoutez. » >> venu_ag h.maire_ag+24 fatigue_m-8 // pm.reputation:ecoute +3
++ Sa fille a fait le café. Elle vous a demandé si vous aviez peur, parfois. Vous avez dit la vérité. >> venu_ag h.maire_ag+22 fatigue_m-6 // pm.reputation:ecoute +3
+enquete_ag @procureur_ag technique 2s-5s p=54 : Donner au procureur les enquêteurs qui lui manquent
+! Les moyens, pas les ordres.
++ (chantier_ag) L'essence venait d'un chantier, le chantier du permis. L'homme très connu est moins connu de dos. >> enquete_ag tension-17 protection+10 h.maire_ag+16 // so.securite +.5, op.confiance +1
++ (rumeur_ag) Deux cousins, un bidon, un message partagé quatre cents fois. Ils ne savaient plus qui l'avait écrit. >> enquete_ag tension-13 protection+10 // so.securite +.5
++ Un voisin. Une histoire de haie, de 2017. >> enquete_ag tension-10 protection+8 // so.securite +.4
+- Il y a quarante dossiers sur la pile. On a mis celui-ci au-dessus. Quelqu'un d'autre aussi, pour le sien. >> tension+5
+referent @maires_f technique 3s-5s a=.004 : Ouvrir un numéro qui décroche, avec un gendarme par canton
++ Une ligne, quelqu'un au bout, un gendarme qui connaît la commune. Au premier appel, il s'agissait d'une chèvre. Au deuxième, non. >> referent protection+24 h.maires_f+18 fatigue_m-10 // op.terr.periurbain +1
+peines autorite 4s-6s : Durcir encore les peines
+! Elles l'ont été en 2024. Le problème est avant : quand personne n'est jugé.
++ Sept ans au lieu de cinq. Il reste à trouver quelqu'un à condamner. >> peines protection+3 // pm.reputation:fermete +2, pa.gr.relation:conservateurs +2
+statut_m @maires_f argent 2m-3m a=.09 p=58 : Voter un vrai statut : indemnité, retraite, temps libre
+! Les gens trouvent les maires mal payés et les élus trop payés. Ce sont les mêmes.
++ Une indemnité qui permet de réduire son travail, une retraite, une assistante partagée. Une infirmière de trente-quatre ans se présente à {lieu.nom}. >> statut_m fatigue_m-26 h.maires_f+22 tension-10 // pa.senat +6, op.terr.periurbain +1.5
+- Le texte est voté, l'argent est « à l'étude ». >> fatigue_m+4 h.maires_f-8
+normes_m @maires_f technique 6s-9s : Supprimer la moitié des formulaires demandés aux maires
+! Chaque formulaire a un père, dans un ministère.
++ De quatre cent mille normes, on en retire six mille. Un maire a rangé son bureau. Il avait une fenêtre. >> normes_m fatigue_m-14 h.maires_f+12 // ex.administration +1, pa.senat +3
+plaintes @procureur_ag autorite 3s-5s : Obliger à répondre à chaque plainte d'un élu en un mois
+! Les autres victimes demanderont pourquoi pas elles.
++ Trois cents plaintes classées sont rouvertes. Quarante étaient mal classées, neuf étaient chez le voisin. >> plaintes protection+20 tension-6 // so.securite +.4, op.confiance +.5
+demissions_c politique 1s : Interdire aux maires de démissionner avant six mois
+! On retient mal quelqu'un par l'écharpe.
++ Douze maires ont démissionné le jour même, tant que c'était permis. >> interdit_m fatigue_m+16 tension+14 // pa.senat -8, op.terr.periurbain -1.5
+alertes:
+2s (rumeur_ag) : Le centre d'accueil qui n'existe pas a maintenant une pétition contre lui, une pour, et une page de commentaires. >> tension+9 // me.reseaux +4
+4s (protection < 40) : Une adjointe reçoit un cercueil en carton. Il était à ses mesures. >> tension+16 fatigue_m+10 // op.confiance -1, so.ordre -1 // Un cercueil en carton
+3m (fatigue_m > 50) : À {lieu.nom}, il n'y a aucun candidat. L'isoloir est monté tout de même. >> tension+13 vide_m // op.confiance -1.5, op.terr.periurbain -1 // Personne
+3m (fatigue_m <= 40) : Une classe élit un maire de dix ans, pour s'entraîner. Il a supprimé les épinards. >> tension-10
+point:
+(protection < 40) Les élus se sentent seuls quand on les menace.
+(protection >= 62) Les élus savent qui appeler, et l'on décroche.
+(fatigue_m > 50) Beaucoup de maires pensent à arrêter.
+(fatigue_m <= 40) Les maires reprennent confiance.
+(enquete_ag) Les auteurs de l'incendie sont connus.
+(non enquete_ag) On ne sait pas qui a mis le feu.
+(vide_m) {Lieu.nom} n'a plus de candidat à la mairie.
+notes:
+presse>medaille* (non medaille) Une décoration, devant la mairie. L'écharpe et le ruban, c'est très visuel.
+social>venu_ag (non venu_ag) Allez-y le soir, sans presse. Il a une fille. Apportez quelque chose qui ne soit pas une médaille.
+politique>enquete_ag (non enquete_ag) Il veut un nom. Donnez des enquêteurs au procureur, et n'appelez pas pour demander.
+parlement>referent (non referent) Un numéro, un gendarme. Ils ne demandent pas la lune, ils demandent que quelqu'un décroche.
+politique>peines* (non peines) Sept ans de prison. Cela rassure tout le monde, sauf ceux qui en ont besoin.
+parlement>statut_m (non statut_m et mois > .6) Le statut de l'élu. Le Sénat y travaille depuis quarante ans. C'est mûr.
+budget>normes_m (non normes_m) Six mille normes ne servent à rien. J'ai la liste, elle m'a pris un hiver.
+social>plaintes (referent et non plaintes) Des plaintes sont classées sans qu'on les lise. Demandez une réponse à chacune.
+issues:
+reussite echarpe (protection >= 60 et fatigue_m <= 34 et enquete_ag et non interdit_m) L'écharpe :: L'infirmière l'a mise un samedi, pour un mariage. Il pleuvait. Elle a demandé si c'était toujours aussi bien. || Vous avez trouvé les coupables, puis pensé aux trente-quatre mille autres. >> op.terr.periurbain +3, pa.senat +7, op.confiance +2.5, so.ordre +1, op.pop +.4*k
+compromis numero (terme et (protection >= 48 ou fatigue_m <= 44)) Un numéro qui répond :: On appelle un peu moins souvent. On démissionne encore. || C'est plus sûr, ce n'est pas plus léger. >> pa.senat +2, op.terr.periurbain +.5
+echec isoloir (explose ou (terme et vide_m)) L'isoloir vide :: Le préfet administre {lieu.nom}. Il ne connaît pas l'histoire de la haie. || Une démocratie peut mourir faute de volontaires. >> op.confiance -3, op.terr.periurbain -2.5, pa.senat -7, op.pop -.5*k
+pourrissement gants (terme) La boîte à gants :: La médaille y est toujours. || On a honoré, puis on a classé. >> op.confiance -1, pa.senat -2
+reel:
+- En mai 2023, Yannick Morez, maire de Saint-Brevin-les-Pins, démissionne après l'incendie de sa maison et de ses voitures, lié à un projet de centre d'accueil.
+- La loi du 21 mars 2024 renforce la sécurité et la protection des maires et des élus locaux. Environ 2 500 agressions d'élus avaient été recensées en 2024.
+- Une loi créant un « statut de l'élu local » a été définitivement adoptée en décembre 2025.
+sources: fr:Yannick Morez; https://www.vie-publique.fr/loi/290987-elus-locaux-loi-21-mars-2024-securite-et-protection-des-maires
+
+### corse : La Corse veut un statut
+theme: territoires
+scene: cortege
+de: Préfet de Corse
+duree: 9
+poids: .55
+nombres: {nuits: "2*k+1", residences: "40", voix: "68"}
+etat: {confiance_co: "36~7", rue_co: "46~7"}
+titre: Ajaccio, {nuits} nuits de feux
+enjeu: Négocier une autonomie dont le mot fait peur à Paris et dont l'absence fait peur là-bas.
+une: Un mot dans la Constitution | {Nuits} nuits
+contexte:
+- Des lycéens affrontent les gendarmes depuis {nuits} nuits. L'Assemblée de Corse, à une large majorité, demande un statut d'autonomie inscrit dans la Constitution. {Residences} % des logements sont des résidences secondaires.
+- Une révision demande un accord mot à mot des deux chambres, puis les trois cinquièmes du Congrès. Le Sénat est réservé. Le Conseil constitutionnel a déjà censuré l'expression « peuple corse », en 1991.
+acteurs:
+elus_co: les élus corses | un pouvoir d'écrire la loi chez eux | « une adaptation réglementaire » | h=0 touche=texte_co,langue
+jeunes_co: les jeunes d'Ajaccio et de Corte | un logement, une langue, un avenir | des grenades | h=-20 touche=calme,logement_co
+senat_co: le Sénat | l'unité de la République | le mot « peuple » | h=pa.senat-52 touche=garde_fou
+clandestins: ceux qui posent des bombes la nuit | que rien ne soit signé | un accord | h=-40 muet
+deroules:
+symbole 1 : Un détenu a été tué en prison. Il était devenu une photographie.
+terre 1.1 : À vingt-huit ans, elle est institutrice. Elle loge chez ses parents. La maison d'à côté est ouverte onze jours par an.
+mafia .9 : Un maire a reçu des balles par la poste. Ce n'étaient pas des nationalistes. C'était pour un parking.
+actions:
+fermete_co autorite 0 ferme=calme : Envoyer six escadrons de plus
+! On ne tient pas une île avec des cars.
++ Six escadrons débarquent du ferry. Sur le quai, une vieille dame leur a proposé du café. Elle a dit que ce n'était pas pour eux, c'était pour leur mère. >> fermete_co rue_co+14 confiance_co-14 tension+10 // so.ordre +.5, pm.reputation:fermete +3
+calme @jeunes_co dialogue 1j-1s p=50+symbole*8 ferme=fermete_co : Faire baisser la tension : enquête, gestes, retrait des grenades
++ (symbole) Une enquête indépendante, un transfert de détenus attendu depuis dix ans. Le soir, on a rangé les barrières ensemble, ou presque. >> calme rue_co-24 tension-16 confiance_co+12 // pa.gr.relation:tl +2
++ On retire les grenades, on ouvre les portes. La septième nuit est calme. Elle est même longue. >> calme rue_co-18 tension-13 confiance_co+8
+- La dépêche est partie avant l'accord. On s'est cru trahi des deux côtés. >> tension+8 confiance_co-8
+aller_co @elus_co presence 1s t=2 : Aller à Corte écouter, avant de proposer
+! On vous parlera longtemps, puis on vous donnera à manger. L'ordre compte.
++ (terre) L'institutrice vous a montré la maison d'à côté. Les volets étaient bleus. Vous avez noté le bleu. >> aller_co confiance_co+18 tension-5 // pm.reputation:ecoute +3
++ On vous a parlé trois heures d'histoire. Vous avez répondu en citant 1755. On vous a resservi. >> aller_co confiance_co+20 tension-5 // pm.reputation:ecoute +3
+non_co politique 0 : Dire que la République ne se négocie pas
+! Applaudi à Paris. Lu à Corte.
++ Le mur d'en face a pris une couche de peinture. On y lit votre phrase, avec un point d'interrogation. >> non_co confiance_co-24 rue_co+18 tension+15 // pa.gr.relation:conservateurs +4, pa.senat +3
+logement_co @jeunes_co argent 2m-4m a=.05 p=54+aller_co*14 : Donner à la Corse le droit de réserver des logements aux résidents
+! Le Conseil constitutionnel aime l'égalité. L'institutrice aussi, d'ailleurs.
++ Une taxe sur les volets fermés, un droit d'achat prioritaire pour qui vit là à l'année. L'institutrice a visité. Elle a gardé le bleu. >> logement_co confiance_co+16 rue_co-14 h.jeunes_co+22 tension-8 // so.logement -.4
+- « Rupture d'égalité. » L'avis fait quatre pages, imprimées à Paris, dans un très bel appartement. >> tension+4
+langue @elus_co technique 5s-9s : Ouvrir des écoles bilingues partout où l'on en demande
++ Quatre cents enfants apprennent les tables en deux langues. Sept fois huit reste difficile dans les deux. >> langue confiance_co+10 h.elus_co+10 // so.ecole +.2
+mafia_co autorite 5s-9s p=52 : Créer un parquet contre les mafias de l'île
+! On vous dira que ce mot n'existe pas. Avec insistance.
++ (mafia) Neuf arrestations, un parking, un maire qui rouvre sa fenêtre. Des gens défilent contre la mafia, à visage découvert. C'est la nouvelle. >> mafia_co confiance_co+18 tension-10 // so.securite +1, op.confiance +1
++ Quelques arrestations. On découvre surtout des marchés publics très amicaux. >> mafia_co confiance_co+6 // so.securite +.5
+- Le témoin a changé d'avis. Il a aussi changé d'île. >> tension+5
+texte_co @elus_co politique 5s-9s t=2 p=20+confiance_co*.6 : Écrire avec eux une phrase pour la Constitution
+? aller_co ou calme :: Personne n'écrit une phrase avec quelqu'un qu'il n'a pas rencontré.
+! Trente-neuf mots. Trois mois. Le trente et unième posera problème.
++ « Une autonomie au sein de la République. » Trente-neuf mots, et « communauté » à la place de « peuple ». Chacun a l'air d'avoir perdu un mot. >> texte_co confiance_co+14 tension-10 // pa.gr.relation:tl +5
+- On bute sur le trente et unième. >> tension+4
+garde_fou @senat_co technique 3s-5s p=48+pa.senat*.2 : Ajouter ce qui rassure le Sénat : contrôle des lois corses par le juge
+? texte_co
++ Toute loi corse passera devant le Conseil constitutionnel. Le Sénat a cessé de prononcer « domino ». >> garde_fou h.senat_co+22 // pa.senat +4
+- Le Sénat veut retirer « autonomie ». Il resterait trente-huit mots et aucune idée. >> h.senat_co-4
+vote_co @senat_co politique 2m-3m p=8+garde_fou*34+pa.senat*.24 : Faire voter la révision dans les mêmes termes par les deux chambres
+? texte_co :: Il n'y a pas encore de phrase.
+! Mot pour mot. Une virgule changée renvoie tout.
++ Les deux chambres votent la même phrase, à la virgule. À Bastia, une cloche a sonné. On ne sait pas laquelle. >> vote_co tension-24 // pa.senat +2, ex.capital +5
+- Le Sénat change un mot. L'Assemblée change le changement. >> tension+11 confiance_co-8
+alertes:
+5j (non calme) : Une grenade blesse un lycéen. Il avait un cours de philosophie le lendemain, sur la justice. >> tension+17 rue_co+14 // op.confiance -1, so.ordre -1.5
+6s (terre et non logement_co) : Trois villas vides explosent, la nuit, avec un communiqué et une faute de grammaire. En corse, dit l'institutrice. >> tension+13 rue_co+7 // so.ordre -1.5 // Des volets bleus
+3m (non texte_co et confiance_co < 60) : Les élus autonomistes perdent une partielle. Le vainqueur est plus jeune et ne dit plus « autonomie ». >> tension+12 confiance_co-6
+5m (texte_co et non vote_co) : L'Alsace, la Bretagne et le Pays basque demandent aussi une phrase. La Bretagne en a déjà écrit neuf. >> tension+7 // pa.senat -3
+point:
+(rue_co > 50) La rue est tendue.
+(rue_co <= 50 et rue_co > 28) Les nuits sont plus calmes.
+(rue_co <= 28) La rue est calme.
+(confiance_co < 40) On ne croit pas ce que dit Paris.
+(confiance_co >= 60) On se parle sérieusement.
+(texte_co) Une phrase est écrite avec les élus corses.
+(texte_co et non garde_fou) Le Sénat n'est pas rassuré.
+(vote_co) Les deux chambres ont voté la même phrase.
+notes:
+politique>calme (non calme et non fermete_co) Retirez les grenades avant de parler d'autonomie. On ne négocie pas à travers un nuage.
+politique>fermete_co* (non fermete_co et non calme) Six escadrons. Le ferry de ce soir a de la place.
+presse>non_co* (non non_co et non texte_co) « La République ne se négocie pas. » On l'applaudira debout, de ce côté de la mer.
+social>aller_co (non aller_co) Allez à Corte. Écoutez d'abord, mangez ensuite. Ne parlez pas de plage.
+social>logement_co (non logement_co) Ils parlent de drapeau. Quand on reste, ils parlent de loyer.
+parlement>texte_co ((aller_co ou calme) et confiance_co >= 48 et non texte_co) Écrivez avec eux. « Communauté » passera. « Peuple », non, pas depuis 1991.
+parlement>garde_fou (texte_co et non garde_fou) Le Sénat craint les dominos. Offrez-lui un juge.
+politique>mafia_co (mafia et non mafia_co) Il y a des gens qui profitent du silence. Ils ne sont pas autonomistes, ils sont dans le parking.
+parlement>vote_co (garde_fou et non vote_co) Même phrase, même virgule. Je tiens la virgule.
+issues:
+reussite phrase_co (vote_co et rue_co <= 40 et non non_co) Trente-neuf mots :: Il reste à les faire approuver par le Congrès, et à apprendre à s'en servir. || Vous avez écouté avant d'écrire, et rassuré avant de voter. >> op.confiance +2, pa.gr.relation:tl +6, so.ordre +2, ex.capital +5, op.pop +.3*k
+compromis volets (terme et (logement_co ou texte_co) et rue_co <= 44) Des gestes, pas de phrase :: L'institutrice a une maison. La Constitution n'a pas bougé. || On a réglé ce qui pouvait l'être sans changer de mot. >> so.ordre +1, pa.gr.relation:tl +2
+echec nuits_co (explose) Les nuits bleues :: Trente-deux charges en une nuit. Personne n'a été blessé. C'est un message, pas une chance. || À force d'attendre la bonne phrase, d'autres ont écrit. >> so.ordre -5, op.confiance -2, op.pop -.6*k, pa.gr.relation:tl -5
+pourrissement tiroir (terme) Le tiroir du Sénat :: La phrase y est. Elle tient compagnie à celle de 2018. || Un statut promis trois fois devient une histoire que l'on raconte. >> pa.gr.relation:tl -3, so.ordre -1
+reel:
+- En mars 2022, après l'agression mortelle d'Yvan Colonna en prison, des émeutes éclatent en Corse. Le gouvernement se dit prêt à aller « jusqu'à l'autonomie ».
+- En mars 2024, un projet d'écriture constitutionnelle évoque « un statut d'autonomie au sein de la République ». Il est adopté par l'Assemblée de Corse.
+- En 1991, le Conseil constitutionnel a censuré la notion de « peuple corse, composante du peuple français ».
+sources: fr:Autonomie de la Corse; fr:Émeutes de 2022 en Corse; https://www.conseil-constitutionnel.fr/decision/1991/91290DC.htm
+
+### caledonie : La Nouvelle-Calédonie
+theme: territoires
+scene: inondation
+de: Haut-commissariat, Nouméa
+crise: 4
+duree: 11
+majeure: true
+poids: .3 + (50-se.outremer)/70
+repos: 200
+nombres: {barrages: "70*k", entreprises: "600", heures: "22"}
+etat: {barrage_n: "60~6", confiance_n: "24~6", economie_n: "44~5"}
+titre: Nouméa coupée par {barrages} barrages
+enjeu: Faire se parler deux mémoires sur le même caillou, à dix-sept mille kilomètres, sans choisir à leur place.
+une: {Heures} heures d'avion | Le caillou
+contexte:
+- {Barrages} barrages, des quartiers isolés, {entreprises} entreprises brûlées. Tout est parti d'un projet de loi qui change la liste de ceux qui peuvent voter. Les Kanak y voient leur disparition, les loyalistes une justice.
+- Trois référendums ont dit non à l'indépendance. Le troisième a été boycotté. Les accords de 1988 et de 1998 avaient une méthode : on ne décide rien sans les deux. Il est vingt-deux heures à Paris quand on se réveille là-bas.
+acteurs:
+kanak: les indépendantistes | que l'on ne les compte pas à leur place | une loi écrite à Paris | h=-25 touche=retrait_n,coutume
+loyalistes: les loyalistes | voter, et rester | être de passage après quatre générations | h=-10 touche=securite_n,secours_n
+coutumiers: les autorités coutumières | qu'on demande la permission d'entrer | qu'on soit pressé | h=0 touche=coutume
+patrons_n: les entreprises de Nouméa | rouvrir | la prochaine fois | h=-5 touche=secours_n
+deroules:
+jeunesse_n 1 : Sur les barrages, ils ont dix-neuf ans. Ils n'écoutent plus leurs propres chefs.
+nickel 1 : L'usine de nickel ferme. Un salaire sur quatre en dépendait. On n'en parle qu'à la fin des réunions.
+ingerence_n .7 : Des milliers de comptes étrangers publient la même photographie. Elle vient d'un autre pays.
+actions:
+urgence_n autorite 0 : Déclarer l'état d'urgence et envoyer des renforts
+? crise
+! Il faut vingt-deux heures pour arriver, et une nuit suffit.
++ Mille hommes atterrissent sur une piste sans éclairage. L'aéroport tient. La route de l'aéroport, moins. >> urgence_n securite_n barrage_n-14 tension-5 h.loyalistes+10 h.kanak-10 // bu.ponctuel +.05
+reseau_c autorite 0 ferme=mission_n : Couper un réseau social
+? crise
+! Une première en France. Le juge regardera.
++ Un réseau est coupé. Les jeunes passent par un autre en neuf minutes. Le Conseil d'État, lui, met trois mois et vous donne tort. >> reseau_c tension+4 // op.confiance -1.2, pa.gr.relation:tl -2
+retrait_n @kanak politique 1j-3j ferme=passage : Suspendre la loi sur le corps électoral
+! Les loyalistes diront que la violence paie. Il faudra leur dire autre chose que non.
++ La loi est suspendue. À Nouméa, un barrage s'ouvre de lui-même, le temps d'un enterrement. Il ne s'est pas refermé. >> retrait_n barrage_n-20 confiance_n+18 h.kanak+20 h.loyalistes-20 tension-10
+passage politique 1s-2s ferme=retrait_n : Maintenir la loi et la faire voter
+! Vous avez les voix, à Paris. À Paris.
++ Votée à minuit, heure de Paris. Il était neuf heures là-bas. À neuf heures dix, il ne restait plus de supermarché dans le nord de la ville. >> passage barrage_n+30 confiance_n-24 economie_n-16 tension+30 // op.confiance -1, se.outremer -6
+mission_n dialogue 1s-2s t=1.5 : Nommer trois médiateurs que les deux camps acceptent
+! En 1988, il y avait un pasteur, un prêtre et un franc-maçon.
++ Une pasteure, un ancien juge et une géographe. Ils n'ont pas de programme. On leur en a beaucoup proposé. >> mission_n confiance_n+16 tension-7
+coutume @coutumiers presence 1s-2s t=2 : Aller faire la coutume, avant toute réunion
+? non crise ou mission_n
+! On apporte une étoffe et l'on se tait. Vous avez huit minutes de discours. Laissez-les dans l'avion.
++ Vous avez donné l'étoffe, baissé la tête et attendu. Un vieil homme a parlé onze minutes. L'interprète a traduit : « Il dit : asseyez-vous. » >> coutume confiance_n+20 h.coutumiers+28 h.kanak+14 // pm.reputation:ecoute +4
+secours_n @patrons_n argent 3s-5s a=.35 : Payer les salaires et reconstruire
++ Un prêt, des salaires pendant six mois. Les rideaux de fer se relèvent. On a mis des tables devant, avec du café soluble. >> secours_n economie_n+26 h.patrons_n+22 h.loyalistes+10 tension-8 // op.terr.outremer +2
+jeunes_n @kanak dialogue 4s-7s p=44+coutume*16+mission_n*10 : Parler aux jeunes des barrages, avec les anciens
+? non crise
++ (jeunesse_n) Le premier a demandé pourquoi il fallait un diplôme pour porter des caisses. Le deuxième a pleuré. On a créé trois cents places d'apprentis. Il en fallait trois mille. >> jeunes_n barrage_n-24 confiance_n+12 tension-10
++ Les anciens et les jeunes se sont parlé, ce qui n'arrivait plus. Vous avez surtout servi d'excuse. >> jeunes_n barrage_n-14 confiance_n+8
+- Ils ne sont pas venus. Ils ont envoyé une photo de la chaise. >> tension+4
+nickel_n argent 2m-3m a=.18 p=46 : Sauver l'usine de nickel, ou préparer autre chose
+? non crise
++ (nickel) Un repreneur coréen, un prix de courant plafonné, la moitié des fours. L'autre moitié devient une école de mécanique. >> nickel_n economie_n+26 confiance_n+8 // id.emploi +.05
++ L'usine tient un an de plus. On a acheté un an. >> nickel_n economie_n+12
+- Le repreneur attend de savoir de quel pays sera l'usine. >> economie_n-6
+conclave @kanak politique 2m-3m t=2 p=confiance_n+secours_n*8-34 encore=coutume,retrait_n : Enfermer tout le monde dix jours, jusqu'à un accord
+? mission_n et non crise :: Personne ne s'assoira sans quelqu'un qu'il respecte au bout de la table.
+! À Matignon, en 1988, on a négocié toute une nuit. Personne n'était sûr de la poignée de main.
++ Dix jours dans un hôtel de banlieue, deux ruptures, un anniversaire. Un accord de quatorze pages : une nationalité calédonienne, une date, une liste. Ils se sont serré la main avant les photographes, ce qui a gâché la photo. >> conclave tension-26 confiance_n+14 // se.outremer +4, op.confiance +1.5
+- À trois heures du matin, on a rouvert la page 2. Au matin, il n'y avait plus de page 2. >> tension+11 confiance_n-6
+vote_nc politique 2m-3m p=52+confiance_n*.3 : Soumettre l'accord aux Calédoniens
+? conclave
++ Le oui l'emporte partout. Pas de beaucoup, partout. C'est ce qui manquait en 2021. >> vote_nc tension-10 // op.confiance +1.5
+- Les bases ont désavoué ceux qui avaient signé. On recommence à la page 1. >> confiance_n-14 tension+17 desavoue
+alertes:
+2j (non urgence_n) : Un gendarme et trois habitants sont morts. Les prénoms se ressemblent, d'un barrage à l'autre. >> tension+16 // op.pop -.5*k, so.ordre -2 // Quatre prénoms
+3s (ingerence_n) : Des tee-shirts identiques, neufs, repassés. Ils sont arrivés d'un pays qui n'a jamais vu le Pacifique. >> tension+7 // se.ingerence +2
+2m (economie_n < 50) : Dix mille personnes ont quitté l'île. On vend des voitures sur le parking de l'aéroport, clés sur le contact. >> tension+12 economie_n-8 // op.terr.outremer -1.5
+4m (non coutume) : On vous rappelle que vous êtes venu deux fois sans demander la permission d'entrer. On vous le rappelle avec courtoisie. >> confiance_n-10 tension+6
+6m (non conclave) : Les élections provinciales sont reportées, encore. On ne sait plus qui représente qui. >> tension+12 confiance_n-6
+point:
+(barrage_n > 48) Des quartiers sont toujours bloqués.
+(barrage_n <= 48 et barrage_n > 22) Les barrages sont moins nombreux.
+(barrage_n <= 22) On circule.
+(confiance_n < 40) Les deux camps ne croient pas l'État.
+(confiance_n >= 64) Les deux camps acceptent de se parler.
+(economie_n < 50) L'économie de l'île s'effondre.
+(retrait_n) La loi électorale est suspendue.
+(passage) La loi électorale a été votée malgré tout.
+(conclave et non vote_nc) Un accord existe. Les Calédoniens ne l'ont pas voté.
+notes:
+politique>urgence_n (crise et non urgence_n) Il faut protéger les gens d'abord. Vingt-deux heures d'avion, donc maintenant.
+presse>reseau_c* (crise et non reseau_c et non mission_n) Coupez le réseau social. Le tribunal s'en occupera après.
+diplomatie>retrait_n (non retrait_n et non passage) Suspendez la loi. En 1988, on avait mis dix ans pour écrire ce mot : consensus.
+parlement>passage* (non retrait_n et non passage) Nous avons la majorité. Pour une fois.
+diplomatie>mission_n (non mission_n) Trois personnes que chacun respecte. Aucune ne doit vouloir être ministre.
+diplomatie>coutume ((mission_n ou non crise) et non coutume) Allez demander la permission d'entrer. Une étoffe, et le silence. Ils sauront que vous savez.
+budget>secours_n (non secours_n) L'île n'a plus d'argent dans trois semaines. Un accord se signe mal le ventre vide.
+social>jeunes_n (non crise et coutume et non jeunes_n) Ceux des barrages n'écoutent plus leurs chefs. Trouvez les grands-mères.
+budget>nickel_n (nickel et non crise et non nickel_n) On parle de drapeau, et l'usine ferme. Occupez-vous de l'usine.
+diplomatie>conclave (non crise et confiance_n >= 70 et mission_n et non conclave) Dix jours, un hôtel sans charme. Ils en sortiront avec un accord ou une bronchite.
+parlement>vote_nc (conclave et non vote_nc) Faites voter vite. Un accord vieillit mal sur le tarmac.
+issues:
+reussite destin (non crise et conclave et vote_nc et non passage) Un destin en commun :: L'expression date de 1998. On l'a ressortie. Elle avait gardé ses plis. || Vous avez suspendu, demandé la permission, puis attendu. >> op.terr.outremer +4, op.confiance +2.5, se.outremer +10, ex.capital +6, op.pop +.5*k
+echec loi_m ((explose ou terme) et passage) Votée à Paris :: La loi existe. L'île, un peu moins. || On ne compte pas des gens contre eux. >> op.pop -1*k, op.terr.outremer -6, se.outremer -10, op.confiance -2, bu.ponctuel +.08
+compromis attente_n (terme et confiance_n >= 48) On se reparle :: La route de l'aéroport est ouverte. Le reste a été remis à une prochaine réunion, qui aura lieu. || La paix, sans la phrase. >> se.outremer +3, op.terr.outremer +.5
+echec depart_n (explose) Le parking de l'aéroport :: Il ne reste plus de voitures à vendre. || Une île peut se vider par les deux bouts. >> op.pop -.8*k, op.terr.outremer -6, se.outremer -9, bu.ponctuel +.06
+pourrissement report (terme) Reporté :: Les élections, l'usine, la réunion. Le mot est devenu une saison. || Rien n'a repris feu. Rien n'est éteint. >> op.terr.outremer -2, se.outremer -2 // // caledonie .4 26-60
+reel:
+- En mai 2024, un projet de réforme du corps électoral provoque des émeutes en Nouvelle-Calédonie : quatorze morts et plus de deux milliards d'euros de dégâts. Le gouvernement bloque TikTok ; le Conseil d'État juge ensuite la mesure illégale.
+- Les accords de Matignon, en juin 1988, sont signés après la mission de six médiateurs, dont un pasteur, un prêtre et un ancien grand maître du Grand Orient. Ils sont suivis de l'accord de Nouméa, en 1998.
+- L'accord de Bougival, signé en juillet 2025, a été rejeté le mois suivant par le FLNKS.
+sources: fr:Émeutes de 2024 en Nouvelle-Calédonie; fr:Accords de Matignon (1988); fr:Accord de Bougival

@@ -827,7 +827,7 @@ sources: fr:Accident ferroviaire de Brétigny-sur-Orge; fr:Bureau d'enquêtes su
 ### cyclone : Cyclone
 theme: territoires
 scene: inondation
-ou: ile
+ou: outremer
 de: Préfecture, par téléphone satellite
 crise: 5
 duree: 10

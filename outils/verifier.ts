@@ -19,7 +19,7 @@ export function verifier(): string[] {
   const locaux = { 'ministre.risque': 1, 'ministre.competence_min': 50, 'pm.risque': 1 }
   const expr = (ou: string, t: string) => essai(ou, () => { const x = evaluer(base, t, { famille: 'x', locaux }); if (!Number.isFinite(x)) throw new Error('valeur non finie dans ' + t) })
   const effets = (ou: string, l: readonly string[] | undefined) => { for (const t of l ?? []) essai(ou, () => {
-    const u = t.replace(/\{theme\}/g, THEMES[0]!).replace(/\{pays\}/g, C.pays[0]!.id).replace(/\{groupe\}/g, GROUPES[0]!)
+    const u = t.replace(/\{theme\}/g, THEMES[0]!).replace(/\{pays\}/g, C.pays[0]!.id).replace(/\{groupe\}/g, GROUPES[0]!).replace(/\{poste\}/g, 'economie')
     if (u.includes('{')) throw new Error('cible inconnue dans ' + t)
     const f = lireEffet(u), [v, ent] = f.variable.split(':') as [string, string?]
     if (!f.variable.startsWith('op.cat.')) { const d = VARS.get(v); if (!d || d.forme === 'liste') throw new Error('variable inconnue ' + f.variable); if (ent && !entites(d.forme).includes(ent)) throw new Error('entité inconnue ' + f.variable) }

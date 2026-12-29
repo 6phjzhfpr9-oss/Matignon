@@ -1991,7 +1991,7 @@ social>experts ((argile ou argile_su) et non experts) L'expert est payé par cel
 budget>travaux_as (non travaux_as) On répare l'école après. On pourrait la surélever avant. Je sais, c'est moins émouvant.
 politique>partir_as* (carte_a et non partir_as) Dites-leur de déménager. C'est la vérité, et elle est urgente.
 issues:
-reussite solidaire (couverture >= 72 et regime et non ecole_b) Un prix, partout :: On s'assure à {lieu.nom} comme ailleurs. Un peu plus cher, et on sait pourquoi. || Vous avez ouvert la carte, puis partagé le risque. >> op.pop +.4*k, op.terr.periurbain +3, en.prevention +4, pa.senat +4, op.injustice -2
+reussite solidaire (couverture >= 72 et regime et (travaux_as ou experts) et non gronde et non ecole_b) Un prix, partout :: On s'assure à {lieu.nom} comme ailleurs. Un peu plus cher, et on sait pourquoi. || Vous avez ouvert la carte, puis partagé le risque. >> op.pop +.4*k, op.terr.periurbain +3, en.prevention +4, pa.senat +4, op.injustice -2
 compromis cher (terme et couverture >= 52) Assurés, cher :: Les contrats sont signés. La franchise vaut une école. || On est couvert, un peu comme d'un drap court. >> op.terr.periurbain +.5
 echec decouvert (explose ou (terme et ecole_b)) À découvert :: L'école est dans des préfabriqués. Eux non plus ne sont pas assurés. || Ce qui n'est assuré par personne l'est par l'État, au pire moment. >> op.pop -.5*k, op.terr.periurbain -3, pa.senat -5, bu.ponctuel +.05
 pourrissement rouge (terme) La carte rouge :: Elle s'étend un peu chaque année. Le notaire a pris sa retraite. || On assure encore ce qui ne risque rien. >> op.terr.periurbain -1.5, en.prevention -1
