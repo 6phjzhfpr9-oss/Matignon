@@ -11,7 +11,7 @@ import type { ContexteTexte, Mots } from './texte.ts'
 export const modele = (s: Situation): Modele => SITUATIONS.get(s.id)!
 export const causeDe = (s: Situation) => modele(s).causes.find(c => c.id === s.cause)!
 export const ministreDe = (e: Etat, poste: string) => MINISTRABLES.get(e.ministres[poste]!)!
-export const ampleur = (k: number) => [1, 1, 1.5, 2.1][k]!
+export const ampleur = (k: number) => [1, 1.12, 1.68, 2.35][k]!
 
 // Nombres : arrondis comme dans une note, avec une petite incertitude.
 function arrondir(e: Etat, x: number): number {
@@ -54,6 +54,7 @@ export function poidsDe(e: Etat, m: Modele): number {
 const SOURCES: Record<string, string> = {
   prefet: 'Note du préfet', depeche: "Dépêche d'agence", ministre: 'Appel du ministre', presse: 'Un journal, demain matin', courrier: 'Courrier signalé', reseau: 'Vidéo en ligne', depute: "Message d'un député", ambassade: "Télégramme d'ambassade", tresor: 'Note du Trésor', operateur: "Appel de l'opérateur", agence: "Note d'agence sanitaire", lettre: 'Lettre anonyme', journaliste: "Question d'une journaliste", parlement: 'Note parlementaire', president_bureau: "Appel de l'Élysée",
 }
+export const SOURCES_CONNUES = Object.keys(SOURCES)
 export interface Options { k?: number; lieu?: string; pays?: string; poste?: string; surprise?: boolean; cause?: string; rappel?: string }
 export function creer(e: Etat, id: string, o: Options = {}): Situation {
   const m = SITUATIONS.get(id)!
@@ -81,9 +82,9 @@ export function creer(e: Etat, id: string, o: Options = {}): Situation {
   if (compteCessions(e, m.famille) > 0 && (b.argent ?? 0) > 0) b.argent! += .12 * compteCessions(e, m.famille)
   s.besoins = b
   const ctx = motsSituation(e, s)
-  s.titre = dire(e, [m.titre, ...(m.titres ?? [])].filter(Boolean), ctx)
+  s.titre = maj(dire(e, [m.titre, ...(m.titres ?? [])].filter(Boolean), ctx))
   for (const p of m.note) s.note.push(dire(e, p, ctx))
-  const memoire = souvenir(e, s, o.rappel)
+  const memoire = o.rappel || chance(e, .7) ? souvenir(e, s, o.rappel) : null
   if (memoire) s.note.push(memoire)
   e.recus['modele:' + id] = { semaine: e.semaine, n: (e.recus['modele:' + id]?.n ?? 0) + 1, lieu }
   if (lieu) e.recus['lieu:' + lieu] = { semaine: e.semaine, n: 1 }
@@ -97,18 +98,19 @@ export function creer(e: Etat, id: string, o: Options = {}): Situation {
 export const subst = (s: Situation): Record<string, string> => ({ theme: modele(s).theme, ...(s.pays ? { pays: s.pays } : {}) })
 const compteCessions = (e: Etat, famille: string) => Math.min(3, e.faits.filter(f => f.type === 'cession' && f.famille === famille && f.semaine > e.semaine - 26).length)
 
+const quand = (e: Etat, s: number) => (e.semaine - s < 40 ? moisFr(s).split(' ')[0]! : moisFr(s))
 // La mémoire dans le texte : un dossier qui revient, un lieu déjà touché, une promesse, une concession.
 function souvenir(e: Etat, s: Situation, rappel?: string): string | null {
   const R = C.retours.memoire, ctx = motsSituation(e, s)
-  const avec = (f: { semaine: number; geste?: string; issue?: string; lieu?: string }, l: string[]) => dire(e, l, { ...ctx, mots: { ...ctx.mots, 'fait.mois': moisFr(f.semaine), 'fait.geste': f.geste, 'fait.issue': f.issue, 'fait.lieu': f.lieu ? LIEUX.get(f.lieu)?.a ?? '' : 'ailleurs' } })
+  const avec = (f: { semaine: number; geste?: string; issue?: string; lieu?: string }, l: string[]) => dire(e, l, { ...ctx, mots: { ...ctx.mots, 'fait.mois': quand(e, f.semaine), 'fait.geste': f.geste, 'fait.issue': f.issue, 'fait.lieu': f.lieu ? LIEUX.get(f.lieu)?.a ?? '' : 'ailleurs' } })
   if (rappel === 'promesse') { const p = [...e.promesses].reverse().find(x => x.etat === 'trahie' && x.situation === s.id); if (p) return avec({ semaine: p.semaine }, R.promesse!) }
-  const issues = e.faits.filter(f => f.type === 'issue' && f.semaine > e.semaine - 60)
+  const issues = e.faits.filter(f => f.type === 'issue' && f.semaine > e.semaine - 60 && f.semaine < e.semaine - 4)
   const meme = [...issues].reverse().find(f => f.modele === s.id && f.geste)
-  if (meme) return avec(meme, meme.lieu ? R.meme! : [R.meme![1]!])
-  const lieu = [...issues].reverse().find(f => f.lieu && f.lieu === s.lieu)
+  if (meme) return avec(meme, meme.lieu ? R.meme! : R.meme!.filter(t => !t.includes('{fait.lieu}')))
+  const lieu = [...issues].reverse().find(f => f.lieu && f.lieu === s.lieu && f.geste)
   if (lieu) return avec(lieu, R.lieu!)
-  const ces = [...e.faits].reverse().find(f => f.type === 'cession' && f.famille === modele(s).famille && f.semaine > e.semaine - 26)
-  if (ces && chance(e, .5)) return avec(ces, R.ceder!)
+  const ces = [...e.faits].reverse().find(f => f.type === 'cession' && f.famille === modele(s).famille && f.semaine > e.semaine - 26 && f.semaine < e.semaine - 2)
+  if (ces && chance(e, .4)) return avec(ces, R.ceder!)
   const men = [...e.faits].reverse().find(f => f.type === 'mensonge' && f.semaine > e.semaine - 40)
   if (men && (s.besoins.verite ?? 0) > .5 && chance(e, .6)) return avec(men, R.mensonge!)
   return null
@@ -128,9 +130,13 @@ export function plusFort(v: Vecteur, sauf: Axe[] = []): Axe | null {
 // Un conseiller voit juste avec une probabilité qui lui est propre. Sinon, il penche du côté qu'il préfère.
 export function conseiller(e: Etat, s: Situation): void {
   const c = C.conseillers.find(x => x.id === C.themes[modele(s).theme]!.conseiller)!
-  const vrai = plusFort(reste(s)), juste = hasard(e) * 100 < e.v['mm.conseillers:' + c.id]!
+  const vrai = plusFort(reste(s))
+  // Un avis ne change que si le besoin a changé : un conseiller ne se répète pas chaque lundi.
+  if (s.avis.texte && s.avis.vrai === vrai) return
+  const juste = hasard(e) * 100 < e.v['mm.conseillers:' + c.id]!
   const axe = juste && vrai ? vrai : c.penchant
-  s.avis = { conseiller: c.id, texte: typo('« ' + choisir(e, C.axes_action[axe]!.avis) + ' »'), juste: axe === vrai }
+  // Un avis ne change que si le besoin a changé : un conseiller ne se répète pas chaque lundi.
+  s.avis = { conseiller: c.id, texte: typo('« ' + choisir(e, C.axes_action[axe]!.avis) + ' »'), juste: axe === vrai, vrai }
 }
 
 export function noter(e: Etat, f: Omit<Etat['faits'][number], 'semaine'>): void { e.faits.push({ semaine: e.semaine, ...f }) }
@@ -148,7 +154,7 @@ export function passer(e: Etat, s: Situation, jour = false): 'reste' | 'finie' {
     if (s.compl >= 0 && !s.complVue && (e.semaine - s.debut >= 1 || chance(e, .3))) reveler(e, s)
     conseiller(e, s)
   }
-  if (s.avance >= 100) { finir(e, s, 'reglee'); return 'finie' }
+  if (s.avance >= REGLE) { finir(e, s, 'reglee'); return 'finie' }
   if (s.tension >= 100) { finir(e, s, 'degenere'); return 'finie' }
   if (!jour && !s.crise && e.semaine >= s.fin) {
     finir(e, s, s.avance >= 66 ? 'reglee_faible' : s.tension < 38 ? 'eteinte' : s.tension < 74 ? 'enlisee' : 'degenere')
@@ -167,8 +173,9 @@ export function reveler(e: Etat, s: Situation): void {
 }
 export type Issue = 'reglee' | 'reglee_faible' | 'eteinte' | 'enlisee' | 'degenere'
 const MOTS_ISSUE: Record<Issue, string> = { reglee: 'un accord', reglee_faible: 'un accord bancal', eteinte: "l'affaire s'est éteinte d'elle-même", enlisee: "rien, pendant des semaines", degenere: 'cela a mal fini' }
+export const REGLE = 90
 export function finir(e: Etat, s: Situation, issue: Issue): void {
-  const m = modele(s), q = issue === 'reglee' ? borne(.62 + (s.avance - 100) / 140 + (48 - s.tension) / 170, .4, 1) : issue === 'reglee_faible' ? .38 : .6
+  const m = modele(s), q = issue === 'reglee' ? borne(.62 + (s.avance - REGLE) / 140 + (48 - s.tension) / 170, .4, 1) : issue === 'reglee_faible' ? .38 : .6
   const c = { famille: m.famille, k: s.k, q, tension: s.tension, subst: subst(s) }, avant = lire(e, 'op.pop')
   if (issue === 'reglee' || issue === 'reglee_faible') { appliquer(e, m.regle, c); appliquer(e, ['ex.capital +1.4*k*q', 'op.colere -.6*k*q', 'pm.reputation:competence +.9*q'], c) }
   else if (issue === 'degenere') { appliquer(e, m.pourrit, c); appliquer(e, ['ex.capital -1.5*k', 'pm.reputation:competence -.8*k', 'op.colere +.6*k'], c) }
@@ -210,7 +217,7 @@ export function naissances(e: Etat): Situation[] {
     if (e.situations.length < 8) nees.push(creer(e, p.id, { k: p.k, lieu: p.lieu && LIEUX.get(p.lieu)!.t.includes(SITUATIONS.get(p.id)!.ou ?? '') ? p.lieu : undefined, pays: p.pays && SITUATIONS.get(p.id)!.pays ? p.pays : undefined, poste: p.poste, rappel: 'promesse' }))
   }
   e.prevues = e.prevues.filter(p => p.semaine > e.semaine)
-  const pression = 1.35 + (lire(e, 'op.colere') - 48) / 70 + (e.semaine < 3 ? .5 : 0) - Math.max(0, actives - 4) * .45
+  const pression = 1.35 + (lire(e, 'op.colere') - 48) / 70 + (e.semaine < 3 ? .5 : 0) + e.semaine / 520 - Math.max(0, actives - 4) * .45
   let n = Math.floor(pression) + (chance(e, pression - Math.floor(pression)) ? 1 : 0)
   n = Math.min(n, 7 - e.situations.length)
   const pris = new Set<string>(e.situations.slice(-3).map(s => modele(s).theme))

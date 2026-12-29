@@ -1,19 +1,19 @@
 // Une partie : la nomination, vos gestes, la semaine qui passe, la crise, la veille, la chute.
-import { chance, choix, entier, entre, gauss, hasard, melange, pondere } from './alea.ts'
-import { C, CATEGORIES, GROUPES, INITIATIVES, LIEUX, MINISTRABLES, PAYS, POSTES, SITUATIONS, THEMES } from './contenu.ts'
+import { chance, choix, entier, entre, gauss, melange, pondere } from './alea.ts'
+import { C, CATEGORIES, GROUPES, INITIATIVES, LIEUX, MINISTRABLES, POSTES, SITUATIONS, THEMES } from './contenu.ts'
 import { borne, bouger, dateDe, dateFr, ecrire, entites, lire, MOIS, moisFr } from './etat.ts'
-import type { Barometre, Etat, PM, Resume, Situation } from './etat.ts'
+import type { Barometre, Etat, PM, Situation } from './etat.ts'
 import { appliquer, chocCategorie, echoir, evaluer } from './effets.ts'
-import { creer, finir, modele, motsSituation, naissances, noter, passer, poidsDe, prendreTitres, titreDePresse } from './situations.ts'
+import { creer, finir, modele, motsSituation, naissances, noter, passer, poidsDe, prendreTitres, REGLE, titreDePresse } from './situations.ts'
 import { agirSituation, coutGeste } from './leviers.ts'
 import type { GesteDemande, Retour } from './leviers.ts'
-import { aDecider, apresMotion, decider, demandesOuvertes, lancerReforme, motionSpontanee, nouvelleSession, ouvrirAutomne, pointer, retenir, semaineParlement, sieges, voteMotion } from './parlement.ts'
+import { aDecider, apresMotion, decider, demandesOuvertes, lancerReforme, motionSpontanee, nouvelleSession, ouvrirAutomne, pointer, retenir, semaineParlement, voteMotion } from './parlement.ts'
 import type { Decision, ReformeDemandee } from './parlement.ts'
 import { budgetNeutre } from './budget.ts'
 import { appeler } from './conversation.ts'
 import type { Appel, RetourAppel } from './conversation.ts'
 import { economie, executif, medias, monde, opinion, premierMinistre, recalculerPop, societe } from './monde.ts'
-import { choisir, dire, maj, nombre, rediger, typo } from './texte.ts'
+import { choisir, de, dire, maj, nombre, rediger, typo } from './texte.ts'
 
 export interface Options { graine: number; pm: PM; ministres: Record<string, string> }
 export function nouvellePartie(o: Options): Etat {
@@ -185,7 +185,7 @@ function etude(e: Etat): string[] {
   const ecarts = CATEGORIES.map(c => [c, e.v['op.cat.' + c]! - e.ancres[c]! + gauss(e) * 1.5] as const).sort((a, b) => a[1] - b[1])
   const traits = Object.keys(C.traits).sort((a, b) => e.v['pm.reputation:' + b]! - e.v['pm.reputation:' + a]!)
   const M: Record<string, string> = { fermete: 'votre fermeté', ecoute: 'votre écoute', probite: 'votre honnêteté', competence: 'votre compétence', audace: 'votre audace' }
-  return [typo(`Les Français parlent d'abord de trois sujets : ${pr[0]}, ${pr[1]} et ${pr[2]}.`), typo(`On vous reconnaît surtout ${M[traits[0]!]}. On doute surtout de ${M[traits.at(-1)!]}.`), typo(`Le décrochage le plus net se trouve chez les ${C.categories[ecarts[0]![0]]!.nom.toLowerCase()}. ${lire(e, 'op.colere') > 60 ? 'Le mot qui revient est « ras-le-bol ».' : lire(e, 'op.confiance') < 25 ? 'Le mot qui revient est « promesses ».' : 'Le mot qui revient est « attendre ».'}`)]
+  return [typo(`Les Français parlent d'abord de trois sujets : ${pr[0]}, ${pr[1]} et ${pr[2]}.`), typo(`On vous reconnaît surtout ${M[traits[0]!]}. On doute surtout de ${M[traits.at(-1)!]}.`), typo(`Le décrochage le plus net se trouve chez les ${C.categories[ecarts[0]![0]]!.court}. ${lire(e, 'op.colere') > 60 ? 'Le mot qui revient est « ras-le-bol ».' : lire(e, 'op.confiance') < 25 ? 'Le mot qui revient est « promesses ».' : 'Le mot qui revient est « attendre ».'}`)]
 }
 function risques(e: Etat): string {
   const l: [string, number][] = [["l'état des ponts et des réseaux d'eau", 60 - lire(e, 'id.infra')], ["les systèmes informatiques des hôpitaux", 55 - lire(e, 'se.cyber_resilience')], ["le réseau électrique cet hiver", 70 - lire(e, 'id.energie')], ["une menace d'attentat jugée sérieuse", lire(e, 'se.terrorisme') - 48], ["des ingérences étrangères en ligne", lire(e, 'se.ingerence') - 42], ["la fatigue des forces de l'ordre", 60 - lire(e, 'so.ordre')], ["la préparation aux crues et aux feux", 55 - lire(e, 'en.prevention')], ["l'état des stocks de l'armée", 56 - lire(e, 'in.defense')]]
@@ -206,7 +206,7 @@ function remanier(e: Etat, poste: string, id: string): Suite {
   noter(e, { type: 'remaniement', titre: typo(`${neuf.nom} remplace ${vieux.nom}`), texte: '', poids: 3, famille: 'politique' })
   titreDePresse(e, typo(`${neuf.nom} remplace ${vieux.nom}`), typo(`Le remaniement a tenu dans un communiqué de quatre lignes. ${vieux.nom} l'a appris ${affaire ? 'en la demandant' : 'par un appel de huit minutes'}.`), 'palais', 6)
   const paras = [typo(`${vieux.nom} quitte le gouvernement. ${neuf.nom} prend le portefeuille « ${POSTES.get(poste)!.nom} ».`)]
-  if (affaire) { affaire.avance = borne(affaire.avance + 62, 0, 130); affaire.tension = borne(affaire.tension - 25, 0, 110); affaire.gestes.push({ verbe: 'sanctionner', ton: 'ferme', semaine: e.semaine, classe: 'percee' }); if (affaire.avance >= 100) finir(e, affaire, 'reglee'); paras.push('L’affaire perd son principal personnage. Elle continue sans lui, plus bas dans la page.') }
+  if (affaire) { affaire.avance = borne(affaire.avance + 62, 0, 130); affaire.tension = borne(affaire.tension - 25, 0, 110); affaire.gestes.push({ verbe: 'sanctionner', ton: 'ferme', semaine: e.semaine, classe: 'percee' }); if (affaire.avance >= REGLE) finir(e, affaire, 'reglee'); paras.push('L’affaire perd son principal personnage. Elle continue sans lui, plus bas dans la page.') }
   recalculerPop(e)
   return { retour: { titre: 'Remaniement', paras } }
 }
@@ -287,7 +287,7 @@ export function avancer(e: Etat): void {
   if (e.mode === 'veille') { voteMotion(e); return }
   if (e.mode === 'vote') {
     const r = e.motion!.resultat!
-    if (r.tombe) { const m = e.motion!; e.fin = null; terminer(e, 'censure', { voix: r.voix, seuil: r.seuil }); void m } else { apresMotion(e); recalculerPop(e) }
+    if (r.tombe) { terminer(e, 'censure', { voix: r.voix, seuil: r.seuil }) } else { apresMotion(e); recalculerPop(e) }
     return
   }
   e.resume = { semaine: e.semaine, lignes: [], scrutins: [] }
@@ -350,12 +350,12 @@ function barometre(e: Etat): void {
   const av = e.barometres.at(-1); e.barometres.push(b)
   e.resume!.barometre = b; e.resume!.bilan = bilan(e, b, av)
   const d = b.pop - (av?.pop ?? 33), P = C.presse.sondage[d >= 2 ? 'hausse' : d <= -2 ? 'baisse' : 'stable']!
-  if (Math.abs(d) >= 2 || chance(e, .3)) titreDePresse(e, dire(e, P, { mots: { pop: b.pop, ecart: Math.abs(d) } }), typo(`Le baromètre de ${MOIS[dateDe(e.semaine).getUTCMonth()]} donne ${b.pop} % d'approbation. Le président est à ${b.president} %.`), 'palais', 3 + Math.abs(d))
+  if (Math.abs(d) >= 2 || chance(e, .3)) titreDePresse(e, dire(e, P, { mots: { pop: b.pop, ecart: Math.abs(d) } }), typo(`Le baromètre ${de(MOIS[dateDe(e.semaine).getUTCMonth()]!)} donne ${b.pop} % d'approbation. Le président est à ${b.president} %.`), 'palais', 3 + Math.abs(d))
   if (b.pop < 10) terminer(e, 'demission')
 }
 function bilan(e: Etat, b: Barometre, av?: Barometre): string[] {
   const R = C.recit.bilan, ref = av ?? { pop: 33, cats: b.cats }, d = b.pop - ref.pop
-  const e2 = CATEGORIES.filter(c => c !== 'agriculteurs').map(c => [c, b.cats[c]! - (ref.cats[c] ?? 0)] as const).sort((x, y) => x[1] - y[1]), nom = (c: string) => C.categories[c]!.nom.toLowerCase()
+  const e2 = CATEGORIES.filter(c => c !== 'agriculteurs').map(c => [c, b.cats[c]! - (ref.cats[c] ?? 0)] as const).sort((x, y) => x[1] - y[1]), nom = (c: string) => C.categories[c]!.court
   const niveau = (x: number, bas: number, haut: number) => (x < bas ? 'mauvais' : x > haut ? 'bon' : 'moyen'), m = { mots: { pire: nom(e2[0]![0]), meilleure: nom(e2.at(-1)![0]) } }
   return [dire(e, R.pop![d >= 2 ? 'hausse' : d <= -2 ? 'baisse' : 'stable']!, m), dire(e, R.parlement![niveau(lire(e, 'ex.solidarite') + lire(e, 'ex.capital') * .3, 58, 74)]!, m), dire(e, R.economie![niveau(lire(e, 'ec.croissance'), .1, .9)]!, m), dire(e, R.rue![lire(e, 'op.colere') > 60 ? 'mauvais' : lire(e, 'op.colere') > 47 ? 'moyen' : 'bon']!, m)]
 }
@@ -371,13 +371,14 @@ function courrier(e: Etat): void {
 function presser(e: Etat): void {
   const l = prendreTitres(e), mots = { mots: { pop: Math.round(e.barometres.at(-1)?.pop ?? lire(e, 'op.pop')), taux: nombre(lire(e, 'ec.taux'), 1), inflation: nombre(lire(e, 'ec.inflation'), 1), chomage: nombre(lire(e, 'ec.chomage'), 1), croissance: nombre(lire(e, 'ec.croissance'), 1), deficit: nombre(lire(e, 'bu.deficit'), 1) } }
   for (const s of e.situations) if (s.debut === e.semaine || (s.tension > 72 && chance(e, .5))) l.push({ titre: dire(e, s.tension > 72 ? modele(s).presse.pire : modele(s).presse.debut, motsSituation(e, s)), chapo: s.tension > 72 && s.suivi.length ? s.suivi.at(-1)!.texte : s.note[0]!, scene: modele(s).scene, poids: 3 + s.k * 2 + s.tension / 25 + entre(e, 0, 2), lieu: s.lieu })
-  const fond = C.presse.unes.filter(u => !u.si || evaluer(e, u.si, { famille: 'medias' })), u = pondere(e, fond, u => (u.poids ?? 1.4) * (u.titres.some(t => (e.vus[clef(t)] ?? -99) > e.semaine - 9) ? .1 : 1))!
+  const fond = C.presse.unes.filter(u => !u.si || evaluer(e, u.si, { famille: 'medias' })), u = pondere(e, fond, u => (u.poids ?? 1.4) * (u.titres.some(t => (e.vus[clef(t)] ?? -99) > e.semaine - 14) ? .06 : 1))!
   l.push({ titre: dire(e, u.titres, mots), chapo: rediger(e, u.chapo, mots), scene: u.scene, poids: u.si ? 5 : 2 })
   l.sort((a, b) => b.poids - a.poids)
-  const t = l[0]!, pente = lire(e, 'me.couverture'), dispo = melange(e, C.medias), li = () => { const x = choix(e, C.lieux); return { mots: { 'lieu.a': x.a, 'lieu.de': x.de, 'lieu.nom': x.nom } } }
+  const t = l[0]!, pente = lire(e, 'me.couverture'), dispo = melange(e, C.medias), villes = C.lieux.filter(l => l.a.startsWith('à ') || l.a.startsWith('au ')), li = () => { const x = choix(e, villes); return { mots: { 'lieu.a': x.a, 'lieu.de': x.de, 'lieu.nom': x.nom } } }
+  const breve = () => rediger(e, choisir(e, C.presse.breves), li())
   const autres = l.slice(1, 4).map((x, i) => ({ titre: x.titre, media: dispo[(i + 1) % dispo.length]!.id }))
   const humeur = pente > 12 ? 'positif' : pente < -8 ? 'negatif' : 'neutre'
-  e.une = { titre: t.titre, chapo: t.chapo, scene: t.scene, media: dispo[0]!.id, lieu: t.lieu, autres, breves: [rediger(e, choisir(e, C.presse.breves), li()), rediger(e, choisir(e, C.presse.breves), li())], reseau: [dire(e, C.presse.reseau[humeur], { mots: {} })] }
+  e.une = { titre: t.titre, chapo: t.chapo, scene: t.scene, media: dispo[0]!.id, lieu: t.lieu, autres, breves: [breve(), breve()], reseau: [dire(e, C.presse.reseau[humeur], { mots: {} })] }
   // La presse nourrit l'opinion à son tour.
   if (t.poids > 9) bouger(e, 'me.reseaux', 3)
 }
@@ -443,5 +444,3 @@ export function terminer(e: Etat, type: string, plus: { voix?: number; seuil?: n
   e.fin = { type, titre: rediger(e, F.titre, { mots: {} }), semaine: sem, recit, voix: plus.voix, seuil: plus.seuil }
   e.mode = 'fin'; e.motion = null; e.crise = null; e.campagne = null
 }
-export { hasard, sieges, PAYS }
-export type { Resume }

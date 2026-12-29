@@ -34,17 +34,22 @@ export function evaluer(e: Etat, expr: string, c?: Contexte): number {
 export function chocCategorie(e: Etat, cat: string, x: number, famille: string): void {
   const n = 'op.cat.' + cat, avant = e.v[n]!
   // Plus on est haut, plus on tombe vite ; plus on est bas, plus il reste d'irréductibles.
-  const amorti = x < 0 ? borne(avant / 30, .25, 1.35) : borne((78 - avant) / 45, .2, 1.1)
+  const amorti = x < 0 ? borne(avant / 30, .25, 1.35) : borne((66 - avant) / 40, .12, 1.1)
   ecrire(e, n, avant + x * amorti)
   e.ancres[cat] = borne(e.ancres[cat]! + x * amorti * .36, 2, 85)
   e.causes[famille] = (e.causes[famille] ?? 0) + (e.v[n]! - avant) * poidsCat[cat]!
 }
-export function changer(e: Etat, variable: string, op: string, x: number, famille: string): void {
-  const actuel = () => lire(e, variable), dx = op === '+' ? x : op === '-' ? -x : op === '=' ? x - actuel() : actuel() * x - actuel()
-  if (variable === 'op.pop') { for (const c of CATEGORIES) chocCategorie(e, c, dx, famille); return }
-  if (variable.startsWith('op.cat.')) { chocCategorie(e, variable.slice(7), dx, famille); return }
+// Renvoie le changement obtenu. Près de sa borne, une grandeur sur cent résiste : le dixième geste vaut moins que le premier.
+const SUR_CENT = /^(pm\.rep|pm\.reseau|me\.cred|en\.prev|ex\.(cap|sol|adm|min\.loy)|pa\.dep\.loy|se\.(ren|cyb)|so\.(sante|ecole|sec|ordre)|id\.(techno|infra|energie|agri)|in\.(def|ue\.cred))/
+export function changer(e: Etat, variable: string, op: string, x: number, famille: string): number {
+  const avant = lire(e, variable)
+  let dx = op === '+' ? x : op === '-' ? -x : op === '=' ? x - avant : avant * x - avant
+  if (op !== '=' && SUR_CENT.test(variable)) dx *= borne((dx > 0 ? 100 - avant : avant) / 48, .12, 1)
+  if (variable === 'op.pop') { for (const c of CATEGORIES) chocCategorie(e, c, dx, famille); return dx }
+  if (variable.startsWith('op.cat.')) { chocCategorie(e, variable.slice(7), dx, famille); return dx }
   if (op === '=') ecrire(e, variable, x)
   else bouger(e, variable, dx)
+  return dx
 }
 export function appliquer(e: Etat, effets: readonly string[] | undefined, c: Contexte): void {
   if (!effets) return
@@ -55,8 +60,8 @@ export function appliquer(e: Etat, effets: readonly string[] | undefined, c: Con
     if (f.dans) { e.differes.push({ semaine: e.semaine + entier(e, f.dans[0], f.dans[1]), effet: t.replace(/\s+dans\s+\d+(\.\.\d+)?/, ''), famille: c.famille, k: c.k ?? 1, q: c.q ?? 1, r: c.r ?? 1 }); continue }
     if (f.si && !evaluer(e, f.si, c)) continue
     const x = evaluer(e, f.expr, c)
-    changer(e, f.variable, f.op, x, c.famille)
-    if (f.pendant && f.op !== '=' && f.op !== '*') e.differes.push({ semaine: e.semaine + f.pendant, effet: `${f.variable} ${f.op === '+' ? '-' : '+'} ${x.toFixed(4)}`, famille: c.famille, k: 1, q: 1, r: 1 })
+    const dx = changer(e, f.variable, f.op, x, c.famille)
+    if (f.pendant && f.op !== '=' && f.op !== '*') e.differes.push({ semaine: e.semaine + f.pendant, effet: `${f.variable} ${dx >= 0 ? '-' : '+'} ${Math.abs(dx).toFixed(4)}`, famille: c.famille, k: 1, q: 1, r: 1 })
   }
 }
 export function echoir(e: Etat): void {

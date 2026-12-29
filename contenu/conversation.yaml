@@ -19,12 +19,12 @@ tons:
 
 # Première phrase au décroché. {pm} : votre nom. tard : appel après vingt-deux heures.
 decroche:
-  sec: ["« Oui. »", "« Je vous écoute. J'ai quatre minutes. »", "« {pm.titre}. C'est à quel sujet ? »"]
-  ironique: ["« Matignon. Je croyais que c'était le plombier, lui aussi rappelle toujours trop tard. »", "« {pm.titre} ! On compte les voix ou on prend des nouvelles ? »", "« Attendez, je m'assois. Voilà. Je me doute que ce n'est pas pour mon anniversaire. »"]
-  chaleureux: ["« Ah, {pm.titre}, ça me fait plaisir. Vous tenez le coup ? »", "« Bonsoir ! Je suis dans la cuisine, on va faire simple. »", "« Vous appelez vous-même. C'est gentil, et ce n'est pas bon signe. »"]
-  prudent: ["« Bonsoir. Je préfère vous prévenir, je ne suis pas dans une pièce tranquille. »", "« {pm.titre}. J'imagine que cet appel n'a pas lieu. »", "« Je vous entends mal. Peut-être que c'est mieux. »"]
-  direct: ["« Allez-y, je suis au volant. »", "« Bon. Qu'est-ce que vous voulez, et qu'est-ce que vous proposez ? »", "« J'allais vous appeler. Enfin non. Mais dites. »"]
-tard: ["Il est tard. On entend une télévision baissée à la hâte.", "Quelqu'un ferme une porte, puis reprend l'appareil.", "La voix est basse. Un enfant dort à côté."]
+  sec: ["« Oui. »", "« Je vous écoute. J'ai quatre minutes. »", "« {pm.titre}. C'est à quel sujet ? »", "« Parlez. »", "« Vite, s'il vous plaît. »", "« Je pensais que vous n'appelleriez pas. »"]
+  ironique: ["« Matignon. Je croyais que c'était le plombier, lui aussi rappelle toujours trop tard. »", "« {pm.titre} ! On compte les voix ou on prend des nouvelles ? »", "« Attendez, je m'assois. Voilà. Je me doute que ce n'est pas pour mon anniversaire. »", "« Un appel de Matignon. Je vais encadrer le téléphone. »", "« Laissez-moi deviner. Vous avez refait le calcul. »", "« Je dînais. C'était bon. Allez-y. »"]
+  chaleureux: ["« Ah, {pm.titre}, ça me fait plaisir. Vous tenez le coup ? »", "« Bonsoir ! Je suis dans la cuisine, on va faire simple. »", "« Vous appelez vous-même. C'est gentil, et ce n'est pas bon signe. »", "« Ma fille dit que c'est vous. Elle a gagné. »", "« Je pensais à vous ce matin, dans le train. En bien, rassurez-vous. »", "« Vous avez dîné ? Non, évidemment. »"]
+  prudent: ["« Bonsoir. Je préfère vous prévenir, je ne suis pas dans une pièce tranquille. »", "« {pm.titre}. J'imagine que cet appel n'a pas lieu. »", "« Je vous entends mal. Peut-être que c'est mieux. »", "« Un instant, je ferme la porte. Voilà. »", "« Je ne dirai rien que je ne dirais pas demain. »", "« On m'a dit que vous appeliez tout le monde. Je suis le combien ? »"]
+  direct: ["« Allez-y, je suis au volant. »", "« Bon. Qu'est-ce que vous voulez, et qu'est-ce que vous proposez ? »", "« J'allais vous appeler. Enfin non. Mais dites. »", "« Je sais pourquoi vous appelez. Gagnons du temps. »", "« Oui, non, ça dépend. Commencez. »", "« Vous avez trois minutes et moi une réunion. »"]
+tard: ["Il est tard. On entend une télévision baissée à la hâte.", "Quelqu'un ferme une porte, puis reprend l'appareil.", "La voix est basse. Un enfant dort à côté.", "On décroche à la première sonnerie. L'appel était attendu.", "Un ascenseur, des pas, puis une voix qui chuchote.", "La voix mange quelque chose. Il est vingt-trois heures dix.", "Longue sonnerie. Vous alliez raccrocher.", "On vous a <p:mis|mise> sur haut-parleur, puis on vous a <p:enlevé|enlevée>.", "Un chien aboie. On s'excuse pour le chien, pas pour le reste."]
 
 issues:
   accord:
@@ -72,11 +72,11 @@ issues:
 
 # Ce que votre conseillère en retient.
 apres:
-  accord: ["Odile Fabrègues a mis une croix au crayon. Elle ne passe jamais à l'encre avant le vote.", "« Celui-là, je le crois », dit Odile Fabrègues. Elle le dit rarement."]
-  demi: ["Odile Fabrègues laisse la case blanche.", "« Il faut rappeler. Pas ce soir. »"]
-  esquive: ["« Mauvais dossier », souffle Odile Fabrègues. « Il y en a un autre. »", "Le vrai sujet n'a pas été prononcé. On l'a entendu passer."]
-  refus: ["« Trop cher pour ce que vous offriez », dit Odile Fabrègues.", "Une croix de l'autre côté de la feuille."]
-  rupture: ["« Ce sera dans le journal avant le café », dit Odile Fabrègues.", "Votre conseillère a fermé son carnet."]
+  accord: ["Odile Fabrègues a mis une croix au crayon. Elle ne passe jamais à l'encre avant le vote.", "« Celui-là, je le crois », dit Odile Fabrègues. Elle le dit rarement.", "Odile Fabrègues referme le dossier. « Un de moins. »", "« Notez l'heure », dit Odile Fabrègues. « On nous demandera quand. »", "La croix est au bon endroit. Odile Fabrègues la regarde quand même deux fois."]
+  demi: ["Odile Fabrègues laisse la case blanche.", "« Il faut rappeler. Pas ce soir. »", "Un point d'interrogation, au crayon.", "« Ni oui ni non. Chez ces gens-là, c'est presque oui. »", "Odile Fabrègues déplace la fiche vers le milieu de la table."]
+  esquive: ["« Mauvais dossier », souffle Odile Fabrègues. « Il y en a un autre. »", "Le vrai sujet n'a pas été prononcé. On l'a entendu passer.", "« Vous avez parlé de la lampe. Le problème, c'est le plafond. »", "Odile Fabrègues tourne une page, puis revient en arrière.", "On a parlé six minutes. Aucune n'a servi."]
+  refus: ["« Trop cher pour ce que vous offriez », dit Odile Fabrègues.", "Une croix de l'autre côté de la feuille.", "« C'est non. Au moins, c'est clair », dit Odile Fabrègues.", "Odile Fabrègues barre le nom, sans appuyer.", "La fiche change de tas."]
+  rupture: ["« Ce sera dans le journal avant le café », dit Odile Fabrègues.", "Votre conseillère a fermé son carnet.", "Le téléphone reste chaud dans votre main. Personne ne parle.", "« On vient d'en perdre plus d'un », dit Odile Fabrègues.", "Odile Fabrègues ouvre la fenêtre."]
 
 # Sujets proposés pour les interlocuteurs qui ne sont pas des députés. Le premier est le vrai.
 sujets:

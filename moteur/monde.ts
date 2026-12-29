@@ -86,7 +86,7 @@ export function societe(e: Etat): void {
   // Climat : l'été est de plus en plus long.
   const ete = Math.max(0, Math.sin((e.semaine + 23) / 52 * 6.283))
   vers(e, 'en.climat', 38 + ete * 27 + e.semaine * .03, .16, 1.4)
-  bouger(e, 'en.prevention', -.06); vers(e, 'se.terrorisme', 55, .02, .9); vers(e, 'se.cyber', 62 + e.semaine * .04, .03, .9)
+  bouger(e, 'en.prevention', -.05 + (46 - L('en.prevention')) * .008); vers(e, 'se.terrorisme', 55, .02, .9); vers(e, 'se.cyber', 62 + e.semaine * .04, .03, .9)
   vers(e, 'se.ingerence', 45 + (e.textes.some(t => t.etape === 'an') ? 4 : 0) + (100 - L('se.renseignement')) * .05, .04, .8); bouger(e, 'se.renseignement', -.04 + (60 - L('se.renseignement')) * .01)
   bouger(e, 'se.cyber_resilience', -.03 + (45 - L('se.cyber_resilience')) * .004); vers(e, 'se.outremer', 50 + e.v['op.terr.outremer']! * .6, .02, .6)
   bouger(e, 'in.defense', (55 - L('in.defense')) * .004)
@@ -97,7 +97,7 @@ export function medias(e: Etat): void {
   const L = (n: string) => lire(e, n)
   const nbMedias = C.medias.length
   vers(e, 'me.couverture', (L('op.pop') - 34) * 1.1 + (L('me.credibilite') - 50) * .5 + e.v['pm.reseau:medias']! * .15 - e.situations.filter(s => s.tension > 65).length * 5 - e.causes.affaires! * .1 * (nbMedias ? 1 : 0), .13, 2)
-  vers(e, 'me.credibilite', 49 + (e.v['pm.reputation:probite']! - 50) * .3, .025, .4)
+  vers(e, 'me.credibilite', 49 + (e.v['pm.reputation:probite']! - 50) * .3, .05, .4)
   bouger(e, 'me.exposition', -L('me.exposition') * .13)
   vers(e, 'me.fuites', 34 + (52 - L('ex.solidarite')) * .4 + (50 - lire(e, 'ex.min.loyaute')) * .25, .08, 1)
   vers(e, 'me.reseaux', 46 + (L('op.colere') - 50) * .4, .2, 2)
@@ -135,7 +135,7 @@ export function executif(e: Etat): void {
 
 export function opinion(e: Etat): void {
   const L = (n: string) => lire(e, n)
-  bouger(e, 'op.usure', .042 * (1 - L('op.usure') / 26))
+  bouger(e, 'op.usure', .075 * (1 - L('op.usure') / 24))
   ecrire(e, 'op.ralliement', L('op.ralliement') * .86)
   const eco = L('ec.pouvoir_achat') * 2.4 + (L('ec.croissance') - .5) * 1.5 - (L('ec.chomage') - 8.2) * 2 - (L('ec.inflation') - 2.4) * 1.4 - (L('ec.carburant') - 1.92) * 6
   const services = (L('so.sante') - 44) * .1 + (L('so.ecole') - 47) * .08 + (L('so.securite') - 45) * .1 - (L('so.deserts') - 42) * .06
@@ -162,7 +162,7 @@ export function premierMinistre(e: Etat): void {
   const libre = L('pm.temps')
   bouger(e, 'pm.fatigue', 2.6 - libre * 1.35 - (e.pm.forces.includes('autorite') ? 1.6 : 0) + (L('pm.sante') < 60 ? 1 : 0) - L('pm.fatigue') * .045)
   bouger(e, 'pm.sante', L('pm.fatigue') > 72 ? -1.7 : L('pm.fatigue') > 55 ? -.3 : .35)
-  for (const t in C.traits) { const n = 'pm.reputation:' + t; ecrire(e, n, e.v[n]! + (50 - e.v[n]!) * .008) }
-  for (const m in C.milieux) { const n = 'pm.reseau:' + m; ecrire(e, n, e.v[n]! + (22 - e.v[n]!) * .006) }
+  for (const t in C.traits) { const n = 'pm.reputation:' + t; ecrire(e, n, e.v[n]! + (50 - e.v[n]!) * .022) }
+  for (const m in C.milieux) { const n = 'pm.reseau:' + m; ecrire(e, n, e.v[n]! + (22 - e.v[n]!) * .012) }
   for (const c of C.conseillers) bouger(e, 'mm.conseillers:' + c.id, .05)
 }

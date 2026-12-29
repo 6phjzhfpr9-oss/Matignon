@@ -79,7 +79,7 @@
   scene: raffinerie
   de: [prefet, reseau]
   ou: region
-  poids: "(so.blocage-14)/20"
+  poids: "(so.blocage-8)/18"
   repos: 40
   prix: .15
   duree: [2, 5]

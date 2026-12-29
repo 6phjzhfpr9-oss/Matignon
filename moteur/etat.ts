@@ -10,10 +10,10 @@ export type Classe = 'percee' | 'avance' | 'statu' | 'recul' | 'rupture'
 export interface Situation {
   no: number; id: string; k: number; cause: string; compl: number; complVue: boolean
   lieu?: string; pays?: string; objet?: string; poste?: string; depute?: string
-  n: Record<string, number>; titre: string; note: string[]; source: string; avis: { conseiller: string; texte: string; juste: boolean }
+  n: Record<string, number>; titre: string; note: string[]; source: string; avis: { conseiller: string; texte: string; juste: boolean; vrai?: Axe | null }
   debut: number; fin: number; avance: number; tension: number
   besoins: Vecteur; faits: Vecteur; gestes: Geste[]; lu: boolean; suivi: { semaine: number; texte: string }[]
-  crise: boolean; surprise: boolean; popDebut: number
+  crise: boolean; surprise: boolean; indice?: string; popDebut: number
 }
 export interface Promesse { id: number; texte: string; a: string; echeance: number; semaine: number; cout: number; etat: 'ouverte' | 'tenue' | 'trahie'; situation?: string; lieu?: string; demande?: string; ref?: string }
 export interface Rancune { ref: string; texte: string; poids: number; semaine: number }

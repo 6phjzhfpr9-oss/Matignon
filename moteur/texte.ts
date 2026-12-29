@@ -28,6 +28,9 @@ export function typo(t: string): string {
   return t.replace(/'/g, '’').replace(/ ([;!?])/g, '\u202f$1').replace(/ ([:»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ {2,}/g, ' ').replace(/(\d) (milliards?|millions?|points?|sièges?|voix|euros|hectares|kilomètres|semaines?|jours?|%)/g, '$1\u00a0$2')
 }
 
+// Les contractions que l'assemblage peut créer : « de le », « de des », « de octobre ».
+const contracter = (t: string) => t.replace(/ de des /g, ' de ').replace(/ de les /g, ' des ').replace(/ de le /g, ' du ').replace(/ à les /g, ' aux ').replace(/ à le /g, ' au ').replace(/( |^)de (?=[aeiouyâàéèêëîïôû])(?!onz|oui|un\b|une\b|yaourt|yacht)/g, "$1d'").replace(/( |^)que (?=il|elle|on\b|un\b|une\b)/g, "$1qu'")
+
 export function pmMots(e: Etat): Mots {
   const f = e.pm.genre === 'f', n = `${e.pm.prenom} ${e.pm.nom}`
   return { 'pm.nom': n, 'pm.court': e.pm.nom, 'pm.le': f ? 'la Première ministre' : 'le Premier ministre', 'pm.Le': f ? 'La Première ministre' : 'Le Premier ministre', 'pm.du': f ? 'de la Première ministre' : 'du Premier ministre', 'pm.au': f ? 'à la Première ministre' : 'au Premier ministre', 'pm.titre': f ? 'Madame la Première ministre' : 'Monsieur le Premier ministre' }
@@ -35,7 +38,8 @@ export function pmMots(e: Etat): Mots {
 export function rediger(e: Etat, gabarit: string, c: ContexteTexte): string {
   const mots = { ...pmMots(e), ...c.mots }
   let t = gabarit.replace(/\[([^\]|]+(?:\|[^\]]+)+)\]/g, (_, l: string) => choix(e, l.split('|')))
-  t = t.replace(/<p:([^|>]*)\|([^>]*)>/g, (_, m, f) => (e.pm.genre === 'f' ? f : m)).replace(/<m:([^|>]*)\|([^>]*)>/g, (_, m, f) => (c.ministre === 'f' ? f : m))
+  const accorder = () => { t = t.replace(/<p:([^|>]*)\|([^>]*)>/g, (_, m, f) => (e.pm.genre === 'f' ? f : m)).replace(/<m:([^|>]*)\|([^>]*)>/g, (_, m, f) => (c.ministre === 'f' ? f : m)) }
+  accorder()
   for (let i = 0; i < 3 && t.includes('{'); i++) t = t.replace(/\{([^{}]+)\}/g, (_, n: string) => {
     let v = mots[n]
     if (v === undefined) { const m = n.charAt(0).toLocaleLowerCase('fr') + n.slice(1); if (mots[m] !== undefined) v = maj(String(mots[m])) }
@@ -43,8 +47,11 @@ export function rediger(e: Etat, gabarit: string, c: ContexteTexte): string {
     if (v === undefined) throw new Error(`Mot inconnu « ${n} » dans « ${gabarit.slice(0, 80)} »`)
     return typeof v === 'number' ? nombre(v) : v
   })
-  return typo(t)
+  accorder()
+  return typo(contracter(t))
 }
+// Un relevé facultatif des formules employées, pour mesurer les répétitions.
+export const journal: { note: ((t: string) => void) | null } = { note: null }
 // Une même formule ne revient pas avant vingt semaines, sauf s'il ne reste qu'elle.
 export function choisir(e: Etat, l: readonly string[]): string {
   const cle = (t: string) => empreinte(t).toString(36)
@@ -53,6 +60,7 @@ export function choisir(e: Etat, l: readonly string[]): string {
   if (frais.length) t = choix(e, frais)
   else { const vieux = Math.min(...l.map(x => e.vus[cle(x)] ?? -99)); t = choix(e, l.filter(x => (e.vus[cle(x)] ?? -99) === vieux)) }
   e.vus[cle(t)] = e.semaine
+  journal.note?.(t)
   return t
 }
 export const dire = (e: Etat, l: readonly string[], c: ContexteTexte) => rediger(e, choisir(e, l), c)

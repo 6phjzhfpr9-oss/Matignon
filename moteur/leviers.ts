@@ -5,7 +5,7 @@ import type { Axe, Offre, Vecteur, Verbe } from './contenu.ts'
 import { ajouter, borne, bouger, lire, sommeAxes } from './etat.ts'
 import type { Classe, Etat, Situation } from './etat.ts'
 import { appliquer } from './effets.ts'
-import { ampleur, causeDe, conseiller, finir, modele, motsSituation, noter, plusFort, reste, reveler, subst, titreDePresse } from './situations.ts'
+import { ampleur, causeDe, conseiller, finir, modele, motsSituation, noter, REGLE, plusFort, reste, reveler, subst, titreDePresse } from './situations.ts'
 import { a, de, dire, maj, rediger, typo } from './texte.ts'
 
 export interface GesteDemande { verbe: string; cible?: string; offre?: string; ton: string }
@@ -148,12 +148,14 @@ export function agirSituation(e: Etat, s: Situation, g: GesteDemande): Retour {
   else if (v.precedent) paras.push(dire(e, E.precedent!, ctx))
   // Indice : ce qui manque encore
   const manque = plusFort(reste(s))
-  if (s.avance < 100) paras.push(dire(e, C.retours.manques[manque && s.avance < 80 ? manque : 'complet']!, ctx))
+  const cle = manque && s.avance < 72 ? manque : 'complet'
+  if (s.avance < REGLE && (s.indice !== cle || (cle !== 'complet' && chance(e, .3)))) paras.push(dire(e, C.retours.manques[cle]!, ctx))
+  s.indice = cle
   s.suivi.push({ semaine: e.semaine, texte: paras.slice(0, 2).join(' ') })
   if (classe === 'percee' || classe === 'rupture') titreDePresse(e, dire(e, classe === 'percee' ? m.presse.fin : m.presse.pire, ctx), paras[1]!, m.scene, 2 + s.k * 1.5, s.lieu)
   if (v.annonce) e.differes.push({ semaine: e.semaine + 14, effet: 'me.credibilite - 1.5', famille: 'parole', k: 1, q: 1, r: 1 })
   conseiller(e, s)
-  if (s.avance >= 100) { finir(e, s, 'reglee'); paras.push(e.faits.at(-1)!.texte) }
+  if (s.avance >= REGLE) { finir(e, s, 'reglee'); paras.push(e.faits.at(-1)!.texte) }
   else if (s.tension >= 100) { finir(e, s, 'degenere'); paras.push(e.faits.at(-1)!.texte) }
   return { titre: avantTitre, paras, classe }
 }

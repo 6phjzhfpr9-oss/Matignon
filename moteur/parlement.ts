@@ -5,7 +5,7 @@ import type { AxesPolitiques, Demande } from './contenu.ts'
 import { borne, bouger, dateDe, ecrire, lire, semaineDe } from './etat.ts'
 import type { Etat, Motion, Pointage, ResultatMotion, Scrutin, Texte } from './etat.ts'
 import { appliquer, chocCategorie } from './effets.ts'
-import { budgetNeutre, compter, presenter, promulguer } from './budget.ts'
+import { avisHautConseil, budgetNeutre, compter, presenter, promulguer } from './budget.ts'
 import { noter, titreDePresse } from './situations.ts'
 import { dire, maj, nombre } from './texte.ts'
 
@@ -66,6 +66,8 @@ export function envie(e: Etat, g: string, m: Pick<Motion, 'camp' | 'texte' | 'di
   if (G.bloc === 'patriote' && m.camp === 'gauche') x -= 6
   const a = e.v['pa.gr.consigne:' + g]!
   x -= a * 10 + pacte(e, 'chef:' + g)
+  // Plus l'élection présidentielle approche, moins l'on se fait de cadeaux.
+  x += e.semaine * (G.statut === 'opposition' ? .075 : G.bloc === 'socle' && g !== e.pm.parti ? .035 : 0)
   const D = m.discours
   if (D === 'responsabilite') x -= G.pivot ? 5 : 1
   else if (D === 'offensif') x += G.bloc === 'socle' ? -7 : 4
@@ -275,9 +277,9 @@ export function demandesOuvertes(e: Etat, t: Texte): Demande[] { return t.type =
 export function semaineParlement(e: Etat): void {
   for (const t of [...e.textes]) {
     if (t.etape === 'arbitrage' && t.echeance <= e.semaine) {
-      const c = presenter(e, t)
+      presenter(e, t)
       t.etape = 'an'; const k = calendrier(t.annee - 1); t.echeance = t.type === 'plf' ? k.anP : k.anS
-      if (t.type === 'plf') { const P = C.presse.budget.depot!, tout = compter(e, e.budget, e.textes); titreDePresse(e, dire(e, P.titres, { mots: { effort: nombre(Math.max(0, tout.effortMd), 0) } }), dire(e, [P.chapo], { mots: { deficit: nombre(tout.deficit, 1), avis: avis(e, tout) } }), 'hemicycle', 11); void c }
+      if (t.type === 'plf') { const P = C.presse.budget.depot!, tout = compter(e, e.budget, e.textes); titreDePresse(e, dire(e, P.titres, { mots: { effort: nombre(Math.max(0, tout.effortMd), 0) } }), dire(e, [P.chapo], { mots: { deficit: nombre(tout.deficit, 1), avis: avisHautConseil(e, tout) } }), 'hemicycle', 11) }
     } else if (t.etape === 'senat' && t.echeance <= e.semaine) {
       bouger(e, 'pa.senat', (e.v['pa.gr.relation:conservateurs']! + e.v['pa.gr.relation:humanistes']!) * .03)
       t.cmp = chance(e, borne(.42 + lire(e, 'pa.senat') / 160 + e.v['pa.gr.relation:conservateurs']! / 260, .1, .85))
@@ -293,7 +295,6 @@ export function semaineParlement(e: Etat): void {
   else if (chance(e, .02) && lire(e, 'pa.vacants') > 0) { const g = pondere(e, GROUPES.filter(g => g !== 'ni'), g => sieges(e, g) * (C.groupes[g]!.bloc === 'socle' ? lire(e, 'op.pop') / 40 : 1))!; bouger(e, 'pa.sieges:' + g, 1); bouger(e, 'pa.vacants', -1); e.resume?.lignes.push({ titre: 'Élection partielle', texte: `${C.groupes[g]!.nom} gagne un siège.`, ton: C.groupes[g]!.bloc === 'socle' ? 'bon' : 'neutre' }) }
   e.pactes = e.pactes.filter(p => p.jusqua >= e.semaine)
 }
-const avis = (e: Etat, c: ReturnType<typeof compter>) => (c.effortMd > 42 || c.economies > 30 ? 'difficilement atteignable' : lire(e, 'bu.promesses') > 4 ? 'fragile' : c.deficit > 5.6 ? 'insuffisant' : 'plausible')
 
 // Une motion spontanée : rare tant qu'elle n'a aucune chance, probable quand elle en a.
 export function motionSpontanee(e: Etat): boolean {

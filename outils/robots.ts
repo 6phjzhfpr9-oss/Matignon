@@ -10,10 +10,12 @@ import { ciblesPour, coutGeste, offresPour, verbesPour, argentGeste } from '../m
 import type { GesteDemande } from '../moteur/leviers.ts'
 import { modele } from '../moteur/situations.ts'
 import { aDecider, demandesOuvertes, moyens, seuilCensure } from '../moteur/parlement.ts'
+import { typo } from '../moteur/texte.ts'
 import { compter } from '../moteur/budget.ts'
 
 export type Style = 'hasard' | 'absent' | 'prudent' | 'autoritaire' | 'depensier' | 'tacticien'
 export const STYLES: Style[] = ['hasard', 'absent', 'prudent', 'autoritaire', 'depensier', 'tacticien']
+const debut = (() => { const m = new Map<string, string>(); return (t: string, n: number) => { let r = m.get(t); if (r === undefined) m.set(t, r = typo(t).slice(0, n)); return r } })()
 const gestes = (e: Etat, s: Situation): GesteDemande[] => verbesPour(e, s).flatMap(v => { const c = ciblesPour(s, v); return (c.length ? c : [undefined]).flatMap(cible => { const o = offresPour(s, v, cible); return (o.length ? o.map(x => x.id) : [undefined]).flatMap(offre => C.leviers.tons.map(t => ({ verbe: v.id, cible, offre, ton: t.id }))) }) })
 // Ce qu'un joueur devine en lisant : le conseil reçu, la famille du dossier, le dernier indice.
 function devine(s: Situation): Partial<Record<Axe, number>> {
@@ -21,16 +23,16 @@ function devine(s: Situation): Partial<Record<Axe, number>> {
   const plus = (a: Axe, x: number) => { o[a] = (o[a] ?? 0) + x }
   const m = modele(s), txt = [s.avis.texte, ...s.suivi.map(x => x.texte)].join(' ')
   for (const a of Object.keys(C.axes_action) as Axe[]) {
-    if (C.axes_action[a].avis.some(t => txt.includes(t.slice(0, 18)))) plus(a, 1)
-    if (C.retours.manques[a]!.some(t => txt.includes(t.slice(0, 22)))) plus(a, .8)
+    if (C.axes_action[a].avis.some(t => txt.includes(debut(t, 18)))) plus(a, 1)
+    if (C.retours.manques[a]!.some(t => txt.includes(debut(t, 22)))) plus(a, .8)
   }
   const bon: Record<string, Partial<Record<Axe, number>>> = { social: { dialogue: .8, argent: .5, autorite: -.5 }, securite: { autorite: .5, presence: .6, verite: .5 }, catastrophe: { presence: .8, expertise: .7, verite: .4 }, international: { diplomatie: 1, temps: .2, presence: -.2 }, economie: { expertise: .5, regle: .4, verite: .4 }, politique: { dialogue: .6, verite: .5 }, medias: { verite: .8, autorite: .3 }, numerique: { expertise: .8, regle: .5 }, sante: { expertise: .7, argent: .5, verite: .4 }, territoires: { presence: .7, dialogue: .6, argent: .4, autorite: -.4 } }
   const b = bon[m.famille] ?? {}; for (const a in b) plus(a as Axe, b[a as Axe]!)
   for (const g of s.gestes) if (g.classe === 'percee' || g.classe === 'avance') { const v = C.leviers.verbes.find(v => v.id === g.verbe)!; for (const a in v.apport) if ((v.apport[a as Axe] ?? 0) > .3) plus(a as Axe, -.6) }
   return o
 }
-function note(e: Etat, s: Situation, g: GesteDemande, st: Style): number {
-  const v = C.leviers.verbes.find(v => v.id === g.verbe)!, d = devine(s), o = g.offre ? C.leviers.offres.find(x => x.id === g.offre)! : undefined, t = C.leviers.tons.find(x => x.id === g.ton)!
+function note(e: Etat, s: Situation, g: GesteDemande, st: Style, d: Partial<Record<Axe, number>>): number {
+  const v = C.leviers.verbes.find(v => v.id === g.verbe)!, o = g.offre ? C.leviers.offres.find(x => x.id === g.offre)! : undefined, t = C.leviers.tons.find(x => x.id === g.ton)!
   let x = 0
   for (const a in d) x += d[a as Axe]! * ((v.apport[a as Axe] ?? 0) + (o?.apport[a as Axe] ?? 0) + (v.delegue ? 0 : t.apport[a as Axe] ?? 0))
   if (g.cible) x *= .6 + .4 * (Object.keys(modele(s).acteurs).indexOf(g.cible) === 0 ? 1 : .5)
@@ -91,7 +93,7 @@ function jouer(e: Etat, s: Situation, st: Style, S: Source, max = 99): boolean {
   let l = gestes(e, s).filter(g => coutGeste(e, s, g) <= Math.min(temps(e), max)); if (!l.length) return false
   let g: GesteDemande
   if (st === 'hasard') g = choix(S, l)
-  else { l = l.map(g => [note(e, s, g, st) + hasard(S) * .35, g] as const).sort((a, b) => b[0] - a[0]).map(x => x[1]); g = l[0]! }
+  else { const d = devine(s); l = l.map(g => [note(e, s, g, st, d) + hasard(S) * .35, g] as const).sort((a, b) => b[0] - a[0]).map(x => x[1]); g = l[0]! }
   return !agir(e, { type: 'geste', no: s.no, geste: g }).refus
 }
 export function robotCrise(e: Etat, st: Style, S: Source): void {

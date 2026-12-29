@@ -42,12 +42,12 @@ export interface VerbeAppel { id: string; nom: string; phrase: string; force: nu
 export interface DemandeAppel { id: string; nom: string; phrase: string; prix: number }
 export interface TonAppel { id: string; nom: string; gout: Record<string, number> }
 export interface Courrier { id: string; de: string; texte: string; gestes: Record<string, string | null>; effets: Record<string, string[]>; secret?: Record<string, string>; une_fois?: boolean }
-export interface Une { si?: string; titres: string[]; chapo: string; scene: string; poids?: number }
+export interface UneModele { si?: string; titres: string[]; chapo: string; scene: string; poids?: number }
 export interface Poste { id: string; nom: string; ministre: string; demande: string[] }
 
 export interface Contenu {
   registre: VariableDef[]; situations: Modele[]; themes: Record<string, Theme>
-  categories: Record<string, { nom: string; poids: number; eco: number; services: number }>
+  categories: Record<string, { nom: string; court: string; poids: number; eco: number; services: number }>
   groupes: Record<string, Groupe>; missions: Record<string, Mission>; recettes: Curseur[]; secu: Curseur[]; demandes: Demande[]
   syndicats: { id: string; nom: string; un: string; orientation: string; relation: number; poids: number; chef: string }[]
   traits: Record<string, string>; milieux: Record<string, string>; postes: Poste[]
@@ -61,7 +61,7 @@ export interface Contenu {
   reformes: { portees: Portee[]; voies: Voie[]; reformes: Reforme[] }
   initiatives: { initiatives: Initiative[]; resultats: Record<'fort' | 'moyen' | 'faible', Textes>; chahut: Textes }
   crise: { depeches: { h: string; texte: string; besoin: Axe | null; effets: string[] }[]; ouvertures: Textes; clotures: { bonne: Textes; mauvaise: Textes } }
-  presse: { unes: Une[]; breves: Textes; reseau: Record<'negatif' | 'positif' | 'neutre', Textes>; vote: Record<string, { titres: Textes; chapo: string }>; sondage: Record<string, Textes>; budget: Record<string, { titres: Textes; chapo: string }>; reforme: Record<string, { titres: Textes; chapo: string }> }
+  presse: { unes: UneModele[]; breves: Textes; reseau: Record<'negatif' | 'positif' | 'neutre', Textes>; vote: Record<string, { titres: Textes; chapo: string }>; sondage: Record<string, Textes>; budget: Record<string, { titres: Textes; chapo: string }>; reforme: Record<string, { titres: Textes; chapo: string }> }
   courriers: Courrier[]
   creation: Record<'parcours' | 'partis' | 'forces' | 'faiblesses', { id: string; nom: string; texte?: string; effets: string[] }[]>
   recit: { bilan: Record<string, Record<string, Textes>>; fin: Record<string, { titre: string; ouverture: Textes }>; duree: Record<string, Textes>; causes: Record<string, string> }
