@@ -1,0 +1,27 @@
+{
+  "name": "matignon",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "contenu": "node outils/compiler.mjs",
+    "contenu:verifier": "node outils/compiler.mjs && tsx outils/verifier.ts",
+    "dev": "npm run contenu && vite",
+    "build": "npm run contenu && tsc --noEmit && vite build",
+    "test": "npm run contenu && vitest run",
+    "simuler": "npm run contenu && tsx outils/simuler.ts"
+  },
+  "dependencies": {
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

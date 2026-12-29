@@ -1,0 +1,23 @@
+# nom | genre | âge | parti | postes possibles | compétence | loyauté | ambition | dossier (0 rien, 1 mineur, 2 grave) | présentation | ce que votre cabinet a trouvé
+Mathilde Aubertin|f|52|sans|interieur,justice|84|66|22|0|Préfète. Quatre départements, deux crises tenues. Personne ne lui doit rien.|Le président la connaît mal.
+Gérard Lestang|m|66|conservateurs|interieur,justice,agriculture|58|48|55|2|Sénateur depuis vingt-deux ans. Il apporte des voix et une liste de demandes.|Un dossier de marchés publics de 2019 a été classé. Votre cabinet ne sait pas pourquoi.
+Clément Rivoire|m|38|cap|interieur,economie|54|38|92|0|Député, rapide, présent partout. Il vise plus haut.|Le nommer apaise un allié. Il apprendra aussi tout de l'intérieur.
+Hélène Sarrazac|f|56|elan|economie,education|80|72|40|0|Ancienne commissaire au budget. Elle lit les tableaux avant les discours.|Rien à signaler, sinon qu'elle refuse déjà trois arbitrages.
+Bertrand Maulévrier|m|61|conservateurs|economie,justice|66|46|58|1|Ancien ministre. Il a laissé un bon souvenir aux entreprises.|Un conseil rémunéré, déclaré avec huit mois de retard.
+Inès Falgarde|f|44|elan|economie,ecologie|70|70|62|0|Fondatrice d'une entreprise de batteries. Elle décide vite.|Elle devra vendre ses parts. Elle n'a pas dit quand.
+Jean-Baptiste Ormesson-Lay|m|59|elan|etranger|76|64|45|0|Ambassadeur dans quatre capitales. Il parle peu et bien.|Le président l'a déjà appelé. Avant vous.
+Daphné Rosenthal|f|49|humanistes|etranger,education|72|62|48|0|Députée européenne. Bruxelles décroche quand elle appelle.|Son parti compte ce poste comme le sien.
+Octave Brissac|m|67|conservateurs|etranger|60|42|50|1|Ancien ministre de la Défense. Les états-majors l'apprécient.|Des conférences payées par une fondation étrangère, avant 2024.
+Sylvie Marchetti|f|57|humanistes|sante,education|74|68|30|0|Directrice d'hôpital. Elle a réduit les files d'attente sans discours.|Deux syndicats la respectent. Un troisième la redoute.
+Karim Bensoussane|m|46|elan|sante,economie|62|74|52|0|Député, spécialiste du travail. Il a déjà négocié la nuit.|Trop proche de vous, dira la presse.
+Agathe Lormont|f|62|sans|sante|82|58|14|0|Professeure de médecine. Elle ne connaît pas l'Assemblée.|Elle dit la vérité aux journalistes. C'est une qualité et un risque.
+Vincent Kermadec|m|50|humanistes|education,agriculture|68|66|36|0|Ancien recteur. Les enseignants l'écoutent sans l'aimer.|Rien dans le dossier. C'est rare, alors nous cherchons encore.
+Alix de Montrevel|f|41|cap|education,justice|56|44|78|0|Essayiste, députée. Elle provoque et remplit les salles.|Trois tribunes à relire avant ce soir.
+Raymond Escalette|m|63|tl|agriculture,ecologie|64|54|34|0|Président de région. Il connaît chaque maire du Sud-Ouest.|Le nommer divise son groupe. En votre faveur, peut-être.
+Lise Hautecœur|f|48|elan|agriculture,ecologie|60|76|38|0|Éleveuse, puis députée. Elle parle la langue du syndicat agricole.|Son exploitation reçoit des aides. Tout est déclaré.
+Fabien Duquesnoy|m|55|conservateurs|agriculture,interieur|58|44|46|2|Maire et ancien député. Les éleveurs l'aiment.|Un permis de construire accordé à un cousin. L'opposante locale a gardé les pièces.
+Noémie Vasselin|f|45|ecolos|ecologie|78|52|44|0|Climatologue, transfuge des écologistes.|Son ancien groupe criera à la trahison. Pendant deux jours.
+Thierry Lagardelle|m|60|elan|ecologie,economie|62|70|42|1|Ancien patron des chemins de fer. Il sait ce qu'est une grève.|Une indemnité de départ que la presse n'a pas oubliée.
+Myriam Azoulay-Perrin|f|54|sans|justice|86|60|18|0|Magistrate. Elle a présidé un grand procès sans une erreur.|Le Syndicat de la magistrature s'en réjouit. Les Conservateurs, moins.
+Charles-Édouard Nattier|m|58|conservateurs|justice,economie|66|50|60|0|Avocat, bon orateur. Il tient une salle et une rancune.|Il a plaidé contre l'État onze fois. Il a gagné sept fois.
+Laure-Anne Bichat|f|39|elan|justice,education|64|72|56|0|Députée, juriste. Elle travaille la nuit.|Rien. Elle a demandé à voir le dossier.

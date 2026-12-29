@@ -1,0 +1,347 @@
+- id: affaire_ministre
+  nom: Affaire visant un ministre
+  theme: budget
+  famille: medias
+  scene: palais
+  de: [presse, lettre, journaliste]
+  ou: paris
+  poids: "ministre.risque * .5"
+  repos: 14
+  prix: 0
+  duree: [2, 6]
+  cible_ministre: true
+  acteurs: {ministre: 1, journaliste: .8, president: .5, magistrats: .3}
+  besoins: {verite: 1, autorite: .6, temps: -.3, dialogue: .1}
+  objets: ["un logement prêté pendant six ans", "un prêt sans intérêt", "un marché attribué à un beau-frère", "des conférences payées deux fois", "un compte oublié, puis retrouvé"]
+  causes:
+    - {id: fisc, texte: "un signalement de l'administration fiscale", besoins: {regle: .5}}
+    - {id: ancien, texte: "le témoignage d'un ancien collaborateur", besoins: {verite: .2}}
+    - {id: rival, texte: "un rival, au même étage", besoins: {expertise: .3, autorite: .2}}
+  complications:
+    - {texte: "<m:Il|Elle> vous a juré que tout était faux. <m:Il|Elle> a hésité sur une date.", besoins: {expertise: .5}, effets: []}
+    - {texte: "Le journal publiera demain à six heures, avec ou sans réponse.", besoins: {temps: -.4}, effets: []}
+  titre: "Un journal enquête sur <m:votre|votre> ministre {ministre.poste}"
+  note:
+    - ["Un journaliste a appelé à 19 h 20. Il a des documents. Ils concernent {ministre.nom}, et portent sur {objet}.", "Votre conseiller presse a reçu onze questions précises sur {ministre.nom}. La septième contient la réponse. Le sujet : {objet}."]
+    - ["Point de départ : {cause}."]
+    - ["Cahuzac avait nié devant l'Assemblée, les yeux dans les yeux. Quatre mois.", "<m:Le|La> garder vous coûte chaque jour. <m:Le|La> lâcher vous coûte une fois, et son parti s'en souviendra."]
+  semaine: ["me.credibilite -.8*k", "op.pop -.35*k", "ex.solidarite -.7*k", "op.injustice +.4*k"]
+  regle: ["me.credibilite +3*q", "op.confiance +1*q"]
+  pourrit: ["op.pop -1.2*k", "op.confiance -3", "me.credibilite -5", "op.injustice +2"]
+  presse:
+    debut: ["{ministre.nom} : ce que montrent les documents"]
+    pire: ["{ministre.nom}, sixième version", "« J'ai toute la confiance {pm.du} »"]
+    fin: ["{ministre.nom} : l'affaire se referme, le dossier reste"]
+
+- id: fuite
+  nom: Fuite d'un document
+  theme: budget
+  famille: medias
+  scene: palais
+  de: [presse, reseau, journaliste]
+  ou: paris
+  poids: "me.fuites/80"
+  repos: 12
+  prix: 0
+  duree: [1, 4]
+  acteurs: {ministre: .7, journaliste: .8, groupe: .7, syndicat: .4}
+  besoins: {verite: .6, presence: .4, temps: .4, autorite: .2}
+  objets: ["une note sur la hausse de la TVA", "la liste des économies envisagées", "le compte rendu d'une réunion à huis clos", "un message vocal de votre conseiller", "un tableau des postes supprimés"]
+  causes:
+    - {id: ministre, texte: "un ministre mécontent de son arbitrage", besoins: {autorite: .4, dialogue: .3}}
+    - {id: conseiller, texte: "un conseiller parti le mois dernier", besoins: {temps: .3}}
+    - {id: ballon, texte: "quelqu'un qui voulait tester l'idée", besoins: {verite: .3}}
+  titre: "Un document de travail est dans la presse"
+  note:
+    - ["Un journal a publié, à six heures, {objet}. Le document est authentique. La page 4 est la plus gênante.", "Ce matin, tout le monde commente {objet}. Votre nom est dans la marge, à la main."]
+    - ["Origine probable : {cause}."]
+    - ["Démentir un document vrai marche jusqu'au deuxième document.", "Neuf personnes l'avaient. Huit vous ont écrit pour dire que ce n'était pas elles."]
+  semaine: ["ex.solidarite -.6*k", "op.pop -.15*k"]
+  regle: ["me.credibilite +2*q", "ex.capital +1*q"]
+  pourrit: ["op.pop -.6*k", "me.credibilite -3", "ex.solidarite -3"]
+  presse:
+    debut: ["La note que Matignon n'avait pas prévue de publier"]
+    pire: ["Deuxième document, même encre"]
+    fin: ["La fuite, colmatée par une autre actualité"]
+
+- id: fronde
+  nom: Fronde dans la majorité
+  theme: budget
+  famille: politique
+  scene: hemicycle
+  de: [depute, presse, parlement]
+  ou: paris
+  poids: "(56-ex.solidarite)/16 + (24-op.pop)/24"
+  repos: 14
+  prix: .3
+  duree: [2, 6]
+  acteurs: {groupe: 1, depute: .7, president: .5, ministre: .3}
+  besoins: {dialogue: .9, argent: .3, autorite: .2, regle: .3, presence: .2}
+  objets: ["la baisse des dotations aux communes", "la hausse d'une taxe", "la réforme promise et reportée", "un article ajouté la nuit"]
+  nombres: {d: 9*k}
+  causes:
+    - {id: consultes, texte: "ne pas avoir été consultés", besoins: {dialogue: .5}}
+    - {id: sondages, texte: "les sondages dans leurs circonscriptions", besoins: {argent: .3, presence: .3}}
+    - {id: chef, texte: "un chef de groupe qui se verrait bien à votre place", besoins: {autorite: .6, diplomatie: .5}}
+  complications:
+    - {texte: "Leur tribune paraît dimanche. Il manque encore deux signatures.", besoins: {temps: -.3}, effets: []}
+    - {texte: "Le président les a reçus. Il ne vous l'a pas dit.", besoins: {diplomatie: .5}, effets: ["ex.president -4"]}
+  titre: "{d} députés de la majorité prennent leurs distances"
+  note:
+    - ["{d} députés de votre socle refusent {objet}. Ils se sont réunis dans un restaurant du septième arrondissement. Le serveur a parlé."]
+    - ["Ils disent vous reprocher de {cause}.", "Le motif réel, selon Odile Fabrègues : {cause}."]
+    - ["Quatre d'entre eux peuvent aller loin. Les autres veulent un appel et une photo.", "Une fronde se compte le jeudi. Le lundi, elle se raconte."]
+  semaine: ["ex.solidarite -1.5*k", "pa.gr.cohesion:conservateurs -.8*k", "pa.gr.cohesion:cap -.6*k"]
+  regle: ["ex.solidarite +6*q", "ex.capital +3*q", "pa.gr.cohesion:conservateurs +3*q"]
+  pourrit: ["ex.solidarite -8", "pa.gr.relation:conservateurs -6", "pa.gr.relation:cap -4", "ex.capital -5", "op.pop -.4*k"]
+  presse:
+    debut: ["{d} signatures et un restaurant"]
+    pire: ["La majorité, ce qu'il en reste"]
+    fin: ["Majorité : la photo de famille, retouchée"]
+
+- id: alliance_menace
+  nom: Un allié menace de quitter le gouvernement
+  theme: budget
+  famille: politique
+  scene: hemicycle
+  de: [parlement, presse]
+  ou: paris
+  poids: "(46-ex.solidarite)/12 + (6-pa.gr.relation:conservateurs)/30"
+  repos: 26
+  prix: .4
+  duree: [2, 5]
+  acteurs: {groupe: 1, ministre: .8, president: .7}
+  besoins: {dialogue: .8, argent: .4, regle: .4, autorite: .1, diplomatie: .3}
+  causes:
+    - {id: poste, texte: "un poste promis à deux personnes", besoins: {verite: .3}}
+    - {id: texte, texte: "un accord passé avec la gauche dans leur dos", besoins: {verite: .5, dialogue: .3}}
+    - {id: presidentielle, texte: "l'élection présidentielle, déjà", besoins: {autorite: .4, temps: .3}}
+  titre: "Les Conservateurs réunissent leur bureau, sans vous"
+  note:
+    - ["Les Conservateurs votent jeudi soir sur leur maintien au gouvernement. La salle est réservée pour deux cents personnes."]
+    - ["L'argument qui revient : {cause}."]
+    - ["Ils partiront si partir rapporte. Aujourd'hui, c'est à l'équilibre.", "Leurs ministres disent qu'ils resteront quoi qu'il arrive. Ils le disent à vous, pas à eux."]
+  semaine: ["ex.solidarite -2*k", "pa.gr.relation:conservateurs -1.5*k", "ec.confiance_marches -.6*k"]
+  regle: ["pa.gr.relation:conservateurs +8*q", "ex.solidarite +8*q", "ex.capital +4*q"]
+  pourrit: ["pa.gr.relation:conservateurs -22", "ex.solidarite -14", "op.pop -1*k", "ec.confiance_marches -4"]
+  presse:
+    debut: ["Dedans, dehors : les Conservateurs votent"]
+    pire: ["Les Conservateurs claquent la porte, et la gardent ouverte"]
+    fin: ["Les Conservateurs restent, à leur prix"]
+
+- id: president_phrase
+  nom: Le président vous contredit
+  theme: budget
+  famille: politique
+  scene: palais
+  de: [presse, depeche]
+  ou: paris
+  poids: ".3 + (30-ex.president)/50"
+  repos: 20
+  prix: 0
+  duree: [1, 4]
+  acteurs: {president: 1, groupe: .5, journaliste: .4}
+  besoins: {diplomatie: .9, dialogue: .6, autorite: .1, presence: -.3, temps: .4}
+  objets: ["« Le gouvernement propose, le pays dispose. »", "« Je n'aurais pas présenté les choses ainsi. »", "« Je laisse ce débat à ceux qu'il passionne. »", "« Chacun est dans son rôle. Certains le découvrent. »"]
+  causes:
+    - {id: distance, texte: "l'envie de prendre ses distances avant la chute", besoins: {autorite: .3}}
+    - {id: bourde, texte: "une phrase improvisée au bout de quatre heures d'avion", besoins: {temps: .4}}
+    - {id: successeur, texte: "un autre nom qui circule pour votre poste", besoins: {diplomatie: .3, autorite: .3}}
+  titre: "Élysée : une phrase, et votre matinée"
+  note:
+    - ["Le président a dit hier soir, devant douze journalistes : {objet}", "Dans l'avion du retour, le président a commenté votre action. {objet} Les guillemets sont exacts."]
+    - ["Côme Ravanel y voit {cause}.", "Lecture la plus simple : {cause}."]
+    - ["Lui répondre, c'est exister. C'est aussi lui donner raison de l'avoir dit.", "Son secrétaire général jure qu'il ne parlait pas de vous. Il n'y avait personne d'autre dans la phrase."]
+  semaine: ["ex.capital -.8*k", "ex.president -.6*k"]
+  regle: ["ex.president +6*q", "ex.capital +2*q"]
+  pourrit: ["ex.president -7", "ex.capital -4", "op.pop -.4*k", "me.couverture -4"]
+  presse:
+    debut: ["L'Élysée précise, Matignon encaisse"]
+    pire: ["Au sommet de l'État, deux agendas"]
+    fin: ["Déjeuner à l'Élysée : photo, poignée de main, silence"]
+
+- id: gaffe
+  nom: Dérapage d'un ministre
+  theme: pouvoir_achat
+  famille: medias
+  scene: palais
+  de: [reseau, presse]
+  ou: paris
+  poids: ".35 + (60-ministre.competence_min)/90"
+  repos: 14
+  prix: 0
+  duree: [1, 3]
+  gaffe: true
+  acteurs: {ministre: 1, journaliste: .6, collectif: .4}
+  besoins: {verite: .6, autorite: .5, presence: .3, temps: .3}
+  objets: ["« Il suffit de faire ses courses le mardi. »", "« Les gens ont surtout besoin de pédagogie. »", "« À mon époque, on avait froid et on n'en parlait pas. »", "« Trois mille euros, ce n'est pas ce que j'appelle être riche. Enfin, par mois. »"]
+  causes:
+    - {id: micro, texte: "un micro resté ouvert", besoins: {verite: .2}}
+    - {id: plateau, texte: "une matinale commencée trop tôt", besoins: {}}
+    - {id: calcul, texte: "un calcul : on parle <m:de lui|d'elle> depuis ce matin", besoins: {autorite: .6}}
+  titre: "{ministre.nom} : une phrase de trop"
+  note:
+    - ["{ministre.nom} a déclaré ce matin : {objet} La vidéo a été vue trois millions de fois avant votre café."]
+    - ["Explication : {cause}."]
+    - ["Les excuses marchent quand elles arrivent avant la demande.", "Un syndicat a déjà imprimé la phrase sur des autocollants."]
+  semaine: ["op.pop -.3*k", "op.injustice +.8*k"]
+  regle: ["me.credibilite +1.5*q"]
+  pourrit: ["op.pop -.7*k", "op.injustice +2", "op.colere +1.5"]
+  presse:
+    debut: ["La phrase"]
+    pire: ["La phrase, l'excuse, l'excuse de l'excuse"]
+    fin: ["{ministre.nom} : « Je me suis mal fait comprendre »"]
+
+- id: commission_enquete
+  nom: Commission d'enquête
+  theme: budget
+  famille: politique
+  scene: hemicycle
+  de: [parlement, depute]
+  ou: paris
+  poids: ".12 + (52-me.credibilite)/40"
+  repos: 40
+  prix: 0
+  duree: [4, 9]
+  acteurs: {groupe: 1, magistrats: .5, journaliste: .5, experts: .4}
+  besoins: {verite: 1, expertise: .5, dialogue: .3, temps: -.2}
+  objets: ["les contrats passés avec des cabinets de conseil", "les aides versées aux grandes entreprises", "la gestion des dernières inondations", "les nominations de l'an passé"]
+  causes:
+    - {id: opposition, texte: "le droit de tirage de l'opposition, une fois par an", besoins: {}}
+    - {id: senat, texte: "le Sénat, qui a du temps et des juristes", besoins: {diplomatie: .4}}
+  titre: "Le Parlement enquête, vous êtes <p:convoqué|convoquée>"
+  note:
+    - ["Une commission d'enquête va examiner {objet}. Vous serez entendu sous serment, un mercredi, à seize heures."]
+    - ["À l'origine : {cause}."]
+    - ["Sous serment, « je ne me souviens pas » est une réponse. Trois fois, c'est un titre.", "Votre cabinet a retrouvé quatre cartons. Il en cherchait trois."]
+  semaine: ["me.credibilite -.5*k", "pm.temps -.3"]
+  regle: ["me.credibilite +5*q", "pm.reputation:probite +4*q", "op.confiance +1.5*q"]
+  pourrit: ["me.credibilite -6", "op.pop -.8*k", "op.confiance -2"]
+  presse:
+    debut: ["Matignon sous serment"]
+    pire: ["« Je ne me souviens pas », onze fois"]
+    fin: ["Commission d'enquête : un rapport de six cents pages, une phrase aimable"]
+
+- id: casserole
+  nom: Votre passé revient
+  theme: budget
+  famille: medias
+  scene: palais
+  de: [journaliste, lettre]
+  ou: paris
+  poids: "pm.risque * .16"
+  repos: 60
+  prix: 0
+  duree: [2, 6]
+  acteurs: {journaliste: 1, magistrats: .5, president: .5, groupe: .4}
+  besoins: {verite: 1.3, presence: .4, temps: -.3, autorite: -.2}
+  objets: ["une subvention signée la veille d'une élection", "un emploi de votre premier mandat", "un rapport que vous aviez fait retirer", "un voyage payé par une entreprise"]
+  causes:
+    - {id: ami, texte: "un ancien ami", besoins: {dialogue: .4}}
+    - {id: archives, texte: "des archives numérisées par une stagiaire", besoins: {}}
+  titre: "On vous interroge sur votre passé"
+  note:
+    - ["La journaliste connaît la date, le montant et le prénom de la secrétaire. Il s'agit d'un point ancien : {objet}."]
+    - ["Elle le tient de sa source : {cause}."]
+    - ["Vous seul savez si c'est vrai. Votre cabinet, lui, vous regarde.", "Hortense Vial a posé la question une fois. Elle n'a pas aimé la durée de votre silence."]
+  semaine: ["op.pop -.5*k", "me.credibilite -1*k", "op.confiance -.5*k"]
+  regle: ["me.credibilite +2*q", "pm.reputation:probite +3*q"]
+  pourrit: ["op.pop -2.2*k", "me.credibilite -8", "op.confiance -3", "pm.reputation:probite -10"]
+  presse:
+    debut: ["{pm.nom} : ce qui s'est passé avant"]
+    pire: ["{pm.nom} : la deuxième version"]
+    fin: ["{pm.nom} : l'aveu, et la suite"]
+
+- id: cyber_hopital
+  nom: Cyberattaque
+  theme: numerique
+  famille: numerique
+  scene: hopital
+  de: [agence, ministre, reseau]
+  ou: ville
+  poids: "(se.cyber-40)/50 * (1.3-se.cyber_resilience/100)"
+  repos: 24
+  prix: .08
+  duree: [2, 6]
+  acteurs: {direction: .8, experts: 1, soignants: .6, magistrats: .4}
+  besoins: {expertise: 1.1, verite: .5, autorite: .4, argent: .3, temps: -.4}
+  objets: ["l'hôpital", "le fichier des permis de conduire", "la caisse d'allocations", "la messagerie d'un ministère", "le réseau d'eau"]
+  nombres: {d: 700000*k}
+  causes:
+    - {id: rancon, texte: "un rançongiciel et une demande en cryptomonnaie", besoins: {autorite: .3}}
+    - {id: etat, texte: "une intrusion liée à un service étranger", besoins: {diplomatie: .7}}
+    - {id: prestataire, texte: "le mot de passe d'un prestataire, « Printemps2027 »", besoins: {verite: .5, regle: .4}}
+  titre: "Systèmes à l'arrêt {lieu.a}"
+  note:
+    - ["Le système est à l'arrêt. La cible : {objet}, {lieu.a}. Les données de {d} personnes sont peut-être dehors.", "Écrans noirs {lieu.a} depuis 3 h 10. Est touché : {objet}. Les agents ressortent les fiches en carton."]
+    - ["L'agence évoque {cause}."]
+    - ["Payer est interdit aux administrations. Quelqu'un demandera quand même combien.", "Une partie des données est déjà en vente, par ordre alphabétique."]
+  semaine: ["se.cyber_resilience -.5*k", "op.confiance -.4*k", "so.sante -.3*k"]
+  regle: ["se.cyber_resilience +4*q", "op.pop +.3*k*q"]
+  pourrit: ["op.pop -.8*k", "op.confiance -3", "se.cyber_resilience -3"]
+  presse:
+    debut: ["Écrans noirs {lieu.a}"]
+    pire: ["Vos données, en vente, classées"]
+    fin: ["{lieu} : les ordinateurs rallumés, les fiches gardées"]
+
+- id: plateforme
+  nom: Bras de fer avec une plateforme
+  theme: numerique
+  famille: numerique
+  scene: sommet
+  de: [presse, agence, courrier]
+  pays: puissance
+  poids: ".2 + (id.dependance-55)/60"
+  repos: 34
+  prix: .05
+  duree: [3, 8]
+  acteurs: {plateforme: 1, commission: .9, experts: .5, familles: .4}
+  besoins: {regle: .8, autorite: .6, diplomatie: .5, expertise: .4}
+  objets: ["l'hébergement des données de santé", "la messagerie des administrations", "le réseau social le plus utilisé par les adolescents", "l'assistant numérique des impôts"]
+  causes:
+    - {id: coupure, texte: "une suspension de service décidée depuis un autre continent", besoins: {diplomatie: .4, expertise: .3}}
+    - {id: enfants, texte: "des enfants, des images et un algorithme qui savait", besoins: {presence: .5, verite: .5}}
+    - {id: tarif, texte: "un tarif multiplié par trois, applicable lundi", besoins: {autorite: .3, argent: .3}}
+  titre: "Numérique : dépendre, et le découvrir"
+  note:
+    - ["Le point de friction : {objet}. L'entreprise a répondu par un courriel automatique, puis par un avocat."]
+    - ["En cause : {cause}."]
+    - ["Changer de fournisseur prendrait trois ans. L'entreprise connaît ce chiffre, elle l'a calculé avant nous.", "Bruxelles a le droit pour elle et des délais contre elle."]
+  semaine: ["op.confiance -.2*k", "id.techno -.2*k"]
+  regle: ["id.dependance -3*q", "id.techno +2*q", "op.pop +.3*k*q", "in.ue.credit +2*q"]
+  pourrit: ["id.dependance +2", "op.pop -.4*k", "op.confiance -1"]
+  presse:
+    debut: ["Débranchés"]
+    pire: ["La République en version d'essai"]
+    fin: ["Numérique : la clause, l'amende, le pli"]
+
+- id: ia_emploi
+  nom: Licenciements liés à l'intelligence artificielle
+  theme: numerique
+  famille: social
+  scene: marche
+  de: [courrier, ministre, presse]
+  ou: metropole
+  poids: ".12 + (id.ia_emploi-20)/40"
+  repos: 40
+  prix: .15
+  duree: [3, 8]
+  acteurs: {direction: 1, syndicat: .9, experts: .5}
+  besoins: {regle: .6, dialogue: .6, expertise: .5, argent: .3}
+  objets: ["une banque", "un groupe d'assurance", "un centre d'appels", "un éditeur de presse", "un cabinet comptable"]
+  nombres: {e: 600*k}
+  causes:
+    - {id: chaine, texte: "des tâches confiées à un logiciel, du jour au lendemain", besoins: {regle: .3}}
+    - {id: test, texte: "des salariés qui ont formé leur remplaçant sans le savoir", besoins: {verite: .7}}
+  titre: "{e} postes supprimés, un logiciel à la place"
+  note:
+    - ["Suppression de {e} postes {lieu.a}. L'employeur : {objet}. Le communiqué parle de « libérer les talents »."]
+    - ["Ce qui choque : {cause}."]
+    - ["Les économistes ne sont pas d'accord entre eux. C'est inhabituel qu'ils le disent.", "Le syndicat demande une loi. Il demande aussi que ce soit un humain qui réponde."]
+  semaine: ["op.cat.employes -.25*k", "op.cat.cadres -.2*k"]
+  regle: ["op.cat.employes +1.2*q", "op.pop +.25*k*q"]
+  pourrit: ["ec.chomage +.015*k", "op.cat.employes -1.5", "op.cat.cadres -1", "id.ia_emploi +2"]
+  presse:
+    debut: ["Ils avaient formé la machine"]
+    pire: ["Emploi : l'algorithme ne prend pas de congés"]
+    fin: ["Un accord, signé à la main"]

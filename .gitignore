@@ -1,0 +1,5 @@
+node_modules/
+dist/
+moteur/genere/
+.vite/
+*.log

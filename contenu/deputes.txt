@@ -1,0 +1,61 @@
+# nom | genre | âge | groupe | département | caractère | enjeu réel ; autre ; autre | ce que l'on sait
+Solène Kerhervé|f|44|tl|Finistère|direct|l'hôpital de Douarnenez;la criée du Guilvinec;la ligne Brest–Quimper|Élue avec 212 voix d'avance. Elle parle de pêche à la radio et d'hôpital en privé.
+Étienne Marsac|m|58|conservateurs|Allier|ironique|un poste au gouvernement;le site industriel de Montluçon;la route Centre-Europe Atlantique|Écarté de l'Intérieur il y a deux ans. Il n'a pas perdu le dossier.
+Nadia Belhoste|f|47|ptp|Seine-Maritime|prudent|la raffinerie de Gonfreville;le lycée maritime;les dockers du Havre|Ancienne inspectrice du travail. Elle lit les annexes.
+Bastien Roque|m|38|cap|Rhône|sec|la candidature à la mairie de Lyon;la sécurité dans le métro;les Jeux d'hiver|Présent sur tous les plateaux. Il répond à vos messages en un mot.
+Yannick Le Guellaut|m|61|tl|Morbihan|chaleureux|les algues vertes et les éleveurs;l'arsenal de Lorient;la route de Pontivy|Quatre mandats. Il connaît tous les huissiers par leur prénom.
+Maud Castagnède|f|52|tl|Lozère|direct|le maintien des trésoreries rurales;le loup;la maternité de Mende|Médecin de campagne jusqu'à son élection. Elle consulte encore le samedi.
+Ange Casabianda|m|55|tl|Haute-Corse|ironique|le statut de l'île;le prix du ferry;les déchets de Bastia|Il ne promet jamais son vote. Il le loue.
+Lucette Hoareau-Payet|f|59|tl|La Réunion|chaleureux|le prix des billets d'avion;la canne à sucre;le quatrième hôpital|Institutrice pendant trente ans. Elle corrige vos phrases.
+Régis Vautherin|m|49|tl|Vosges|prudent|la forêt et les scieries;la ligne de Saint-Dié;les thermes de Vittel|Ancien maire. Il compte les fonctionnaires qui partent.
+Teiki Tauhiro|m|46|tl|Polynésie française|sec|la dette nucléaire;la continuité aérienne;le corail|Dix-huit mille kilomètres pour voter. Il choisit ses jours.
+Corinne Dalbavie|f|63|tl|Aveyron|ironique|les brebis et l'eau;la route nationale 88;le collège de Decazeville|Trois ministères lui ont dit oui. Elle a gardé les lettres.
+Paul-Marie Estève|m|66|tl|Pyrénées-Orientales|prudent|la sécheresse;la ligne de Perpignan;les vignerons|Vigneron. Il n'a pas vu pleuvoir correctement depuis son élection.
+Hervé Quintrec|m|57|ptp|Côtes-d'Armor|chaleureux|les brigades de gendarmerie;l'hôpital de Guingamp;les éoliennes en mer|Il veut un accord. Il veut surtout ne pas être le seul à le signer.
+Samira Aït-Challal|f|39|ptp|Seine-Saint-Denis|direct|les enseignants non remplacés;le tribunal de Bobigny;les logements insalubres|Professeure de mathématiques. Elle vérifie vos additions à voix haute.
+Benoît Tavernost|m|51|ptp|Pas-de-Calais|sec|l'acier et les hauts-fourneaux;les traversées de la Manche;le bassin minier|Fils de sidérurgiste. Son groupe s'abstient plus souvent que lui.
+Claire Montaudran|f|45|ptp|Haute-Garonne|prudent|l'aéronautique et ses sous-traitants;le métro de Toulouse;la recherche spatiale|Ingénieure. Elle demande des tableaux et les lit.
+Olivier Fontbonne|m|60|ptp|Dordogne|ironique|la chasse;les papeteries de Condat;les médecins de Sarlat|Il vous a combattu dix ans avant de vous tutoyer.
+Aïssata Diawara-Lenoir|f|36|ptp|Val-de-Marne|direct|les loyers;l'hôpital de Créteil;la ligne 15|La plus jeune du bureau de son groupe. Elle twitte avant la fin des réunions.
+Jean-Noël Sauvageot|m|64|ptp|Saône-et-Loire|prudent|l'usine de Montceau;l'abattoir de Cuiseaux;la filière nucléaire|Il a voté tous les budgets d'une main tremblante.
+Laurence Pradelle|f|54|ptp|Hérault|chaleureux|les saisonniers;l'étang de Thau;l'université|Elle dit « on va trouver ». Elle ne dit pas quand.
+Thibault Ronsard-Vey|m|42|ptp|Loire-Atlantique|ironique|les chantiers navals;la prison de Nantes;les dragages de la Loire|Pressenti pour diriger le parti. Il pèse chaque photo avec vous.
+Mireille Costamagna|f|67|ptp|Bouches-du-Rhône|sec|les dockers de Fos;les écoles de Marseille;l'eau de la Durance|Dernier mandat. Elle n'a plus rien à perdre, elle le rappelle.
+Quentin Ablancourt|m|34|ptp|Somme|direct|les sites industriels d'Amiens;le canal Seine-Nord;les inondations|Battu une fois, élu deux fois. Il dort dans sa circonscription.
+Danièle Forestier-Roy|f|58|ptp|Nièvre|prudent|les médecins;l'usine de Cosne;le circuit de Magny-Cours|Elle a perdu trois maternités. Elle ne vous en accordera pas une quatrième.
+Gaspard Villedary|m|41|ecolos|Isère|ironique|les stations de moyenne montagne;les puces électroniques et l'eau;le train de Gap|Guide de haute montagne. Il négocie en silence, puis part.
+Flore Destrebecq|f|37|ecolos|Nord|direct|la qualité de l'air à Dunkerque;le vélo;les réfugiés de Loon-Plage|Avocate. Elle a gagné deux procès contre l'État.
+Raphaël Oualid|m|50|ecolos|Paris|sec|les pesticides;l'encadrement des loyers;les piétons|Il a refusé un ministère. Il en parle peu, on en parle pour lui.
+Gwendoline Harscoët|f|48|ecolos|Loire-Atlantique|chaleureux|les zones humides;les agriculteurs bio;l'éolien flottant|Maraîchère. Elle arrive avec des légumes et repart avec des amendements.
+Martial Ozeray|m|56|ecolos|Drôme|prudent|la sécheresse;la centrale de Cruas;les trufficulteurs|Il doute de son groupe, à voix basse.
+Edwige Marlin-Césaire|f|53|front|Martinique|direct|la vie chère;le chlordécone;l'hôpital de Fort-de-France|Elle a tenu quarante jours de grève. Elle sait ce que vaut une promesse de Paris.
+Roland Pasquerault|m|62|front|Seine-Maritime|sec|les raffineurs;les verriers de la Bresle;les retraites|Délégué syndical vingt ans. Il n'a jamais voté un budget.
+Marcelline Toussaint-Gob|f|49|front|Guyane|chaleureux|l'orpaillage illégal;les écoles du fleuve;le prix de l'essence|Elle vote avec son groupe, sauf quand la Guyane est citée.
+Franck Dumoulinet|m|55|front|Cher|prudent|les arsenaux de Bourges;le fret ferroviaire;l'eau du Cher|Cheminot. Il vous parle du fret, même quand vous parlez d'autre chose.
+Élodie Garancher|f|35|riposte|Hérault|direct|l'abolition du 49.3;les étudiants;les retraites|Elle vous appelle par votre nom, jamais par votre titre.
+Slimane Berkouche|m|43|riposte|Bouches-du-Rhône|ironique|les quartiers nord;les livreurs;les violences policières|Orateur redouté. Il prépare ses improvisations.
+Capucine Lormier|f|29|riposte|Seine-Saint-Denis|sec|les loyers;la précarité étudiante;l'hôpital Avicenne|Benjamine de l'Assemblée. Trois millions de vues par semaine.
+Grégoire Vannesson|m|46|elan|Yvelines|prudent|l'usine de Flins;le RER;les classes préparatoires|Il vote avec vous. Il voudrait que cela se remarque.
+Anne-Laure Pigeaud|f|51|elan|Indre-et-Loire|chaleureux|la filière du médicament;la Loire à vélo;l'hôpital de Tours|Elle défend le gouvernement partout, sauf en réunion de groupe.
+Cyprien Valadier|m|39|elan|Hauts-de-Seine|ironique|la fiscalité des entreprises;la Défense;les écoles privées|Ancien banquier. Il a une note pour chaque problème.
+Fatoumata Kerdoncuff|f|42|elan|Ille-et-Vilaine|direct|l'automobile à Rennes;le bocage;le numérique|Élue d'un siège perdu d'avance. Elle dit ce que les autres pensent.
+Hugues Saint-Alary|m|63|elan|Gironde|sec|le vin;le grand contournement;la forêt|Président de commission. Votre calendrier passe par son bureau.
+Pauline Descombes|f|33|elan|Savoie|prudent|les saisonniers;le tunnel Lyon–Turin;l'hôpital d'Albertville|Elle a été élue avec 90 voix. Elle les a toutes rencontrées.
+Marc-Antoine Lhuissier|m|59|humanistes|Mayenne|chaleureux|le lait;l'enseignement agricole;la rocade de Laval|Il fait lire vos discours à sa femme.
+Sabine Rochereau|f|50|humanistes|Pyrénées-Atlantiques|prudent|la langue basque à l'école;l'hôpital d'Orthez;le gave|Rapporteure du budget de l'école. Son accord coûte des postes.
+Félicien Arbogast|m|47|humanistes|Bas-Rhin|ironique|le siège du Parlement européen;le droit local;l'usine de Haguenau|Il pense que vous n'êtes pas assez européen. Il le pense de tout le monde.
+Bérengère Lacaze-Dufour|f|56|humanistes|Gers|direct|les canards et la grippe;la gendarmerie d'Auch;les médecins|Vétérinaire. Elle a vu passer sept ministres de l'Agriculture.
+Antonin Cazeneuve-Prat|m|36|humanistes|Loiret|sec|les cosmétiques;la digue de la Loire;l'université d'Orléans|Il attend un poste depuis trois gouvernements.
+Constance Weygand-Meyer|f|44|cap|Alpes-Maritimes|direct|la frontière italienne;les caméras;les inondations de la Roya|Elle dit « l'ordre » comme on dit « bonjour ».
+Ludovic Tranchant|m|53|cap|Loir-et-Cher|prudent|les PME;la Sologne;les châteaux|Patron d'une entreprise de quatre-vingts salariés. Il compte tout.
+Géraldine Offenstein|f|48|cap|Marne|ironique|le champagne;la base aérienne;la betterave|Elle rit avant de voter contre.
+Aurélien Bazelaire|m|37|conservateurs|Haute-Loire|direct|la ruralité;les ateliers de plasturgie;la route 88|Il est venu au Parlement en tracteur. Une fois.
+Marie-Pierre Delannoix|f|60|conservateurs|Maine-et-Loire|sec|les écoles privées;l'horticulture;l'hôpital de Cholet|Présidente de fédération. Vingt députés attendent son regard.
+Patrick Hennebicq|m|65|conservateurs|Oise|ironique|les gens du voyage;l'autoroute A1;la chimie de Compiègne|Il a voté une censure en 2024. Il assure que cela détend.
+Sixtine Beauharnais-Colle|f|40|conservateurs|Var|direct|les incendies;les casernes;la loi littoral|Fille de général. Elle appelle le matin à sept heures.
+Jérôme Pouzolles|m|54|conservateurs|Ardèche|chaleureux|les médecins;les châtaigniers;la nationale 102|Il vote pour vous quand sa mairie a son poste de police.
+Véronique Aumonier|f|57|conservateurs|Aube|prudent|les magasins d'usine;la centrale de Nogent;les prisons|Elle a une prison en construction et une promesse en attente.
+Xavier Trintignac|m|49|ni|Tarn|ironique|l'autoroute de Castres;le rugby;les mégissiers|Exclu de deux groupes. Il en parle comme de deux médailles.
+Rosalie Vandamme|f|52|ni|Nord|direct|la fermeture d'un commissariat;le textile;les friches|Dissidente. Elle a battu votre candidat avec sa propre affiche.
+Dominique Salvetat|m|61|ni|Lot|sec|la fermeture de la gare;les truffes;l'eau du Causse|Maire pendant trente ans. Il vote selon la gare.
+Jocelyne Mauconduit|f|58|ap|Pas-de-Calais|prudent|l'hôpital de Lens;le pouvoir d'achat;le carnaval|Ancienne infirmière. Elle suit la consigne, et le regrette parfois.

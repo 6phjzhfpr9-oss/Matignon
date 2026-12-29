@@ -1,0 +1,26 @@
+# Création du Premier ministre. Les effets s'appliquent une fois, à la nomination.
+parcours:
+  - {id: administration, nom: Haute fonction publique, texte: "Les directeurs d'administration vous connaissent. Le pays, beaucoup moins.", effets: ["pm.reseau:administration +38", "ex.administration +6", "pm.reputation:competence +6", "pm.reputation:ecoute -4"]}
+  - {id: mairie, nom: Mairie, texte: "Les élus locaux vous parlent franchement. Les ministères vous testent.", effets: ["pm.reseau:elus +38", "pm.reputation:ecoute +6", "op.terr.periurbain +2", "ex.administration -3"]}
+  - {id: entreprise, nom: Entreprise, texte: "Le patronat vous fait crédit. Les syndicats attendent votre premier faux pas.", effets: ["pm.reseau:entreprises +38", "so.patronat +12", "ec.confiance_marches +5", "so.syndicats.relation -5"]}
+  - {id: syndicalisme, nom: Syndicalisme, texte: "Vous savez lire une salle. Une partie de votre camp ne vous le pardonne pas.", effets: ["pm.reseau:syndicats +38", "so.syndicats.relation +11", "op.colere -2", "pa.gr.relation:conservateurs -7", "pa.gr.relation:ptp +5"]}
+  - {id: medecine, nom: Médecine, texte: "On vous croit sur la santé. On vous attend sur tout le reste.", effets: ["pm.reseau:sante +40", "op.confiance +3", "pm.reputation:probite +4", "op.cat.inactifs +2"]}
+  - {id: universite, nom: Université, texte: "Vous avez écrit sur le pouvoir. Vos phrases seront relues.", effets: ["pm.reseau:universites +38", "pm.reputation:competence +7", "op.cat.cadres +2", "op.cat.ouvriers -1", "pm.reputation:audace +2"]}
+partis:
+  - {id: elan, nom: Élan démocrate, texte: "Le premier groupe du socle, et celui du président.", effets: ["pa.gr.relation:elan +10", "ex.president +5", "pa.gr.relation:ptp -3", "op.pop -1"]}
+  - {id: humanistes, nom: Convention humaniste, texte: "On vous parle à gauche et à droite. On vous croit rarement des deux côtés.", effets: ["pa.gr.relation:humanistes +14", "pa.gr.relation:ptp +5", "pa.gr.relation:tl +5", "pa.gr.relation:elan -3"]}
+  - {id: cap, nom: Cap républicain, texte: "Un parti jeune, pressé, déjà en campagne.", effets: ["pa.gr.relation:cap +14", "pa.gr.relation:conservateurs +5", "pa.gr.relation:elan -3", "pa.gr.relation:ptp -4"]}
+  - {id: conservateurs, nom: Les Conservateurs, texte: "Vous tenez l'allié le plus difficile, puisque c'est le vôtre.", effets: ["pa.gr.relation:conservateurs +18", "ex.solidarite +4", "pa.gr.relation:ptp -7", "ex.president -6"]}
+forces:
+  - {id: negociation, nom: Négociation, effets: ["pm.reputation:ecoute +5"]}
+  - {id: technique, nom: Connaissance des dossiers, effets: ["pm.reputation:competence +7"]}
+  - {id: franchise, nom: Parole publique, effets: ["me.credibilite +5", "pm.reputation:probite +3"]}
+  - {id: terrain, nom: Réseaux locaux, effets: ["pm.reseau:elus +15", "op.terr.periurbain +1"]}
+  - {id: autorite, nom: Sang-froid, effets: ["pm.reputation:fermete +7"]}
+  - {id: diplomatie, nom: Europe, effets: ["pm.reseau:europe +25", "in.ue.credit +6"]}
+faiblesses:
+  - {id: medias, nom: Médias, texte: "L'image vous résiste. Les plateaux le savent.", effets: ["me.couverture -12", "me.credibilite -5", "pm.reseau:medias -12"]}
+  - {id: orgueil, nom: Orgueil, texte: "Vous écoutez mal quand vous avez raison. Et vous avez souvent raison.", effets: ["pm.reputation:ecoute -12", "ex.min.loyaute -4"]}
+  - {id: sante, nom: Santé fragile, texte: "Un médecin vous a dit de ralentir. Vous avez répondu en septembre.", effets: ["pm.sante -28", "pm.fatigue +8"]}
+  - {id: passe, nom: Affaire ancienne, texte: "Un vieux dossier dort quelque part. Vous savez où, d'autres aussi.", effets: ["pm.reputation:probite -4"]}
+  - {id: allies, nom: Peu d'alliés, texte: "Personne ne vous doit rien. C'est propre, et c'est un problème.", effets: ["ex.capital -14", "ex.solidarite -6", "pa.gr.relation:conservateurs -5"]}

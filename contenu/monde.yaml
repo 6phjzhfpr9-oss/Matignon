@@ -1,0 +1,138 @@
+# Le cadre : thèmes, catégories, groupes parlementaires, missions, syndicats, conseillers.
+# Les axes d'opinion vont de -1 à +1 : eco (redistribution → rigueur et entreprise), ordre (libertés → fermeté),
+# europe (souveraineté → intégration), ecologie (croissance → climat), territoires (métropoles → périphéries).
+
+themes:
+  pouvoir_achat: {nom: pouvoir d'achat, le: le pouvoir d'achat, poste: economie, conseiller: budget, sensibles: {employes: 1.4, ouvriers: 1.4, inactifs: 1, intermediaires: 1, agriculteurs: .8, independants: .7, cadres: .5}, poids: 16}
+  budget: {nom: budget, le: le budget, poste: economie, conseiller: budget, sensibles: {cadres: 1.4, independants: 1.3, inactifs: .9, intermediaires: .8, employes: .6, ouvriers: .5, agriculteurs: .6}, poids: 12}
+  travail: {nom: travail et retraites, le: le travail, poste: sante, conseiller: social, sensibles: {ouvriers: 1.5, employes: 1.3, intermediaires: 1.1, inactifs: .8, cadres: .7, independants: .6, agriculteurs: .5}, poids: 10}
+  sante: {nom: santé, le: la santé, poste: sante, conseiller: social, sensibles: {inactifs: 1.5, employes: 1.1, intermediaires: 1.1, ouvriers: 1, agriculteurs: 1, cadres: .7, independants: .7}, poids: 11}
+  ecole: {nom: école, le: l'école, poste: education, conseiller: social, sensibles: {intermediaires: 1.4, cadres: 1.1, employes: 1, ouvriers: .8, inactifs: .8, independants: .7, agriculteurs: .6}, poids: 8}
+  securite: {nom: sécurité, le: la sécurité, poste: interieur, conseiller: politique, sensibles: {inactifs: 1.3, independants: 1.3, agriculteurs: 1.1, ouvriers: 1.1, employes: 1, intermediaires: .7, cadres: .8}, poids: 11}
+  energie: {nom: énergie et climat, le: l'énergie, poste: ecologie, conseiller: budget, sensibles: {agriculteurs: 1.2, ouvriers: 1.1, independants: 1.1, cadres: 1, employes: 1, intermediaires: .9, inactifs: .9}, poids: 7}
+  agriculture: {nom: agriculture, le: l'agriculture, poste: agriculture, conseiller: social, sensibles: {agriculteurs: 4, independants: .7, inactifs: .7, ouvriers: .5, employes: .4, intermediaires: .4, cadres: .4}, poids: 5}
+  industrie: {nom: industrie et emploi, le: l'industrie, poste: economie, conseiller: social, sensibles: {ouvriers: 1.8, employes: .9, intermediaires: .9, cadres: .7, inactifs: .6, independants: .7, agriculteurs: .4}, poids: 7}
+  international: {nom: international, le: l'international, poste: etranger, conseiller: diplomatie, sensibles: {cadres: 1.1, inactifs: 1, intermediaires: .8, independants: .8, employes: .6, ouvriers: .6, agriculteurs: .6}, poids: 5}
+  territoires: {nom: territoires, le: les territoires, poste: agriculture, conseiller: politique, sensibles: {agriculteurs: 1.5, ouvriers: 1.1, employes: 1.1, inactifs: 1, independants: 1, intermediaires: .8, cadres: .5}, poids: 5}
+  numerique: {nom: numérique, le: le numérique, poste: economie, conseiller: politique, sensibles: {cadres: 1.2, intermediaires: 1, employes: .9, independants: .9, inactifs: .7, ouvriers: .6, agriculteurs: .5}, poids: 3}
+
+# Poids : part de chaque catégorie parmi les 15 à 89 ans (Insee), somme ramenée à 1 par le moteur.
+categories:
+  agriculteurs: {court: agriculteurs, nom: Agriculteurs, poids: .7, eco: .3, services: .4}
+  independants: {court: indépendants, nom: "Artisans, commerçants, chefs d'entreprise", poids: 3.7, eco: 1, services: .5}
+  cadres: {court: cadres, nom: Cadres et professions intellectuelles, poids: 13.2, eco: .7, services: .7}
+  intermediaires: {court: professions intermédiaires, nom: Professions intermédiaires, poids: 14.3, eco: .9, services: 1.1}
+  employes: {court: employés, nom: Employés, poids: 14.2, eco: 1.3, services: 1.1}
+  ouvriers: {court: ouvriers, nom: Ouvriers, poids: 10.5, eco: 1.4, services: .9}
+  inactifs: {court: retraités et inactifs, nom: "Retraités, étudiants, autres inactifs", poids: 43.3, eco: .8, services: 1.2}
+
+# principe : envie de censurer avant toute négociation. pivot : le groupe se négocie.
+groupes:
+  riposte: {nom: La Riposte populaire, le: La Riposte populaire, court: Riposte, sieges: 70, cohesion: 97, relation: -85, principe: 90, elections: 45, bloc: gauche, statut: opposition, axes: {eco: -1, ordre: -.7, europe: -.4, ecologie: .5, territoires: .2}, chef: riposte}
+  front: {nom: Front ouvrier et des Outre-mer, le: le Front ouvrier, court: Front ouvrier, sieges: 17, cohesion: 88, relation: -50, principe: 48, elections: -10, bloc: gauche, statut: opposition, axes: {eco: -.9, ordre: -.2, europe: -.6, ecologie: 0, territoires: .9}, chef: front}
+  ecolos: {nom: Écologie et Solidarité, le: Écologie et Solidarité, court: Écologie, sieges: 39, cohesion: 92, relation: -48, principe: 55, elections: 0, bloc: gauche, statut: opposition, axes: {eco: -.7, ordre: -.7, europe: .7, ecologie: 1, territoires: 0}, chef: ecolos}
+  ptp: {nom: Parti du travail et du progrès, le: le Parti du travail, court: Parti du travail, sieges: 67, cohesion: 84, relation: -25, principe: 12, elections: -15, bloc: gauche, statut: opposition, pivot: true, axes: {eco: -.6, ordre: -.2, europe: .7, ecologie: .4, territoires: .3}, chef: ptp}
+  tl: {nom: Territoires et Libertés, le: Territoires et Libertés, court: Territoires, sieges: 24, cohesion: 58, relation: 5, principe: -14, elections: -25, bloc: centre, statut: libre, pivot: true, axes: {eco: -.1, ordre: 0, europe: .3, ecologie: .1, territoires: 1}, chef: tl}
+  elan: {nom: Élan démocrate, le: l'Élan démocrate, court: Élan, sieges: 89, cohesion: 93, relation: 60, principe: -95, elections: -40, bloc: socle, statut: gouvernement, axes: {eco: .5, ordre: .2, europe: .9, ecologie: .2, territoires: -.3}, chef: elan}
+  humanistes: {nom: Convention humaniste, le: la Convention humaniste, court: Humanistes, sieges: 37, cohesion: 86, relation: 42, principe: -75, elections: -30, bloc: socle, statut: gouvernement, axes: {eco: 0, ordre: 0, europe: .9, ecologie: .4, territoires: .4}, chef: humanistes}
+  cap: {nom: Cap républicain, le: Cap républicain, court: Cap, sieges: 35, cohesion: 84, relation: 24, principe: -62, elections: 5, bloc: socle, statut: gouvernement, axes: {eco: .7, ordre: .5, europe: .6, ecologie: 0, territoires: .1}, chef: cap}
+  conservateurs: {nom: Les Conservateurs, le: Les Conservateurs, court: Conservateurs, sieges: 48, cohesion: 72, relation: 2, principe: -44, elections: 10, bloc: socle, statut: soutien, pivot: true, axes: {eco: .8, ordre: .8, europe: .1, ecologie: -.4, territoires: .4}, chef: conservateurs}
+  ni: {nom: Non-inscrits, le: les non-inscrits, court: Non-inscrits, sieges: 11, cohesion: 20, relation: -20, principe: -4, elections: 0, bloc: centre, statut: libre, axes: {eco: 0, ordre: .2, europe: -.2, ecologie: 0, territoires: .3}, chef: null}
+  dl: {nom: Droite des libertés, le: la Droite des libertés, court: Droite des libertés, sieges: 17, cohesion: 95, relation: -45, principe: 38, elections: 40, bloc: patriote, statut: opposition, axes: {eco: .9, ordre: .9, europe: -.5, ecologie: -.7, territoires: .2}, chef: dl}
+  ap: {nom: Alliance patriote, le: l'Alliance patriote, court: Alliance, sieges: 120, cohesion: 99, relation: -58, principe: 26, elections: 42, bloc: patriote, statut: opposition, axes: {eco: -.1, ordre: 1, europe: -1, ecologie: -.7, territoires: .5}, chef: ap}
+
+# Montants en milliards d'euros : projet de loi de finances pour 2027, repris au départ.
+missions:
+  enseignement: {nom: Enseignement scolaire, montant: 65.5, poste: education, service: so.ecole, theme: ecole, axes: {eco: -.5, territoires: .2}}
+  defense: {nom: Défense, montant: 63.4, poste: etranger, service: in.defense, theme: international, axes: {ordre: .5, europe: .2}}
+  pensions: {nom: Pensions, montant: 53.0, poste: sante, service: null, theme: travail, axes: {eco: -.3}}
+  solidarite: {nom: "Solidarité, insertion", montant: 32.2, poste: sante, service: so.pauvrete, theme: pouvoir_achat, axes: {eco: -.8}}
+  recherche: {nom: Recherche et enseignement supérieur, montant: 31.8, poste: education, service: id.techno, theme: numerique, axes: {eco: -.2, europe: .2}}
+  territoires: {nom: Cohésion des territoires, montant: 22.5, poste: agriculture, service: so.logement, theme: territoires, axes: {eco: -.3, territoires: .8}}
+  ecologie: {nom: "Écologie, transports, énergie", montant: 22.5, poste: ecologie, service: id.infra, theme: energie, axes: {eco: -.2, ecologie: .9}}
+  travail: {nom: Travail et emploi, montant: 18.6, poste: sante, service: null, theme: travail, axes: {eco: -.5}}
+  securites: {nom: Sécurités, montant: 18.2, poste: interieur, service: so.ordre, theme: securite, axes: {ordre: .8}}
+  justice: {nom: Justice, montant: 11.0, poste: justice, service: so.securite, theme: securite, axes: {ordre: .5}}
+  agriculture: {nom: Agriculture et alimentation, montant: 3.6, poste: agriculture, service: id.agriculture, theme: agriculture, axes: {territoires: .7, ecologie: -.1}}
+  outremer: {nom: Outre-mer, montant: 3.7, poste: agriculture, service: se.outremer, theme: territoires, axes: {eco: -.4, territoires: .7}}
+
+# gain : recettes ou économies en milliards d'euros par cran. menages : effet sur le pouvoir d'achat par cran (points).
+recettes:
+  - {id: patrimoine, nom: Contribution sur les très hauts patrimoines, crans: [0, 1, 2], libelles: [aucune, limitée, large], gain: 2.5, menages: 0, axes: {eco: -.9}, cat: {employes: 1.2, ouvriers: 1.2, intermediaires: .8, inactifs: .4, cadres: -.6, independants: -1.2}, patronat: -9}
+  - {id: entreprises, nom: Surtaxe sur les grandes entreprises, crans: [0, 1, 2], libelles: [aucune, reconduite, doublée], gain: 4, menages: 0, axes: {eco: -.7}, cat: {ouvriers: .6, employes: .5, independants: -.9, cadres: -.4}, patronat: -13, croissance: -.06}
+  - {id: revenu, nom: Barème de l'impôt sur le revenu, crans: [-1, 0, 1], libelles: [allégé, indexé sur les prix, gelé], gain: 3, menages: -.12, axes: {eco: -.1}, cat: {cadres: -1.8, intermediaires: -1.5, independants: -1, employes: -.6, inactifs: -.8}}
+  - {id: tva, nom: Taux réduits de TVA, crans: [-1, 0, 1], libelles: ["baisse sur l'énergie", inchangés, relevés], gain: 4.5, menages: -.35, axes: {eco: .3}, cat: {employes: -2, ouvriers: -2.2, inactifs: -1.6, intermediaires: -1.3, agriculteurs: -1, independants: -1.6, cadres: -.7}, inflation: .3}
+  - {id: niches, nom: Niches fiscales, crans: [0, 1, 2], libelles: [conservées, rabotées, supprimées en partie], gain: 3.2, menages: -.04, axes: {eco: -.2}, cat: {cadres: -.9, independants: -1.1, inactifs: -.6, employes: -.2}, patronat: -6}
+  - {id: carburants, nom: Taxe sur les carburants, crans: [-1, 0, 1], libelles: [baissée, inchangée, relevée], gain: 2.8, menages: -.18, axes: {ecologie: .8, territoires: -.7}, cat: {ouvriers: -2, employes: -1.6, agriculteurs: -2.4, independants: -1.6, inactifs: -1, intermediaires: -1, cadres: -.2}, carburant: .08}
+
+# Budget de la Sécurité sociale.
+secu:
+  - {id: indexation, nom: Pensions de retraite, crans: [0, 1, 2], libelles: [indexées sur les prix, sous-indexées, gelées], gain: 3.5, menages: -.12, axes: {eco: .7}, cat: {inactifs: -4.2, employes: -.4, ouvriers: -.6}, colere: 3}
+  - {id: hopital, nom: Budget de l'hôpital, crans: [-1, 0, 1, 2], libelles: [freiné, suit les besoins, renforcé, plan d'urgence], gain: -2.4, menages: 0, axes: {eco: -.6, territoires: .3}, cat: {inactifs: 1.2, intermediaires: 1.1, employes: .9, ouvriers: .8, agriculteurs: .9, cadres: .5, independants: .3}, sante: 3.2}
+  - {id: franchises, nom: Franchises et tickets modérateurs, crans: [0, 1, 2], libelles: [inchangés, relevés, doublés], gain: 1.7, menages: -.07, axes: {eco: .7}, cat: {inactifs: -2.2, employes: -1.6, ouvriers: -1.8, intermediaires: -1}, colere: 2}
+  - {id: cotisations, nom: Allègements de cotisations, crans: [0, 1, 2], libelles: [conservés, réduits, fortement réduits], gain: 3, menages: 0, axes: {eco: -.6}, cat: {independants: -1.8, ouvriers: .3, employes: .2}, patronat: -12, chomage: .06}
+  - {id: age, nom: Âge de départ, crans: [-1, 0, 1], libelles: [suspension de la hausse, inchangé, hausse accélérée], gain: 2.6, menages: 0, axes: {eco: .9}, cat: {ouvriers: -3.6, employes: -3.2, intermediaires: -2.6, inactifs: -.4, cadres: -.8, agriculteurs: -1.8, independants: -.8}, colere: 9}
+
+# Demandes que les groupes formulent pendant un débat budgétaire. cout : milliards d'euros par an (négatif : recette).
+demandes:
+  - {id: taxe_patrimoine, texte: plf, de: [ptp, ecolos, front], nom: un impôt plancher sur les plus hauts patrimoines, cout: -2.5, valeur: {ptp: 30, ecolos: 16, front: 14, riposte: 5, conservateurs: -17, cap: -13, dl: -8, elan: -4}, cat: {employes: .9, ouvriers: 1, intermediaires: .6, independants: -1.1}, patronat: -9}
+  - {id: postes_ecole, texte: plf, de: [ptp, humanistes, ecolos], nom: quatre mille postes d'enseignants maintenus, cout: .25, valeur: {ptp: 14, humanistes: 9, ecolos: 7, front: 5, conservateurs: -4}, cat: {intermediaires: 1.1}, plus: ["so.ecole +2"]}
+  - {id: collectivites, texte: plf, de: [tl, front, conservateurs], nom: l'abandon de la ponction sur les collectivités, cout: 2.2, valeur: {tl: 26, front: 8, conservateurs: 9, ptp: 6, humanistes: 5}, cat: {agriculteurs: .5}, plus: ["pm.reseau:elus +5", "op.terr.periurbain +1.5"]}
+  - {id: gazole, texte: plf, de: [ap, tl, conservateurs], nom: une baisse de la taxe sur le gazole agricole et routier, cout: 1.1, valeur: {ap: 10, tl: 9, conservateurs: 7, dl: 6, ecolos: -14, humanistes: -3}, cat: {agriculteurs: 4, ouvriers: .7}, plus: ["op.terr.periurbain +2"]}
+  - {id: impot_production, texte: plf, de: [conservateurs, cap, dl], nom: la baisse promise des impôts de production, cout: 1.3, valeur: {conservateurs: 15, cap: 11, dl: 5, elan: 4, ptp: -13, riposte: -4, ecolos: -8, front: -8}, cat: {independants: 1.4}, patronat: 12}
+  - {id: prisons, texte: plf, de: [conservateurs, ap, cap], nom: trois mille places de prison supplémentaires, cout: .6, valeur: {conservateurs: 11, ap: 7, cap: 7, dl: 5, ecolos: -9, ptp: -4, riposte: -4}, cat: {inactifs: .5}, plus: ["so.securite +1.5"]}
+  - {id: aide_monde, texte: plf, de: [ap, dl, conservateurs], nom: la division par deux de l'aide au développement, cout: -1.6, valeur: {ap: 13, dl: 10, conservateurs: 5, ptp: -13, humanistes: -11, ecolos: -14, elan: -5, front: -8}, cat: {}, plus: ["in.pays.relation:senegal -14", "in.pays.relation:maroc -5", "in.ue.credit -3"]}
+  - {id: renovation, texte: plf, de: [ecolos, ptp, humanistes], nom: le doublement des aides à la rénovation des logements, cout: 1.4, valeur: {ecolos: 17, ptp: 9, humanistes: 7, conservateurs: -5}, cat: {employes: .5, inactifs: .4}, plus: ["so.logement -1.5 dans 30..50"]}
+  - {id: sante_rurale, texte: plfss, de: [tl, ptp, conservateurs, front], nom: un plan pour les hôpitaux de proximité, cout: 1.2, valeur: {tl: 22, ptp: 11, front: 9, conservateurs: 7, humanistes: 7}, cat: {inactifs: .8, agriculteurs: 1.2}, plus: ["so.sante +2.5", "so.deserts -2 dans 40..60"]}
+  - {id: petites_pensions, texte: plfss, de: [ptp, ap, front, conservateurs], nom: l'indexation complète des petites pensions, cout: 1.5, valeur: {ptp: 16, ap: 15, front: 9, conservateurs: 8, dl: 4, riposte: 3, ecolos: 6}, cat: {inactifs: 2.4}, plus: ["op.colere -2"]}
+  - {id: suspension_age, texte: plfss, de: [ptp, front, ecolos], nom: la suspension de la hausse de l'âge de départ, cout: 2.6, valeur: {ptp: 34, front: 17, ecolos: 15, riposte: 6, ap: 6, conservateurs: -20, cap: -19, elan: -9, dl: -5}, cat: {ouvriers: 2.6, employes: 2.4, intermediaires: 1.8, cadres: .2}, patronat: -9, plus: ["op.colere -5", "so.retraites -2.6", "ec.confiance_marches -4"]}
+  - {id: fraude, texte: plfss, de: [conservateurs, cap, ap], nom: un plan contre la fraude aux prestations, cout: -.6, valeur: {conservateurs: 12, cap: 7, ap: 8, dl: 6, front: -6, ecolos: -6, riposte: -3}, cat: {}, plus: ["op.injustice +1"]}
+  - {id: soignants, texte: plfss, de: [ptp, humanistes, ecolos, tl], nom: une prime de fidélité pour les soignants, cout: .9, valeur: {ptp: 11, humanistes: 9, ecolos: 7, tl: 6, front: 6}, cat: {intermediaires: 1, employes: .7}, plus: ["so.sante +2"]}
+  - {id: taxe_sodas, texte: plfss, de: [humanistes, ecolos, ptp], nom: une taxe santé sur les produits trop sucrés, cout: -.5, valeur: {humanistes: 9, ecolos: 6, ptp: 5, conservateurs: -5, ap: -5}, cat: {ouvriers: -.5}, patronat: -3}
+
+syndicats:
+  - {id: concorde, nom: Concorde, un: la Concorde, orientation: négociation, relation: 12, poids: 26, chef: concorde}
+  - {id: federation, nom: Fédération ouvrière et paysanne, un: la Fédération ouvrière, orientation: rapport de force, relation: -45, poids: 23, chef: federation}
+  - {id: autonomes, nom: Union des autonomes, un: l'Union des autonomes, orientation: service public, relation: -18, poids: 14, chef: autonomes}
+  - {id: force_libre, nom: Force libre, un: Force libre, orientation: indépendance, relation: -22, poids: 15, chef: force_libre}
+  - {id: base, nom: Coordination de base, un: la Coordination de base, orientation: refus, relation: -70, poids: 6, chef: base}
+
+traits: {fermete: Fermeté, ecoute: Écoute, probite: Probité, competence: Compétence, audace: Audace}
+milieux: {administration: Administration, elus: Élus locaux, entreprises: Entreprises, syndicats: Syndicats, sante: Santé, universites: Universités, medias: Médias, europe: Europe}
+
+postes:
+  - {id: economie, nom: "Économie et Budget", ministre: de l'Économie, demande: [conservateurs, elan]}
+  - {id: interieur, nom: Intérieur, ministre: de l'Intérieur, demande: [cap, conservateurs]}
+  - {id: etranger, nom: Affaires étrangères et Armées, ministre: des Affaires étrangères, demande: [elan, humanistes]}
+  - {id: sante, nom: Travail et Santé, ministre: du Travail et de la Santé, demande: [humanistes, elan]}
+  - {id: education, nom: Éducation et Recherche, ministre: de l'Éducation, demande: [humanistes, elan]}
+  - {id: justice, nom: Justice, ministre: de la Justice, demande: [conservateurs, elan]}
+  - {id: ecologie, nom: "Écologie, Énergie, Transports", ministre: de l'Écologie, demande: [elan, humanistes]}
+  - {id: agriculture, nom: "Agriculture, Territoires, Outre-mer", ministre: de l'Agriculture et des Territoires, demande: [tl, conservateurs]}
+
+# Conseillers. penchant : ce vers quoi leurs avis dérivent quand ils se trompent.
+conseillers:
+  - {id: politique, nom: Hortense Vial, role: directrice de cabinet, penchant: dialogue, ton: sec}
+  - {id: budget, nom: Lucien Astruc, role: conseiller budget, penchant: temps, ton: prudent}
+  - {id: social, nom: Mariam Delvaux, role: conseillère sociale, penchant: argent, ton: direct}
+  - {id: diplomatie, nom: Côme Ravanel, role: conseiller diplomatique, penchant: diplomatie, ton: prudent}
+  - {id: parlement, nom: Odile Fabrègues, role: conseillère parlementaire, penchant: dialogue, ton: ironique}
+  - {id: presse, nom: Tristan Boisseau, role: conseiller presse, penchant: presence, ton: chaleureux}
+
+axes_action:
+  dialogue: {avis: ["Ils veulent d'abord être reçus.", "Personne ne leur a parlé depuis des semaines. Commencez par là.", "Une chaise et deux heures. Le reste viendra après.", "Ils ont préparé des chaises pour vous. Ce n'est pas un détail.", "Le mot qui les fâche, c'est « concertation ». Remplacez-le par un rendez-vous.", "Ne négociez pas encore. Écoutez, et qu'on le sache.", "Ils n'attendent pas un oui. Ils attendent d'être deux dans la pièce.", "Un appel ce soir vaut mieux qu'une réunion vendredi.", "On leur a parlé par communiqué. Parlez-leur."], nom: dialogue}
+  argent: {avis: ["Sans argent, ils repartiront plus en colère qu'en arrivant.", "Il faudra payer. Autant choisir combien.", "Les mots ont déjà servi. Il faut des moyens.", "Le chiffre est déjà dans leur dossier. Il est raisonnable, c'est agaçant.", "Tout le reste a été essayé. C'est une affaire de caisse.", "Bercy dira non. Bercy dit toujours non, puis un montant.", "Une petite somme maintenant, ou une grande au printemps.", "On ne calme pas une facture avec une phrase.", "Ils ont besoin d'une ligne budgétaire. Le reste, ils l'ont."], nom: moyens}
+  autorite: {avis: ["Il faut trancher, et que cela se voie.", "L'État est attendu, pas le débat.", "Si personne ne fixe de limite aujourd'hui, elle coûtera double demain.", "Tout le monde regarde qui bouge le premier.", "La patience a une date de péremption. C'était hier.", "Ils testent. Répondez une fois, nettement.", "Dites non. Il faudra ensuite s'y tenir.", "Une décision moyenne aujourd'hui vaut mieux qu'une bonne jeudi.", "Fixez une heure limite. Les gens s'organisent autour d'une heure."], nom: autorité}
+  verite: {avis: ["Dites ce que vous savez, y compris le pire.", "Tout sortira. Autant que ce soit par vous.", "Une enquête sérieuse, et vite.", "Trois personnes savent déjà. Donc quarante.", "Ils pardonneront l'erreur. Le silence, non.", "Publiez la note. Elle est moins grave que ce qu'on imagine.", "Il y a un document. Il vaut mieux que ce soit nous qui le montrions.", "Un ministre a déjà dit le contraire. Corrigez avant ce soir.", "Nommez quelqu'un d'indépendant, et laissez-le travailler."], nom: vérité}
+  presence: {avis: ["Allez-y. Pas demain.", "Ils ne demandent pas une mesure. Ils demandent qu'on vienne.", "Il faut un visage, pas un communiqué.", "Le train de 7 h 12 a encore des places.", "Ils ont compté les visites. Le compte est vite fait.", "Un sous-préfet y est déjà. Ce n'est pas ce qu'ils demandaient.", "Mettez des bottes. Pas neuves.", "À la télévision, on voit surtout que vous n'y êtes pas.", "Ils se souviendront de qui est venu, pas de ce qu'il a dit."], nom: présence}
+  expertise: {avis: ["Personne ne sait vraiment ce qui se passe. Envoyez des gens qui savent regarder.", "Le problème est technique. Laissez les techniciens travailler.", "Avant de décider, faites vérifier les chiffres.", "Deux rapports existent. Ils disent l'inverse l'un de l'autre.", "Le sujet a l'air simple. C'est mauvais signe.", "Demandez à ceux qui font le travail, pas à ceux qui le dirigent.", "Nous décidons sur une estimation. Je voudrais mieux.", "Un inspecteur sur place en saura plus que nous tous demain.", "Mettez les bonnes personnes dans la même salle et fermez la porte."], nom: expertise}
+  diplomatie: {avis: ["Pas de micro. Un appel, une ligne sûre, un délai.", "Il nous faut des alliés avant une position.", "Laissez une porte de sortie à l'autre camp.", "Personne ne peut céder en public. Trouvez un couloir.", "Leur chef a besoin d'une phrase à rapporter chez lui.", "Appelez d'abord un ami commun.", "L'autre camp cherche une sortie. Il ne le dira pas.", "Un émissaire discret. Quelqu'un qui n'écrit pas de livre.", "Le mot juste compte plus que la mesure. Prenez le temps du mot."], nom: diplomatie}
+  regle: {avis: ["Il manque une règle. Écrivez-la.", "Un décret vaut mieux qu'un discours.", "Le droit actuel ne suffit pas.", "Chaque préfet applique sa version. Il en faut une seule.", "On a promis cinq fois. Cette fois, il faut un article et un alinéa.", "Le texte date de 1987. Le problème aussi, mais il a grandi.", "Sans base légale, le premier juge arrêtera tout.", "Qu'on sache enfin qui fait quoi. Par écrit.", "Ils ne croient plus aux annonces. Ils lisent le Journal officiel."], nom: règle}
+  temps: {avis: ["Ne touchez à rien. Cela retombera.", "Plus vous en parlez, plus cela existe.", "Attendez. Ils se diviseront sans nous.", "Le sujet a trois jours de vie. N'en faites pas une semaine.", "Laissez-les se fatiguer de leur propre colère.", "Si vous intervenez, cela devient votre problème.", "Rien. Je sais que c'est difficile à entendre.", "Le week-end arrive. C'est notre meilleur allié.", "On m'a demandé une réaction. J'ai répondu que vous travailliez."], nom: temps}
+
+medias:
+  - {id: heure, nom: L'Heure publique, pente: 0}
+  - {id: courrier, nom: Le Courrier des Halles, pente: -.6}
+  - {id: tribune, nom: La Tribune nationale, pente: .6}
+  - {id: canal, nom: Canal Info, pente: .3}
+instituts: [Mesure & Opinion]
