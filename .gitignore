@@ -3,3 +3,7 @@ dist/
 moteur/genere/
 .vite/
 *.log
+
+# Relais : la clé locale et les fichiers de travail
+.dev.vars*
+.wrangler/

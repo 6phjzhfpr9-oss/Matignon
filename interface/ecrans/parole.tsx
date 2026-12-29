@@ -14,10 +14,11 @@ export function Parole({ e, poste, nom, cle }: { e: Etat; poste: string; nom: st
     <div class="actes"><button class="act" onClick={() => poser('oui')}>Accepter et jouer avec l’IA</button><button class="act sec" onClick={() => poser('non')}>Refuser et jouer sans IA</button></div></section>
   const envoyer = async () => {
     const m = t.trim(); if (!m || attend) return
-    const fil: Tour[] = (M.fils.get(cle) ?? []).filter(x => x.c === 'v' || x.c === '').slice(-6).map(x => ({ qui: x.c === 'v' ? 'pm' as const : 'ministre' as const, texte: x.t }))
+    const fil: Tour[] = (M.fils.get(cle) ?? []).filter(x => x.c === 'v' || x.c === '').slice(-6).map(x => ({ qui: x.c === 'v' ? 'pm' as const : 'ministre' as const, texte: x.t.replace(/^Vous\s*:\s*/, '').replace(/^«\s*|\s*»$/g, '') }))
     ecrire(''); attendre(true); dire(cle, { c: 'v', t: `Vous : « ${m} »` })
     const r = await parler(M.e ?? e, poste, m, fil, caractereDe(M.e ?? e, poste))
     dire(cle, { c: '', t: r.texte }, { c: 'n', t: r.avis ?? '' }); attendre(false); champ.current?.focus({ preventScroll: true })
+    requestAnimationFrame(() => [...document.querySelectorAll('.fil .v')].at(-1)?.scrollIntoView({ block: 'start' })) // la question et sa réponse restent sous les yeux
   }
   return <form class="parole" onSubmit={x => { x.preventDefault(); void envoyer() }}><label><span>Lui parler avec vos mots</span><input ref={champ} type="text" value={t} maxLength={300} autocomplete="off" placeholder={`Écrire à ${nom}`} onInput={x => ecrire(x.currentTarget.value)} /></label><button class="act" disabled={attend || !t.trim()}>{attend ? 'Un instant' : 'Lui dire'}</button>
     <p class="note9">Cet échange ne change rien à la partie. Pour décider, utilisez les boutons. {ia ? 'Les réponses viennent d’une IA de Mistral. ' : 'Les réponses sont écrites d’avance. '}{peut && <button type="button" class="lien" onClick={() => poser(null)}>{ia ? 'Jouer sans IA' : 'Revoir ce choix'}</button>}</p></form>

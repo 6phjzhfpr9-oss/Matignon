@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Le nom donne l'adresse : https://matignon-dialogues.VOTRE-COMPTE.workers.dev
+  "name": "matignon-dialogues",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Aucun message n'est journalisé.
+  "observability": { "enabled": false },
+  "vars": {
+    // Les sites autorisés, séparés par des virgules. Sans barre à la fin.
+    "ORIGINES": "https://6phjzhfpr9-oss.github.io",
+    "MODELE": "mistral-small-latest",
+    "JETONS": "160",
+    // Messages permis : par joueur et par minute, par joueur et par jour, par connexion et par jour, puis pour tout le site.
+    "PAR_MINUTE": "6",
+    "PAR_JOUR": "60",
+    "PAR_ADRESSE": "150",
+    "TOTAL_MINUTE": "30",
+    "TOTAL_JOUR": "800"
+  },
+  // La clé n'est jamais écrite ici. Elle se saisit dans le tableau de bord de Cloudflare, comme secret, sous le nom CLE_MISTRAL.
+  // Ne pas la déclarer dans « secrets.required » : le premier déploiement échouerait, car le secret ne peut exister qu'après lui.
+  "durable_objects": { "bindings": [{ "name": "COMPTEUR", "class_name": "Compteur" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Compteur"] }]
+}
