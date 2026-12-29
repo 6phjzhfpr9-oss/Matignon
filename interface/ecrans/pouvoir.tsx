@@ -19,11 +19,13 @@ const MANQUE: Record<Vent, string> = { passe: 'Le texte passerait. Vous pouvez e
 const SENS = { pour: 'plutôt pour', contre: 'plutôt contre', partage: 'partagé' }
 export function Parlement({ e, arg }: { e: Etat; arg: string }) {
   const socle = GROUPES.filter(g => blocDe(g) === 'socle').reduce((s, g) => s + sieges(e, g), 0), actifs = e.textes.filter(t => t.etape !== 'rejete' && t.etape !== 'fait'), finis = e.textes.filter(t => t.etape === 'rejete' || t.etape === 'fait'), ordre = [...actifs].sort((a, b) => +(b.id === arg) - +(a.id === arg) || a.echeance - b.echeance)
-  return <Feuille large><h1 class="tit">Votre socle compte {socle} sièges sur 577</h1>
-    <div class="deux"><div><Hemi classes={suiteSieges(e, (g, n) => Array(n).fill(blocDe(g)))} libelle={`Hémicycle : votre socle, ${socle} sièges`} /><p class="legende"><span><i class="bloc gauche" />Gauche</span><span><i class="bloc pivot" />Sans camp</span><span><i class="bloc socle" />Votre socle</span><span><i class="bloc patriote" />Droite nationale</span></p><p class="note9">Une motion de censure doit réunir {seuilCensure(e)} voix. Seules les voix pour comptent.</p></div>
+  // On vient pour un texte précis, ou un vote attend : le texte d'abord, l'hémicycle ensuite.
+  const presse = actifs.some(t => t.id === arg) || aDecider(e).length > 0
+  const carte = <div class="deux"><div><Hemi classes={suiteSieges(e, (g, n) => Array(n).fill(blocDe(g)))} libelle={`Hémicycle : votre socle, ${socle} sièges`} /><p class="legende"><span><i class="bloc gauche" />Gauche</span><span><i class="bloc pivot" />Sans camp</span><span><i class="bloc socle" />Votre socle</span><span><i class="bloc patriote" />Droite nationale</span></p><p class="note9">Une motion de censure doit réunir {seuilCensure(e)} voix. Seules les voix pour comptent.</p></div>
       <div class="def"><table><thead><tr><th>Groupe</th><th class="n">Sièges</th><th>Relation</th><th>Appeler</th></tr></thead><tbody>{GROUPES.map(g => { const G = C.groupes[g]!; return <tr key={g}><td><Bloc g={g} />{G.nom}</td><td class="n">{sieges(e, g)}</td><td>{relation(e.v['pa.gr.relation:' + g]!)}</td><td>{G.chef ? <Lien vers="appel" arg={'chef:' + g}>{PERSONNES.get(G.chef)!.nom}</Lien> : 'Personne'}</td></tr> })}</tbody></table></div></div>
-    <h2>Textes en cours</h2>{ordre.length ? ordre.map(t => <FicheTexte key={t.id} e={e} t={t} />) : <p>Aucun texte. Le silence du Parlement est une forme de paix.</p>}
-    {finis.length > 0 && <ul class="lignes">{finis.map(t => <li key={t.id}><b>{typo(t.nom)}</b> {ETAPES[t.etape](t)}</li>)}</ul>}
+  const textes = <><h2>Textes en cours</h2>{ordre.length ? ordre.map(t => <FicheTexte key={t.id} e={e} t={t} />) : <p>Aucun texte. Le silence du Parlement est une forme de paix.</p>}
+    {finis.length > 0 && <ul class="lignes">{finis.map(t => <li key={t.id}><b>{typo(t.nom)}</b> {ETAPES[t.etape](t)}</li>)}</ul>}</>
+  return <Feuille large><h1 class="tit">{presse ? 'Le Parlement' : `Votre socle compte ${socle} sièges sur 577`}</h1>{presse ? <>{textes}<h2>Votre socle : {socle} sièges sur 577</h2>{carte}</> : <>{carte}{textes}</>}
     <Lancer e={e} /></Feuille>
 }
 function FicheTexte({ e, t }: { e: Etat; t: Texte }) {
@@ -31,7 +33,7 @@ function FicheTexte({ e, t }: { e: Etat; t: Texte }) {
   const x = useMemo(() => (enVote ? estimer(e, t) : null), [t.id, t.etape, t.demandes.length, e.semaine, e.pactes.length])
   const ouvert = enNegociation(e, t), aide = reglage(e).prevision, N = useMemo(() => (ouvert ? negociation(e, t) : null), [ouvert, t.id, t.etape, t.demandes.length, e.semaine, e.pactes.length, e.usages.appels?.length])
   const retenir = (id: string) => { const avant = voixCensure(e, t), r = faire({ type: 'demande', texte: t.id, id }); choisir(undefined); if (r.refus) { dire(cle, { c: 'n', t: r.refus }); return } const u = M.e!.textes.find(x => x.id === t.id), apres = u && enVote ? voixCensure(M.e!, u) : avant; dire(cle, { c: '', t: r.retour!.paras.join(' ') }, ...(enVote ? [{ c: 'c' as const, t: apres < avant ? `Odile Fabrègues : « La censure perd environ ${avant - apres} voix. »` : 'Odile Fabrègues : « Cela ne change presque rien au compte. »' }] : [])) }
-  return <section class="texte"><h3>{typo(t.nom)}</h3><LigneStatut s={statutTexte(e, t)} />{!vote && <p>{ETAPES[t.etape](t)}</p>}{t.etape === 'arbitrage' && <div class="actes"><Lien class="act" vers="budget">{e.copie ? 'Revoir la copie' : 'Préparer la copie'}</Lien></div>}
+  return <section class="texte"><h3>{typo(t.nom)}</h3><LigneStatut s={statutTexte(e, t)} />{(t.etape === 'cmp' || t.etape === 'arbitrage') && <p>{ETAPES[t.etape](t)}</p>}{t.etape === 'arbitrage' && <div class="actes"><Lien class="act" vers="budget">{e.copie ? 'Revoir la copie' : 'Préparer la copie'}</Lien></div>}
     {x && <><p>Odile Fabrègues, votre conseillère parlementaire, compte entre {x.pour[0]} et {x.pour[1]} voix pour, entre {x.contre[0]} et {x.contre[1]} contre. Avec un 49.3, la censure réunirait entre {x.motion[0]} et {x.motion[1]} voix. Il en faudrait {x.seuil}.</p>
       <details><summary>Position des groupes</summary><ul class="colonnes">{GROUPES.map(g => <li key={g}><Bloc g={g} />{C.groupes[g]!.court} : {SENS[x.groupes[g]!]}</li>)}</ul></details></>}
     {N && (N.vent !== 'passe' || vote) && <div class="voix"><h4>Trouver des voix</h4><p>{MANQUE[N.vent]}</p>

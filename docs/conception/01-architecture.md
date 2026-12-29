@@ -44,6 +44,8 @@ Une crise majeure fait passer le temps au jour, puis à l'heure pour la veille d
 
 Onze groupes inventés occupent 574 sièges sur 577. Trois sont vacants au départ.
 
+Ce document date de la conception. Les partis ont changé de nom depuis : voir [`00-decisions.md`](../00-decisions.md).
+
 | Groupe | Sièges | Position | Relation au départ |
 |---|---|---|---|
 | Élan démocrate | 89 | Gouvernement | Votre parti ou votre allié |

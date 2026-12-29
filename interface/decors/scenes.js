@@ -196,7 +196,7 @@ export function bureau(nuit) {
     s.add(new T.HemisphereLight(0xffffff, 0x222222, .16)); const l = new T.PointLight(0xffffff, 26, 14, 1.7); l.position.set(2.05, 1.95, -1.55); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.002; l.shadow.radius = 4; s.add(l); const lune = soleil(s, -9, 14, -17, .35, 12, 1024)
   } else { s.add(new T.HemisphereLight(0xffffff, 0x9a9a9a, 1.25)); soleil(s, -7.0, 12.5, -15.5, 4.6, 12); const r = new T.DirectionalLight(0xffffff, 1.15); r.position.set(-4, 6, 9); s.add(r) }
   const ancres = { parapheurs: [-2.75, .98, .66], note: [.1, .1, 1.05], telephone: [2.6, .9, .55], presse: [-.42, .25, -1.5], fenetre: [FC, 5.2, mz] }
-  return { s, c, vise: [0, 1.85, -1.1], oeil: [.2, 4.7, 9.0], fov: 40, ancres, bal: .5 }
+  return { s, c, vise: [0, 1.85, -1.1], oeil: [.2, 4.7, 9.0], fov: 40, ancres, bal: .5, debout: .07 }
 }
 
 // L'hémicycle, vu de la tribune. Chaque siège est un député.
@@ -246,7 +246,7 @@ export class Scene3D {
     reglage.pas.value = (d.pas ?? 5.2) * dpr
     const c = d.c, a = W / H; c.aspect = a; c.fov = a < 1.35 ? Math.min(62, d.fov * (1.35 / a) ** .85) : d.fov
     c.position.set(d.oeil[0] + this.sx * d.bal, d.oeil[1] - this.sy * d.bal * .5, d.oeil[2]); c.lookAt(...d.vise)
-    if (this.decal || d.monte) c.setViewOffset(W, H, W * this.decal, -H * (d.monte ?? 0), W, H); else c.clearViewOffset(); c.updateProjectionMatrix()
+    const monte = (d.monte ?? 0) - (a < 1 ? d.debout ?? 0 : 0); if (this.decal || monte) c.setViewOffset(W, H, W * this.decal, -H * monte, W, H); else c.clearViewOffset(); c.updateProjectionMatrix()
     this.r.render(d.s, c); this.r.shadowMap.autoUpdate = false
     if (this.apres) this.apres(p => { const v = new T.Vector3(...p).project(c); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] })
     if (Math.abs(this.cx - this.sx) + Math.abs(this.cy - this.sy) > .004 && d.bal) this.demande()
