@@ -24,7 +24,7 @@ describe('Assemblée nationale', () => {
   test('avec un accord de non-censure à gauche, la motion échoue de peu, comme en octobre 2025', () => {
     const m = med(motions(e => { e.v['pa.gr.relation:ptp'] = -8; e.pactes.push({ ref: 'chef:ptp', jusqua: 99, objet: 'abstention', force: 26 }); sur493(e) })); expect(m).toBeGreaterThan(245); expect(m).toBeLessThan(288)
   })
-  test('la gauche ne vote pas une motion du bloc patriote', () => { const e = etatNeuf(3); deposer(e, 'patriote', 'essai'); const r = scruterMotion(e, e.motion!); for (const g of ['riposte', 'front', 'ecolos', 'ptp']) expect(r.groupes[g]).toBeLessThan(6); expect(r.tombe).toBe(false) })
+  test('la gauche ne vote pas une motion de la droite nationale', () => { const e = etatNeuf(3); deposer(e, 'patriote', 'essai'); const r = scruterMotion(e, e.motion!); for (const g of ['riposte', 'front', 'ecolos', 'ptp']) expect(r.groupes[g]).toBeLessThan(6); expect(r.tombe).toBe(false) })
   test('une motion adoptée met fin à la partie', () => { const e = etatNeuf(4); for (const g of GROUPES) e.v['pa.gr.relation:' + g] = -90; sur493(e); expect(voteMotion(e).tombe).toBe(true); avancer(e); expect(e.mode).toBe('fin'); expect(e.fin!.type).toBe('censure'); expect(e.fin!.voix).toBeGreaterThanOrEqual(e.fin!.seuil!) })
   test('une motion rejetée fait passer le texte', () => { const e = etatNeuf(4); for (const g of GROUPES) e.v['pa.gr.relation:' + g] = 80; sur493(e); expect(voteMotion(e).tombe).toBe(false); avancer(e); expect(e.mode).toBe('semaine'); expect(e.textes.find(t => t.type === 'plfss')!.etape).toBe('senat') })
   test('hors budget, un seul 49.3 par session', () => {

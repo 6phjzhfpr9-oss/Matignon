@@ -31,10 +31,12 @@ export function Puces<T extends string | number>({ choix, valeur, change, nom }:
 export const Rang = ({ nom, children }: { nom: string; children: ComponentChildren }) => <div class="l"><span>{nom}</span>{children}</div>
 export const Feuille = ({ large, children, etroite }: { large?: boolean; etroite?: boolean; children: ComponentChildren }) => <article class={'feuille' + (large ? ' large' : '') + (etroite ? ' etroite' : '')}>{children}</article>
 export const Lien = ({ vers, arg, children, ...p }: { vers: string; arg?: string | number; children: ComponentChildren; class?: string; 'aria-current'?: 'page' }) => <a href={lienDe(vers, arg)} {...p}>{children}</a>
-export function Fil({ cle }: { cle: string }) {
-  const l = M.fils.get(cle) ?? [], fin = useRef<HTMLParagraphElement>(null), n = useRef(l.length)
+// Branché au démarrage : le dessin des retombées vit avec les autres repères.
+export const dessinRetombees: { f: ((x: Replique) => ComponentChildren) | null } = { f: null }
+export function Fil({ cle, dessin }: { cle: string; dessin?: (x: Replique) => ComponentChildren }) {
+  const l = M.fils.get(cle) ?? [], fin = useRef<HTMLDivElement>(null), n = useRef(l.length)
   useEffect(() => { if (l.length > n.current) fin.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); n.current = l.length })
-  return <div class="fil" aria-live="polite">{l.map((x: Replique, i) => <p key={i} class={x.c} ref={i === l.length - 1 ? fin : undefined}>{x.t}</p>)}</div>
+  return <div class="fil" aria-live="polite">{l.map((x: Replique, i) => <div key={i} class={x.r ? 'r' : x.c} ref={i === l.length - 1 ? fin : undefined}>{x.r ? (dessin ?? dessinRetombees.f)?.(x) : <p>{x.t}</p>}</div>)}</div>
 }
 export function Demis({ e }: { e: Etat }) {
   const t = temps(e), max = e.mode === 'crise' ? 3 : 10, prises = max - t

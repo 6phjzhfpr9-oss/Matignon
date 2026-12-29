@@ -48,6 +48,7 @@ export const parUrgence = (e: Etat): Situation[] => [...e.situations].sort((a, b
 export function taches(e: Etat): Tache[] {
   const l: Tache[] = [], b = statutBudget(e), t0 = e.textes.find(t => t.type !== 'loi' && t.etape === 'arbitrage'), presse = !!t0 && t0.echeance - e.semaine <= 1
   if (e.crise) { const s = e.situations.find(s => s.no === e.crise!.no); if (s) l.push({ titre: s.titre, sous: statutDossier(e, s).phrase, vers: 'crise', statut: 'en_cours', urgent: true, bouton: 'Revenir à la cellule de crise' }) }
+  if (!e.crise) for (const c of e.clos) if (c.crise && !c.lu && c.fin >= e.semaine - 1) l.push({ titre: 'Fin de la crise', sous: c.titre + '. Le bilan est prêt.', vers: 'bilan', arg: c.no, statut: 'a_traiter', urgent: true, bouton: 'Lire le bilan' })
   for (const t of aDecider(e)) l.push({ titre: t.nom, sous: 'Le vote est cette semaine. Décidez, sinon il part aux voix sans vous.', vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: true, bouton: 'Décider du vote' })
   if (e.campagne) l.push({ titre: 'Campagne législative', sous: `Vote dans ${e.campagne.semaines} ${e.campagne.semaines > 1 ? 'semaines' : 'semaine'}.`, vers: 'agir', statut: temps(e) >= 1.5 ? 'a_traiter' : 'en_attente', urgent: true, bouton: 'Faire campagne' })
   for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= e.semaine + 2) l.push({ titre: 'Une promesse arrive à terme', sous: maj(p.texte) + '.', vers: 'carnet', statut: temps(e) >= .5 ? 'a_traiter' : 'en_attente', urgent: p.echeance <= e.semaine, bouton: 'Tenir ou renoncer' })

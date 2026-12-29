@@ -1,25 +1,30 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { C, dateDe, dateFr, DEMANDES, demandesOuvertes, GROUPES, interlocuteur, maj, nombre, PERSONNES, seuilCensure, sieges, typo } from '../../moteur/index.ts'
+import { C, dateDe, dateFr, DEMANDES, demandesOuvertes, GROUPES, interlocuteur, maj, nombre, PERSONNES, seuilCensure, sieges, typo, verdict } from '../../moteur/index.ts'
 import type { Etat } from '../../moteur/index.ts'
 import { Courbe, Demis, Feuille, Fil, Hemi, Lien, Photo, Portrait, Puces, suiteSieges } from '../composants.tsx'
 import { aller, dire, faire, M, passer, revenir } from '../magasin.ts'
-import { Composeur } from './semaine.tsx'
+import { But, Composeur, Ordres } from './semaine.tsx'
+import { Bilan, Cases, Continuer } from './reperes.tsx'
 import * as S from '../sauvegarde.ts'
-import { MOIS_COURTS } from '../mots.ts'
+import { euros, fermete, MOIS_COURTS } from '../mots.ts'
 
 // ——— Crise : un jour après l'autre ———
-let derniere: { no: number; titre: string; fil: { jour: number; h: string; texte: string }[] } | null = null
+const DISPO = ['Votre journée est finie.', 'Un tiers de la journée.', 'Deux tiers de la journée.', 'Toute la journée.']
+const LEVER = { reglee: 'Votre cabinet juge que l’essentiel est fait.', reglee_faible: 'Votre cabinet juge que cela suffit, de justesse.', enlisee: 'Rien ne serait réglé : l’affaire traînerait.', degenere: 'Tout est encore tendu : cela finirait mal.', eteinte: '' }
 export function Crise({ e }: { e: Etat }) {
   const c = e.crise, s = c && e.situations.find(x => x.no === c.no)
   useEffect(() => { M.irruption = false; if (s && !s.lu) faire({ type: 'lu', no: s.no }) }, [])
-  if (c && s) derniere = { no: s.no, titre: s.titre, fil: c.fil }
-  if (!c || !s) { const x = e.resume?.lignes.filter(l => l.titre === 'Fin de la cellule de crise').at(-1), f = [...e.faits].reverse().find(f => f.issue); return <Feuille><h1 class="tit">{derniere?.titre ?? 'Fin de la cellule de crise'}</h1>{derniere && <Fil cle={'dos:' + derniere.no} />}<h2>La cellule est levée</h2>{f && <p>{f.texte}</p>}<p>{x?.texte ?? 'Chacun rentre dormir.'}</p><p>La semaine a filé pendant ce temps.</p><div class="actes"><Lien class="act" vers="bureau">Revenir au bureau</Lien></div></Feuille> }
-  const cle = 'dos:' + s.no, jours = [...new Set(c.fil.map(f => f.jour))]
-  return <Feuille><p class="note9">Cellule de crise, jour {c.jour}</p><h1 class="tit">{s.titre}</h1>
-    {s.note.map((t, i) => <p key={i}>{t}</p>)}{s.avis.texte && <p class="marge">{C.conseillers.find(x => x.id === s.avis.conseiller)!.nom} : {s.avis.texte}</p>}
-    <div class="depeches">{jours.map(j => <section key={j}><h2>{j === c.jour ? 'Aujourd’hui' : `Jour ${j}`}</h2>{c.fil.filter(f => f.jour === j).map((f, i) => <p key={i}><b>{f.h}</b><span>{f.texte}</span></p>)}</section>)}</div>
-    <Fil cle={cle} /><Composeur e={e} s={s} cle={cle} />
-    <div class="suite"><Demis e={e} /><span>{c.temps >= 1 ? `Il vous reste ${c.temps === 3 ? 'toute la journée' : c.temps === 2 ? 'deux tiers de la journée' : 'un tiers de la journée'}.` : 'La journée est finie.'}</span><Lien class="act sec" vers="telephone">Téléphoner</Lien><button class="act" onClick={passer}>Passer au lendemain</button></div></Feuille>
+  useEffect(() => { document.getElementById('ecran')!.scrollTop = 0 }, [c?.jour ?? 0])
+  if (!c || !s) { const b = [...e.clos].reverse().find(x => x.crise), cle = 'dos:' + b?.no, dits = M.fils.get(cle)?.length; return <Feuille><p class="note9">La cellule est levée</p><h1 class="tit">{b?.titre ?? 'Fin de la cellule de crise'}</h1>{b ? <Bilan e={e} c={b} /> : <div class="actes"><Continuer e={e} /></div>}{!!dits && <details class="ordres"><summary>Relire les dernières heures</summary><Fil cle={cle} /></details>}</Feuille> }
+  const cle = 'dos:' + s.no, jours = [...new Set(c.fil.map(f => f.jour))].reverse(), part = c.enveloppe.reste / Math.max(1e-6, c.enveloppe.total), v = verdict(s), pret = v === 'reglee' || v === 'reglee_faible'
+  const depeches = (j: number) => c.fil.filter(f => f.jour === j).map((f, i) => <p key={i}><b>{f.h}</b><span>{f.texte}</span></p>)
+  return <Feuille><p class="note9">Cellule de crise, jour {c.jour} sur {c.max}</p><h1 class="tit">{s.titre}</h1>
+    <div class="cadre-crise"><But e={e} s={s} /><section class="moyens-crise"><h2>Vos moyens</h2><dl><dt>Aujourd’hui</dt><dd><Demis e={e} /> {DISPO[Math.max(0, Math.min(3, Math.floor(c.temps)))]}</dd><dt>Jours</dt><dd><Cases n={c.max - c.jour + 1} max={c.max} libelle={`${c.max - c.jour + 1} jours restants`} /> {c.max === c.jour ? 'C’est le dernier.' : c.max - c.jour === 1 ? 'Encore un après celui-ci.' : `Encore ${c.max - c.jour} après celui-ci.`}</dd><dt>Enveloppe d’urgence</dt><dd><Cases n={Math.ceil(part * 4 - .01)} libelle="Part restante de l’enveloppe" /> {c.enveloppe.reste > .0004 ? `Il reste ${euros(c.enveloppe.reste)}.` : 'Elle est vide.'}</dd><dt>Tension</dt><dd>{maj(fermete(s.tension))}.</dd></dl></section></div>
+    <h2>Ce que l’on sait</h2>{s.note.map((t, i) => <p key={i}>{t}</p>)}{s.avis.texte && <p class="marge">{C.conseillers.find(x => x.id === s.avis.conseiller)!.nom} : {s.avis.texte}</p>}
+    <div class="depeches"><section><h2>Aujourd’hui</h2>{jours.includes(c.jour) ? depeches(c.jour) : <p><b>8 h</b><span>Rien de neuf dans les dépêches.</span></p>}</section>{jours.some(j => j < c.jour) && <details><summary>Les jours d’avant</summary>{jours.filter(j => j < c.jour).map(j => <section key={j}><h2>Jour {j}</h2>{depeches(j)}</section>)}</details>}</div>
+    <Ordres e={e} s={s} /><Fil cle={cle} />
+    {c.temps >= 1 ? <Composeur e={e} s={s} cle={cle} /> : <div class="comp"><p class="phrase">Votre journée est finie.</p><p class="note9">{c.jour >= c.max ? 'C’était le dernier jour. La cellule se lèvera ce soir, et vous lirez le bilan.' : 'Le reste se joue demain.'}</p><div class="actes"><button class="act" onClick={passer}>{c.jour >= c.max ? 'Clore la crise et lire le bilan' : 'Passer au lendemain'}</button></div></div>}
+    <div class="actes seconds"><button class={'act' + (pret ? '' : ' sec')} onClick={() => faire({ type: 'lever' })}>Lever la cellule et lire le bilan</button><span class="note9">{LEVER[v]}</span></div></Feuille>
 }
 export function Irruption({ e }: { e: Etat }) {
   const s = M.irruption && e.crise ? e.situations.find(x => x.no === e.crise!.no) : e.alerte !== null && e.alerte !== M.tue ? e.situations.find(x => x.no === e.alerte) : undefined

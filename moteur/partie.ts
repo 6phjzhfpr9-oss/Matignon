@@ -2,7 +2,7 @@
 import { chance, choix, entier, entre, gauss, melange, pondere } from './alea.ts'
 import { C, CATEGORIES, GROUPES, INITIATIVES, LIEUX, MINISTRABLES, POSTES, SITUATIONS, THEMES } from './contenu.ts'
 import { borne, bouger, dateDe, dateFr, ecrire, entites, lire, MOIS, moisFr, reglage } from './etat.ts'
-import type { Barometre, Etat, PM, Situation } from './etat.ts'
+import type { Barometre, Etat, IssueId, PM, Situation } from './etat.ts'
 import { appliquer, chocCategorie, echoir, evaluer } from './effets.ts'
 import { creer, finir, modele, motsSituation, naissances, noter, passer, poidsDe, prendreTitres, REGLE, titreDePresse } from './situations.ts'
 import { agirSituation, argentGeste, coutGeste, refusGeste } from './leviers.ts'
@@ -174,7 +174,7 @@ function executer(e: Etat, x: Action): Suite {
     case 'reprendre_budget': e.brouillon = copierBudget(e.budget); return {}
     case 'valider_budget': return validerBudget(e)
     case 'entretien': { const r = entretenir(e, x.poste, x.quoi, true); return { retour: { titre: '', paras: [r.texte] } } }
-    case 'ranger': { const s = e.situations.find(s => s.no === x.no); if (s) { s.range = e.semaine; s.lu = true } return {} }
+    case 'ranger': { const s = e.situations.find(s => s.no === x.no); if (s) { s.range = s.range === e.semaine ? undefined : e.semaine; s.lu = true } return {} }
     case 'lever': { if (!e.crise) return { refus: 'La cellule est déjà levée.' }; const s = e.situations.find(s => s.no === e.crise!.no); if (s) conclure(e, s); else cloreCrise(e, true); return {} }
     case 'demande': {
       const t = e.textes.find(t => t.id === x.texte), d = t && demandesOuvertes(e, t).find(d => d.id === x.id)
@@ -197,7 +197,7 @@ function executer(e: Etat, x: Action): Suite {
       return g ? { retour: { titre: rediger(e, c.de, m), paras: [rediger(e, g, m)] } } : {}
     }
     case 'discours': if (e.motion && !e.motion.discours) { e.motion.discours = x.id; appliquer(e, x.id === 'offensif' ? ['pm.reputation:fermete +2', 'op.colere +.6'] : x.id === 'humble' ? ['pm.reputation:probite +2', 'pm.reputation:fermete -1'] : ['pm.reputation:competence +1.5'], { famille: 'parole' }); e.motion.pointage = pointer(e, e.motion) } return {}
-    case 'lu': { const s = e.situations.find(s => s.no === x.no); if (s) s.lu = true; if (e.alerte === x.no) e.alerte = null; return {} }
+    case 'lu': { const s = e.situations.find(s => s.no === x.no); const c = closDe(e, x.no); if (s) s.lu = true; if (c) c.lu = true; if (e.alerte === x.no) e.alerte = null; return {} }
     case 'demissionner': terminer(e, 'volontaire'); return {}
   }
 }
@@ -334,11 +334,13 @@ export function jourSuivant(e: Etat): void {
   c.jour++; c.temps = 3
   depecher(e, s)
 }
+// Ce que donnerait une fermeture de la cellule maintenant.
+export const verdict = (s: Situation): IssueId => (s.avance > 82 ? 'reglee' : s.avance >= 60 ? 'reglee_faible' : s.tension > 62 ? 'degenere' : 'enlisee')
 // La fin d'une crise : on juge ce qui a été obtenu, et on le dit.
 function conclure(e: Etat, s: Situation): void {
   const avant = photo(e)
   s.jours = e.crise?.jour ?? s.jours
-  if (e.situations.includes(s)) { s.fin = e.semaine; finir(e, s, s.avance > 82 ? 'reglee' : s.avance >= 60 ? 'reglee_faible' : s.tension > 62 ? 'degenere' : 'enlisee') }
+  if (e.situations.includes(s)) { s.fin = e.semaine; finir(e, s, verdict(s)) }
   recalculerPop(e)
   const clos = closDe(e, s.no); if (clos) cumuler(clos.cumul, ecart(avant, photo(e)))
   cloreCrise(e, !!clos && clos.issue.startsWith('reglee'))

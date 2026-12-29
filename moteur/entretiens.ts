@@ -3,13 +3,15 @@
 import { chance, empreinte } from './alea.ts'
 import { C, MINISTRABLES, POSTES, VARS } from './contenu.ts'
 import type { Caractere, EtatService } from './contenu.ts'
-import { borne, bouger, lire } from './etat.ts'
+import { borne, bouger, lire, reglage } from './etat.ts'
 import type { ArbitrageBudget, Entretien, Etat } from './etat.ts'
 import { compter, textesOuverts } from './budget.ts'
 import { interlocuteur } from './conversation.ts'
 import { dire, nombre, rediger, typo } from './texte.ts'
 
 export const missionsDe = (poste: string): string[] => Object.keys(C.missions).filter(m => C.missions[m]!.poste === poste)
+// Au niveau doux, seules les grandes lignes se discutent. Les autres suivent les prix.
+export const missionsVues = (e: Etat, poste: string): string[] => missionsDe(poste).filter(m => reglage(e).budget === 'tout' || C.dotations.missions[m]!.essentiel || !!e.brouillon.missions[m])
 // L'état du service, comparé à ce qu'il était à votre arrivée : c'est ce qui dit ce qui manque.
 const INVERSE = new Set(['so.pauvrete', 'so.logement'])
 export function etatService(e: Etat, mission: string): EtatService {
@@ -23,7 +25,7 @@ const arrondi = (id: string, x: number) => { const p = pasMission(id); return Ma
 export interface DemandeMinistre { missions: { id: string; montant: number }[]; total: number; phare: string | null }
 export function demandeDe(e: Etat, poste: string): DemandeMinistre {
   const avide = .8 + e.v['ex.min.ambition:' + poste]! / 250
-  const missions = missionsDe(poste).filter(id => C.dotations.missions[id]!.appetit >= .5).map(id => ({ id, montant: arrondi(id, C.missions[id]!.montant * C.dotations.missions[id]!.appetit / 100 * { bas: 1.5, moyen: 1, haut: .6 }[etatService(e, id)] * avide) }))
+  const missions = missionsDe(poste).filter(id => C.dotations.missions[id]!.appetit >= .5 && (reglage(e).budget === 'tout' || C.dotations.missions[id]!.essentiel)).map(id => ({ id, montant: arrondi(id, C.missions[id]!.montant * C.dotations.missions[id]!.appetit / 100 * { bas: 1.5, moyen: 1, haut: .6 }[etatService(e, id)] * avide) }))
   const poids = (id: string) => C.dotations.missions[id]!.appetit * { bas: 2, moyen: 1, haut: .5 }[etatService(e, id)]
   return { missions, total: Math.round(missions.reduce((s, m) => s + m.montant, 0) * 10) / 10, phare: [...missions].sort((a, b) => poids(b.id) - poids(a.id))[0]?.id ?? null }
 }
