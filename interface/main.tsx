@@ -38,7 +38,7 @@ let scene: any = null, cleHemi = '', sansDecor = false
 function decorer(canvas: HTMLCanvasElement, x: Ecran, e: Etat | null): void {
   if (sansDecor) return
   try {
-    canvas.style.visibility = x.decor ? 'visible' : 'hidden'
+    canvas.style.visibility = x.decor ? 'visible' : 'hidden'; canvas.classList.toggle('hemi', x.decor === 'hemi')
     scene ??= new (D as any).Scene3D(canvas)
     if (!x.decor) { scene.d = null; return }
     let k: string = x.decor

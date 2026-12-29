@@ -16,6 +16,20 @@ import { economie, executif, medias, monde, opinion, premierMinistre, recalculer
 import { choisir, de, dire, maj, nombre, rediger, typo } from './texte.ts'
 
 export interface Options { graine: number; pm: PM; ministres: Record<string, string> }
+// Donne sa valeur de départ à toute variable absente. Une partie enregistrée survit ainsi à l'ajout d'une variable ou d'un pays.
+export function completer(e: Etat): Etat {
+  const poser = (n: string, x: number) => { if (e.v[n] === undefined) e.v[n] = x }
+  for (const g of GROUPES) { const G = C.groupes[g]!; poser('pa.sieges:' + g, G.sieges); poser('pa.gr.cohesion:' + g, G.cohesion); poser('pa.gr.relation:' + g, G.relation); poser('pa.gr.interet_elections:' + g, G.elections) }
+  for (const s of C.syndicats) poser('so.syndicats.relation:' + s.id, s.relation)
+  for (const p of C.pays) { poser('in.pays.relation:' + p.id, p.relation); poser('in.pays.dependance:' + p.id, p.dependance) }
+  for (const m in C.missions) poser('bu.missions:' + m, C.missions[m]!.montant)
+  for (const t of THEMES) { poser('op.priorite:' + t, C.themes[t]!.poids); poser('me.agenda:' + t, C.themes[t]!.poids * .85) }
+  for (const d of C.registre) {
+    if (d.forme === 'nombre') poser(d.id, d.valeur)
+    else if (d.forme.startsWith('par:')) for (const k of entites(d.forme)) poser(d.id + ':' + k, d.valeur)
+  }
+  return e
+}
 export function nouvellePartie(o: Options): Etat {
   const e: Etat = {
     format: 1, graine: o.graine, alea: o.graine | 0, depart: 'relative', semaine: 0, mode: 'semaine', pm: o.pm, v: {}, ancres: {}, depute: {}, ministres: { ...o.ministres }, anciens: [],
@@ -23,15 +37,7 @@ export function nouvellePartie(o: Options): Etat {
     promesses: [], rancunes: [], secrets: [], faits: [], enquetes: [], differes: [], recus: {}, usages: {}, vus: {}, causes: { affaires: 0 }, barometres: [], histoire: {}, titres: [],
     une: { titre: '', chapo: '', scene: 'palais', media: 'heure', autres: [], breves: [], reseau: [] }, resume: null, courrier: null, eco: { bund: 3.1, apparent: 2.17, pib: 3036, tendance: .55 }, popPrec: 33, servicesPrec: 0, derniereCrise: -9, fin: null,
   }
-  for (const d of C.registre) {
-    if (d.forme === 'nombre') e.v[d.id] = d.valeur
-    else if (d.forme.startsWith('par:')) for (const k of entites(d.forme)) e.v[d.id + ':' + k] = d.valeur
-  }
-  for (const g of GROUPES) { const G = C.groupes[g]!; e.v['pa.sieges:' + g] = G.sieges; e.v['pa.gr.cohesion:' + g] = G.cohesion; e.v['pa.gr.relation:' + g] = G.relation; e.v['pa.gr.interet_elections:' + g] = G.elections }
-  for (const s of C.syndicats) e.v['so.syndicats.relation:' + s.id] = s.relation
-  for (const p of C.pays) { e.v['in.pays.relation:' + p.id] = p.relation; e.v['in.pays.dependance:' + p.id] = p.dependance }
-  for (const m in C.missions) e.v['bu.missions:' + m] = C.missions[m]!.montant
-  for (const t of THEMES) { e.v['op.priorite:' + t] = C.themes[t]!.poids; e.v['me.agenda:' + t] = C.themes[t]!.poids * .85 }
+  completer(e)
   for (const d of C.deputes) { e.v['pa.dep.loyaute:' + d.id] = borne(50 + gauss(e) * 13, 10, 90); e.v['pa.dep.circo:' + d.id] = borne(50 + gauss(e) * 18, 5, 95) }
   for (const c of C.conseillers) e.v['mm.conseillers:' + c.id] = entier(e, 54, 84)
   for (const p of C.postes) installer(e, p.id, o.ministres[p.id]!)

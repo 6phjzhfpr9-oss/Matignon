@@ -1,7 +1,7 @@
 // L'entrée du moteur : tout ce dont l'interface a besoin, et rien d'autre.
 export * from './contenu.ts'
 export * from './etat.ts'
-export { agir, avancer, candidats, faireCampagne, GESTES_CAMPAGNE, nouvellePartie, temps } from './partie.ts'
+export { agir, avancer, candidats, completer, faireCampagne, GESTES_CAMPAGNE, nouvellePartie, temps } from './partie.ts'
 export type { Action, Options, Suite } from './partie.ts'
 export { modele, ministreDe, motsSituation } from './situations.ts'
 export { argentGeste, ciblesPour, coutGeste, nomCible, offresPour, phraseGeste, verbesPour } from './leviers.ts'

@@ -1,4 +1,4 @@
-# Vrais pays, dirigeants inventés. relation et dépendance : départ du jeu, réglages.
+# Vrais pays, dirigeants inventés. « base » : la France y a encore des troupes (Djibouti, traité du 24 juillet 2024, vingt ans). relation et dépendance : départ du jeu, réglages.
 - {id: allemagne, nom: l'Allemagne, a: en Allemagne, de: d'Allemagne, chef: Katrin Obermeier, titre: la chancelière, ue: true, relation: 48, dependance: 72, t: [allie, ue, riche]}
 - {id: italie, nom: l'Italie, a: en Italie, de: d'Italie, chef: Fabrizio Colantuoni, titre: le président du Conseil italien, ue: true, relation: 22, dependance: 48, t: [allie, ue]}
 - {id: espagne, nom: l'Espagne, a: en Espagne, de: d'Espagne, chef: Inés Valcárcel, titre: la présidente du gouvernement espagnol, ue: true, relation: 45, dependance: 46, t: [allie, ue]}
@@ -17,4 +17,5 @@
 - {id: emirats, nom: les Émirats, a: aux Émirats, de: des Émirats, chef: Sultan Al Marzouqi, titre: le ministre émirien, relation: 46, dependance: 40, t: [contrat, riche]}
 - {id: senegal, nom: le Sénégal, a: au Sénégal, de: du Sénégal, chef: Aminata Diouf-Sarr, titre: la Première ministre sénégalaise, relation: 24, dependance: 20, t: [afrique, contrat]}
 - {id: niger, nom: le Niger, a: au Niger, de: du Niger, chef: Mahamadou Issaka, titre: le chef de la junte nigérienne, relation: -48, dependance: 30, t: [afrique, tension, hostile, detention, sahel]}
-- {id: tchad, nom: le Tchad, a: au Tchad, de: du Tchad, chef: Hassane Mahadjir, titre: le président tchadien, relation: 6, dependance: 16, t: [afrique, tension, sahel, base]}
+- {id: tchad, nom: le Tchad, a: au Tchad, de: du Tchad, chef: Hassane Mahadjir, titre: le président tchadien, relation: 6, dependance: 16, t: [afrique, tension, sahel]}
+- {id: djibouti, nom: Djibouti, a: à Djibouti, de: de Djibouti, chef: Houssein Abdourahman Guedi, titre: le président djiboutien, relation: 38, dependance: 24, t: [afrique, base]}

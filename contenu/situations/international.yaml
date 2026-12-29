@@ -233,7 +233,7 @@
   famille: international
   scene: sommet
   de: [ambassade, president_bureau]
-  pays: sahel
+  pays: base
   poids: ".12"
   repos: 60
   prix: .05
@@ -242,11 +242,11 @@
   besoins: {diplomatie: .9, temps: .2, autorite: .2, verite: .3}
   nombres: {s: 300*k}
   causes:
-    - {id: junte, texte: "un coup d'État, à trois heures du matin", besoins: {temps: .3, autorite: .2}}
+    - {id: junte, texte: "une mutinerie, à trois heures du matin", besoins: {temps: .3, autorite: .2}}
     - {id: rue, texte: "des foules devant la base, avec des drapeaux d'une autre puissance", besoins: {diplomatie: .3}}
   titre: "{s} soldats français encerclés {pays.a}"
   note:
-    - ["{s} soldats français sont bloqués dans leur base {pays.a}. Ils ont des vivres pour trois semaines."]
+    - ["{s} soldats français sont bloqués dans une emprise {pays.a}. Ils ont des vivres pour trois semaines."]
     - ["La situation vient de {cause}."]
     - ["Partir vite, c'est partir mal. Rester, c'est offrir un mois d'images.", "Les ressortissants demandent un avion. Deux compagnies ont suspendu leurs vols."]
   semaine: ["in.pays.relation:{pays} -1.2*k", "ex.pop_president -.2*k"]

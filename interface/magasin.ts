@@ -1,6 +1,6 @@
 // L'état de l'interface : une partie, un écran. Chaque action travaille sur une copie ; une erreur ne casse jamais la partie.
 import { useEffect, useState } from 'preact/hooks'
-import { agir, avancer, faireCampagne, nouvellePartie } from '../moteur/index.ts'
+import { agir, avancer, completer, faireCampagne, nouvellePartie } from '../moteur/index.ts'
 import type { Action, Etat, Options, Suite } from '../moteur/index.ts'
 import * as S from './sauvegarde.ts'
 
@@ -53,7 +53,7 @@ export function passer(): void {
   if (M.e.mode === 'semaine') aller(M.e.semaine !== avant ? 'lundi' : 'parlement'); else suivreMode()
 }
 export function suivreMode(): void { M.irruption = false; const m = M.e?.mode; aller(m === 'crise' || m === 'veille' || m === 'vote' || m === 'fin' ? m : 'bureau') }
-const ouvrir = (id: string, e: Etat) => { M.id = id; M.fils.clear(); M.irruption = false; M.erreur = null; M.tue = null; poser(e) }
+const ouvrir = (id: string, e: Etat) => { M.id = id; M.fils.clear(); M.irruption = false; M.erreur = null; M.tue = null; poser(completer(e)) }
 const nouvelId = () => 'p' + Date.now().toString(36)
 export function commencer(o: Options): void { ouvrir(nouvelId(), nouvellePartie(o)); void S.photographier(M.id, M.e!); aller('lundi') }
 export function reprendre(id: string, e: Etat): void { ouvrir(id, structuredClone(e)); suivreMode() }

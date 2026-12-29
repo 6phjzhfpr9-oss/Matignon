@@ -30,6 +30,7 @@
 | Registre | Une variable de plus, `bu.ponctuel` (dépenses imprévues de l'année) | Les aides d'urgence doivent compter dans le déficit sans gonfler les années suivantes |
 | Terme d'une partie | 188 semaines | L'Assemblée arrive au bout de son temps ; un joueur qui tient jusque-là a gagné |
 | Élection | Quatre semaines de campagne, quatre gestes | Version simple, à enrichir |
+| Base militaire | Djibouti seulement | La France n'a plus de troupes au Tchad ni au Niger. Le traité avec Djibouti court vingt ans depuis 2024 |
 | Noms | Aucun personnage ne porte le nom d'un député, d'un sénateur ou d'une personne citée dans la liste des députés | Comparé le 29 décembre 2026 |
 
 ## Reste à faire par Nathaël
