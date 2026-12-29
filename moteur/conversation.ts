@@ -77,8 +77,8 @@ export function appeler(e: Etat, ref: string, x: Appel): RetourAppel {
   }
   aime({ accord: 7, dette: 2, sans_demande: 9, demi: 2, esquive: -1, refus: -3, rupture: -15 }[issue]!)
   if (issue === 'dette' || (issue === 'accord' && v.dette)) e.rancunes = e.rancunes.filter(y => !(y.ref === ref && y.poids > 0))
-  if (issue === 'sans_demande' && v.id === 'agir') e.rancunes.push({ ref, texte: `vous doit ${i.sujets[x.sujet]}`, poids: 1, semaine: e.semaine })
-  if (v.argent && issue !== 'rupture' && issue !== 'refus') { const c = v.argent * (type === 'dep' ? 1 : 6); bouger(e, 'bu.ponctuel', c); if (type === 'dep') bouger(e, 'pa.gr.relation:' + i.groupe, .6); if (ok) e.rancunes.push({ ref, texte: `vous doit ${i.sujets[x.sujet]}`, poids: .6, semaine: e.semaine }) }
+  if (issue === 'sans_demande' && v.id === 'agir') e.rancunes.push({ ref, texte: `se souvient de votre geste sur ${i.sujets[x.sujet]}`, poids: 1, semaine: e.semaine })
+  if (v.argent && issue !== 'rupture' && issue !== 'refus') { const c = v.argent * (type === 'dep' ? 1 : 6); bouger(e, 'bu.ponctuel', c); if (type === 'dep') bouger(e, 'pa.gr.relation:' + i.groupe, .6); if (ok) e.rancunes.push({ ref, texte: `se souvient de votre geste sur ${i.sujets[x.sujet]}`, poids: .6, semaine: e.semaine }) }
   if (ok || issue === 'sans_demande') {
     if (v.promesse && x.sujet < 2) {
       const dem = type === 'chef' ? K.liens[id]?.[x.sujet] ?? undefined : undefined

@@ -436,11 +436,11 @@ export function terminer(e: Etat, type: string, plus: { voix?: number; seuil?: n
   const pires = Object.entries(e.causes).filter(([k, x]) => x < -1.2 && R.causes[k]).sort((a, b) => a[1] - b[1]).slice(0, 3)
   if (pires.length) recit.push(typo(pires.map(([k]) => rediger(e, R.causes[k]!, { mots: {} })).join('. ') + '.'))
   const mieux = Object.entries(e.causes).filter(([k, x]) => x > 1.5 && R.causes[k]).sort((a, b) => b[1] - a[1])[0]
-  const temps = [...e.faits].sort((a, b) => b.poids - a.poids).slice(0, 7).sort((a, b) => a.semaine - b.semaine).filter(f => f.titre)
-  if (temps.length) recit.push(typo('On retiendra : ' + temps.map(f => `${f.titre.charAt(0).toLowerCase() === f.titre.charAt(0) ? f.titre : f.titre} (${moisFr(f.semaine)})`).join(' ; ') + '.'))
+  const temps = [...e.faits].sort((a, b) => b.poids - a.poids).filter(f => f.titre && f.type !== 'nomination' && f.type !== 'motion').slice(0, 6).sort((a, b) => a.semaine - b.semaine)
+  if (temps.length) recit.push(typo('On retiendra : ' + temps.map(f => `${f.titre} (${moisFr(f.semaine)})`).join(' ; ') + '.'))
   if (mieux) recit.push(typo(`Une chose a tenu, malgré tout : ${({ securite: 'le pays s’est senti gardé', catastrophe: 'on vous a vu là où il fallait être', social: 'on se parlait encore', international: 'la voix de la France a porté', reformes: 'quelques lois vous survivront', parole: 'on vous écoutait', politique: 'votre camp vous a suivi', economie: 'les comptes ont résisté', sante: 'des services ont rouvert', promesses: 'vous avez tenu parole', budget: 'il y avait un budget', territoires: 'on vous a vu loin de Paris', medias: 'la presse vous respectait', numerique: 'l’État a repris la main sur ses machines' } as Record<string, string>)[mieux[0]] ?? 'le travail'}.`))
   const tenues = e.promesses.filter(p => p.etat === 'tenue').length, trahies = e.promesses.filter(p => p.etat === 'trahie').length
-  if (tenues + trahies > 1) recit.push(typo(`De vos promesses récentes, ${tenues} ${tenues > 1 ? 'ont été tenues' : 'a été tenue'} et ${trahies} ne l'${trahies > 1 ? 'ont' : 'a'} pas été.`))
+  if (tenues + trahies > 1) recit.push(typo(!trahies ? `Vous avez tenu vos promesses. Toutes. Personne ne l'a relevé.` : !tenues ? `Vous n'avez tenu aucune de vos ${trahies} promesses. Cela, on l'a relevé.` : `Vous avez tenu ${tenues} ${tenues > 1 ? 'promesses' : 'promesse'} et oublié ${trahies > 1 ? `les ${trahies} autres` : "l'autre"}.`))
   e.fin = { type, titre: rediger(e, F.titre, { mots: {} }), semaine: sem, recit, voix: plus.voix, seuil: plus.seuil }
   e.mode = 'fin'; e.motion = null; e.crise = null; e.campagne = null
 }

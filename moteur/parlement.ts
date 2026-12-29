@@ -1,5 +1,5 @@
 // L'Assemblée : positions des groupes, votes, 49.3, motions, navette.
-import { chance, entre, gauss, hasard, pondere } from './alea.ts'
+import { chance, empreinte, entre, gauss, hasard, pondere } from './alea.ts'
 import { C, DEMANDES, GROUPES, REFORMES } from './contenu.ts'
 import type { AxesPolitiques, Demande } from './contenu.ts'
 import { borne, bouger, dateDe, ecrire, lire, semaineDe } from './etat.ts'
@@ -316,3 +316,14 @@ export function motionSpontanee(e: Etat): boolean {
   return true
 }
 export function nouvelleSession(e: Etat): void { ecrire(e, 'pa.joker493', 1); ecrire(e, 'pa.motions_restantes', 3); e.motionsCamp = {} }
+
+// Ce que votre conseillère parlementaire annonce avant un vote : une fourchette, parfois fausse.
+export interface Estimation { pour: [number, number]; contre: [number, number]; motion: [number, number]; seuil: number; groupes: Record<string, 'pour' | 'contre' | 'partage'> }
+export function estimer(e: Etat, t: Texte): Estimation {
+  const fiab = e.v['mm.conseillers:parlement']! / 100, copie: Etat = { ...e, alea: empreinte(t.id + e.semaine + t.demandes.join()) | 0 }
+  const s = voter(copie, t, true), flou = Math.round(8 + 26 * (1.1 - fiab)), autour = (x: number): [number, number] => { const c = Math.round(x + gauss(copie) * flou * .45); return [Math.max(0, c - flou), Math.min(577, c + flou)] }
+  const m: Motion = { camp: 'gauche', auteur: 'riposte', motif: '', texte: t.id, appels: 0, discours: '', joues: [], pointage: { total: 0, marge: 0, groupes: {}, hesitants: [], deputes: {} } }
+  copie.usages = { ...e.usages, 493: [...(e.usages['493'] ?? []), e.semaine] }
+  const p = pointer(copie, m)
+  return { pour: autour(s.pour), contre: autour(s.contre), motion: [p.total - p.marge, p.total + p.marge], seuil: seuilCensure(e), groupes: Object.fromEntries(GROUPES.map(g => { const [a, b] = s.groupes[g]!; return [g, a > sieges(e, g) * .6 ? 'pour' : b > sieges(e, g) * .6 ? 'contre' : 'partage'] })) }
+}
