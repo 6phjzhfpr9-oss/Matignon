@@ -5,7 +5,7 @@ import { C, MINISTRABLES, POSTES, VARS } from './contenu.ts'
 import type { Caractere, EtatService } from './contenu.ts'
 import { borne, bouger, lire } from './etat.ts'
 import type { ArbitrageBudget, Entretien, Etat } from './etat.ts'
-import { compter } from './budget.ts'
+import { compter, textesOuverts } from './budget.ts'
 import { interlocuteur } from './conversation.ts'
 import { dire, nombre, rediger, typo } from './texte.ts'
 
@@ -62,7 +62,7 @@ export function entretenir(e: Etat, poste: string, g: Geste, ouvert: boolean): {
 // Ce qu'un ministre pense de sa ligne dans une copie.
 export function jugerCopie(e: Etat, poste: string, b: ArbitrageBudget): 'bien' | 'moyen' | 'mal' {
   const x = entretienDe(e, poste).accord
-  if (poste === 'economie') { const c = compter(e, b, e.textes).effortMd, v = effortVoulu(e); return c >= v * .95 ? 'bien' : c >= v * .5 ? 'moyen' : 'mal' }
+  if (poste === 'economie') { const c = compter(e, b, textesOuverts(e)).effortMd, v = effortVoulu(e); return c >= v * .95 ? 'bien' : c >= v * .5 ? 'moyen' : 'mal' }
   const d = demandeDe(e, poste), eu = missionsDe(poste).reduce((s, m) => s + b.missions[m]!, 0), part = eu / Math.max(.1, d.total)
   if (x === 'accorde' && part < .9) return 'mal'
   if (x === 'moitie' && part < .4) return 'mal'

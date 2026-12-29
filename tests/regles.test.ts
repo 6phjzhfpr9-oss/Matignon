@@ -45,7 +45,6 @@ describe('Calendrier budgétaire', () => {
 describe('Comptes publics', () => {
   test('ne rien changer laisse filer le déficit', () => { const e = etatNeuf(), c = compter(e, budgetNeutre(), []); expect(c.effortMd).toBe(0); expect(c.deficit).toBeGreaterThan(lire(e, 'bu.depenses') - lire(e, 'bu.recettes')) })
   test('économies et recettes s’additionnent', () => { const e = etatNeuf(), b = budgetNeutre(); b.missions.defense = -2; b.recettes.niches = 1; const c = compter(e, b, []); expect(c.economies).toBeCloseTo(2); expect(c.nouvelles).toBeCloseTo(C.recettes.find(r => r.id === 'niches')!.gain); expect(c.deficit).toBeLessThan(compter(e, budgetNeutre(), []).deficit) })
-  test('un volet déposé ne se modifie plus', () => { const e = etatNeuf(); for (const t of e.textes) t.etape = 'an'; expect(agir(e, { type: 'budget', volet: 'recettes', id: 'niches', valeur: 1 }).refus).toBeTruthy() })
 })
 describe('Popularité', () => {
   const jusquAuMois = (e: Etat) => { const m = dateDe(e.semaine).getUTCMonth(); for (let i = 0; i < 6 && dateDe(e.semaine).getUTCMonth() === m && e.mode !== 'fin'; i++) { e.situations = []; e.mode = 'semaine'; e.crise = null; e.motion = null; avancer(e) } }

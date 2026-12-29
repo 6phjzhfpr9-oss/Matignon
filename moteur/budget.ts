@@ -11,6 +11,8 @@ export const budgetNeutre = (): ArbitrageBudget => ({
 })
 export const copierBudget = (b: ArbitrageBudget): ArbitrageBudget => ({ recettes: { ...b.recettes }, secu: { ...b.secu }, missions: { ...b.missions } })
 export const memeBudget = (a: ArbitrageBudget, b: ArbitrageBudget): boolean => (['recettes', 'secu', 'missions'] as const).every(v => Object.keys(b[v]).every(k => Math.abs((a[v][k] ?? 0) - b[v][k]!) < .01))
+// Les textes budgétaires encore ouverts : les demandes déjà votées ne se comptent pas deux fois.
+export const textesOuverts = (e: Etat): Texte[] => e.textes.filter(t => t.type !== 'loi' && t.etape !== 'fait' && t.etape !== 'rejete')
 export type Volet = 'recettes' | 'secu' | 'missions'
 // preparation : le texte n'est pas parti. debat : il est au Parlement, vos changements passent par des amendements. suivante : on prépare l'année d'après.
 export type PhaseBudget = 'preparation' | 'debat' | 'suivante'
@@ -98,5 +100,6 @@ export function promulguer(e: Etat, t: Texte): void {
   for (const id of t.demandes) appliquer(e, DEMANDES.get(id)!.plus, { famille: 'budget' })
   // Le budget est voté : les crédits de base ont changé, la feuille de l'année suivante repart de zéro.
   const neuf = budgetNeutre()
+  if (t.type === 'plf') e.entretiens = {}
   for (const b of [e.budget, e.brouillon]) if (t.type === 'plf') { b.recettes = { ...neuf.recettes }; b.missions = { ...neuf.missions } } else b.secu = { ...neuf.secu }
 }

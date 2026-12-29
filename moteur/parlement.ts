@@ -280,7 +280,7 @@ export function semaineParlement(e: Etat): void {
   for (const t of [...e.textes]) {
     if (t.etape === 'arbitrage' && t.echeance <= e.semaine) {
       // Sans copie validée, le brouillon part tel quel.
-      if (!e.copie) { e.budget = copierBudget(e.brouillon); e.resume?.lignes.push({ titre: t.nom, texte: 'Le texte est déposé. Personne n’avait validé la copie : le brouillon est parti tel quel.', ton: 'neutre' }) }
+      if (!e.copie) { const b = copierBudget(e.brouillon); if (t.type === 'plf') { e.budget.recettes = b.recettes; e.budget.missions = b.missions } else e.budget.secu = b.secu; e.resume?.lignes.push({ titre: t.nom, texte: 'Le texte est déposé. Personne n’avait validé la copie : le brouillon est parti tel quel.', ton: 'neutre' }) }
       else e.resume?.lignes.push({ titre: t.nom, texte: 'Votre copie validée est déposée au Parlement. Vous pouvez encore la changer, par amendement.', ton: 'neutre' })
       presenter(e, t)
       t.etape = 'an'; const k = calendrier(t.annee - 1); t.echeance = t.type === 'plf' ? k.anP : k.anS
@@ -301,6 +301,11 @@ export function semaineParlement(e: Etat): void {
   e.pactes = e.pactes.filter(p => p.jusqua >= e.semaine)
 }
 
+// Les voix qu'une motion réunirait aujourd'hui, sans le hasard du scrutin.
+export function voixMotion(e: Etat, camp: Motion['camp'], texte?: string): number {
+  const m = { camp, discours: '', texte }
+  return GROUPES.reduce((s, g) => s + sieges(e, g) * partGroupe(e, g, envie(e, g, m)), 0)
+}
 // Une motion spontanée : rare tant qu'elle n'a aucune chance, probable quand elle en a.
 export function motionSpontanee(e: Etat): boolean {
   if (!ouverte(e) || e.mode !== 'semaine' || e.motion || lire(e, 'pa.motions_restantes') <= 0 || e.semaine < 5) return false
@@ -308,8 +313,7 @@ export function motionSpontanee(e: Etat): boolean {
   let mieux: { camp: Motion['camp']; voix: number } | null = null
   for (const camp of ['gauche', 'patriote'] as const) {
     if ((e.motionsCamp[camp] ?? 0) >= 2) continue
-    const m: Motion = { camp, auteur: '', motif: '', appels: 0, discours: '', joues: [], pointage: { total: 0, marge: 0, groupes: {}, hesitants: [], deputes: {} } }
-    const voix = GROUPES.reduce((s, g) => s + sieges(e, g) * partGroupe(e, g, envie(e, g, m)), 0)
+    const voix = voixMotion(e, camp)
     if (!mieux || voix > mieux.voix) mieux = { camp, voix }
   }
   if (!mieux) return false

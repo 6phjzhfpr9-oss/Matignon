@@ -295,7 +295,7 @@ function trahir(e: Etat, p: Etat['promesses'][number]): void {
 }
 
 // ——— Crise : jour par jour ———
-function commencerCrise(e: Etat, s: Situation): void {
+export function commencerCrise(e: Etat, s: Situation): void {
   const m = modele(s)
   if (!m.crise || s.k < 2 || e.crise || e.mode !== 'semaine' || e.semaine - e.derniereCrise < 4) return
   s.crise = true; s.jours = 0

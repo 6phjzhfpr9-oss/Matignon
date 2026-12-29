@@ -14,7 +14,7 @@
   tension: .62
   choc: .62
   usure: .45
-  clemence: 11
+  clemence: 22
   exigence: .74
   surprises: .35
   complications: .2
@@ -33,7 +33,7 @@
   tension: .82
   choc: .82
   usure: .75
-  clemence: 5
+  clemence: 9
   exigence: .88
   surprises: .7
   complications: .6

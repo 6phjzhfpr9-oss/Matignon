@@ -1,15 +1,17 @@
 // Fait jouer des centaines de parties et résume : durée, fins, popularité, situations jamais vues.
-// Usage : npm run simuler -- [parties par style] [styles séparés par des virgules]. Un processus par cœur.
+// Usage : npm run simuler -- [parties par style] [styles séparés par des virgules]. NIVEAU=doux, moyen ou complet. Un processus par cœur.
 import { fork } from 'node:child_process'
 import { availableParallelism } from 'node:os'
 import { writeFileSync } from 'node:fs'
 import { partieRobot, STYLES } from './robots.ts'
 import type { Style } from './robots.ts'
 import { C } from '../moteur/contenu.ts'
+import type { NiveauId } from '../moteur/contenu.ts'
 
+const NIVEAU = (process.env.NIVEAU ?? 'complet') as NiveauId
 interface Bilan { st: Style; semaines: number; fin: string; pop: number[]; deficit: number; vues: Record<string, number>; causes: Record<string, number>; issues: Record<string, number>; classes: Record<string, number>; temps: number }
 function jouer(g: number, st: Style): Bilan {
-  const t0 = performance.now(), e = partieRobot(g * 31 + 7, st), issues: Record<string, number> = {}, classes: Record<string, number> = {}
+  const t0 = performance.now(), e = partieRobot(g * 31 + 7, st, 188, undefined, NIVEAU), issues: Record<string, number> = {}, classes: Record<string, number> = {}
   for (const f of e.faits) if (f.type === 'issue') issues[f.issue!] = (issues[f.issue!] ?? 0) + 1
   return { st, semaines: e.semaine, fin: e.fin?.type ?? 'en cours', pop: e.histoire['op.pop']!, deficit: e.v['bu.deficit']!, vues: Object.fromEntries(C.situations.map(s => [s.id, e.recus['modele:' + s.id]?.n ?? 0])), causes: e.causes, issues, classes, temps: performance.now() - t0 }
 }
