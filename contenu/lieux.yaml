@@ -1,0 +1,46 @@
+# t : ce que le lieu accepte. terr : territoire d'opinion touché.
+- {id: marseille, nom: Marseille, a: à Marseille, de: de Marseille, dep: Bouches-du-Rhône, t: [ville, port, metropole], terr: metropoles}
+- {id: toulouse, nom: Toulouse, a: à Toulouse, de: de Toulouse, dep: Haute-Garonne, t: [ville, metropole], terr: metropoles}
+- {id: lille, nom: Lille, a: à Lille, de: de Lille, dep: Nord, t: [ville, metropole], terr: metropoles}
+- {id: rennes, nom: Rennes, a: à Rennes, de: de Rennes, dep: Ille-et-Vilaine, t: [ville, metropole], terr: metropoles}
+- {id: grenoble, nom: Grenoble, a: à Grenoble, de: de Grenoble, dep: Isère, t: [ville, metropole, montagne], terr: metropoles}
+- {id: nantes, nom: Nantes, a: à Nantes, de: de Nantes, dep: Loire-Atlantique, t: [ville, metropole, port], terr: metropoles}
+- {id: lyon, nom: Lyon, a: à Lyon, de: de Lyon, dep: Rhône, t: [ville, metropole], terr: metropoles}
+- {id: strasbourg, nom: Strasbourg, a: à Strasbourg, de: de Strasbourg, dep: Bas-Rhin, t: [ville, metropole], terr: metropoles}
+- {id: havre, nom: Le Havre, a: au Havre, de: du Havre, dep: Seine-Maritime, t: [ville, port, raffinerie, usine], terr: periurbain}
+- {id: dunkerque, nom: Dunkerque, a: à Dunkerque, de: de Dunkerque, dep: Nord, t: [port, usine, raffinerie, petite_ville], terr: periurbain}
+- {id: montlucon, nom: Montluçon, a: à Montluçon, de: de Montluçon, dep: Allier, t: [usine, petite_ville], terr: periurbain}
+- {id: belfort, nom: Belfort, a: à Belfort, de: de Belfort, dep: Territoire de Belfort, t: [usine, petite_ville], terr: periurbain}
+- {id: florange, nom: Florange, a: à Florange, de: de Florange, dep: Moselle, t: [usine], terr: periurbain}
+- {id: fos, nom: Fos-sur-Mer, a: à Fos-sur-Mer, de: de Fos-sur-Mer, dep: Bouches-du-Rhône, t: [usine, port, raffinerie], terr: periurbain}
+- {id: vierzon, nom: Vierzon, a: à Vierzon, de: de Vierzon, dep: Cher, t: [usine, petite_ville], terr: periurbain}
+- {id: aurillac, nom: Aurillac, a: à Aurillac, de: d'Aurillac, dep: Cantal, t: [petite_ville, montagne], terr: periurbain}
+- {id: douarnenez, nom: Douarnenez, a: à Douarnenez, de: de Douarnenez, dep: Finistère, t: [petite_ville, port_peche], terr: periurbain}
+- {id: boulogne, nom: Boulogne-sur-Mer, a: à Boulogne-sur-Mer, de: de Boulogne-sur-Mer, dep: Pas-de-Calais, t: [petite_ville, port_peche, port], terr: periurbain}
+- {id: gap, nom: Gap, a: à Gap, de: de Gap, dep: Hautes-Alpes, t: [petite_ville, montagne], terr: periurbain}
+- {id: laval, nom: Laval, a: à Laval, de: de Laval, dep: Mayenne, t: [petite_ville], terr: periurbain}
+- {id: chaumont, nom: Chaumont, a: à Chaumont, de: de Chaumont, dep: Haute-Marne, t: [petite_ville], terr: periurbain}
+- {id: bretagne, nom: la Bretagne, a: en Bretagne, de: de Bretagne, dep: Morbihan, t: [region, elevage], terr: periurbain}
+- {id: occitanie, nom: l'Occitanie, a: en Occitanie, de: d'Occitanie, dep: Tarn, t: [region, culture], terr: periurbain}
+- {id: grandest, nom: le Grand Est, a: dans le Grand Est, de: du Grand Est, dep: Marne, t: [region, culture], terr: periurbain}
+- {id: normandie, nom: la Normandie, a: en Normandie, de: de Normandie, dep: Calvados, t: [region, elevage], terr: periurbain}
+- {id: bourgogne, nom: la Bourgogne, a: en Bourgogne, de: de Bourgogne, dep: Yonne, t: [region, elevage, culture], terr: periurbain}
+- {id: valence, nom: la vallée de la Drôme, a: dans la vallée de la Drôme, de: de la vallée de la Drôme, dep: Drôme, t: [region, vallee, culture], terr: periurbain}
+- {id: ardeche, nom: l'Ardèche, a: en Ardèche, de: d'Ardèche, dep: Ardèche, t: [vallee, region, foret], terr: periurbain}
+- {id: landes, nom: les Landes, a: dans les Landes, de: des Landes, dep: Landes, t: [foret, region], terr: periurbain}
+- {id: aude, nom: l'Aude, a: dans l'Aude, de: de l'Aude, dep: Aude, t: [foret, vallee, culture], terr: periurbain}
+- {id: corse, nom: la Corse, a: en Corse, de: de Corse, dep: Corse, t: [foret, ile], terr: periurbain}
+- {id: a7, nom: l'autoroute A7, a: sur l'autoroute A7, de: de l'autoroute A7, dep: Drôme, t: [axe], terr: periurbain}
+- {id: rocade, nom: la rocade de Bordeaux, a: sur la rocade de Bordeaux, de: de la rocade de Bordeaux, dep: Gironde, t: [axe], terr: metropoles}
+- {id: a1, nom: l'autoroute A1, a: sur l'autoroute A1, de: de l'autoroute A1, dep: Oise, t: [axe], terr: periurbain}
+- {id: lgv, nom: la ligne Paris–Bordeaux, a: sur la ligne Paris–Bordeaux, de: de la ligne Paris–Bordeaux, dep: Vienne, t: [rail], terr: metropoles}
+- {id: ligneb, nom: la ligne Clermont–Paris, a: sur la ligne Clermont–Paris, de: de la ligne Clermont–Paris, dep: Puy-de-Dôme, t: [rail], terr: periurbain}
+- {id: seinesaintdenis, nom: Bobigny, a: à Bobigny, de: de Bobigny, dep: Seine-Saint-Denis, t: [ville, banlieue], terr: metropoles}
+- {id: venissieux, nom: Vénissieux, a: à Vénissieux, de: de Vénissieux, dep: Rhône, t: [banlieue], terr: metropoles}
+- {id: mantes, nom: Mantes-la-Jolie, a: à Mantes-la-Jolie, de: de Mantes-la-Jolie, dep: Yvelines, t: [banlieue, petite_ville], terr: metropoles}
+- {id: reunion, nom: La Réunion, a: à La Réunion, de: de La Réunion, dep: La Réunion, t: [outremer, ile], terr: outremer}
+- {id: guadeloupe, nom: la Guadeloupe, a: en Guadeloupe, de: de Guadeloupe, dep: Guadeloupe, t: [outremer, ile], terr: outremer}
+- {id: martinique, nom: la Martinique, a: en Martinique, de: de Martinique, dep: Martinique, t: [outremer, ile], terr: outremer}
+- {id: mayotte, nom: Mayotte, a: à Mayotte, de: de Mayotte, dep: Mayotte, t: [outremer, ile], terr: outremer}
+- {id: guyane, nom: la Guyane, a: en Guyane, de: de Guyane, dep: Guyane, t: [outremer], terr: outremer}
+- {id: paris, nom: Paris, a: à Paris, de: de Paris, dep: Paris, t: [paris, ville, metropole], terr: metropoles}

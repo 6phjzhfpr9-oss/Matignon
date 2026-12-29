@@ -1,0 +1,117 @@
+# Un appel : ce que vous proposez (verbe), sur quoi (sujet), ce que vous demandez, et comment (ton).
+verbes:
+  - {id: promettre, nom: promettre, phrase: "Vous promettez d'agir sur {sujet}", force: 1, promesse: 1}
+  - {id: agir, nom: agir tout de suite, phrase: "Vous débloquez des crédits pour {sujet}", force: 1.5, argent: .06}
+  - {id: conseil, nom: demander conseil, phrase: "Vous demandez conseil sur {sujet}", force: .55, bonus: {direct: .3, chaleureux: .4, prudent: .2, ironique: 0, sec: -.2}}
+  - {id: rappeler, nom: rappeler une dette, phrase: "Vous rappelez ce que vous avez fait sur {sujet}", force: .5, dette: true}
+  - {id: menacer, nom: menacer, phrase: "Vous laissez entendre que {sujet} peut attendre", force: -.2, pression: .9}
+demandes:
+  - {id: vote, nom: son vote, phrase: "et vous demandez son vote", prix: 1.05}
+  - {id: abstention, nom: son abstention, phrase: "et vous demandez de ne pas prendre part au vote", prix: .62}
+  - {id: silence, nom: son silence, phrase: "et vous demandez de ne rien dire à la presse", prix: .4}
+  - {id: relais, nom: son aide auprès des autres, phrase: "et vous demandez d'en parler aux siens", prix: .8}
+  - {id: rien, nom: rien, phrase: "sans rien demander", prix: 0}
+tons:
+  - {id: cordial, nom: cordial, gout: {chaleureux: .35, prudent: .15, direct: 0, ironique: 0, sec: -.2}}
+  - {id: ferme, nom: ferme, gout: {direct: .2, sec: .15, ironique: -.05, prudent: -.25, chaleureux: -.35}}
+  - {id: franc, nom: franc, gout: {direct: .35, sec: .3, chaleureux: .1, ironique: .1, prudent: -.05}}
+  - {id: leger, nom: léger, gout: {ironique: .35, chaleureux: .2, direct: -.1, prudent: -.1, sec: -.35}}
+
+# Première phrase au décroché. {pm} : votre nom. tard : appel après vingt-deux heures.
+decroche:
+  sec: ["« Oui. »", "« Je vous écoute. J'ai quatre minutes. »", "« {pm.titre}. C'est à quel sujet ? »"]
+  ironique: ["« Matignon. Je croyais que c'était le plombier, lui aussi rappelle toujours trop tard. »", "« {pm.titre} ! On compte les voix ou on prend des nouvelles ? »", "« Attendez, je m'assois. Voilà. Je me doute que ce n'est pas pour mon anniversaire. »"]
+  chaleureux: ["« Ah, {pm.titre}, ça me fait plaisir. Vous tenez le coup ? »", "« Bonsoir ! Je suis dans la cuisine, on va faire simple. »", "« Vous appelez vous-même. C'est gentil, et ce n'est pas bon signe. »"]
+  prudent: ["« Bonsoir. Je préfère vous prévenir, je ne suis pas dans une pièce tranquille. »", "« {pm.titre}. J'imagine que cet appel n'a pas lieu. »", "« Je vous entends mal. Peut-être que c'est mieux. »"]
+  direct: ["« Allez-y, je suis au volant. »", "« Bon. Qu'est-ce que vous voulez, et qu'est-ce que vous proposez ? »", "« J'allais vous appeler. Enfin non. Mais dites. »"]
+tard: ["Il est tard. On entend une télévision baissée à la hâte.", "Quelqu'un ferme une porte, puis reprend l'appareil.", "La voix est basse. Un enfant dort à côté."]
+
+issues:
+  accord:
+    sec: ["« Entendu. Je tiens parole. Faites pareil. »", "« D'accord. Envoyez-moi une ligne écrite. Une seule, mais signée. »", "« C'est oui. Ne me remerciez pas, je déteste ça. »"]
+    ironique: ["« Eh bien, vous voyez, quand vous écoutez. C'est oui. Encadrez la date. »", "« Vous m'avez eu à {sujet}. Ma mère vous remerciera, elle vote contre vous. »", "« Marché conclu. Je dirai que j'ai résisté, vous confirmerez. »"]
+    chaleureux: ["« Vous me parlez de {sujet}, alors là… Comptez sur moi. »", "« C'est la première fois qu'on m'appelle pour ça. Vraiment. C'est oui. »", "« Allez. Je vous fais confiance. Ne me le faites pas regretter devant les miens. »"]
+    prudent: ["« Je ne vous ai rien dit. Mais vous pouvez dormir. »", "« Mettons que je serai retenu en circonscription. Mettons que ça vous aide. »", "« Si {sujet} avance avant la fin du mois, vous n'entendrez pas parler de moi. »"]
+    direct: ["« Voilà, ça c'est concret. Je marche. »", "« C'est oui. Pour {sujet}, pas pour vous. Mais c'est oui. »", "« Bon, on a fini. Je vote comme vous voulez, vous faites ce que vous dites. »"]
+  demi:
+    sec: ["« J'en prends note. Je ne promets rien. »", "« C'est un début. Rappelez quand il y aura une date. »"]
+    ironique: ["« Il y a du progrès. Encore deux appels et on parlera du sujet. »", "« C'est presque une offre. Je vais presque y réfléchir. »"]
+    chaleureux: ["« Je sens que vous essayez. Laissez-moi en parler à la maison. »", "« Ne m'en demandez pas trop ce soir. Mais je vous ai entendu. »"]
+    prudent: ["« Je vois ce que vous voulez dire. Je verrai demain si je le vois encore. »", "« Je ne ferme pas la porte. Je ne l'ouvre pas non plus, il y a du monde dans le couloir. »"]
+    direct: ["« Moitié du chemin. Il me faut l'autre moitié. »", "« C'est mieux que votre prédécesseur. Ce n'est pas assez. »"]
+  esquive:
+    sec: ["« Ce n'est pas mon sujet. »", "« Vous êtes mal renseigné. »"]
+    ironique: ["« {Sujet} ? Vous avez lu ma fiche. L'ancienne. »", "« C'est touchant. C'est à côté, mais c'est touchant. »"]
+    chaleureux: ["« Oh, vous savez, {sujet}, ce n'est pas ça qui m'empêche de dormir. »", "« C'est gentil d'y penser. Et sinon, comment va la fatigue ? »"]
+    prudent: ["« C'est un dossier important, sans doute. Je dois vous laisser. »", "« Je me renseignerai. Bonne soirée. »"]
+    direct: ["« Pourquoi vous me parlez de {sujet} ? Personne ne m'en parle chez moi. »", "« Non, là, vous n'y êtes pas du tout. »"]
+  refus:
+    sec: ["« Non. »", "« C'est non. J'ai connu des offres plus sérieuses. »"]
+    ironique: ["« J'admire. Vous me demandez beaucoup et vous m'offrez une ambiance. »", "« Non, mais continuez, ça me détend. »"]
+    chaleureux: ["« Je ne peux pas. J'aurais aimé, sincèrement. Je ne peux pas. »", "« Non. Et ça me coûte de vous le dire. »"]
+    prudent: ["« Je crains que mon groupe ne le comprenne pas. Ni moi. »", "« Disons que non. Et disons que vous n'avez pas appelé. »"]
+    direct: ["« Non. Vous en demandez trop, et vous le savez. »", "« Pas à ce prix. »"]
+  rupture:
+    sec: ["« Je note l'heure et les mots. » La ligne a coupé."]
+    ironique: ["« Une menace ! Il fallait commencer par là, j'aurais enregistré. Remarquez… »"]
+    chaleureux: ["Un silence. « Je ne pensais pas que vous étiez comme ça. »"]
+    prudent: ["« Je crois qu'il vaut mieux que nous passions par nos collaborateurs. Désormais. »"]
+    direct: ["« Vous me menacez ? Moi ? » Il y a eu un bruit de portière, puis plus rien."]
+  dette:
+    sec: ["« Je n'ai pas oublié. C'est réglé, nous sommes quittes. »"]
+    ironique: ["« Je me demandais quand la facture arriverait. Soit. »"]
+    chaleureux: ["« C'est vrai. Vous aviez été là. Je serai là. »"]
+    prudent: ["« Je sais ce que je vous dois. J'aurais préféré que vous ne le disiez pas. »"]
+    direct: ["« Ça, c'est régulier. D'accord. »"]
+  sans_demande:
+    sec: ["« Et vous ne demandez rien. C'est noté aussi. »"]
+    ironique: ["« Rien en échange ? Je vais vérifier que c'est bien vous. »"]
+    chaleureux: ["« Vous appeliez juste pour ça ? Eh bien. Merci. Je m'en souviendrai. »"]
+    prudent: ["« C'est inhabituel. Je vous remercie. »"]
+    direct: ["« Bon. Ça, je ne l'oublierai pas. »"]
+
+# Ce que votre conseillère en retient.
+apres:
+  accord: ["Odile Fabrègues a mis une croix au crayon. Elle ne passe jamais à l'encre avant le vote.", "« Celui-là, je le crois », dit Odile Fabrègues. Elle le dit rarement."]
+  demi: ["Odile Fabrègues laisse la case blanche.", "« Il faut rappeler. Pas ce soir. »"]
+  esquive: ["« Mauvais dossier », souffle Odile Fabrègues. « Il y en a un autre. »", "Le vrai sujet n'a pas été prononcé. On l'a entendu passer."]
+  refus: ["« Trop cher pour ce que vous offriez », dit Odile Fabrègues.", "Une croix de l'autre côté de la feuille."]
+  rupture: ["« Ce sera dans le journal avant le café », dit Odile Fabrègues.", "Votre conseillère a fermé son carnet."]
+
+# Sujets proposés pour les interlocuteurs qui ne sont pas des députés. Le premier est le vrai.
+sujets:
+  riposte: ["la proportionnelle", "l'âge de la retraite", "le blocage des prix"]
+  front: ["la vie chère outre-mer", "les petites retraites", "le prix de l'énergie"]
+  ecolos: ["les aides à la rénovation", "les pesticides", "le rail de nuit"]
+  ptp: ["l'impôt sur les hauts patrimoines", "l'âge de la retraite", "les postes à l'école"]
+  tl: ["les dotations aux communes", "les hôpitaux de proximité", "la décentralisation"]
+  elan: ["la politique de l'offre", "l'élection présidentielle", "l'Europe de la défense"]
+  humanistes: ["l'aide au développement", "la proportionnelle", "l'aide sociale à l'enfance"]
+  cap: ["la sécurité", "les baisses d'impôt", "l'élection présidentielle"]
+  conservateurs: ["les places de prison", "la dépense publique", "une circulaire sur l'immigration"]
+  dl: ["la dépense publique", "l'immigration", "la légitime défense"]
+  ap: ["la proportionnelle", "l'immigration", "la taxe sur l'énergie"]
+  president: ["sa place dans l'histoire", "l'Europe de la défense", "sa réforme des institutions"]
+  concorde: ["une conférence sur le travail", "les salaires des branches", "la pénibilité"]
+  federation: ["les salaires", "la fin des réquisitions", "les retraites"]
+  autonomes: ["le point d'indice", "les postes dans les écoles", "les conditions de travail"]
+  force_libre: ["l'assurance chômage", "les retraites", "les salaires de la fonction publique"]
+  base: ["la répression syndicale", "les salaires", "les fermetures de sites"]
+  patronat: ["les allègements de cotisations", "les impôts de production", "la stabilité fiscale"]
+  agriculteurs: ["le revenu des éleveurs", "les normes", "l'accès à l'eau"]
+  maires: ["les dotations", "la sécurité des élus", "les permis de construire"]
+  ministre: ["ses arbitrages budgétaires", "son avenir", "sa liberté de parole"]
+  pays_allie: ["la dette commune", "un projet industriel commun", "une visite officielle"]
+  pays_autre: ["les visas", "un contrat", "une visite officielle"]
+
+# Un sujet promis à un chef de groupe peut correspondre à une demande budgétaire : la retenir tient la promesse.
+liens:
+  ptp: [taxe_patrimoine, suspension_age, postes_ecole]
+  front: [null, petites_pensions, null]
+  ecolos: [renovation, null, null]
+  tl: [collectivites, sante_rurale, null]
+  humanistes: [null, null, null]
+  conservateurs: [prisons, null, null]
+  cap: [prisons, impot_production, null]
+  ap: [null, null, gazole]
+  dl: [null, null, null]

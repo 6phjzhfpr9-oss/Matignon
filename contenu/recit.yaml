@@ -1,0 +1,31 @@
+# Bilans et fin de partie.
+bilan:
+  pop: {hausse: ["Vous avez regagné du terrain ce mois-ci, d'abord chez les {meilleure}.", "Le mois a été bon dans l'opinion. Les {meilleure} vous écoutent à nouveau."], baisse: ["Vous avez perdu des appuis, surtout chez les {pire}.", "Le mois a coûté cher chez les {pire}."], stable: ["L'opinion n'a presque pas bougé. Elle vous observe.", "Peu de mouvement. Ce n'est pas une promesse."]}
+  parlement: {bon: ["À l'Assemblée, la majorité tient, et quelques voix d'en face se taisent au bon moment."], moyen: ["À l'Assemblée, rien n'est acquis. Chaque texte se négocie comme s'il était seul."], mauvais: ["À l'Assemblée, le compte n'y est plus. Une motion bien écrite suffirait."]}
+  economie: {bon: ["L'économie avance. Les entreprises embauchent sans le crier."], moyen: ["L'économie ralentit sans tomber. Les commandes arrivent, plus petites."], mauvais: ["L'économie cale. Les dépôts de bilan augmentent et les rentrées fiscales le savent."]}
+  rue: {bon: ["Le climat social est calme pour la saison."], moyen: ["Le climat social est nerveux. Plusieurs préavis dorment dans des tiroirs."], mauvais: ["La rue ne se vide plus. Un conflit en remplace un autre."]}
+fin:
+  censure: {titre: "<p:Renversé|Renversée>", ouverture: ["Le {date}, l'Assemblée nationale a adopté une motion de censure par {voix} voix. Vous avez remis votre démission au président dans la soirée. Il vous a proposé du thé."]}
+  demission: {titre: "Démission demandée", ouverture: ["Le {date}, le baromètre vous donnait {pop} %. Le président vous a appelé à neuf heures dix. Il a dit « je », puis « nous », puis « vous ». Vous avez accepté."]}
+  volontaire: {titre: "<p:Parti|Partie>", ouverture: ["Le {date}, vous avez écrit une lettre de onze lignes. Vous l'avez portée vous-même. Personne ne vous l'avait demandée, ce qui a surpris."]}
+  election: {titre: "<p:Battu|Battue>", ouverture: ["Le {date}, les électeurs ont tranché. Votre camp obtient {sieges} sièges. Vous avez concédé la défaite à 20 h 04, en deux minutes."]}
+  terme: {titre: "Au terme", ouverture: ["Le {date}, un nouveau président a nommé quelqu'un d'autre à Matignon. Vous avez tenu {semaines} semaines. Presque personne n'avait parié là-dessus."]}
+  sante: {titre: "<p:Arrêté|Arrêtée>", ouverture: ["Le {date}, vous vous êtes <p:effondré|effondrée> dans l'escalier d'honneur. Le médecin a été ferme. Vous n'avez pas négocié."]}
+duree: {court: ["Vous êtes <p:resté|restée> {semaines} semaines à Matignon. Le portrait officiel n'était pas encore encadré."], moyen: ["Vous avez passé {semaines} semaines à Matignon. C'est plus que beaucoup, et moins que vous ne l'espériez."], long: ["Vous avez tenu {semaines} semaines. Les huissiers avaient cessé de noter votre nom au crayon."]}
+causes:
+  affaires: "Les affaires vous ont <p:suivi|suivie> de bureau en bureau"
+  social: "Les conflits sociaux ont entamé vos soutiens"
+  securite: "La sécurité vous a été reprochée plus qu'à d'autres"
+  catastrophe: "Les catastrophes ont mis à nu ce que l'État ne savait plus faire"
+  international: "Le monde s'est invité dans votre agenda sans prévenir"
+  economie: "L'économie n'a pas aidé"
+  usure: "Le temps a fait son travail, qui consiste à lasser"
+  budget: "Le budget a dressé contre vous ceux qu'il touchait"
+  reformes: "Vos réformes ont eu un prix"
+  parole: "Vos prises de parole ont fini par compter contre vous"
+  sante: "La santé est restée la plaie ouverte de votre passage"
+  politique: "Votre propre camp vous a coûté autant que l'opposition"
+  medias: "La presse ne vous a rien passé"
+  numerique: "Le numérique a montré à quel point le pays dépendait des autres"
+  territoires: "Les territoires ont eu le sentiment d'être visités, pas écoutés"
+  promesses: "Des promesses non tenues sont revenues vous chercher"

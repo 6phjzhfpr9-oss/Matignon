@@ -1,0 +1,430 @@
+# besoins : ce qui fait vraiment avancer (caché). causes et complications déplacent ces besoins.
+# k : intensité de 1 à 3. q : qualité du règlement de 0 à 1.
+- id: raffinerie
+  nom: Grève dans une raffinerie
+  theme: energie
+  famille: social
+  scene: raffinerie
+  de: [prefet, depeche, ministre]
+  ou: raffinerie
+  poids: ".5 + op.colere/70 + (ec.carburant-1.9)*2"
+  repos: 34
+  prix: .12
+  duree: [4, 9]
+  mesure: true
+  acteurs: {syndicat: 1, direction: .85, agents: .8, prefet: .3}
+  besoins: {dialogue: .9, argent: .35, autorite: -.35}
+  nombres: {n: 300*k, s: 9-2*k}
+  causes:
+    - {id: accord, texte: l'accord salarial de mars que la direction n'applique pas, besoins: {regle: .5, autorite: .3}}
+    - {id: securite, texte: la mort d'un sous-traitant sur le site, besoins: {verite: .9, presence: .5, argent: -.2}}
+    - {id: budget, texte: votre budget et le gel des salaires, besoins: {dialogue: .3, argent: .4}, si: "bu.effort > .2"}
+    - {id: fermeture, texte: la rumeur d'une fermeture en 2031, besoins: {verite: .6, regle: .3, expertise: .3}}
+  complications:
+    - {texte: "Les agents d'un deuxième site votent mercredi.", besoins: {dialogue: .3}, effets: ["so.blocage +2"]}
+    - {texte: "Le délégué est le beau-frère d'un député qui hésite.", besoins: {diplomatie: .3}, effets: []}
+    - {texte: "L'exploitant a vidé un dépôt la veille du préavis, sans prévenir.", besoins: {autorite: .5, verite: .3}, effets: ["me.credibilite -1"]}
+  titre: "Raffinerie {lieu.de} : arrêt depuis {jour}"
+  note:
+    - ["Le site est arrêté. {n} personnes bloquent les accès. L'intersyndicale parle de {n+}. Aucun incident.", "La production s'est arrêtée dans la nuit. {n} salariés tiennent les deux entrées. Ils ont apporté des braseros et un piano.", "Plus un camion ne sort {lieu.de}. {n} grévistes, relève toutes les huit heures. C'est organisé."]
+    - ["Le motif affiché est {cause}.", "Au centre du conflit : {cause}. Les délégués évoquent aussi le reste, c'est-à-dire tout.", "Ils parlent d'une seule chose : {cause}."]
+    - ["Les dépôts voisins tiennent [environ|à peu près] {s} jours. L'exploitant dit douze. L'an dernier, il disait dix et nous avons manqué au septième.", "Les stocks couvrent {s} jours. Personne n'a envie de vérifier ce chiffre en conditions réelles.", "La réquisition est possible en droit. En 1963, elle avait durci la grève des mineurs."]
+  semaine: ["so.blocage +1.6*k", "ec.carburant +.018*k", "op.terr.periurbain -.3*k"]
+  regle: ["op.pop +.5*k*q", "so.blocage -3*k", "so.syndicats.relation:federation +4*q"]
+  pourrit: ["op.pop -1.1*k", "ec.carburant +.05*k", "ec.croissance -.02*k", "op.colere +2*k"]
+  presse:
+    debut: ["{lieu} : la raffinerie s'arrête", "Carburant : les cuves se vident {lieu.a}"]
+    pire: ["Pénurie : « Matignon découvre qu'une voiture roule au pétrole »", "Files d'attente : le gouvernement appelle au calme, les automobilistes klaxonnent"]
+    fin: ["{lieu} : les vannes rouvertes", "Raffinerie : reprise votée à main levée"]
+  suites: [{id: penurie_carburant, p: .55, dans: [1, 2], quand: pourrit}]
+
+- id: greve_transports
+  nom: Grève des transports
+  theme: travail
+  famille: social
+  scene: cortege
+  de: [depeche, ministre, presse]
+  ou: metropole
+  poids: ".4 + op.colere/80 + so.mobilisation/90"
+  repos: 30
+  prix: .2
+  duree: [3, 8]
+  mesure: true
+  acteurs: {syndicat: 1, direction: .6, elus: .4}
+  besoins: {dialogue: .8, argent: .5, autorite: -.2, temps: .2}
+  nombres: {n: 20+12*k, s: 2+k}
+  causes:
+    - {id: ouverture, texte: "l'ouverture à la concurrence, trop rapide selon les agents", besoins: {regle: .5, temps: .3}}
+    - {id: salaires, texte: "des salaires gelés depuis deux ans", besoins: {argent: .6}}
+    - {id: agression, texte: "l'agression d'un conducteur", besoins: {autorite: .8, presence: .6, dialogue: -.2}}
+    - {id: retraites, texte: "le régime de retraite des nouveaux embauchés", besoins: {verite: .3, regle: .4}}
+  complications:
+    - {texte: "Un départ en vacances est prévu samedi.", besoins: {temps: -.6}, effets: ["op.colere +1"]}
+    - {texte: "Un collectif sans étiquette déborde les syndicats en ligne.", besoins: {dialogue: -.2, presence: .3}, effets: ["so.syndicats.controle -4"]}
+  titre: "Transports : préavis reconductible {lieu.a}"
+  note:
+    - ["{n} % des agents se déclarent grévistes {lieu.a}. Un métro sur {s} circule.", "Le mouvement a pris plus vite que prévu. {n} % de grévistes au premier jour, selon la direction. Elle dit toujours moins.", "Un train sur {s} {lieu.a}. Les gares sont calmes, ce qui n'est pas bon signe."]
+    - ["Le point de départ : {cause}.", "Les délégués mettent en avant {cause}. Ils ajoutent qu'on ne les a pas crus en juin."]
+    - ["Les usagers en veulent encore à tout le monde. Cela dure rarement plus de dix jours. Ensuite, ils choisissent.", "Le trafic du week-end se décide jeudi à midi. Après, il sera trop tard pour rappeler les agents.", "L'opérateur propose d'attendre l'essoufflement. Il le propose à chaque fois."]
+  semaine: ["so.blocage +1.4*k", "op.cat.employes -.25*k", "op.terr.metropoles -.4*k", "ec.croissance -.006*k"]
+  regle: ["op.pop +.4*k*q", "so.blocage -3*k", "so.syndicats.relation:concorde +3*q"]
+  pourrit: ["op.pop -.9*k", "op.colere +2*k", "so.syndicats.unite +4"]
+  presse:
+    debut: ["{lieu} à pied", "Transports : une grève, trois versions"]
+    pire: ["Troisième semaine sans train : le pays s'organise sans l'État", "Grève : « On nous a dit d'anticiper. Anticiper quoi ? »"]
+    fin: ["Les rames roulent, les questions restent", "Transports : l'accord de la nuit"]
+  suites: [{id: mouvement_national, p: .3, dans: [1, 4], quand: pourrit}]
+
+- id: hopital_greve
+  nom: Grève des soignants
+  theme: sante
+  famille: social
+  scene: hopital
+  de: [ministre, prefet, presse, depute]
+  ou: ville
+  poids: ".3 + (52-so.sante)/22"
+  repos: 26
+  prix: .25
+  duree: [3, 9]
+  acteurs: {soignants: 1, direction: .5, elus: .4, ministre: .3}
+  besoins: {argent: .7, dialogue: .6, presence: .4, autorite: -.6}
+  nombres: {n: 8*k, l: 30*k}
+  causes:
+    - {id: lits, texte: "la fermeture de lits décidée cet été", besoins: {argent: .3, verite: .3}}
+    - {id: nuit, texte: "des nuits à un infirmier pour vingt patients", besoins: {argent: .5}}
+    - {id: suicide, texte: "le suicide d'un interne", besoins: {verite: .8, presence: .8, argent: -.3}}
+    - {id: violences, texte: "des violences aux urgences, trois en un mois", besoins: {autorite: .9, presence: .4}}
+  complications:
+    - {texte: "Le chef de service a démissionné par une lettre publique.", besoins: {verite: .4}, effets: ["me.reseaux +4"]}
+    - {texte: "Le député du secteur dort dans le hall depuis deux nuits.", besoins: {presence: .3}, effets: ["op.priorite:sante +2"]}
+    - {texte: "Un patient est mort dans le couloir. L'enquête dira de quoi.", besoins: {verite: .8}, effets: ["op.pop -.6", "op.priorite:sante +4"]}
+  titre: "Hôpital {lieu.de} : les soignants cessent le travail"
+  note:
+    - ["{n} services sur trente sont en grève {lieu.a}. Les soins urgents sont assurés par des réquisitions, donc par les grévistes.", "Les soignants {lieu.de} se déclarent en grève et travaillent quand même. Ils portent un brassard. Les photos sont mauvaises pour nous.", "{l} soignants {lieu.a} ont rendu leur blouse devant la préfecture. Ils les ont posées pliées."]
+    - ["Tout part de {cause}.", "La cause immédiate : {cause}. La cause profonde a vingt ans.", "Ils demandent des réponses sur {cause}."]
+    - ["L'agence régionale promet un audit. Le mot a été sifflé.", "Les Français soutiennent les soignants à plus de quatre-vingts pour cent. Ils ne soutiennent personne d'autre à ce niveau.", "Le ministère propose une prime. Les syndicats répondent qu'une prime ne tient pas une nuit de garde."]
+  semaine: ["so.sante -.4*k", "op.cat.inactifs -.2*k", "op.cat.intermediaires -.25*k"]
+  regle: ["op.pop +.7*k*q", "so.sante +1*q", "pm.reseau:sante +4*q"]
+  pourrit: ["op.pop -1.3*k", "so.sante -2*k", "op.priorite:sante +4", "op.colere +1.5*k"]
+  presse:
+    debut: ["{lieu} : les blouses par terre", "Urgences {lieu.de} : « Nous sommes en grève, entrez »"]
+    pire: ["Hôpital : le silence du ministère, le bruit des brancards", "Lits fermés : la carte que Matignon n'a pas publiée"]
+    fin: ["{lieu} : les soignants reprennent, sans applaudir", "Hôpital : un accord et beaucoup de témoins"]
+  suites: [{id: hopital_ferme, p: .35, dans: [2, 6], quand: pourrit}]
+
+- id: hopital_ferme
+  nom: Service hospitalier fermé la nuit
+  theme: sante
+  famille: sante
+  scene: hopital
+  de: [depute, prefet, courrier]
+  ou: petite_ville
+  poids: ".3 + (55-so.sante)/18 + (so.deserts-35)/50"
+  repos: 16
+  prix: .06
+  duree: [4, 10]
+  acteurs: {elus: 1, soignants: .8, habitants: .7, depute: .7}
+  besoins: {argent: .6, expertise: .4, presence: .5, dialogue: .3}
+  objets: ["les urgences", "la maternité", "le service de psychiatrie", "la réanimation"]
+  nombres: {km: 25+20*k}
+  causes:
+    - {id: medecin, texte: "deux départs non remplacés", besoins: {expertise: .4, regle: .3}}
+    - {id: interim, texte: "le plafonnement du salaire des intérimaires", besoins: {regle: .7, argent: .2}}
+    - {id: normes, texte: "un rapport sur la sécurité des soins, gardé secret trois semaines", besoins: {verite: .9}}
+  complications:
+    - {texte: "Un accouchement a eu lieu sur une aire d'autoroute. Mère et enfant vont bien. La vidéo aussi.", besoins: {presence: .4}, effets: ["me.reseaux +5"]}
+    - {texte: "Le maire menace de prendre un arrêté obligeant l'État à soigner.", besoins: {dialogue: .4}, effets: []}
+  titres: ["Hôpital {lieu.de} : fermeture nocturne", "{lieu} : plus de soins après vingt heures"]
+  note:
+    - ["Fermeture de vingt heures à huit heures {lieu.a}. Le service concerné : {objet}. L'hôpital suivant est à {km} kilomètres.", "Depuis lundi, une affiche sur la porte : fermé la nuit. Il s'agit de {objet}, {lieu.a}. Il faut ensuite {km} minutes de route."]
+    - ["Explication de l'agence : {cause}.", "La direction invoque {cause}. Les habitants invoquent autre chose, en termes moins administratifs."]
+    - ["Une chaîne humaine est prévue samedi. Le curé et le délégué syndical la mèneront ensemble. C'est rare.", "La réouverture est promise « dès que possible ». L'expression a déjà servi l'an dernier.", "Le maire est de votre bord. Il ne le restera pas tout l'hiver."]
+  semaine: ["op.terr.periurbain -.35*k", "op.cat.inactifs -.12*k"]
+  regle: ["op.terr.periurbain +1.5*q", "op.pop +.35*k*q", "pm.reseau:elus +3*q"]
+  pourrit: ["op.pop -.6*k", "op.terr.periurbain -1.5", "so.deserts +1"]
+  presse:
+    debut: ["{lieu} : ne tombez pas malade après vingt heures", "Hôpital : la nuit, la lumière reste éteinte {lieu.a}"]
+    pire: ["{lieu} : la ville qui compte les kilomètres", "Urgences fermées : la colère passe par le conseil municipal"]
+    fin: ["{lieu} rallume ses urgences", "Hôpital : deux médecins et un soulagement"]
+
+- id: ecole_greve
+  nom: Grève dans les écoles
+  theme: ecole
+  famille: social
+  scene: cortege
+  de: [ministre, depeche, courrier]
+  ou: metropole
+  poids: ".25 + (54-so.ecole)/22 + op.colere/200"
+  repos: 26
+  prix: .18
+  duree: [2, 7]
+  mesure: true
+  acteurs: {enseignants: 1, elus: .4, familles: .5, ministre: .3}
+  besoins: {dialogue: .7, argent: .5, presence: .2, autorite: -.4}
+  nombres: {n: 28+14*k}
+  causes:
+    - {id: postes, texte: "des classes supprimées à la rentrée", besoins: {argent: .5}}
+    - {id: reforme, texte: "une réforme du collège annoncée à la radio", besoins: {temps: .4, dialogue: .4}}
+    - {id: agression, texte: "l'agression d'une professeure devant ses élèves", besoins: {autorite: 1, presence: .7}}
+    - {id: chaleur, texte: "des salles à trente-quatre degrés", besoins: {argent: .4, expertise: .4}, si: "en.climat > 55"}
+  complications:
+    - {texte: "Les parents occupent quarante écoles la nuit.", besoins: {presence: .4}, effets: ["op.priorite:ecole +3"]}
+    - {texte: "Le ministre a dit que « tout va bien » dans un couloir. Un téléphone filmait.", besoins: {verite: .4}, effets: ["me.couverture -3"]}
+  titre: "Écoles : grève suivie, surtout {lieu.a}"
+  note:
+    - ["{n} % des enseignants du premier degré sont en grève {lieu.a}. Le ministère annonce moitié moins.", "Une école sur deux est fermée {lieu.a}. Les maires gardent les enfants et vous envoient la facture."]
+    - ["Le motif : {cause}.", "Les syndicats mettent en avant {cause}. Les parents, pour une fois, sont d'accord avec eux."]
+    - ["Les lycéens regardent. S'ils bougent, ce ne sera plus la même grève.", "Une grève d'école s'arrête aux vacances. Ou elle reprend juste après, plus dure.", "Une déléguée nous a dit : « On ne veut pas une réunion, on veut une adulte dans chaque classe. »"]
+  semaine: ["op.cat.intermediaires -.35*k", "so.ecole -.25*k", "op.cat.employes -.15*k"]
+  regle: ["op.pop +.4*k*q", "op.cat.intermediaires +1*q", "so.syndicats.relation:autonomes +4*q"]
+  pourrit: ["op.pop -.8*k", "op.cat.intermediaires -1.5", "so.ecole -1.5"]
+  presse:
+    debut: ["Classe vide, tableau plein", "Écoles : le ministère compte, les parents gardent"]
+    pire: ["École : « On nous répond par un numéro vert »", "La grève entre dans sa deuxième semaine, les devoirs aussi"]
+    fin: ["Les cartables ressortent", "École : la cloche sonne, l'accord aussi"]
+  suites: [{id: jeunesse, p: .35, dans: [1, 3], quand: pourrit}]
+
+- id: jeunesse
+  nom: Blocage des universités et lycées
+  theme: ecole
+  famille: social
+  scene: cortege
+  de: [prefet, reseau, ministre]
+  ou: metropole
+  poids: ".15 + op.colere/110 + op.injustice/200 + (so.logement-60)/90"
+  repos: 34
+  prix: .15
+  duree: [3, 8]
+  mesure: true
+  acteurs: {etudiants: 1, enseignants: .5, experts: .3, elus: .3}
+  besoins: {dialogue: .7, presence: .3, autorite: -.8, temps: .2, argent: .3}
+  nombres: {n: 9*k, m: 4000*k}
+  causes:
+    - {id: logement, texte: "le prix des loyers et les files d'aide alimentaire", besoins: {argent: .7}}
+    - {id: selection, texte: "une circulaire sur la sélection à l'entrée", besoins: {regle: .3, temps: .5}}
+    - {id: international, texte: "un conflit à l'étranger et les partenariats de l'université", besoins: {diplomatie: .5, dialogue: .3}}
+    - {id: mort, texte: "la mort d'un étudiant pendant une évacuation", besoins: {verite: 1.2, presence: .6, autorite: -.6}, si: "so.ordre < 50"}
+  complications:
+    - {texte: "Un groupe masqué s'est joint au cortège. Personne ne le connaît.", besoins: {autorite: .4}, effets: ["so.ordre -2"]}
+    - {texte: "Le président de l'université refuse la police et le dit à la télévision.", besoins: {dialogue: .3, autorite: -.3}, effets: []}
+  titre: "{n} établissements bloqués, dont le campus {lieu.de}"
+  note:
+    - ["{n} universités et lycées sont bloqués. Le campus {lieu.de} est occupé. {m} personnes ont défilé hier.", "Le blocage a commencé {lieu.a}. {n} sites ce matin. Le mouvement n'a pas de chef. C'est son avantage."]
+    - ["Leur sujet : {cause}.", "Tout tourne autour de {cause}. Une assemblée générale a voté la suite à trois heures du matin."]
+    - ["En 1986, un mort avait suffi à retirer la loi. En 2006, une loi votée n'a jamais été appliquée. Vos services vous le rappellent en gras.", "Ils demandent à être reçus. Ils refuseront la première invitation, pour le principe.", "Les parents soutiennent, tant qu'il n'y a pas de casse. Puis ils soutiennent encore, s'il y a un blessé."]
+  semaine: ["op.colere +.4*k", "so.ordre -.5*k", "op.cat.inactifs -.15*k"]
+  regle: ["op.pop +.5*k*q", "op.cat.inactifs +.8*q"]
+  pourrit: ["op.pop -1.1*k", "op.colere +2.5*k", "so.ordre -3"]
+  presse:
+    debut: ["Campus {lieu.de} : cours annulés, débats complets", "La jeunesse revient, Matignon cherche le dossier"]
+    pire: ["Facultés : la nuit des évacuations", "« Ils ont notre âge » : les parents rejoignent les cortèges"]
+    fin: ["Les amphis rouvrent, tagués", "Universités : le blocage levé, pas l'inquiétude"]
+  suites: [{id: mouvement_national, p: .4, dans: [1, 3], quand: pourrit}]
+
+- id: mouvement_national
+  nom: Mouvement social national
+  theme: travail
+  famille: social
+  scene: cortege
+  de: [ministre, depeche]
+  ou: paris
+  poids: "(op.colere-54)/14 * (so.syndicats.unite/45)"
+  repos: 44
+  prix: 1.6
+  duree: [5, 12]
+  mesure: true
+  majeure: true
+  acteurs: {syndicat: 1, patronat: .5, president: .3, groupe: .4}
+  besoins: {dialogue: 1, argent: .6, regle: .3, autorite: -.5, temps: -.1}
+  nombres: {m: 380000*k, v: 90*k}
+  causes:
+    - {id: prix, texte: "les prix, les salaires et ce qu'il en reste", besoins: {argent: .7}}
+    - {id: budget, texte: "votre budget, article par article", besoins: {regle: .4, dialogue: .3}, si: "bu.effort > .1"}
+    - {id: retraites, texte: "les retraites, encore", besoins: {temps: .5, dialogue: .4}}
+    - {id: mepris, texte: "une phrase, une seule, sur « ceux qui se plaignent »", besoins: {verite: .7, presence: .6}, si: "pm.reputation:ecoute < 48"}
+  complications:
+    - {texte: "Les centrales défilent derrière une seule banderole, une première depuis trois ans.", besoins: {dialogue: .4}, effets: ["so.syndicats.unite +8"]}
+    - {texte: "Un manifestant est dans le coma. Les images durent onze secondes.", besoins: {verite: 1, presence: .5, autorite: -.6}, effets: ["op.colere +4", "op.pop -1.5"]}
+    - {texte: "Les routiers réfléchissent. Leur réflexion bloque déjà deux rocades.", besoins: {argent: .3}, effets: ["so.blocage +4"]}
+  titre: "Mobilisation nationale : {v} cortèges annoncés"
+  note:
+    - ["{m} manifestants hier, selon l'Intérieur. Les syndicats disent {m+}. Les deux chiffres sont hauts.", "{v} cortèges, des villes moyennes que l'on ne voit jamais. {m} personnes au total. Laval était dans la rue."]
+    - ["Ce qui les réunit : {cause}.", "Le mot d'ordre : {cause}. Derrière, chacun a sa pancarte."]
+    - ["Le renseignement territorial note une chose simple : les gens sont venus en famille.", "Une nouvelle date sera fixée ce soir. Si elle tombe un samedi, ils visent le nombre. Un mardi, ils visent l'économie.", "Votre majorité est solide à midi, inquiète à dix-huit heures."]
+  semaine: ["so.mobilisation +5*k", "so.blocage +1.5*k", "op.pop -.35*k", "ec.croissance -.012*k", "ec.confiance_marches -.5*k", "ex.solidarite -.8*k"]
+  regle: ["op.pop +1.4*k*q", "so.mobilisation -14*k", "op.colere -6*q", "so.syndicats.relation:concorde +8*q", "ex.capital +6*q"]
+  pourrit: ["op.pop -2.4*k", "op.colere +4*k", "ex.capital -8", "pa.gr.relation:humanistes -5", "pa.gr.relation:conservateurs -5", "so.mobilisation -10*k"]
+  eteint: ["so.mobilisation -14*k", "op.colere -2", "so.syndicats.unite -8"]
+  presse:
+    debut: ["La rue compte jusqu'à {m}", "Le pays en marche, dans l'autre sens"]
+    pire: ["Matignon seul, la rue pleine", "Semaine cinq : le bras de fer n'a plus de table"]
+    fin: ["L'accord, à cinq heures du matin", "La rue se vide, le texte aussi"]
+
+- id: agriculteurs
+  nom: Blocages agricoles
+  theme: agriculture
+  famille: social
+  scene: cortege
+  de: [prefet, courrier, reseau]
+  ou: axe
+  poids: ".2 + (52-id.agriculture)/16"
+  repos: 30
+  prix: .3
+  duree: [3, 8]
+  mesure: true
+  acteurs: {agriculteurs: 1, elus: .4, commission: .5, direction: .4}
+  besoins: {dialogue: .6, argent: .7, regle: .5, presence: .4, autorite: -.5}
+  nombres: {n: 220*k, b: 14*k}
+  causes:
+    - {id: prix, texte: "des prix d'achat sous le coût de production", besoins: {regle: .4, autorite: .3}}
+    - {id: norme, texte: "une norme européenne applicable au 1er janvier", besoins: {diplomatie: .7, temps: .4}}
+    - {id: accord, texte: "un accord commercial signé à Bruxelles", besoins: {diplomatie: .9, argent: .2}}
+    - {id: gazole, texte: "la fin de l'avantage fiscal sur le gazole", besoins: {argent: .4, temps: .3}}
+  complications:
+    - {texte: "La base refuse de lever les barrages malgré ses dirigeants.", besoins: {presence: .5, dialogue: -.2}, effets: ["so.syndicats.controle -3"]}
+    - {texte: "Du lisier a été déversé devant un centre des impôts. Le directeur a gardé son calme. La vidéo le montre.", besoins: {autorite: .2}, effets: ["me.reseaux +4"]}
+    - {texte: "Un camion étranger a été vidé sur la chaussée. Son ambassade appelle.", besoins: {diplomatie: .4}, effets: ["in.pays.relation:espagne -4"]}
+  titre: "Agriculteurs : barrages {lieu.a}"
+  note:
+    - ["{n} tracteurs barrent la route {lieu.a}. {b} autres points de blocage sont signalés.", "Ils sont arrivés à cinq heures, {lieu.a}, avec de la paille et de quoi rester. {n} tracteurs. Le préfet a compté les phares."]
+    - ["Ce qu'ils refusent : {cause}.", "Leur colère a un objet précis : {cause}. Le reste suit."]
+    - ["Les exploitants sont jeunes sur ce barrage. Leurs dirigeants le sont moins.", "Le précédent de 2024 est dans toutes les têtes : la taxe avait été retirée. Ils demandent donc plus cette fois.", "Un ministre est attendu. Les bottes neuves seront remarquées."]
+  semaine: ["so.blocage +1.5*k", "op.terr.periurbain -.4*k", "op.cat.agriculteurs -1.2*k"]
+  regle: ["op.cat.agriculteurs +6*q", "op.terr.periurbain +1.5*q", "op.pop +.4*k*q", "so.blocage -3*k"]
+  pourrit: ["op.cat.agriculteurs -6", "op.pop -.8*k", "ec.inflation +.05*k", "id.agriculture -2"]
+  presse:
+    debut: ["Les tracteurs {lieu.a}, Matignon à la jumelle", "Paille, café, barrage"]
+    pire: ["Agriculteurs : la capitale à portée de remorque", "« On nous nourrit de réunions »"]
+    fin: ["Les tracteurs rentrent, les dossiers restent", "Agriculture : un accord dans la cour de la ferme"]
+
+- id: routiers_carburant
+  nom: Colère des prix à la pompe
+  theme: pouvoir_achat
+  famille: territoires
+  scene: cortege
+  de: [reseau, prefet, depute]
+  ou: petite_ville
+  poids: "(ec.carburant-1.92)*7 + (op.colere-50)/30 + (0-op.terr.periurbain)/14"
+  repos: 52
+  prix: 1.2
+  duree: [5, 12]
+  majeure: true
+  acteurs: {collectif: .8, elus: .7, habitants: .8, depute: .3}
+  besoins: {argent: .7, presence: .7, verite: .4, dialogue: .4, autorite: -.7}
+  nombres: {n: 90*k, m: 21000*k}
+  causes:
+    - {id: prix, texte: "le litre de gazole et le plein du mardi", besoins: {argent: .5}}
+    - {id: taxe, texte: "la taxe que votre budget a relevée", besoins: {argent: .7, temps: .3}, si: "bu.effort > .15"}
+    - {id: isolement, texte: "la fermeture du dernier guichet du canton", besoins: {presence: .6, regle: .3}}
+  complications:
+    - {texte: "Personne ne les représente. Trois porte-parole se contredisent chaque soir.", besoins: {dialogue: -.5, presence: .4}, effets: []}
+    - {texte: "Un automobiliste a forcé un barrage. Il y a un mort.", besoins: {verite: .5, presence: .8}, effets: ["op.colere +4", "op.pop -.8"]}
+  titre: "Ronds-points occupés {lieu.a} et ailleurs"
+  note:
+    - ["{n} points de rassemblement, {lieu.a} et dans des communes que nous avons dû chercher sur la carte. {m} personnes.", "Un appel lancé en ligne par une aide-soignante a rassemblé {m} personnes. {n} ronds-points sont occupés, dont celui {lieu.de}."]
+    - ["Ils parlent de {cause}. Puis de tout le reste.", "Le déclencheur : {cause}."]
+    - ["Ils n'ont ni chef, ni local, ni téléphone. On ne négocie pas avec un rond-point.", "Les élus locaux leur apportent du bois. Certains sont de votre majorité.", "Le mouvement de 2018 avait commencé ainsi. Le préfet a souligné la phrase."]
+  semaine: ["so.blocage +1.2*k", "op.terr.periurbain -.7*k", "op.colere +.4*k", "op.cat.ouvriers -.35*k", "op.cat.employes -.35*k"]
+  regle: ["op.pop +1*k*q", "op.terr.periurbain +3*q", "op.colere -5*q"]
+  pourrit: ["op.pop -2*k", "op.colere +5*k", "op.terr.periurbain -4", "so.ordre -6", "ex.capital -6"]
+  presse:
+    debut: ["Les ronds-points {lieu.de}", "Le plein, la goutte"]
+    pire: ["Samedi, acte six", "« Ils ont baissé la taxe quand on a monté la tente »"]
+    fin: ["Les ronds-points rendus aux voitures", "Il reste des palettes et une question"]
+
+- id: vie_chere
+  nom: Révolte contre la vie chère outre-mer
+  theme: territoires
+  famille: territoires
+  scene: cortege
+  de: [prefet, depute, reseau]
+  ou: outremer
+  poids: ".15 + (56-se.outremer)/18 + (0-op.terr.outremer)/30"
+  repos: 40
+  prix: .4
+  duree: [4, 10]
+  majeure: true
+  acteurs: {collectif: 1, elus: .8, direction: .6, prefet: .3}
+  besoins: {presence: .8, dialogue: .7, argent: .5, regle: .5, autorite: -.7}
+  nombres: {p: 32+5*k, n: 1500*k}
+  causes:
+    - {id: prix, texte: "des prix plus hauts de quarante pour cent que dans l'Hexagone", besoins: {regle: .5, verite: .3}}
+    - {id: eau, texte: "trois mois de coupures d'eau", besoins: {expertise: .7, argent: .4}}
+    - {id: promesse, texte: "l'accord signé il y a quatre ans, jamais appliqué", besoins: {verite: .7, regle: .5}}
+  complications:
+    - {texte: "Un barrage retarde les ambulances. Une femme a accouché dans une voiture.", besoins: {presence: .3, autorite: .3}, effets: ["op.terr.outremer -1"]}
+    - {texte: "Les distributeurs publient leurs marges. Elles sont fausses, dit le collectif, calculatrice en main.", besoins: {verite: .6}, effets: []}
+  titre: "{lieu} : grève générale contre la vie chère"
+  note:
+    - ["La grève est générale {lieu.a}. {n} personnes ce matin devant la préfecture. Les magasins ont baissé le rideau, certains par solidarité.", "Barrages {lieu.a} depuis samedi. Les courses y coûtent {p} % de plus. Le collectif a étalé un caddie devant la préfecture, avec les prix."]
+    - ["Au cœur du mouvement : {cause}.", "Le collectif parle de {cause}. Il ajoute que vous découvrez."]
+    - ["Le décalage horaire joue contre nous. Ils décident pendant que Paris dort.", "Un mandat clair, un interlocuteur, et un avion. Le reste sera pris pour du mépris.", "Les gendarmes mobiles mettent neuf heures à venir. Une phrase maladroite, une seconde."]
+  semaine: ["se.outremer -1*k", "op.terr.outremer -.7*k", "op.pop -.1*k"]
+  regle: ["op.terr.outremer +4*q", "se.outremer +6*q", "op.pop +.4*k*q", "pa.gr.relation:front +4*q"]
+  pourrit: ["se.outremer -8", "op.terr.outremer -4", "op.pop -.8*k", "pa.gr.relation:front -5"]
+  presse:
+    debut: ["{lieu} : le prix d'un paquet de pâtes", "À sept mille kilomètres, Matignon"]
+    pire: ["{lieu} : la nuit des barrages", "« Vous n'êtes pas loin. Vous êtes absents. »"]
+    fin: ["{lieu} : l'accord signé, cette fois devant témoins", "Le port rouvre, les prix sont affichés"]
+
+- id: retraites_colere
+  nom: Fronde des retraités
+  theme: pouvoir_achat
+  famille: social
+  scene: cortege
+  de: [courrier, depute, presse]
+  ou: ville
+  poids: "(38-op.cat.inactifs)/14 + (ec.inflation-2.4)/2"
+  repos: 40
+  prix: .9
+  duree: [3, 7]
+  acteurs: {collectif: 1, elus: .4, groupe: .4}
+  besoins: {argent: .7, verite: .4, dialogue: .4, presence: .3}
+  nombres: {l: 41000*k}
+  causes:
+    - {id: gel, texte: "des pensions qui ne suivent plus les prix", besoins: {argent: .5}}
+    - {id: mutuelle, texte: "la facture des mutuelles, en hausse de onze pour cent", besoins: {regle: .7, autorite: .3}}
+    - {id: phrase, texte: "un conseiller du ministère qui parle de « génération dorée »", besoins: {verite: .8, presence: .4}}
+  titre: "Retraités : {l} lettres en deux semaines"
+  note:
+    - ["{l} lettres manuscrites sont arrivées à Matignon. Le service du courrier a demandé des tables.", "Neuf associations de retraités défilent ensemble. Elles votent, elles ont le temps et elles écrivent bien."]
+    - ["Elles parlent de {cause}.", "Sujet unique ou presque : {cause}."]
+    - ["Une lettre sur dix joint un relevé bancaire. Une sur cent joint une photo de vous, annotée.", "Les Conservateurs et l'Alliance se disputent déjà l'amendement."]
+  semaine: ["op.cat.inactifs -.4*k"]
+  regle: ["op.cat.inactifs +2.5*q", "op.pop +.2*k*q"]
+  pourrit: ["op.cat.inactifs -3", "pa.gr.relation:conservateurs -4"]
+  presse:
+    debut: ["Ils écrivent, Matignon trie", "Retraites : la fronde à cheveux blancs"]
+    pire: ["« Nous avons connu pire. Nous avions mieux. »", "Pensions : dix-sept millions d'électeurs"]
+    fin: ["Retraités : une réponse, enfin affranchie"]
+
+- id: vigiles_prisons
+  nom: Blocage des prisons par les surveillants
+  theme: securite
+  famille: social
+  scene: palais
+  de: [ministre, depeche]
+  ou: petite_ville
+  poids: ".22 + (50-so.ordre)/60"
+  repos: 50
+  prix: .1
+  duree: [2, 5]
+  acteurs: {syndicat: 1, ministre: .4, magistrats: .4, elus: .2}
+  besoins: {argent: .5, dialogue: .6, autorite: .4, expertise: .3}
+  nombres: {t: 190+20*k}
+  causes:
+    - {id: surpop, texte: "une cellule de neuf mètres carrés pour quatre", besoins: {expertise: .5, regle: .4}}
+    - {id: attaque, texte: "l'attaque d'un fourgon", besoins: {autorite: .8, presence: .5}}
+    - {id: conges, texte: "soixante mille jours de congés jamais rendus", besoins: {argent: .6}}
+  titre: "Prison {lieu.de} : les surveillants refusent les entrées"
+  note:
+    - ["Les surveillants {lieu.de} brûlent des palettes devant la porte. Le taux d'occupation est de {t} %.", "Aucune nouvelle entrée {lieu.a} depuis hier. Les tribunaux ne savent plus où envoyer les condamnés. Occupation : {t} %."]
+    - ["Ils dénoncent {cause}."]
+    - ["Ils n'ont pas le droit de grève. Ils disent donc que ce n'en est pas une.", "Le contrôleur des prisons a publié des photos. Personne ne les conteste."]
+  semaine: ["so.ordre -.6*k", "so.securite -.3*k"]
+  regle: ["so.ordre +1.5*q", "op.pop +.15*k*q"]
+  pourrit: ["so.ordre -3", "so.securite -2", "op.pop -.5*k"]
+  presse:
+    debut: ["Prisons : les gardiens dehors"]
+    pire: ["Surpopulation : l'Europe condamne, les matelas s'empilent"]
+    fin: ["Prison {lieu.de} : les clés tournent à nouveau"]

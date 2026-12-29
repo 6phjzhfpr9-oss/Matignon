@@ -1,0 +1,83 @@
+# Unes et brèves hors situations. si : expression du moteur. poids facultatif.
+unes:
+  - {si: "op.pop < 14", titres: ["Matignon, l'air se raréfie", "{pm.nom} à {pop} % : jusqu'où ?", "Le compte à rebours de Matignon"], chapo: "Le dernier baromètre donne {pop} % de satisfaits. À l'Élysée, on regarde le seuil des dix pour cent et l'on ne dit rien.", scene: palais}
+  - {si: "op.pop > 45", titres: ["Matignon, étonnamment debout", "L'inattendu {pm.nom}", "On s'y ferait presque"], chapo: "Avec {pop} % d'opinions favorables, {pm.le} dépasse le président. Ce genre de chose se paie, en général.", scene: palais}
+  - {si: "ec.confiance_marches < 26", titres: ["La France paie, puis repaie", "La dette au prix de Rome, et un peu plus", "Taux : la pente"], chapo: "L'État emprunte à dix ans à {taux} %. Chaque semaine d'hésitation se retrouve dans l'intérêt.", scene: marche}
+  - {si: "op.colere > 68", titres: ["Le pays gronde", "La colère a changé d'adresse", "On ne se parle plus, on défile"], chapo: "Il n'y a pas un conflit, il y en a six. Ils ont le même visage et pas le même délégué.", scene: cortege}
+  - {si: "ex.president < 5", titres: ["Deux palais, deux politiques", "L'Élysée regarde ailleurs", "Vasseur et {pm.nom} : le silence officiel"], chapo: "Le président et {pm.le} se voient chaque semaine. Ils ne se sont rien dit depuis un mois.", scene: palais}
+  - {si: "ex.solidarite < 34", titres: ["La majorité part en morceaux", "Le socle se fissure", "Qui est encore dans la majorité ?"], chapo: "Les ministres se contredisent, les groupes se surveillent. L'un d'eux compte déjà les bureaux.", scene: hemicycle}
+  - {si: "me.credibilite < 36", titres: ["« Qui croit encore Matignon ? »", "La parole de Matignon ne passe plus", "Un démenti de plus"], chapo: "Les annonces du gouvernement sont désormais suivies d'une vérification. Elles y survivent rarement.", scene: palais}
+  - {si: "so.sante < 36", titres: ["L'hôpital à bout de nuit", "Urgences : la file", "Trois lits, onze patients"], chapo: "Les fermetures se succèdent et ne surprennent plus. C'est ce qui inquiète le plus les soignants.", scene: hopital}
+  - {si: "ec.inflation > 3.6", titres: ["Le ticket de caisse, ce tract", "Tout augmente, sauf la patience"], chapo: "Les prix progressent de {inflation} % sur un an. Les ménages modestes ont changé de magasin, puis de repas.", scene: marche}
+  - {si: "ec.chomage > 8.9", titres: ["Chômage : la ligne remonte", "L'emploi, l'autre pente"], chapo: "Le taux de chômage atteint {chomage} %. Les agences ouvrent le samedi.", scene: usine}
+  - {si: "ec.croissance > 1.1", titres: ["Un air de reprise", "L'économie repart, sans prévenir personne"], chapo: "La croissance atteint {croissance} % en rythme annuel. Personne n'ose encore la revendiquer.", scene: usine}
+  - {si: "me.exposition > 62", titres: ["Matignon, midi et soir", "Et maintenant, une intervention {pm.du}"], chapo: "<p:Il|Elle> est partout, ce qui dispense de l'écouter. Les audiences baissent, les interventions montent.", scene: palais}
+  - {si: "pm.fatigue > 70", titres: ["Matignon, la lumière à trois heures", "<p:Un Premier ministre fatigué|Une Première ministre fatiguée>"], chapo: "Deux absences, une phrase inachevée, une toux. Son entourage parle d'un rhume.", scene: palais}
+  - {si: "in.ue.credit < 25", titres: ["Bruxelles s'impatiente", "La France, élève dissipé"], chapo: "La Commission attend des chiffres. Elle a reçu des intentions.", scene: sommet}
+  - {si: "bu.deficit > 6", titres: ["Déficit : {deficit} %", "Six, et après ?"], chapo: "Le déficit atteint {deficit} % de la richesse nationale. La promesse de le réduire figure dans tous les discours depuis dix ans.", scene: marche}
+  - {titres: ["Matignon cherche une majorité, en trouve plusieurs", "{pm.Le} avance au jugé", "Une semaine de plus"], chapo: "Pas de majorité, pas de chute, pas de vraie nouvelle. C'est peut-être cela, gouverner en ce moment.", scene: hemicycle, poids: .5}
+  - {titres: ["Budget : chacun ses économies, celles des autres", "Trente milliards et personne"], chapo: "Tous les partis veulent réduire le déficit. Aucun n'a choisi la même ligne.", scene: hemicycle, poids: .5, si: "semaine < 16"}
+  - {titres: ["Le pays regarde ailleurs", "Rien, et c'est une nouvelle"], chapo: "Il a fait beau, les trains ont roulé. Le gouvernement s'est gardé de tout commentaire.", scene: palais, poids: .35, si: "op.colere < 50"}
+
+# Brèves : la vie du pays continue. Jamais d'effet, seulement du monde.
+breves:
+  - "Une commune {lieu.de} vote l'interdiction de mourir le dimanche, faute de médecin pour le constater."
+  - "Le Sénat débat jusqu'à deux heures du matin de la définition du mot « pâté »."
+  - "Un buste de la République volé {lieu.a} est retrouvé dans une boulangerie."
+  - "La ligne de train {lieu.de} fête ses cent ans et sa dernière semaine."
+  - "Un collégien {lieu.de} corrige une erreur dans le manuel d'histoire. L'éditeur le remercie."
+  - "Record de fréquentation dans les bibliothèques. Les gens viennent pour le chauffage, et repartent avec un livre."
+  - "Une étude constate que les Français font confiance à leur maire, à leur pharmacien et à la météo."
+  - "Deux ministères se disputent la même œuvre d'art. Elle est au garde-meuble."
+  - "Un facteur {lieu.de} prend sa retraite. La commune lui offre un vélo."
+  - "Le championnat de France de pétanque est interrompu par un drone, puis par la pluie."
+  - "Une question écrite de 2019 reçoit sa réponse. Le député ne l'est plus."
+  - "La cathédrale {lieu.de} sonne treize coups à midi. Le campanologue plaide l'usure."
+  - "Une ville {lieu.de} débaptise une rue, puis la rebaptise sous le même nom."
+  - "Les archives nationales retrouvent un discours jamais prononcé. Il est meilleur que l'autre."
+  - "Un agriculteur {lieu.de} moissonne une fresque visible depuis l'espace. C'est une vache."
+  - "Le Conseil constitutionnel précise en onze pages qu'il n'a rien à préciser."
+  - "Une mairie {lieu.de} reçoit une carte postale envoyée en 1974. Il faisait beau."
+  - "Le tournage d'un film sur Matignon est refusé à Matignon. Il aura lieu en Belgique."
+  - "Une classe {lieu.de} écrit {pm.au} pour demander <p:s'il|si elle> a des devoirs."
+  - "Les ventes de carnets à spirale battent celles des tablettes, pour la première fois depuis 2014."
+  - "Le musée {lieu.de} ferme une salle pour cause de fuite. L'eau provenait du tableau, dit un visiteur."
+  - "Une manifestation pour le silence rassemble quatre cents personnes {lieu.a}. Le bilan sonore est disputé."
+  - "Le fromage {lieu.de} obtient son appellation après trente et un ans de procédure. Le demandeur est mort, sa fille est venue."
+  - "Un conseiller municipal {lieu.de} démissionne par haïku."
+  - "Grève des arbitres : un match amateur se joue sur l'honneur. Il dure trois heures."
+  - "Une horloge publique {lieu.de}, arrêtée depuis 1998, redonne l'heure. Personne n'avait demandé."
+  - "Le dernier phare habité {lieu.a} cherche un gardien. Huit mille candidatures."
+  - "Un village {lieu.de} élit le même maire pour la neuvième fois. Il avait oublié de se présenter."
+  - "Le thermomètre de la mairie {lieu.de} est mis sous scellés, après une plainte."
+  - "Une chorale de policiers reprend un chant de grève. La hiérarchie parle d'une « erreur de partition »."
+  - "Les sangliers traversent le centre {lieu.de} au feu vert, selon un témoin."
+  - "Un ancien ministre publie ses mémoires. Il s'y donne raison à la page 12, puis à toutes les autres."
+  - "Le nombre de commissions chargées de simplifier l'État atteint dix-neuf."
+  - "Une usine {lieu.de} rouvre sans ministre, sans ruban, avec soixante salariés."
+  - "Des étudiants {lieu.de} traduisent le code général des impôts en alexandrins. On le comprend mieux."
+  - "La Poste retrouve un sac de courrier de 2003. Elle présente ses excuses, et une facture."
+
+# Réactions courtes, en ligne. Aucune n'est attribuée à une personne réelle.
+reseau:
+  negatif: ["« <p:Il|Elle> parle bien. On attend la traduction. »", "« J'ai vu l'allocution. J'ai surtout vu la bibliothèque derrière. »", "« Encore un numéro vert. À force on va pouvoir faire un annuaire. »", "« Ma grand-mère a dit : <p:celui-là|celle-là> ne passera pas l'hiver. Elle l'a dit de trois autres, elle a eu raison. »", "« Je ne suis pas en colère, je suis arrivée après. »", "« <p:Il|Elle> a visité mon usine. <p:Il|Elle> a demandé où était la sortie. »"]
+  positif: ["« Je n'ai pas voté pour <p:lui|elle>, et je ne voterai pas pour <p:lui|elle>. Mais là, c'était correct. »", "« <p:Il est resté|Elle est restée> parler vingt minutes avec mon père. Mon père n'en est pas revenu, et il est râleur. »", "« <p:Un Premier ministre|Une Première ministre> qui dit “je ne sais pas”. Encadrez-moi ça. »", "« Enfin quelqu'un qui répond à la question posée. Pas longtemps, mais quand même. »"]
+  neutre: ["« Qui est à Matignon en ce moment ? C'est pour un mots croisés. »", "« Réveillez-moi quand il y aura un budget. »", "« On a changé cinq fois de Premier ministre et une fois d'imprimante. »", "« Franchement je confonds avec le précédent. »"]
+
+vote:
+  tombe: {titres: ["Censuré", "Matignon tombe", "La chute"], chapo: "Par {voix} voix, l'Assemblée a renversé le gouvernement de {pm.nom}. Il en fallait {seuil}."}
+  juste: {titres: ["À {marge} voix près", "Sauvé, à peine", "Le gouvernement tient à un fil, et le fil se voit"], chapo: "La motion a réuni {voix} voix. Il en fallait {seuil}. {pm.nom} dormira à Matignon, mal."}
+  large: {titres: ["La motion échoue", "Censure rejetée", "Le gouvernement tient"], chapo: "{voix} voix seulement, sur {seuil} nécessaires. L'opposition promet de recommencer."}
+sondage:
+  hausse: ["{pm.nom} remonte à {pop} %", "Baromètre : le souffle retrouvé de Matignon"]
+  baisse: ["{pm.nom} tombe à {pop} %", "Baromètre : Matignon perd {ecart} points"]
+  stable: ["Baromètre : {pop} %, et rien ne bouge", "L'opinion attend, à {pop} %"]
+budget:
+  depot: {titres: ["Un budget à {effort} milliards d'efforts", "Budget : la copie est rendue"], chapo: "Le projet vise un déficit de {deficit} %. Le Haut Conseil le juge « {avis} »."}
+  adopte: {titres: ["Le budget est adopté", "Un budget, enfin"], chapo: "Le texte est passé avant Noël. Ceux qui l'ont permis expliquent déjà qu'ils n'ont pas voté pour."}
+  rejete: {titres: ["Pas de budget", "Le budget rejeté"], chapo: "Une loi spéciale permettra de payer les fonctionnaires et les intérêts. Rien d'autre n'est réglé."}
+  force: {titres: ["49.3 : Matignon engage sa responsabilité", "Le gouvernement passe en force"], chapo: "À {heure}, {pm.nom} a prononcé la phrase que tout le monde attendait. L'hémicycle s'est vidé à moitié, dans le bruit."}
+reforme:
+  annonce: {titres: ["{reforme} : la réforme qui vient", "{reforme} : Matignon ouvre le chantier"], chapo: "Le projet, {portee}, sera mené {voie}. Les premiers opposants l'ont lu, les premiers partisans non."}
+  adoptee: {titres: ["{reforme} : la loi est votée", "{reforme} : adopté"], chapo: "Pour : {pour}. Contre : {contre}. Les décrets d'application sont attendus."}
+  rejetee: {titres: ["{reforme} : le revers", "L'Assemblée dit non"], chapo: "Pour : {pour}. Contre : {contre}. {pm.Le} « prend acte »."}

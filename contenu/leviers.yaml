@@ -1,0 +1,86 @@
+# Un geste assemble : un verbe, une cible, une offre, un ton. Chacun apporte quelque chose sur huit axes.
+# Une situation a des besoins sur les mêmes axes. Le moteur compare. Rien n'est écrit pour un couple précis.
+# cout : demi-journées. cibles : types d'acteurs (voir acteurs). sans : le verbe n'a pas de cible.
+
+familles: [Parler, Donner, Contraindre, Montrer, Manœuvrer, Gouverner]
+
+verbes:
+  - {id: recevoir, famille: Parler, verbe: recevez, phrase: "Vous recevez {cible}", cout: 1, cibles: [syndicat, direction, patronat, elus, agriculteurs, soignants, enseignants, familles, collectif, habitants, etudiants, experts, plateforme, groupe, ambassadeur, magistrats], offre: true, apport: {dialogue: 1, presence: .15}, effets: ["pm.reputation:ecoute +1"]}
+  - {id: appeler, famille: Parler, verbe: appelez, phrase: "Vous appelez {cible}", cout: .5, cibles: [direction, patronat, elus, prefet, depute, chef_etranger, commission, investisseurs, president, ministre, experts, plateforme, groupe, journaliste], offre: true, apport: {dialogue: .55, diplomatie: .4}}
+  - {id: emissaire, famille: Parler, verbe: envoyez un émissaire à, phrase: "Vous envoyez un émissaire {cible.a}", cout: .5, cibles: [syndicat, collectif, agriculteurs, chef_etranger, familles, direction, habitants, etudiants, groupe], offre: true, apport: {dialogue: .5, diplomatie: .6, presence: -.2}, effets: ["me.fuites +.5"], secret: true}
+  - {id: reunir, famille: Parler, verbe: réunissez autour d'une table, phrase: "Vous réunissez toutes les parties", cout: 1.5, sans: true, offre: true, exige: 2, apport: {dialogue: 1.15, expertise: .2, presence: .2}, effets: ["me.fuites +2", "pm.reputation:ecoute +1"]}
+  - {id: consulter, famille: Parler, verbe: consultez les alliés, phrase: "Vous consultez les capitales alliées", cout: 1, sans: true, domaines: [international, securite, economie, numerique], apport: {diplomatie: 1, temps: .15}, effets: ["in.ue.credit +1"]}
+
+  - {id: debloquer, famille: Donner, verbe: débloquez des crédits pour, phrase: "Vous débloquez des crédits pour {cible}", cout: .5, cibles: [syndicat, elus, agriculteurs, soignants, enseignants, familles, collectif, habitants, etudiants, direction, forces, experts], argent: 1, apport: {argent: 1.1, presence: .1}, effets: ["op.injustice +.4"]}
+  - {id: renforts, famille: Donner, verbe: envoyez des renforts à, phrase: "Vous envoyez des renforts {cible.a}", cout: .5, cibles: [prefet, soignants, enseignants, forces, elus, habitants, experts], argent: .5, apport: {argent: .5, expertise: .5, autorite: .3}, effets: ["ex.administration -.6"]}
+  - {id: ceder, famille: Donner, verbe: donnez raison à, phrase: "Vous donnez raison {cible.a}", cout: .5, cibles: [syndicat, agriculteurs, soignants, enseignants, collectif, etudiants, elus, direction, habitants, chef_etranger, groupe], argent: 1.6, apport: {dialogue: .8, argent: 1, autorite: -.8, verite: .2}, effets: ["pm.reputation:fermete -4", "ex.capital -3", "op.colere +1.5 dans 3..6"], precedent: true}
+
+  - {id: requisitionner, famille: Contraindre, verbe: réquisitionnez, phrase: "Vous signez la réquisition, visant {cible}", cout: .5, cibles: [syndicat, direction, soignants, agents], apport: {autorite: 1.2, regle: .5, dialogue: -.6}, effets: ["op.colere +2.5", "so.syndicats.unite +4", "pm.reputation:fermete +3", "so.syndicats.relation:federation -5", "so.syndicats.relation:concorde -4"]}
+  - {id: forces, famille: Contraindre, verbe: envoyez les forces de l'ordre, phrase: "Vous envoyez les forces de l'ordre", cout: .5, sans: true, domaines: [social, securite, territoires, agriculture], apport: {autorite: 1.4, dialogue: -.8, presence: .1}, effets: ["so.ordre -2", "op.colere +2", "pm.reputation:fermete +3"], risque: bavure}
+  - {id: demeure, famille: Contraindre, verbe: mettez en demeure, phrase: "Vous mettez en demeure {cible}", cout: .5, cibles: [direction, plateforme, patronat, elus, collectif, chef_etranger, syndicat], apport: {autorite: .8, regle: .6, dialogue: -.3}, effets: ["pm.reputation:fermete +2"]}
+  - {id: sanctionner, famille: Contraindre, verbe: relevez de ses fonctions le responsable, phrase: "Vous relevez de ses fonctions le responsable du dossier", cout: .5, sans: true, domaines: [catastrophe, sante, securite, numerique, medias, territoires], apport: {autorite: .8, verite: .45, expertise: -.4}, effets: ["ex.administration -3", "pm.reseau:administration -5", "me.fuites +4"]}
+  - {id: rappeler, famille: Contraindre, verbe: rappelez l'ambassadeur, phrase: "Vous rappelez l'ambassadeur pour consultations", cout: .5, sans: true, domaines: [international], pays: true, apport: {autorite: 1, diplomatie: -.5, presence: .3}, effets: ["in.pays.relation:{pays} -12"]}
+
+  - {id: deplacer, famille: Montrer, verbe: allez sur place, phrase: "Vous allez sur place", cout: 2, sans: true, domaines: [catastrophe, social, securite, sante, territoires, agriculture, industrie, ecole], apport: {presence: 1.3, dialogue: .35, verite: .2}, effets: ["pm.fatigue +4", "me.exposition +5", "pm.reputation:ecoute +1.5"]}
+  - {id: allocution, famille: Montrer, verbe: parlez au pays, phrase: "Vous parlez au pays à vingt heures", cout: 1, sans: true, apport: {presence: .8, verite: .3, autorite: .3}, effets: ["me.exposition +14", "me.agenda:{theme} +6"], parole: true}
+  - {id: communique, famille: Montrer, verbe: publiez un communiqué, phrase: "Vous publiez un communiqué", cout: .5, sans: true, apport: {presence: .25, verite: .25}, effets: ["me.exposition +2"], parole: true}
+  - {id: reconnaitre, famille: Montrer, verbe: reconnaissez une faute de l'État, phrase: "Vous reconnaissez une faute de l'État", cout: .5, sans: true, domaines: [catastrophe, sante, securite, medias, numerique, territoires, social, politique], apport: {verite: 1.3, dialogue: .3, autorite: -.4}, effets: ["me.credibilite +2.5", "pm.reputation:probite +3", "op.confiance +.8", "ex.capital -2"]}
+
+  - {id: attendre, famille: Manœuvrer, verbe: gagnez du temps, phrase: "Vous gagnez du temps", cout: .5, sans: true, apport: {temps: 1, dialogue: -.25, presence: -.3}}
+  - {id: fuiter, famille: Manœuvrer, verbe: laissez fuiter un document sur, phrase: "Vous laissez fuiter un document sur {cible}", cout: .5, cibles: [direction, syndicat, patronat, collectif, elus, chef_etranger, plateforme, groupe, president, ministre], apport: {autorite: .5, temps: .3, dialogue: -.5, verite: -.2}, effets: ["me.fuites +5", "pm.reputation:probite -2"], secret: true, risque: manoeuvre}
+  - {id: diviser, famille: Manœuvrer, verbe: négociez à part avec, phrase: "Vous négociez à part avec {cible}", cout: 1, cibles: [syndicat, agriculteurs, collectif, soignants, enseignants, groupe, etudiants], offre: true, apport: {dialogue: .5, temps: .5, autorite: .2}, effets: ["so.syndicats.unite -5", "pm.reputation:probite -1"], secret: true, risque: manoeuvre}
+  - {id: dementir, famille: Manœuvrer, verbe: démentez, phrase: "Vous démentez", cout: .5, sans: true, domaines: [medias, politique, international, sante, economie, numerique], apport: {autorite: .5, temps: .5, verite: -.7, presence: .3}, effets: ["me.exposition +4"], risque: mensonge}
+  - {id: deleguer, famille: Manœuvrer, verbe: confiez le dossier au ministre, phrase: "Vous confiez le dossier {ministre.a}", cout: 0, sans: true, delegue: true, apport: {dialogue: .4, expertise: .4, autorite: .2, presence: .2}}
+
+  - {id: decret, famille: Gouverner, verbe: prenez un décret, phrase: "Vous prenez un décret", cout: 1, sans: true, apport: {regle: 1.2, autorite: .4, dialogue: -.1}, effets: ["ex.administration -1"]}
+  - {id: mission, famille: Gouverner, verbe: lancez une mission d'inspection, phrase: "Vous lancez une mission d'inspection", cout: .5, sans: true, apport: {expertise: .9, verite: .6, temps: .3}, effets: ["ex.administration -.5"]}
+  - {id: cellule, famille: Gouverner, verbe: réunissez une cellule de crise, phrase: "Vous réunissez une cellule de crise", cout: 1, sans: true, domaines: [catastrophe, securite, sante, numerique, international, energie, territoires], apport: {expertise: .9, autorite: .6, presence: .15}, effets: ["pm.fatigue +2", "en.prevention +.5"]}
+  - {id: juge, famille: Gouverner, verbe: saisissez la justice, phrase: "Vous saisissez la justice", cout: .5, sans: true, domaines: [medias, numerique, social, securite, politique, industrie, sante, catastrophe], apport: {regle: .8, verite: .6, autorite: .3, temps: .2}}
+  - {id: loi, famille: Gouverner, verbe: annoncez une loi, phrase: "Vous annoncez une loi", cout: 1, sans: true, apport: {regle: .8, presence: .4, temps: .3}, effets: ["me.exposition +4"], annonce: true}
+
+offres:
+  - {id: rien, nom: rien, phrase: "", apport: {}}
+  - {id: enveloppe, nom: une enveloppe, phrase: ", avec une enveloppe sur la table", argent: 1, apport: {argent: .8, dialogue: .1}}
+  - {id: calendrier, nom: un calendrier, phrase: ", avec un calendrier de négociation", apport: {dialogue: .3, regle: .35, temps: .3}}
+  - {id: mediateur, nom: un médiateur, phrase: ", avec le nom d'un médiateur", apport: {dialogue: .35, expertise: .45, temps: .2}, pas: [chef_etranger]}
+  - {id: ecrit, nom: un engagement écrit, phrase: ", avec un engagement écrit", apport: {regle: .5, dialogue: .3, verite: .2}, promesse: 1}
+  - {id: parole, nom: votre parole, phrase: ", avec votre seule parole", apport: {dialogue: .25, presence: .2}, promesse: .7, probite: true}
+  - {id: moratoire, nom: une suspension, phrase: ", avec la suspension de la mesure contestée", apport: {dialogue: .6, temps: .5, autorite: -.5}, si_mesure: true, pas: [chef_etranger]}
+  - {id: verite, nom: les vrais chiffres, phrase: ", avec les vrais chiffres", apport: {verite: .7, expertise: .3}}
+  - {id: contrat, nom: un contrat, phrase: ", avec un contrat dans la balance", apport: {diplomatie: .5, argent: .6, verite: -.2}, seulement: [chef_etranger, plateforme, direction]}
+  - {id: silence, nom: votre silence public, phrase: ", avec votre silence public en échange", apport: {diplomatie: .6, temps: .3, verite: -.6}, seulement: [chef_etranger, ambassadeur, journaliste, direction], secret: true}
+
+tons:
+  - {id: cordial, nom: cordial, apport: {dialogue: .2, presence: .1, autorite: -.1}, effets: ["pm.reputation:ecoute +.5"]}
+  - {id: ferme, nom: ferme, apport: {autorite: .35, dialogue: -.12, regle: .1}, effets: ["pm.reputation:fermete +.7", "pm.reputation:ecoute -.3"]}
+  - {id: franc, nom: franc, apport: {verite: .35, dialogue: .05, diplomatie: -.1}, effets: ["pm.reputation:probite +.5"]}
+  - {id: discret, nom: discret, apport: {diplomatie: .3, temps: .15, presence: -.35, verite: -.15}, effets: ["me.exposition -1"]}
+
+# le, a, de : formes grammaticales. voix : registre des réponses.
+acteurs:
+  syndicat: {le: l'intersyndicale, voix: syndicat}
+  direction: {le: la direction du groupe, voix: entreprise}
+  patronat: {le: le patronat, voix: entreprise}
+  agents: {le: les agents du site, voix: syndicat}
+  elus: {le: les élus locaux, voix: elus}
+  prefet: {le: le préfet, voix: administration}
+  depute: {le: "{depute}", voix: elus}
+  agriculteurs: {le: les représentants agricoles, voix: collectif}
+  soignants: {le: les soignants, voix: syndicat}
+  enseignants: {le: les enseignants, voix: syndicat}
+  familles: {le: les familles, voix: familles}
+  collectif: {le: le collectif, voix: collectif}
+  habitants: {le: les habitants, voix: familles}
+  etudiants: {le: les étudiants, voix: collectif}
+  experts: {le: les experts, voix: administration}
+  forces: {le: les forces de l'ordre, voix: administration}
+  plateforme: {le: l'entreprise, voix: entreprise}
+  chef_etranger: {le: "{pays.titre}", voix: etranger}
+  ambassadeur: {le: "l'ambassadeur {pays.de}", voix: etranger}
+  commission: {le: la Commission européenne, voix: etranger}
+  investisseurs: {le: les investisseurs, voix: entreprise}
+  president: {le: le président, voix: president}
+  ministre: {le: "{ministre.le}", voix: ministre}
+  groupe: {le: les députés frondeurs, voix: elus}
+  journaliste: {le: le journaliste, voix: presse}
+  magistrats: {le: les magistrats, voix: administration}

@@ -1,0 +1,20 @@
+# Vrais pays, dirigeants inventés. relation et dépendance : départ du jeu, réglages.
+- {id: allemagne, nom: l'Allemagne, a: en Allemagne, de: d'Allemagne, chef: Katrin Obermeier, titre: la chancelière, ue: true, relation: 48, dependance: 72, t: [allie, ue, riche]}
+- {id: italie, nom: l'Italie, a: en Italie, de: d'Italie, chef: Fabrizio Colantuoni, titre: le président du Conseil italien, ue: true, relation: 22, dependance: 48, t: [allie, ue]}
+- {id: espagne, nom: l'Espagne, a: en Espagne, de: d'Espagne, chef: Inés Valcárcel, titre: la présidente du gouvernement espagnol, ue: true, relation: 45, dependance: 46, t: [allie, ue]}
+- {id: pologne, nom: la Pologne, a: en Pologne, de: de Pologne, chef: Tomasz Wierzbicki, titre: le Premier ministre polonais, ue: true, relation: 34, dependance: 28, t: [allie, ue]}
+- {id: belgique, nom: la Belgique, a: en Belgique, de: de Belgique, chef: Joris Van Haelst, titre: le Premier ministre belge, ue: true, relation: 60, dependance: 40, t: [allie, ue]}
+- {id: royaume_uni, nom: le Royaume-Uni, a: au Royaume-Uni, de: du Royaume-Uni, chef: Eleanor Whitcombe, titre: la Première ministre britannique, relation: 40, dependance: 38, t: [allie, riche]}
+- {id: etats_unis, nom: les États-Unis, a: aux États-Unis, de: des États-Unis, chef: Dale Hutchins, titre: le président des États-Unis, relation: 8, dependance: 80, t: [puissance, riche, contrat]}
+- {id: chine, nom: la Chine, a: en Chine, de: de Chine, chef: Shen Guolin, titre: le président chinois, relation: -8, dependance: 74, t: [puissance, contrat, tension, detention]}
+- {id: russie, nom: la Russie, a: en Russie, de: de Russie, chef: Arkadi Voronine, titre: le président russe, relation: -60, dependance: 22, t: [puissance, tension, hostile, detention]}
+- {id: ukraine, nom: l'Ukraine, a: en Ukraine, de: d'Ukraine, chef: Oleksandr Hrytsenko, titre: le président ukrainien, relation: 62, dependance: 10, t: [allie, guerre]}
+- {id: algerie, nom: l'Algérie, a: en Algérie, de: d'Algérie, chef: Nassim Belkacemi, titre: le président algérien, relation: -30, dependance: 42, t: [mediterranee, tension, contrat, detention]}
+- {id: maroc, nom: le Maroc, a: au Maroc, de: du Maroc, chef: Driss Lamrani, titre: le chef du gouvernement marocain, relation: 52, dependance: 34, t: [mediterranee, contrat]}
+- {id: turquie, nom: la Turquie, a: en Turquie, de: de Turquie, chef: Serdar Akıncı, titre: le président turc, relation: -12, dependance: 34, t: [mediterranee, tension, contrat, detention]}
+- {id: iran, nom: l'Iran, a: en Iran, de: d'Iran, chef: Behrouz Saffari, titre: le président iranien, relation: -52, dependance: 12, t: [tension, hostile, detention]}
+- {id: inde, nom: l'Inde, a: en Inde, de: d'Inde, chef: Arvind Raghunathan, titre: le Premier ministre indien, relation: 42, dependance: 44, t: [puissance, contrat]}
+- {id: emirats, nom: les Émirats, a: aux Émirats, de: des Émirats, chef: Sultan Al Marzouqi, titre: le ministre émirien, relation: 46, dependance: 40, t: [contrat, riche]}
+- {id: senegal, nom: le Sénégal, a: au Sénégal, de: du Sénégal, chef: Aminata Diouf-Sarr, titre: la Première ministre sénégalaise, relation: 24, dependance: 20, t: [afrique, contrat]}
+- {id: niger, nom: le Niger, a: au Niger, de: du Niger, chef: Mahamadou Issaka, titre: le chef de la junte nigérienne, relation: -48, dependance: 30, t: [afrique, tension, hostile, detention, sahel]}
+- {id: tchad, nom: le Tchad, a: au Tchad, de: du Tchad, chef: Hassane Mahadjir, titre: le président tchadien, relation: 6, dependance: 16, t: [afrique, tension, sahel, base]}

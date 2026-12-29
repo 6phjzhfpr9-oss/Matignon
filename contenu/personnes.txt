@@ -1,0 +1,27 @@
+# id | nom | genre | âge | rôle | caractère | ce que l'on sait
+president|Paul-Henri Vasseur|m|57|Président de la République|ironique|Élu l'an dernier avec un programme que personne ne lui rappelle, sauf vous.
+riposte|Mathurin Escoffier|m|52|Président du groupe La Riposte populaire|direct|Il dépose une motion comme on salue.
+front|Josiane Berthelin|f|61|Présidente du groupe Front ouvrier et des Outre-mer|chaleureux|Elle vous reçoit avec du café et une liste.
+ecolos|Isaure Montclar|f|45|Présidente du groupe Écologie et Solidarité|sec|Elle cite vos phrases avec leur date.
+ptp|Armand Lesquin|m|55|Président du groupe Parti du travail et du progrès|prudent|Il peut vous sauver. Il se demande chaque matin si cela le perdra.
+tl|Françoise Etcheverry|f|60|Présidente du groupe Territoires et Libertés|ironique|Vingt-quatre députés, vingt-cinq opinions.
+elan|Édouard Mainvielle|m|49|Président du groupe Élan démocrate|prudent|Votre premier soutien. Il aurait aimé votre place.
+humanistes|Blandine Charrier|f|53|Présidente du groupe Convention humaniste|chaleureux|Elle vous conseille avec douceur, puis publie le conseil.
+cap|Stanislas Verdun|m|50|Président du groupe Cap républicain|sec|Il regarde 2032. Vous êtes entre lui et 2032.
+conservateurs|Philippe Harcourt-Brun|m|62|Président du groupe Les Conservateurs|ironique|Il soutient le gouvernement « texte par texte », et regarde sa montre.
+dl|Hubert de Chassagne|m|64|Président du groupe Droite des libertés|direct|Il trouve que l'Alliance manque de fermeté.
+ap|Mélissande Carpentier|f|43|Présidente du groupe Alliance patriote|sec|Cent vingt députés, une seule voix : la sienne.
+concorde|Marilyse Tessandier|f|58|Secrétaire générale de la Concorde|prudent|Elle signe des accords. Il faut qu'ils ressemblent à des victoires.
+federation|Rachid Bellegarde|m|51|Secrétaire général de la Fédération ouvrière et paysanne|direct|Raffineur. Il ne crie jamais, c'est le problème.
+autonomes|Viviane Chastagnol|f|56|Présidente de l'Union des autonomes|sec|Un million de fonctionnaires, et un excellent service juridique.
+force_libre|Joël Marchandise|m|60|Secrétaire général de Force libre|chaleureux|Il déjeune avec tout le monde et ne signe avec personne.
+base|Inès Barrault|f|34|Porte-parole de la Coordination de base|ironique|Elle refuse d'être reçue, puis raconte la réunion.
+patronat|Renaud Castelnuovo|m|59|Président de la Confédération des entreprises|prudent|Il vous trouve courageux avant les réunions, imprudent après.
+agriculteurs|Gildas Trémoureux|m|54|Président de l'Union des exploitants|direct|Huit cents hectares, et l'oreille de six ministres successifs.
+maires|Solange Peyronnet|f|63|Présidente de l'Association des maires|chaleureux|Trente-cinq mille élus. Elle les cite tous.
+politique|Hortense Vial|f|54|Directrice de cabinet|sec|Vingt ans de cabinets. Elle a vu tomber quatre Premiers ministres.
+budget|Lucien Astruc|m|47|Conseiller budget|prudent|Ancien du Trésor. Il arrondit vers le bas.
+social|Mariam Delvaux|f|41|Conseillère sociale|direct|Elle vient du syndicalisme. Elle a gardé les numéros.
+diplomatie|Côme Ravanel|m|50|Conseiller diplomatique|prudent|Trois ambassades. Il parle au conditionnel.
+parlement|Odile Fabrègues|f|59|Conseillère parlementaire|ironique|Elle compte les voix au crayon, jamais au stylo.
+presse|Tristan Boisseau|m|36|Conseiller presse|chaleureux|Il connaît tous les journalistes. L'inverse est vrai aussi.

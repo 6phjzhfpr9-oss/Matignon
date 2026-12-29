@@ -1,0 +1,31 @@
+# Dépêches du mode jour par jour. h : heure. besoin : axe qui gagne en urgence. effets : petits.
+depeches:
+  - {h: "5 h 50", texte: "Le bilan est revu à la hausse. L'écart avec la version d'hier est déjà une question.", besoin: verite, effets: ["me.credibilite -.6"]}
+  - {h: "6 h 15", texte: "Une radio passe en direct le témoignage d'un enfant. Le standard de Matignon s'arrête deux minutes.", besoin: presence, effets: []}
+  - {h: "6 h 40", texte: "Un élu local dit qu'il n'a reçu aucun appel de l'État. Il en a reçu deux, au mauvais numéro.", besoin: dialogue, effets: ["pm.reseau:elus -1.5"]}
+  - {h: "7 h 05", texte: "Un ministre a donné un chiffre à la matinale. Ce n'est pas le vôtre.", besoin: verite, effets: ["me.credibilite -1.2"]}
+  - {h: "7 h 30", texte: "Les renforts promis hier sont arrivés. Ils cherchent leur point de rendez-vous.", besoin: expertise, effets: ["ex.administration -.5"]}
+  - {h: "8 h 10", texte: "Mathurin Escoffier demande une séance extraordinaire de l'Assemblée. Il la demande depuis le lieu du drame.", besoin: presence, effets: ["pa.obstruction +2"]}
+  - {h: "8 h 45", texte: "Le président vous fait savoir qu'il se rendra sur place demain. Il ne vous demande pas si vous y allez.", besoin: presence, effets: ["ex.president -1"]}
+  - {h: "9 h 20", texte: "Une fausse image circule, vue deux millions de fois. Elle a été prise dans un autre pays, une autre année.", besoin: verite, effets: ["me.reseaux +4"]}
+  - {h: "10 h 00", texte: "Le préfet demande une décision avant midi. Il propose deux options et ne cache pas laquelle il redoute.", besoin: autorite, effets: []}
+  - {h: "11 h 25", texte: "Des volontaires affluent. Ils sont courageux, nombreux et sans consigne.", besoin: expertise, effets: ["op.ralliement +.4"]}
+  - {h: "12 h 10", texte: "Les assureurs publient un communiqué. Il contient le mot « exclusions ».", besoin: argent, effets: ["op.colere +.6"]}
+  - {h: "13 h 00", texte: "Le journal ouvre sur dix-huit minutes d'images. La deuxième est votre silence d'hier.", besoin: presence, effets: ["op.pop -.25"]}
+  - {h: "14 h 30", texte: "Un pays voisin propose son aide. Son ambassadeur l'a annoncé avant de vous appeler.", besoin: diplomatie, effets: []}
+  - {h: "15 h 15", texte: "Les familles sont réunies dans un gymnase. On leur a promis des nouvelles à quatorze heures.", besoin: dialogue, effets: ["op.confiance -.4"]}
+  - {h: "16 h 40", texte: "Un rapport de l'an dernier refait surface. Il décrivait ceci, page 61.", besoin: verite, effets: ["me.credibilite -1"]}
+  - {h: "17 h 20", texte: "Les fonctionnaires sur place n'ont pas dormi depuis trente heures. L'un d'eux l'a dit à une caméra, sans se plaindre.", besoin: argent, effets: ["ex.administration -.6"]}
+  - {h: "18 h 00", texte: "Quatre-vingt-dix élus demandent une aide immédiate. Trente sont de votre majorité.", besoin: argent, effets: ["ex.solidarite -.6"]}
+  - {h: "18 h 50", texte: "Une minute de silence est improvisée sur une place. Personne ne l'a organisée. C'est la plus belle.", besoin: null, effets: ["op.ralliement +.8"]}
+  - {h: "19 h 30", texte: "Deux ministères se renvoient la responsabilité dans deux communiqués presque identiques.", besoin: autorite, effets: ["ex.solidarite -.8"]}
+  - {h: "20 h 05", texte: "Les chaînes demandent si vous parlerez ce soir. Une plante verte occupe déjà le décor.", besoin: presence, effets: []}
+  - {h: "21 h 10", texte: "Un expert qui n'est pas sur place explique ce qui se passe sur place.", besoin: expertise, effets: ["me.reseaux +2"]}
+  - {h: "22 h 25", texte: "Le terrain se calme. Le directeur général dit « pour l'instant », et tout le monde retient « se calme ».", besoin: null, effets: []}
+  - {h: "23 h 40", texte: "Une école propose ses lits. La directrice a ouvert elle-même, en pantoufles.", besoin: null, effets: ["op.ralliement +.3"]}
+  - {h: "2 h 15", texte: "On vous réveille. Il y a du nouveau et il n'est pas bon.", besoin: autorite, effets: ["pm.fatigue +2"]}
+  - {h: "4 h 30", texte: "Un drone de la gendarmerie transmet les premières images nettes. La salle ne dit rien pendant un moment.", besoin: expertise, effets: []}
+ouvertures: ["L'agenda de la semaine est annulé. Les rendez-vous n'ont pas été reportés, ils ont disparu.", "On a débranché la machine à café pour brancher un écran. Tout se décide maintenant à l'heure.", "Hortense Vial a posé votre manteau sur la chaise. Elle n'a rien dit, vous avez compris."]
+clotures:
+  bonne: ["La cellule est levée. Les gens ont rangé les chaises eux-mêmes.", "C'est fini, ou cela y ressemble. Vous dormirez dans votre lit."]
+  mauvaise: ["La cellule est levée faute de décisions à prendre. Il reste celles que l'on vous reprochera.", "Les caméras partent. Les questions restent, avec les familles."]
