@@ -1,0 +1,1932 @@
+// Sécurité, justice, libertés, numérique.
+
+### cyber_hopital : Un hôpital sans ordinateurs
+theme: numerique
+scene: hopital
+ou: ville
+de: Agence de sécurité informatique, 2 h 51
+crise: 4
+duree: 5
+poids: .3 + (60-se.cyber_resilience)/70
+nombres: {rancon: "10", dossiers: "700*k", patients: "410"}
+etat: {reprise_h: "18~5", fuite_h: "50~8"}
+titre: L'hôpital {lieu.de} écrit de nouveau à la main
+enjeu: Faire tourner un hôpital sans écran, ne pas financer le prochain vol, et protéger {dossiers} 000 dossiers intimes.
+une: Au crayon | {Rancon} millions de dollars
+contexte:
+- À 2 h 51, tous les écrans de l'hôpital {lieu.de} ont affiché le même message : {rancon} millions de dollars, sept jours. Les scanners, les analyses et le bloc sont arrêtés. {Patients} patients sont dans leur lit. On cherche les allergies au crayon.
+- Un groupe russophone a chiffré le système et copié {dossiers} 000 dossiers. La doctrine de l'État est de ne pas payer : payer ne garantit rien, et finance la suite. Un hôpital public n'en a pas le droit. Reconstruire prend des mois.
+acteurs:
+medecins_h: les médecins {lieu.de} | leurs scanners | une cellule de crise en visioconférence | h=0 touche=transfert_h,papier
+pirates: le groupe Baikal | l'argent, ou la publicité | qu'on ne réponde pas | h=-60 muet
+agence_h: les ingénieurs de l'État | dix jours sans être dérangés | un ministre dans la salle des serveurs | h=10 touche=rebatir
+patients_h: les patients | savoir si leur dossier est dehors | l'apprendre par un journaliste | h=-5 touche=prevenir_h
+deroules:
+sauvegarde 1 : Une technicienne avait gardé une copie, sur un disque, dans un tiroir. C'était interdit.
+rien_h 1 : Les sauvegardes étaient reliées au réseau. Elles sont chiffrées aussi.
+porte_ouverte .9 : Ils sont entrés par le compte d'un prestataire parti à la retraite. Son mot de passe était le prénom de son chien.
+actions:
+payer_h argent 0 : Faire payer la rançon, discrètement
+? crise
+! On livre parfois une clé. Elle marche parfois. On est rappelé toujours.
++ La clé arrive. Elle rouvre la moitié des fichiers, lentement, dans le désordre. Trois autres hôpitaux reçoivent le même message, le lundi. >> paye_h reprise_h+18 fuite_h+10 tension+16 // bu.ponctuel +.01, se.cyber +8, me.credibilite -3 // Les suivants
+transfert_h @medecins_h presence 0 : Transférer les cas graves vers les hôpitaux voisins
+? crise
++ Trente et une ambulances en une nuit. Un nouveau-né est parti avec son dossier écrit au feutre, sur du sparadrap. >> transfert_h tension-8 h.medecins_h+14 // so.sante -.1, op.confiance +.6
+papier @medecins_h technique 0 : Rappeler les retraités qui savaient travailler sans ordinateur
+? crise
+! Ils ont soixante-dix ans et des classeurs.
++ Une surveillante à la retraite réinvente les fiches de couleur en une matinée. Les internes la suivent comme des canetons. >> papier tension-7 reprise_h+8 h.medecins_h+16 // op.confiance +.5
+isoler_h @agence_h technique 0 : Débrancher toute la région, le temps de comprendre
+? crise
+! Onze autres hôpitaux s'arrêteront une journée. Ils n'ont rien, pour l'instant.
++ (porte_ouverte) On débranche. Le compte du prestataire venait d'ouvrir une session chez le voisin. À six minutes près. >> isole_h fuite_h-14 tension-4 // se.cyber_resilience +2
++ On débranche une journée. Onze directeurs vous ont remercié, en grinçant. >> isole_h fuite_h-8 tension+3 // se.cyber_resilience +1
+rebatir @agence_h technique 2s-5s a=.02 p=50+sauvegarde*24+isole_h*12 : Reconstruire le système, proprement, sans se presser
+! Remettre en route trop tôt, c'est inviter le voleur à rester dîner.
++ (sauvegarde) La technicienne a ouvert son tiroir. Neuf jours de données perdus, pas neuf mois. On hésite entre la sanction et la médaille. >> rebatir reprise_h+50 tension-14 // se.cyber_resilience +3
++ Service par service. La maternité d'abord, la cantine à la fin. À la cantine, on trouve que le crayon allait très bien. >> rebatir reprise_h+36 tension-11 // se.cyber_resilience +3
+- On a rallumé un serveur. Quelqu'un d'autre aussi. >> tension+9 reprise_h-6
+prevenir_h @patients_h verite 1s-2s ferme=taire_h : Prévenir chaque patient dont le dossier a été copié
+! Des lettres difficiles : une dépression, un avortement, un test. Il faut les écrire soi-même.
++ Sept cent mille lettres, et un numéro où quelqu'un répond. Une femme a appelé pour dire merci d'avoir prévenu avant son employeur. >> prevenir_h fuite_h-12 h.patients_h+20 tension-6 // op.confiance +1.5, me.credibilite +2
+taire_h politique 0 ferme=prevenir_h : Ne pas parler de la fuite des dossiers
+! Vous avez soixante-douze heures pour prévenir l'autorité chargée des données. C'est la loi, y compris pour vous.
++ Personne n'en parle. Le groupe Baikal, lui, a un site. >> taire_h fuite_h+10 // op.confiance -.4
+traquer_h diplomatie 5s-9s p=38+isole_h*10 : Traquer le groupe avec les polices européennes
+? non crise
++ Arrestation à Kharkiv, serveurs saisis à Rotterdam. On retrouve les dossiers, et une liste de deux cents futurs clients. On les a appelés. >> traquer_h fuite_h-24 tension-9 // se.cyber -8, in.ue.credit +2
+- Le serveur est dans un pays qui ne répond pas. Le pays a tout de même envoyé un accusé de réception. >> tension+4
+doubler_h argent 5s-9s a=.12 p=62 : Payer une vraie sécurité à tous les hôpitaux
+? non crise
+! Personne ne vous remerciera pour ce qui n'arrivera pas.
++ (porte_ouverte) On ferme neuf mille comptes de gens partis. L'un d'eux était mort en 2009. Il était très actif. >> doubler_h fuite_h-10 tension-7 // se.cyber_resilience +10, en.prevention +2, so.sante +.2
++ Des sauvegardes débranchées, partout. Des exercices au crayon, une fois par an. La surveillante préside. >> doubler_h tension-6 // se.cyber_resilience +8, en.prevention +2, so.sante +.2
+- Le marché a été gagné par le prestataire du chien. >> tension+6
+alertes:
+2j (non transfert_h) : Un homme de soixante et un ans attend un scanner. On l'a envoyé à cent kilomètres, trop tard d'une heure. >> tension+17 // op.confiance -1.2, so.sante -.4 // Une heure
+7j (non payer_h et fuite_h > 38) : Baikal publie un premier paquet : onze gigaoctets. On y trouve votre voisine. >> fuite_h+16 tension+14 // op.confiance -1 // Onze gigaoctets
+3s (taire_h) : Une étudiante découvre son dossier en ligne. Elle a prévenu l'hôpital. L'hôpital le savait. >> tension+18 // me.credibilite -3.5, op.confiance -2
+6s (paye_h) : On apprend le montant. Les trois hôpitaux suivants aussi. >> tension+15 // me.credibilite -2, se.cyber +4
+point:
+(reprise_h < 36) L'hôpital travaille à la main.
+(reprise_h >= 36 et reprise_h < 66) Une partie des services est rétablie.
+(reprise_h >= 66) L'hôpital fonctionne normalement.
+(fuite_h > 48) Des dossiers médicaux circulent.
+(fuite_h <= 34) La fuite est contenue.
+(non prevenir_h et non taire_h) Les patients ne savent pas que leurs dossiers ont été copiés.
+(paye_h) La rançon a été payée.
+notes:
+politique>transfert_h (crise et non transfert_h) Déplacez les plus graves ce soir. Avec du papier, on ne surveille pas un cœur.
+social>papier (crise et non papier) Appelez les retraitées. Elles ont fait quarante ans de crayon.
+budget>payer_h* (crise et non paye_h) Dix millions. Reconstruire en coûtera vingt. Je n'aime pas ce que je viens de dire.
+diplomatie>isoler_h (crise et non isole_h) Débranchez les voisins. S'ils sont entrés par un prestataire, ils ont la clé de l'immeuble.
+politique>rebatir ((isole_h ou non crise) et non rebatir) Dix jours aux ingénieurs. Et que personne ne leur demande où ils en sont.
+social>prevenir_h (non prevenir_h et non taire_h) Écrivez aux patients. Certains secrets font perdre un emploi ou une famille.
+presse>taire_h* (non prevenir_h et non taire_h) On peut ne pas parler des dossiers. On ne nous l'a pas demandé.
+diplomatie>traquer_h (non crise et non traquer_h) Les Néerlandais ont vu passer quelque chose. Demandons.
+budget>doubler_h (non crise et rebatir et non doubler_h) Cent vingt millions pour tous les hôpitaux. J'ai compté ce que celui-ci nous coûte. Je signe.
+issues:
+reussite crayon (reprise_h >= 62 et prevenir_h et fuite_h <= 44 et non paye_h et non crise) Un exercice au crayon :: Une fois par an, on éteint tout. La surveillante chronomètre. || Vous n'avez rien payé, et vous avez écrit les lettres. >> op.pop +.5*k, op.confiance +2.5, se.cyber_resilience +6, so.sante +.3, pm.reputation:competence +3
+echec client ((explose ou terme) et (paye_h ou taire_h)) Un bon client :: Le site de Baikal vous cite, avec une note de satisfaction. || On a acheté une clé à celui qui fabrique les serrures. >> op.pop -.8*k, op.confiance -2.5, se.cyber +8, me.credibilite -4
+compromis remis (terme et reprise_h >= 50) Remis en route :: Les écrans sont revenus. Les dossiers sont toujours dehors. || L'hôpital marche. La prochaine nuit aussi se prépare. >> se.cyber_resilience +2, op.confiance -.3
+echec noir_h (explose) Quatre mois au crayon :: On a fini par fabriquer des taille-crayons. || Un hôpital sans écran tient dix jours. Pas une saison. >> op.pop -.8*k, so.sante -2, op.confiance -2
+pourrissement compte_h (terme) Le compte du prestataire :: Il est toujours actif. Le chien va bien. || On a changé les ordinateurs. >> so.sante -.6, se.cyber +2
+reel:
+- En août 2022, l'hôpital de Corbeil-Essonnes est paralysé par un rançongiciel. Les pirates réclament dix millions de dollars, puis publient des données de patients. L'État refuse de payer.
+- Une fuite de données personnelles doit être signalée à la CNIL dans les 72 heures, selon le règlement européen (RGPD).
+sources: fr:Rançongiciel; fr:Centre hospitalier sud-francilien; https://www.ccomptes.fr/fr/publications/la-securite-informatique-des-etablissements-de-sante
+
+### plateforme : Le réseau qui rend malade
+theme: numerique
+scene: palais
+famille: societe
+de: Commission européenne
+duree: 5
+poids: .5
+objets: Klyk | Vire | Bulle | Onde
+nombres: {heures: "3", millions: "21", amende: "6"}
+etat: {preuve_pl: "30~6", pression: "28~6"}
+titre: {Objet} refuse d'ouvrir son algorithme
+enjeu: Contraindre une entreprise plus riche que votre budget de la justice, avec un droit européen que vous ne tenez pas seul.
+une: {Heures} heures par jour | Pour vous
+contexte:
+- {Objet} a {millions} millions d'utilisateurs en France, qui y passent près de {heures} heures par jour. Un rapport accuse son fil « Pour vous » de pousser des contenus sur le suicide aux adolescents, et des comptes inventés en période électorale.
+- Le règlement européen sur les services numériques donne le pouvoir à la Commission : enquête, accès aux données, amende jusqu'à {amende} % du chiffre d'affaires mondial. Seule, la France ne peut presque rien imposer à une plateforme installée en Irlande. Son gouvernement d'origine a prévenu : une amende sera « une attaque ».
+acteurs:
+plateforme_a: la direction de {objet} | gagner deux ans | ouvrir les données | h=-10 muet
+bruxelles_pl: la Commission | un dossier qui tienne devant un juge | un tweet de ministre | h=in.ue.credit-50 touche=dossier_pl
+ingenieure: une ingénieure de {objet} | parler sans perdre sa maison | être nommée | h=0 touche=protege_pl
+parents_pl: des parents | que cela s'arrête ce soir | « l'éducation au numérique » | h=-10 touche=protege_pl
+deroules:
+sait_pl 1.1 : L'entreprise sait. Une étude interne le dit, avec des graphiques.
+ingerence_pl .9 : Onze mille comptes ont été créés la même nuit. Ils aiment tous le même candidat et ne dorment jamais.
+commerce_pl .9 : Son pays d'origine menace vos vins et vos avions. La menace est chiffrée.
+actions:
+convoquer @plateforme_a autorite 0 : Convoquer ses dirigeants à Matignon
+! Ils enverront quelqu'un de très poli.
++ Il est venu, très poli, avec des graphiques. Il a dit onze fois « bien-être ». Vous avez reçu un sac en toile. >> convoquer tension-3 // me.exposition +2
+protege_pl @ingenieure dialogue 1s-2s p=62 : Mettre l'ingénieure à l'abri, avec un avocat et un statut
+! Elle risque un procès qui dure plus longtemps que votre gouvernement.
++ (sait_pl) Elle avait un disque dur dans un sac de couches. « Page 40, regardez la page 40. » Une courbe : le temps passé, la tristesse. Elles montent ensemble. >> protege_pl preuve_pl+42 h.ingenieure+24 tension-4
++ (ingerence_pl) Elle montre comment on achète mille amis pour onze euros. La démonstration dure quatre minutes. Vous avez désormais mille amis. >> protege_pl preuve_pl+34 h.ingenieure+24 // se.ingerence -3
++ Elle parle. C'est utile, et moins spectaculaire que l'espérait la presse. >> protege_pl preuve_pl+28 h.ingenieure+20
+- Elle a reçu une lettre de quarante pages. Elle a renoncé, en s'excusant. >> tension+5
+tester_pl technique 2s-4s a=.01 p=68 : Créer deux cents faux comptes d'enfants et regarder ce qu'on leur montre
+! Des agents de l'État passeront trois semaines à regarder ce que regardent les enfants. Prévoyez quelqu'un pour eux.
++ En onze minutes, un faux compte de treize ans reçoit sa première vidéo sur le suicide. L'agent a demandé une pause, puis il a continué. >> tester_pl preuve_pl+28 tension-3 // me.credibilite +2
+- Les faux comptes ont été repérés, puis envahis par des recettes de cuisine. >> tension+3
+dossier_pl @bruxelles_pl diplomatie 5s-8s t=1.5 p=preuve_pl+in.ue.credit*.2-28 encore=protege_pl,tester_pl : Porter un dossier complet à la Commission
+! Bruxelles est lente. Quand elle finit, elle fait mal.
++ La Commission ouvre l'enquête et exige les données sous dix jours. {Objet} découvre que l'Irlande est en Europe. >> dossier_pl pression+36 tension-8 // in.ue.credit +4
+- « Intéressant. » C'est ce que l'on dit à Bruxelles quand il manque des annexes. >> tension+4
+allies_pl @bruxelles_pl diplomatie 3s-5s p=54 : Rallier six pays pour que la Commission ne recule pas
+? commerce_pl ou dossier_pl
++ (commerce_pl) Six signatures. La menace sur vos vins se divise désormais par sept. Un Allemand a commandé du bourgogne, par solidarité. >> allies_pl pression+20 tension-8 // in.ue.credit +4
++ Six pays écrivent la même lettre. Elle est en anglais, avec six accents. >> allies_pl pression+18 tension-5 // in.ue.credit +3
+- L'Irlande regrette de ne pas avoir été consultée. Elle héberge tout le monde. >> tension+3
+couper_pl autorite 0 : Suspendre {objet} en France
+! Il faut un juge, des faits très graves, et un moyen technique qui dure plus d'une nuit.
++ Coupé à minuit. À minuit neuf, la moitié du pays est officiellement en Norvège. Le Conseil d'État suspend la suspension le jeudi. >> couper_pl pression-10 tension+18 // op.confiance -1.5, op.cat.inactifs -.4*k, in.pays.relation:etats_unis -4 // Neuf minutes en Norvège
+plainte_pl @plateforme_a autorite 1m-2m p=36+preuve_pl*.4 : Transmettre les preuves au parquet
+? preuve_pl >= 50
++ Une perquisition au siège parisien. Il y avait surtout des poufs. Et un serveur que personne n'avait mentionné. >> plainte_pl pression+24 h.plateforme_a-20 tension-6 // op.injustice -1, in.pays.relation:etats_unis -2
+- L'établissement parisien « ne fait que du marketing ». C'est écrit sur les poufs. >> tension+3
+accord_pl @plateforme_a dialogue 3s-5s p=pression-14 : Négocier sous la menace : fil neutre pour les mineurs, données ouvertes
+? pression >= 50 :: Vous n'avez rien pour les y obliger.
+! Signez avec un contrôle. Sinon, vous signez un communiqué.
++ Pour les moins de dix-huit ans, plus de fil sans fin la nuit. Les chercheurs ont accès aux données. Une mère dit que son fils s'est ennuyé dimanche. Elle avait l'air émue. >> accord_pl pression+10 tension-20 // op.confiance +1.5
+- Ils proposent un bouton. Il est au bout de neuf menus. >> tension+3
+alertes:
+2s (non protege_pl) : Une mère lit à l'Assemblée les dernières vidéos que sa fille a regardées. Elle s'arrête à la sixième. Il y en avait quatre-vingts. >> tension+11 // op.confiance -.6 // La sixième vidéo
+5s (ingerence_pl et non dossier_pl) : Onze mille comptes changent d'avis la même nuit, sur vous cette fois. >> tension+9 // me.reseaux +8, op.pop -.4*k, se.ingerence +3
+2m (commerce_pl et pression > 46 et non allies_pl) : Une taxe de 30 % sur vos vins, annoncée à trois heures du matin, avec deux fautes. >> tension+13 // ec.croissance -.03, op.cat.independants -.5*k
+3m (pression < 40) : Le directeur de {objet} est invité à un dîner officiel. Il est placé à votre droite. >> tension+8 // me.credibilite -1.5
+point:
+(preuve_pl < 50) On accuse sans preuve solide.
+(preuve_pl >= 50) Les preuves tiennent.
+(pression < 40) L'entreprise ne craint rien.
+(pression >= 40 et pression < 66) L'entreprise commence à prendre l'affaire au sérieux.
+(pression >= 66) L'entreprise doit négocier.
+(commerce_pl et non allies_pl) Son pays d'origine menace la France de représailles.
+(couper_pl) La coupure a été contournée puis annulée.
+notes:
+presse>convoquer* (non convoquer) Convoquez-les. Le perron, la voiture noire, votre air grave.
+social>protege_pl (non protege_pl) Il y a une ingénieure. Elle a peur, elle a deux enfants et une page 40.
+politique>tester_pl (non tester_pl) Faisons comme si nous avions treize ans. Onze minutes devraient suffire.
+politique>couper_pl* (non couper_pl) Coupez-les. On verra bien qui a besoin de qui.
+diplomatie>dossier_pl (preuve_pl >= 56 et non dossier_pl) Portez cela à Bruxelles. Seuls, nous pouvons surtout être très en colère.
+diplomatie>allies_pl ((commerce_pl ou dossier_pl) et non allies_pl) À sept, une représaille se divise. À un, elle a votre nom et le prix du vin.
+parlement>plainte_pl (preuve_pl >= 50 et non plainte_pl) Mettre la vie de quelqu'un en danger est un délit. Même avec des poufs.
+diplomatie>accord_pl (pression >= 66 et non accord_pl) Ils sont prêts à signer. Exigez de vérifier. Un bouton n'est pas un droit.
+issues:
+reussite ennui (accord_pl et preuve_pl >= 50 et non couper_pl) Un dimanche d'ennui :: On signale dans plusieurs villes des enfants dehors, sans raison précise. || Des preuves d'abord, des alliés ensuite, un accord vérifié enfin. >> op.pop +.4*k, op.confiance +2.5, in.ue.credit +4, id.dependance -.5, se.ingerence -4, me.reseaux -6
+compromis amende_pl (terme et pression >= 52) Une amende :: Six cents millions. Ils ont provisionné le double. || Bruxelles a frappé. Le fil continue de couler. >> in.ue.credit +2, op.confiance +.3
+echec norvege (explose ou (terme et couper_pl)) La Norvège :: On compte quatorze millions de Norvégiens de plus. || On a coupé un robinet dans un pays de fontaines. >> op.confiance -2.5, op.pop -.4*k, me.reseaux +6, me.credibilite -3
+pourrissement bouton (terme) Neuf menus :: Le bouton existe. Quelqu'un l'a trouvé, en mars. || Ils ont gagné deux ans. C'est ce qu'ils voulaient. >> op.confiance -.8, me.reseaux +3
+reel:
+- Le règlement européen sur les services numériques (DSA) prévoit des amendes pouvant atteindre 6 % du chiffre d'affaires mondial. En décembre 2025, la Commission inflige une première amende, de 120 millions d'euros, au réseau X.
+- En octobre 2021, Frances Haugen, ancienne salariée de Facebook, remet des études internes montrant que l'entreprise connaissait des effets d'Instagram sur la santé mentale d'adolescentes.
+- En septembre 2025, une commission d'enquête de l'Assemblée sur TikTok conclut à des effets graves sur les mineurs.
+sources: fr:Règlement sur les services numériques; fr:Frances Haugen; https://www.vie-publique.fr/rapport/300252
+
+### ia_emploi : La machine qui répond
+theme: numerique
+scene: usine
+ou: metropole
+de: Ministère du Travail
+duree: 6
+poids: .3 + (id.ia_emploi-20)/60
+objets: d'une assurance | d'une banque en ligne | d'un cabinet comptable | d'un centre d'appels
+nombres: {postes: "1100*k", productivite: "4", ages: "52"}
+etat: {effet_ia: "20~5", part: "26~6"}
+titre: {Postes} postes remplacés {lieu.a}
+enjeu: Un progrès réel, des gens réels, et personne qui sache lequel des deux va le plus vite.
+une: Elle répond très bien | {Postes} postes
+contexte:
+- La direction {objet} supprime {postes} postes {lieu.a}. Un programme répond désormais aux clients. Il est poli, disponible, et il s'est trompé moins souvent que les humains au test. Les salariés l'ont entraîné pendant un an, sans qu'on leur dise pourquoi.
+- Personne ne sait mesurer l'effet total : des études vont de quelques pour cent à un quart des emplois transformés. Un règlement européen encadre les usages dangereux. Rien n'interdit de remplacer quelqu'un. Un comité d'entreprise doit être consulté avant.
+acteurs:
+employees: les salariées {lieu.de} | un métier qui existe dans cinq ans | un « bilan de compétences » | h=-15 touche=metier_ia,part_ia
+directeur_ia: la direction | aller vite, avant le concurrent | être la seule à payer | h=5 muet
+jeunes_ia: les jeunes diplômés | un premier emploi | le deuxième | h=-10 touche=metier_ia
+inventeurs: les entreprises françaises d'IA | des clients | une taxe sur le mot | h=10 muet
+deroules:
+marche_ia 1 : Le programme fait vraiment le travail. Mieux, le lundi.
+rate_ia 1 : Au bout de trois mois, les clients demandent à parler à quelqu'un. Il n'y a plus quelqu'un.
+debut_ia .9 : Ce sont les premiers emplois qui disparaissent. Ceux où l'on apprenait.
+actions:
+futur_ia politique 0 : Inviter les salariées à « se réinventer »
+! Elles ont {ages} ans en moyenne et une maison à finir de payer.
++ L'une d'elles a demandé en quoi. On n'avait pas préparé cette question. >> futur_ia tension+10 h.employees-14 // op.cat.employes -.5*k // « En quoi ? »
+interdire_ia autorite 1s : Interdire les licenciements liés à l'IA
+! Il faudra définir « lié ». Et « IA ».
++ Le mot « IA » disparaît des plans sociaux. On licencie désormais pour « simplification ». >> interdit_ia effet_ia-4 tension+6 // so.patronat -5, id.techno -1.5
+mesurer_ia technique 2s-4s p=66 : Obliger les grandes entreprises à dire ce qu'elles automatisent
+! On ne peut pas partager ce que l'on ne compte pas.
++ (debut_ia) Le tableau montre un trou : les moins de vingt-six ans. On n'a renvoyé personne. On n'a pas embauché. >> mesurer_ia effet_ia+26 su_ia tension-4 // me.credibilite +2
++ (rate_ia) Une entreprise sur trois a déjà réembauché, en silence, parfois les mêmes, parfois moins cher. >> mesurer_ia effet_ia+26 su_ia tension-4 // me.credibilite +2
++ On sait enfin où, combien et à quelle vitesse. C'est plus lent qu'on ne le craint, et plus sûr. >> mesurer_ia effet_ia+24 su_ia tension-4 // me.credibilite +2
+- Quatre-vingts pour cent ont répondu « innovation ». >> tension+3
+consulter_ia @employees autorite 1s-2s p=58 : Suspendre le plan tant que les salariées n'ont pas été consultées
+! Un juge l'a déjà ordonné ailleurs. L'employeur a oublié de leur demander leur avis sur leur remplaçant.
++ Le plan est suspendu. Pendant la consultation, une salariée montre trois erreurs du programme. L'une a coûté une maison à un client. >> consulter_ia part+18 h.employees+18 h.directeur_ia-8 tension-9
+- L'employeur a produit un compte rendu de consultation. Il était très bien écrit. Par qui, on s'en doute. >> tension+6
+metier_ia @employees argent 2m-3m a=.12 p=46+su_ia*16 : Payer six mois de formation vers des métiers qui recrutent
+! Vers quoi ? C'est toute la question. Il faut la poser région par région.
++ (marche_ia) Quatre cents deviennent contrôleuses de la machine : elles la surveillent, la corrigent, la débranchent. L'une dit que c'est comme avoir un stagiaire très sûr de lui. >> metier_ia effet_ia+22 part+16 h.employees+22 tension-10 // id.ia_emploi -4, id.emploi +.08
++ Six cents retrouvent un poste : l'hôpital, l'école, l'artisanat. On manque de gens partout où il faut des mains. >> metier_ia effet_ia+18 part+12 h.employees+18 tension-8 // id.ia_emploi -3, id.emploi +.06
+- La formation est assurée par un programme. >> tension+8 // La formatrice
+part_ia @directeur_ia dialogue 4s-7s p=30+su_ia*18+part*.3 encore=su_ia,consulter_ia : Obtenir que les gains soient partagés : temps, salaire, emplois
+? su_ia :: On ne partage pas un gain que personne n'a mesuré.
++ Un accord : un tiers du gain en salaires, un tiers en temps, un tiers en recherche. On rentre à seize heures le vendredi. La machine reste. >> part_ia part+36 tension-13 h.employees+18 // op.injustice -1.5, op.cat.employes +.6*k
+- « Quel gain ? » Il est à la page 3 de leur rapport annuel. >> tension+4
+taxe_ia argent 2s-4s p=40 : Taxer les robots
+! Une machine à laver est un robot. Un tableur aussi. Bon courage.
++ La taxe est votée. Elle s'applique à cent quarante entreprises et à une machine à café. >> taxe_ia part+8 tension+4 // so.patronat -6, id.techno -2.5, bu.promesses -.05
+- Le Conseil d'État demande une définition. Vous aussi. >> tension+4
+humain_ia @employees autorite 3s-5s p=66 : Garantir à chacun le droit de parler à un humain
++ (rate_ia) « Tapez 9 pour quelqu'un. » Huit appels sur dix tapent 9. On a réembauché trois cents personnes. Elles disent bonjour avec un léger triomphe. >> humain_ia effet_ia+18 part+14 tension-9 // op.confiance +1.5, op.pop +.3*k, op.cat.inactifs +.6*k
++ On peut toujours parler à quelqu'un. Peu de gens le font, tous vérifient que c'est possible. >> humain_ia effet_ia+8 part+8 tension-6 // op.confiance +1, op.pop +.2*k
+- L'humain est joignable de dix heures à dix heures quinze. >> tension+4
+premier_ia @jeunes_ia argent 1m-2m a=.15 p=58 : Aider les premières embauches, là où l'on apprend encore
+? debut_ia ou su_ia
++ (debut_ia) Quarante mille premiers contrats, avec un vieux à côté. Le jeune tape plus vite, le vieux sait pourquoi. >> premier_ia effet_ia+18 part+10 h.jeunes_ia+22 tension-7 // id.emploi +.1, id.ia_emploi -3
++ Quinze mille contrats. C'est peu, et c'est quinze mille. >> premier_ia effet_ia+8 h.jeunes_ia+12 // id.emploi +.04
+- L'aide paie des embauches déjà signées. On le sait depuis toujours, à chaque fois. >> // bu.promesses +.02
+alertes:
+2s (non consulter_ia) : On reçoit les lettres de licenciement. Elles sont chaleureuses et sans faute. Le même programme les a écrites. >> tension+13 // op.cat.employes -.6*k // Chaleureuse et sans faute
+2m (rate_ia et non humain_ia) : Le programme a accordé un remboursement à onze mille clients, puis s'en est excusé, puis l'a accordé de nouveau. L'action baisse. >> tension+6 effet_ia+6
+3m (debut_ia et non premier_ia) : La promotion d'une grande école de commerce n'a pas trouvé de travail. On découvre soudain le problème. >> tension+10 // op.cat.cadres -.8*k
+4m (effet_ia < 44) : {ages} autres entreprises annoncent la même chose, dans des termes voisins. Très voisins. >> tension+12 // id.ia_emploi +4, ec.chomage +.05
+point:
+(effet_ia < 40) On ne sait pas ce qui change ni pour qui.
+(effet_ia >= 40 et effet_ia < 66) Une partie des salariés est accompagnée.
+(effet_ia >= 66) Le changement est maîtrisé.
+(part < 44) Les gains vont surtout aux actionnaires.
+(part >= 66) Les gains sont partagés.
+(su_ia et debut_ia) Les premiers emplois des jeunes disparaissent.
+(rate_ia et non humain_ia) Les clients réclament un humain.
+notes:
+presse>futur_ia* (non futur_ia) « C'est une chance de se réinventer. » C'est tourné vers l'avenir.
+politique>interdire_ia* (non interdit_ia) Interdisez. On trouvera la définition après.
+budget>mesurer_ia (non mesurer_ia) On parle de millions d'emplois, et personne n'a compté jusqu'à mille. Obligeons-les à le dire.
+social>consulter_ia (non consulter_ia) Elles ont formé la machine pendant un an sans le savoir. Un juge serait intéressé.
+social>metier_ia (su_ia et non metier_ia) Demandez, région par région, qui manque de monde. La réponse est : tout ce qui a des mains.
+social>premier_ia (su_ia et debut_ia et non premier_ia) Si l'on supprime les premiers emplois, on n'aura plus de seconds. Payez l'apprentissage.
+parlement>humain_ia (non humain_ia) Le droit de parler à quelqu'un. Une ligne dans la loi. Je la voterais deux fois.
+budget>taxe_ia* (non taxe_ia) Taxons les robots. Je commence par lequel ?
+budget>part_ia (su_ia et part >= 40 et non part_ia) On connaît le gain, page 3 de leur rapport. Demandons un tiers pour elles.
+issues:
+reussite touche9 (effet_ia >= 62 et part >= 62 et non futur_ia et non taxe_ia) Tapez 9 :: Quelqu'un répond. Elle a cinquante-trois ans, un stagiaire très sûr de lui, et son vendredi. || Vous avez compté, puis partagé. >> op.pop +.4*k, id.emploi +.15, id.ia_emploi -6, op.injustice -2, op.confiance +2, id.techno +1
+compromis transition (terme et effet_ia >= 48) Une transition :: Six cents ont changé de métier, cinq cents de vie. || On a amorti. On n'a pas réparti. >> id.ia_emploi -2, op.cat.employes -.2*k
+echec lettres_ia (explose) Sans faute :: On a fini par recevoir une lettre du programme, à Matignon. Il candidatait. || On a débattu du mot pendant que la chose s'installait. >> op.pop -.6*k, id.emploi -.15, id.ia_emploi +7, op.cat.employes -1.5*k, op.injustice +2.5
+pourrissement simplif (terme) Une simplification :: C'est le mot retenu. || Le progrès est passé, sans s'arrêter. >> id.ia_emploi +4, id.emploi -.05, op.injustice +1
+reel:
+- Le Fonds monétaire international estime en 2024 qu'environ 40 % des emplois dans le monde, 60 % dans les économies avancées, sont exposés à l'intelligence artificielle. Les effets nets sur l'emploi restent très incertains.
+- En février 2025, le tribunal judiciaire de Nanterre suspend le déploiement d'outils d'IA dans une entreprise, faute de consultation achevée des représentants du personnel.
+- L'entreprise suédoise Klarna, qui avait remplacé des conseillers par une IA, a annoncé en 2025 réembaucher des humains pour son service client.
+sources: fr:Législation sur l'intelligence artificielle; https://www.vie-publique.fr/rapport/293444-ia-notre-ambition-pour-la-france
+
+### attentat : Un attentat
+theme: securite
+scene: palais
+ou: ville
+crise: 7
+majeure: true
+drame: true
+duree: 5
+repos: 300
+de: Cellule de crise, 21 h 47
+poids: .2 + se.terrorisme/160
+nombres: {morts: "7*k", blesses: "31*k", minutes: "11"}
+etat: {menace_at: "56~7", union_at: "58~7"}
+titre: {Lieu.a}, 21 h 36
+enjeu: Protéger ce soir, dire vrai cette nuit, et ne pas offrir à ceux qui l'ont fait le pays qu'ils espèrent.
+une: {Lieu.nom} | Leurs prénoms
+contexte:
+- À 21 h 36, un homme a tiré sur une terrasse {lieu.a}. {Morts} morts, {blesses} blessés. Il a été tué {minutes} minutes plus tard. On ne sait pas s'il était seul. Les réseaux donnent déjà trois noms. Les trois sont faux.
+- L'enquête appartient au parquet antiterroriste : lui seul donne le nom et le motif. Vous commandez la sécurité : écoles, stades, frontières. L'état d'urgence se décide en Conseil des ministres, pour douze jours ; au-delà, il faut une loi.
+acteurs:
+victimes_at: les blessés et les familles | un prénom sur une liste, ce soir | un discours avant la liste | h=0 touche=liste_at,victimes_f
+procureur_at: le procureur antiterroriste | parler le premier du coupable | un ministre qui devance | h=5 touche=silence_at
+prefets_at: les préfets | des ordres clairs | cinq ordres | h=10 touche=proteger_at
+oppos_at: l'opposition | être associée | être accusée | h=-5 touche=unite_at
+deroules:
+seul_at 1.1 : Il était seul. Il était suivi par un médecin, puis plus par personne.
+complices .9 : Il n'était pas seul. Une voiture grise a quitté la rue à 21 h 38.
+connu_at 1 : Un service l'avait signalé. La fiche a changé de bureau au mois de mai.
+actions:
+proteger_at @prefets_at autorite 0 : Protéger les écoles, les gares et les lieux de culte cette nuit
+? crise
++ (complices) Douze mille hommes. À 4 h 10, un barrage arrête une voiture grise, près d'Orange. Deux passagers. Ils avaient un plan d'école. >> proteger_at menace_at-30 tension-12 // se.renseignement +1, so.securite +.4
++ Douze mille hommes devant des portes. Les enfants, le lendemain, leur ont donné des dessins. >> proteger_at menace_at-18 tension-8
+silence_at @procureur_at verite 0 ferme=nom_at : Laisser le procureur parler le premier du coupable
+? crise
++ Le procureur parle à une heure du matin. Quatre phrases exactes. Les trois faux noms meurent dans la nuit. L'un des trois était boulanger. Il a rouvert. >> silence_at union_at+10 h.procureur_at+16 tension-6 // me.credibilite +2
+nom_at politique 0 ferme=silence_at : Donner tout de suite une origine et un motif
+? crise
+! On vous le demande. On vous le demandera plus fort encore si vous vous trompez.
++ (seul_at) Le motif n'était pas celui-là. À six heures, on avait déjà brûlé une épicerie. >> nom_at union_at-26 tension+18 // me.credibilite -4, op.confiance -2, so.ordre -1.5 // Une épicerie
++ Le motif était le bon. Le complice l'a entendu à la radio et a jeté son téléphone. >> nom_at union_at-10 menace_at+12 tension+8 // me.credibilite -1
+liste_at @victimes_at presence 0 t=1 : Ouvrir un lieu pour les familles, et y aller sans caméra
+? crise
+! Il n'y a rien à dire. Il faut y être.
++ Un gymnase, du café, des infirmières. On lit les prénoms à voix basse, par famille. Vous étiez assis au troisième rang. Personne ne l'a raconté, sauf une femme, dix ans plus tard. >> liste_at union_at+14 h.victimes_at+24 tension-7 // op.confiance +1.5
+unite_at @oppos_at dialogue 1j-2j p=66-nom_at*30 : Réunir tous les partis, et leur dire ce que vous savez
++ Ils sont tous venus. Chacun a su la même chose à la même heure. L'un d'eux a éteint son téléphone le premier. >> unite_at union_at+18 h.oppos_at+20 tension-8 // pa.p_censure -8, ex.capital +2
+- L'un d'eux est sorti pour parler dehors. >> union_at-8 tension+6
+urgence_at autorite 1j-2j : Décréter l'état d'urgence
+! Perquisitions la nuit, assignations, sans juge. Douze jours. On sait y entrer.
++ (complices) Cent soixante perquisitions. La onzième était la bonne. >> urgence_at menace_at-22 tension-5 union_at-2 // se.terrorisme -4, op.confiance -.4
++ Cent soixante perquisitions. Aucune n'était la bonne. On a remplacé cent soixante portes. >> urgence_at menace_at-8 union_at-8 // op.confiance -1, op.injustice +1
+enquete_at @procureur_at technique 2s-5s p=58+proteger_at*8 : Donner aux enquêteurs tout ce qu'ils demandent, et rien d'autre
+? non crise :: Cette nuit, on compte les gens.
++ (complices) Quatre arrestations. L'argent venait d'une cagnotte pour un puits. Le puits n'existait pas. >> enquete_at menace_at-24 tension-10 // se.terrorisme -8, se.renseignement +2
++ (connu_at) On remonte la fiche. Elle a passé cinq mois dans une armoire, rangée au bon endroit, dans le mauvais bureau. >> enquete_at su_at menace_at-16 tension-6 // se.renseignement +1
++ Il était seul. On a mis des mois à le prouver, ce qui est plus long que d'en inventer d'autres. >> enquete_at menace_at-14 tension-6 // se.terrorisme -3
+- La piste s'arrête à un téléphone jeté dans un canal. On cherche le canal. >> tension+3
+dire_at verite 1s : Révéler vous-même la fiche oubliée
+? su_at
+! C'est votre administration, pas votre faute. On ne fera pas la différence.
++ « Un homme l'avait signalé. Il avait raison. Voici pourquoi on ne l'a pas écouté. » L'agent a reçu quatre cents lettres. Il en a lu une à voix haute, chez lui. >> dire_at union_at+10 tension-6 // op.confiance +2, me.credibilite +5, op.pop -.3*k
+victimes_f @victimes_at argent 1s-3s a=.02 : S'occuper des blessés pour des années, pas pour une semaine
++ Un interlocuteur par famille, avec un prénom et une ligne directe. L'homme de la table 6 a mis huit mois à retourner sur une terrasse. L'interlocutrice est venue avec lui. >> victimes_f h.victimes_at+22 union_at+8 tension-6 // op.confiance +1.5
+loi_at politique 3s-6s p=52 : Faire voter une loi nouvelle contre le terrorisme
+? non crise
+! La trentième en quarante ans. Personne n'a relu les vingt-neuf.
++ Votée par presque tous. L'article 6 sera censuré, l'article 9 regretté. >> loi_at menace_at-4 // so.securite +.4, op.confiance -.4, pa.gr.relation:conservateurs +3, pa.gr.relation:ecolos -3
+- Le débat a mal tourné. Quelqu'un a parlé « des familles », sans les prévenir. >> union_at-12 tension+7
+renseign argent 5s-9s a=.08 p=60 : Réparer ce qui n'a pas marché : fiches, psychiatres, quartiers
+? non crise
++ (connu_at) Une fiche ne peut plus changer de bureau sans qu'un humain la lise et la signe. C'est une phrase. Elle aurait suffi. >> renseign menace_at-18 tension-6 // se.renseignement +6, en.prevention +2
++ (seul_at) Des psychiatres et des policiers se parlent, avec des règles. Le premier mois, on aide quatorze personnes. Aucune n'était dangereuse. On les a aidées quand même. >> renseign menace_at-18 tension-6 // se.renseignement +4, so.sante +.3, en.prevention +2
++ Huit cents postes, des traducteurs, du temps. On ne saura jamais ce que l'on a évité. >> renseign menace_at-14 // se.renseignement +6, en.prevention +2
+- Les deux services ont créé une fiche commune. Chacun la sienne. >> tension+4
+alertes:
+1j (non liste_at) : Une mère appelle quatorze hôpitaux. Le quinzième décroche. >> tension+13 h.victimes_at-14 // op.confiance -1.2 // Quatorze hôpitaux
+3j (nom_at) : Une mosquée et une église brûlent la même nuit, à cent kilomètres. Les deux curés, si l'on peut dire, se sont téléphoné. >> tension+16 union_at-14 // so.ordre -2.5
+6j (complices et menace_at > 40) : Une seconde explosion est évitée, de peu, par une caissière qui trouvait le sac « trop bien fermé ». >> tension+20 // op.pop -.3*k, so.securite -1 // Trop bien fermé
+3s (connu_at et non dire_at) : On publie la fiche. La date, le tampon, l'armoire. >> tension+16 union_at-12 // op.confiance -2.5, me.credibilite -3, op.pop -.7*k // La fiche de mai
+6s (union_at >= 66) : On rouvre la terrasse. On a remis les mêmes chaises, sauf sept. >> tension-16
+point:
+(menace_at > 48) Une seconde attaque est possible.
+(menace_at <= 48 et menace_at > 26) La menace recule.
+(menace_at <= 26) La menace immédiate est écartée.
+(union_at < 44) Le pays se déchire.
+(union_at >= 70) Le pays se tient droit.
+(crise et non liste_at) Des familles cherchent encore quelqu'un.
+(su_at et non dire_at) Vos services avaient été prévenus. Le pays ne le sait pas.
+(urgence_at) L'état d'urgence est en vigueur.
+notes:
+politique>proteger_at (crise et non proteger_at) Écoles, gares, lieux de culte. Tous les lieux de culte.
+presse>nom_at* (crise et non nom_at et non silence_at) On demande un nom. Si nous ne le donnons pas, d'autres le donneront.
+parlement>silence_at (crise et non silence_at et non nom_at) Le procureur parle. Vous, vous dites que le procureur parlera.
+social>liste_at (crise et non liste_at) Il y a des gens qui cherchent quelqu'un. Ouvrez un gymnase. Allez-y après la presse, ou sans elle.
+parlement>unite_at (non unite_at) Réunissez-les tous, avant le premier plateau. Dites-leur exactement la même chose.
+politique>urgence_at* (non urgence_at) L'état d'urgence, dès ce soir. On sera irréprochables.
+diplomatie>urgence_at (complices et menace_at > 48 et non urgence_at) Il y avait une voiture grise. Douze jours, pas un de plus, et écrivez déjà comment on en sort.
+politique>enquete_at (non crise et non enquete_at) Laissez-les travailler. On saura s'il était seul. En attendant, on dit qu'on ne sait pas.
+parlement>dire_at (su_at et non dire_at) La fiche existe, elle est de mai. Dites-le avant qu'on ne vous la lise.
+social>victimes_f (non victimes_f) Dans trois mois, plus personne ne les appellera. Prévoyez quelqu'un pour dans trois mois.
+politique>loi_at* (non crise et non loi_at) Une loi. On en vote une à chaque fois. C'est peut-être pour cela.
+diplomatie>renseign (non crise et enquete_at et non renseign) Pas une loi : une phrase. Qu'une fiche ne change plus de bureau toute seule.
+issues:
+reussite chaises_at (non crise et menace_at <= 16 et union_at >= 68 et victimes_f et enquete_at et renseign et non nom_at et non loi_at et (dire_at ou non su_at)) Sept chaises :: On les a laissées vides, un an. Puis des gens se sont assis, en demandant la permission. || Vous avez laissé parler le procureur, et vous étiez au troisième rang. >> op.pop +1.2*k, op.confiance +5, so.ordre +1.5, se.terrorisme -8, pm.reputation:ecoute +4
+echec epicerie ((explose ou terme) et (nom_at ou union_at < 36)) Ce qu'ils espéraient :: On a compté les agressions, le mois suivant. On n'en avait jamais compté autant. || Ils n'ont pas gagné ce soir-là. On les a aidés après. >> op.pop -1*k, op.confiance -4, so.ordre -4, op.colere +3
+compromis tenu_at (terme et menace_at <= 44) On a tenu :: Les soldats sont repartis des écoles. Les dessins sont restés dans une caserne. || Le pays est debout. Il se retourne encore quand une moto passe. >> op.confiance +.8, se.terrorisme -3
+echec seconde (explose) La seconde fois :: Un autre lieu, la même heure. || On cherchait des mots. On n'avait pas cherché la voiture. >> op.pop -1.8*k, op.confiance -5, so.securite -3, se.terrorisme +6
+pourrissement douze_at (terme) Douze jours, puis douze :: L'urgence a été prolongée. On ne sait plus très bien de quoi. || L'exception a pris ses habitudes. >> op.confiance -2, so.ordre -1
+reel:
+- Le 13 novembre 2015, des attentats font 130 morts à Paris et à Saint-Denis. L'état d'urgence, décrété la nuit même, est prolongé par la loi jusqu'au 1er novembre 2017.
+- L'état d'urgence est déclaré en Conseil des ministres pour douze jours. Seule une loi peut le prolonger (loi du 3 avril 1955).
+- Un parquet national antiterroriste, seul habilité à communiquer sur l'enquête, existe depuis 2019.
+sources: fr:Attentats du 13 novembre 2015 en France; fr:État d'urgence en France; fr:Parquet national antiterroriste
+
+### emeutes : Les banlieues brûlent
+theme: securite
+scene: cortege
+ou: banlieue
+crise: 5
+majeure: true
+duree: 5
+repos: 240
+de: Préfecture, 23 h 15
+poids: .35 + op.colere/200
+nombres: {nuits: "2", communes: "180*k", age: "17"}
+etat: {feu_e: "62~6", confiance_e: "26~6"}
+titre: Une vidéo de {lieu.nom}, vue onze millions de fois
+enjeu: Éteindre le feu sans mentir sur ce qui l'a allumé.
+une: Il avait {age} ans | {Lieu.nom}
+contexte:
+- Un adolescent de {age} ans a été tué par un policier lors d'un contrôle routier {lieu.a}. La première version officielle parlait d'une voiture qui fonçait. Une vidéo, filmée du trottoir, montre autre chose. {Communes} communes ont brûlé cette nuit.
+- Le policier est entendu. La justice est saisie : vous n'avez ni à le condamner, ni à l'innocenter. Une loi de 2017 a élargi l'usage des armes face à un véhicule. La mère demande une marche blanche.
+acteurs:
+mere: la mère du garçon | la vérité, et l'enterrer | un communiqué « du parquet » | h=-15 touche=version,marche
+policiers_e: les policiers | ne pas être condamnés avant un juge | être lâchés | h=0 touche=justice_e
+maires_e: les maires des villes touchées | des renforts et un interlocuteur | un plan banlieue | h=0 touche=maires_r
+grands_e: les éducateurs et les grands frères | qu'on les laisse sortir ce soir | qu'on les découvre demain | h=-5 touche=mediateurs
+deroules:
+mensonge_e 1.1 : Le rapport de police ne correspond pas à la vidéo. Quelqu'un l'a relu avant de le signer.
+pillage 1 : À partir de la troisième nuit, beaucoup ne savent plus pourquoi ils sont dehors. Ils ont quatorze ans et une adresse de magasin.
+famille_e .8 : La mère parle mieux que tout le monde. On ne l'a pas encore appelée.
+actions:
+soutenir_e @policiers_e politique 0 ferme=version : Soutenir la version de la police
+? crise
+! Onze millions de personnes ont vu la vidéo. Certaines deux fois.
++ On vous a passé la vidéo en direct, juste après votre phrase. Vous l'avez regardée comme tout le monde. C'était long. >> soutenir_e confiance_e-26 feu_e+18 tension+18 // op.confiance -3, me.credibilite -4 // Juste après votre phrase
+version @mere verite 0 ferme=soutenir_e : Dire que la première version était fausse, et que la justice dira le reste
+? crise
+! Des policiers se sentiront lâchés. Il faut leur parler aussi, le même soir.
++ (mensonge_e) « Ce qui a été écrit n'est pas ce que l'on voit. » Neuf mots. Dans la rue {lieu.de}, quelqu'un a monté le son. >> version confiance_e+24 feu_e-12 h.mere+18 h.policiers_e-14 tension-9 // me.credibilite +4, op.confiance +1.5
++ « Nous ne savons pas encore. Nous n'aurions pas dû dire que nous savions. » >> version confiance_e+18 feu_e-8 h.mere+14 h.policiers_e-10 tension-7 // me.credibilite +3, op.confiance +1
+forces_e autorite 0 : Déployer quarante-cinq mille policiers et gendarmes
+? crise
+! Il en faut. Il n'en faut pas trop près.
++ (pillage) Les magasins sont tenus, les pompiers escortés. On arrête neuf cents personnes. La moyenne d'âge est de dix-sept ans. On a dû trouver des chaises plus basses. >> forces_e feu_e-22 confiance_e-4 tension-6 // so.ordre -1.5, bu.ponctuel +.005
++ Les pompiers peuvent travailler. Une école est sauvée, avec les dessins au mur. >> forces_e feu_e-16 confiance_e-4 tension-5 // so.ordre -1.5, bu.ponctuel +.005
+marche @mere dialogue 0 p=56+version*22-soutenir_e*36 : Appeler la mère, et permettre la marche
+? crise
+! Ne lui demandez pas d'appeler au calme. Elle le fera, ou pas. Elle n'est pas de votre cabinet.
++ (famille_e) Elle a parlé debout sur un muret : « Mon fils aimait cette école. N'y touchez pas. » On n'y a pas touché. >> marche feu_e-26 confiance_e+16 h.mere+22 tension-12 // op.confiance +1.5
++ Six mille personnes, en blanc, sans un cri. La police était à trois rues, comme convenu. >> marche feu_e-16 confiance_e+12 h.mere+18 tension-8 // op.confiance +1
+- « Vous m'appelez parce que cela brûle. » Elle a attendu votre réponse, longtemps. >> confiance_e-6
+mediateurs @grands_e dialogue 0 a=.005 : Laisser éducateurs, mères et anciens sortir la nuit, avec les maires
+? crise
++ (pillage) Une centaine de mères en gilet orange, à une heure du matin. Elles appellent les garçons par leur prénom complet. C'est redoutable. >> mediateurs feu_e-20 confiance_e+10 h.grands_e+20 h.maires_e+10 tension-8
++ Ils connaissent les entrées, les prénoms et les cousins. Ils rentrent à cinq heures. On leur a gardé des croissants. >> mediateurs feu_e-14 confiance_e+10 h.grands_e+18 h.maires_e+10 tension-6
+couvre_e autorite 0 : Décréter l'état d'urgence, comme en 2005
+? crise
+! En 2005, le feu baissait déjà.
++ Le couvre-feu est à vingt-deux heures. À vingt-deux heures cinq, on arrête un livreur, une infirmière et un vrai incendiaire. >> couvre_e feu_e-12 confiance_e-14 tension+5 // op.confiance -1.5, so.ordre -.5
+justice_e @policiers_e autorite 1s-2s : Garantir une enquête menée par d'autres que la police
+? non crise ou version
++ L'enquête est confiée à des magistrats, avec des gendarmes. Un syndicat de police a protesté. Un autre a dit que c'était mieux pour tout le monde, « surtout pour nous ». >> justice_e confiance_e+18 h.policiers_e+4 tension-8 // op.confiance +1.5
+armes_e @policiers_e politique 2s-5s p=48 : Réécrire la règle de 2017 sur les tirs contre les véhicules
+? non crise
+! On vous dira que vous désarmez la police. On vous l'a déjà écrit.
++ Une phrase plus courte, une formation plus longue. Un instructeur dit qu'il l'attendait depuis huit ans. >> armes_e confiance_e+18 tension-7 // so.securite +.3, op.confiance +1, pa.gr.relation:ap -4
+- « On ne légifère pas sous l'émotion. » C'est ce que l'on avait dit en votant la première. >> tension+5
+maires_r @maires_e argent 2s-4s a=.1 : Reconstruire vite, avec les maires, sans plan national
+? non crise
++ Les écoles d'abord. Des artisans {lieu.de}, embauchés sur place. L'un des peintres avait été arrêté en juin. Il a repeint ce qu'il avait brûlé, très proprement. >> maires_r confiance_e+14 h.maires_e+22 tension-7 // op.terr.metropoles +.6, so.ecole +.3
+long_e @grands_e argent 5s-9s a=.25 p=52+maires_r*12 : S'attaquer au reste : école, transports, police de tous les jours
+? non crise
+! C'est le quinzième. Les quatorze autres avaient un logo.
++ Des classes de quinze, un tramway, des policiers qui restent cinq ans dans le même quartier. Au bout de trois, l'un d'eux est invité à un mariage. >> long_e confiance_e+20 tension-8 // so.ecole +.8, so.securite +.6, op.injustice -1.5
+- Le plan a un logo. On l'a tagué la première nuit. C'était mieux après. >> tension+4 confiance_e-4
+alertes:
+1j (feu_e > 46) : Troisième nuit. Une mairie brûle, avec l'état civil. On ne sait plus qui est né. >> tension+13 // so.ordre -2, bu.ponctuel +.01
+3j (feu_e > 52) : La maison d'un maire est visée par une voiture-bélier. Ses enfants dormaient au fond. >> tension+18 // op.confiance -1.5, so.ordre -1.5 // Au fond de la maison
+4j (soutenir_e) : Deux cagnottes. Celle du policier dépasse celle de la mère. On compare, donc on brûle. >> tension+12 confiance_e-10 // op.injustice +2, me.reseaux +6
+1m (non crise et confiance_e < 44) : Les vitrines sont réparées. On contrôle les mêmes garçons, aux mêmes endroits, par leur prénom. >> tension+9
+3m (non long_e et confiance_e < 60) : Un rapport sur les banlieues paraît. C'est celui de l'année d'avant, avec une nouvelle préface. >> tension+8
+point:
+(feu_e > 46) Le feu gagne chaque nuit.
+(feu_e <= 46 et feu_e > 22) Les nuits sont plus calmes.
+(feu_e <= 22) Les nuits sont calmes.
+(confiance_e < 40) Les habitants ne croient pas la parole de l'État.
+(confiance_e >= 70) On se reparle, dans les deux sens.
+(soutenir_e) Vous avez soutenu une version que la vidéo contredit.
+(non crise et non justice_e) On doute que l'enquête soit indépendante.
+notes:
+politique>soutenir_e* (crise et non version et non soutenir_e) Soutenez la police. Il y a sûrement une explication hors du cadre.
+parlement>version (crise et non version et non soutenir_e) La première version est fausse. Dites-le ce soir, sans dire ce que dira le juge.
+politique>forces_e (crise et non forces_e) Du monde, pour les pompiers et les magasins. Mais pas devant le hall de la mère.
+social>marche (crise et version et non marche) Appelez-la. Présentez des condoléances. Ne demandez rien.
+social>mediateurs (crise et non mediateurs) Laissez sortir les mères et les éducateurs. Un garçon de quinze ans craint peu de choses, sauf sa tante.
+politique>couvre_e* (crise et non couvre_e) L'état d'urgence. On l'a fait en 2005, et cela s'est arrêté. Après.
+parlement>justice_e ((version ou non crise) et non justice_e) Que l'enquête ne soit pas faite par des collègues de couloir. C'est aussi dans l'intérêt des collègues.
+budget>maires_r (non crise et non maires_r) Reconstruisons les écoles avant la rentrée. J'ai la liste, elle est plus longue que je ne le voudrais.
+politique>armes_e (non crise et justice_e et non armes_e) La règle de 2017 est mal écrite. Les instructeurs le disent depuis le début.
+social>long_e (non crise et maires_r et non long_e et mois > 1) Cinq ans, les mêmes policiers, dans les mêmes rues. Sans logo, je vous en prie.
+issues:
+reussite muret (non crise et feu_e <= 20 et confiance_e >= 78 et justice_e et maires_r et (armes_e ou long_e) et non soutenir_e et non couvre_e) Le muret :: Il y a un nom peint dessus. La mairie l'entretient. Des policiers aussi s'arrêtent. || Vous avez dit que c'était faux, avant de demander le calme. >> op.pop +.8*k, op.confiance +4, so.ordre +2, op.injustice -2.5, op.terr.metropoles +2
+echec feu_f (explose) Trois semaines :: On a retrouvé des enfants de onze ans. Ils ne savaient pas le prénom du garçon. || On a défendu une phrase, pas des rues. >> op.pop -1.6*k, op.confiance -4, so.ordre -6, bu.ponctuel +.05, op.colere +4
+compromis vitrines (terme et feu_e <= 34 et confiance_e >= 46) Les vitrines sont neuves :: On y voit mieux. Les mêmes garçons passent devant. || Le feu est éteint. On n'a pas parlé de l'allumette. >> so.ordre +.5, op.confiance +.3
+pourrissement preface (terme) Une nouvelle préface :: Le rapport a été réimprimé. Il est très juste. || Le calme est revenu, comme la dernière fois. >> op.injustice +1.5, op.confiance -1.2 // // emeutes .3 14-30
+reel:
+- Le 27 juin 2023, à Nanterre, Nahel Merzouk, 17 ans, est tué par un policier lors d'un contrôle routier. Une vidéo contredit la première version. Huit nuits d'émeutes touchent plus de cinq cents communes.
+- En octobre et novembre 2005, la mort de Zyed Benna et Bouna Traoré à Clichy-sous-Bois est suivie de trois semaines d'émeutes. L'état d'urgence est déclaré le 8 novembre.
+- La loi du 28 février 2017 a modifié les conditions de tir des policiers sur un véhicule en fuite.
+sources: fr:Mort de Nahel Merzouk; fr:Émeutes de 2005 dans les banlieues françaises
+
+### feminicides : Elle avait porté plainte
+theme: securite
+scene: palais
+famille: societe
+ou: petite_ville
+de: Collectif des familles
+duree: 5
+poids: .55
+nombres: {plaintes: "5", mois: "7", bracelets: "1000"}
+etat: {protege_fe: "28~6", ecoute_fe: "24~6"}
+titre: Elle avait porté plainte {plaintes} fois
+enjeu: Le danger était écrit, daté, tamponné. Il faut trouver à quelle étape personne ne l'a lu.
+une: {Plaintes} plaintes | On savait
+contexte:
+- Une femme de trente-quatre ans a été tuée {lieu.a} par son ancien compagnon. {Plaintes} plaintes, une ordonnance de protection demandée, un bracelet « en cours d'attribution ». C'est la soixante-deuxième depuis janvier.
+- Plus de huit victimes sur dix n'ont jamais porté plainte ; parmi celles qui l'ont fait, la plupart des plaintes sont classées. En Espagne, des tribunaux spécialisés jugent en soixante-douze heures et mille bracelets sont posés en permanence. Les féminicides y ont baissé d'un tiers environ en vingt ans.
+acteurs:
+familles_fe: les familles | savoir où la plainte s'est arrêtée | une minute de silence | h=-20 touche=remonter,tribunal_fe
+associations: les associations | des places ce soir | un numéro qui sonne occupé | h=-10 touche=places_fe
+gendarmes_fe: les gendarmes | savoir évaluer le danger | être le seul maillon coupable | h=0 touche=former_fe
+magistrats_fe: les magistrats | du temps et des greffiers | un objectif chiffré | h=0 touche=tribunal_fe
+deroules:
+papier_fe 1.1 : La quatrième plainte a été enregistrée comme « différend ». Personne ne l'a reliée aux trois premières.
+bracelet_fe 1 : Le bracelet existait. Il était dans un carton, avec cent trente autres.
+nulle_part .9 : Elle avait appelé pour un hébergement. Il n'y en avait pas. Elle est rentrée.
+actions:
+silence_fe presence 0 : Observer une minute de silence
+! Elle avait parlé cinq fois.
++ Une minute. Sa sœur est restée debout deux heures, devant la porte. >> silence_fe tension+3 h.familles_fe-10
+remonter @familles_fe verite 3j-1s p=70 : Refaire, heure par heure, le chemin de ses cinq plaintes
+! On trouvera des gens qui n'ont pas lu, et des gens qui n'ont pas pu.
++ (papier_fe) Cinq dossiers, trois logiciels, aucun lien entre eux. Une adjudante avait noté : « Elle a peur. » C'était dans la case « divers ». >> remonter su_fe ecoute_fe+20 h.familles_fe+20 tension-7 // me.credibilite +2
++ (bracelet_fe) Le bracelet était prêt depuis {mois} mois. Il attendait une signature, qui attendait un formulaire, qui attendait. >> remonter su_fe ecoute_fe+20 h.familles_fe+20 tension-7 // me.credibilite +2
++ (nulle_part) Le 14, à 23 h 10, elle appelle. Le 14, à 23 h 16, on lui dit de rappeler demain. >> remonter su_fe ecoute_fe+20 h.familles_fe+20 tension-7 // me.credibilite +2
+- « L'enquête interne suivra son cours. » Sa sœur a demandé lequel. >> tension+7
+former_fe @gendarmes_fe technique 3s-5s p=66 : Remplacer l'accueil des plaintes par un interrogatoire du danger
+! Vingt-trois questions. Dont : « A-t-il déjà serré votre cou ? » C'est la plus importante, et personne ne la posait.
++ (papier_fe) Vingt-trois questions, un seul dossier, une alerte quand il devient rouge. Dans la première semaine, quatre-vingt-dix rouges. On est allé les voir le jour même. >> former_fe ecoute_fe+30 protege_fe+16 h.gendarmes_fe+14 tension-8 // so.securite +.4, op.confiance +1
++ Vingt-trois questions, partout. Un gendarme a reconnu les réponses de sa propre sœur. >> former_fe ecoute_fe+24 protege_fe+12 h.gendarmes_fe+14 tension-7 // so.securite +.4, op.confiance +1
+- La formation dure trois heures. La vidéo a été faite par un comédien très doué. >> ecoute_fe+4 tension+4
+bracelets technique 1s-3s p=64 : Poser les bracelets qui dorment dans les tiroirs
+! Il bipe s'il approche. Il faut quelqu'un, la nuit, pour entendre le bip.
++ (bracelet_fe) Cent trente bracelets sortis du carton. L'un a sonné le premier soir, à deux cents mètres d'une école. On est arrivé avant lui. >> bracelets protege_fe+28 tension-8 // so.securite +.4
++ Six cents bracelets posés. Six cents femmes ont changé de trottoir pour la dernière fois. >> bracelets protege_fe+18 tension-6 // so.securite +.3
+- Les nouveaux bracelets perdent le réseau dans les vallées. Lui habitait dans une vallée. >> tension+8
+places_fe @associations argent 2s-4s a=.05 p=68 : Ouvrir des hébergements, dès ce soir, y compris pour les enfants et le chien
+! Beaucoup ne partent pas à cause du chien. C'est un fait, pas une anecdote.
++ (nulle_part) Quatre mille places et une règle : on ne dit plus jamais « rappelez demain ». Une femme est arrivée à trois heures avec deux enfants, un hamster et ses clés, qu'elle a posées sur la table. >> places_fe protege_fe+28 h.associations+22 tension-8 // so.pauvrete -.02, op.confiance +1
++ Trois mille places. Le chien est accepté. >> places_fe protege_fe+18 h.associations+18 tension-6 // op.confiance +.6
+- Des chambres d'hôtel à la nuit, à quarante kilomètres de l'école. Certaines sont rentrées. >> protege_fe+4 tension+5
+eloigner_fe technique 2s-3s p=60 : Éloigner l'homme plutôt que la femme
+? remonter ou former_fe
++ C'est lui qui part, avec une valise et un suivi. Elle garde l'école, le travail et la cuisine. On s'est demandé pourquoi l'on avait fait l'inverse, si longtemps. >> eloigner_fe protege_fe+18 tension-6 // op.confiance +.8
+- Il n'existe que quatre-vingts places pour eux. On n'avait pas pensé à eux. >> tension+3
+tribunal_fe @magistrats_fe argent 2m-3m a=.12 p=40+su_fe*18+former_fe*8 encore=remonter,former_fe : Créer des tribunaux spécialisés, qui jugent en trois jours
+! Il faut des juges, des greffiers et des psychologues. Un logo ne suffit pas.
++ Cent soixante juridictions, un juge qui suit toute l'histoire. Avant, il y en avait quatre, et chacun lisait le début. >> tribunal_fe protege_fe+22 ecoute_fe+16 h.magistrats_fe+18 h.familles_fe+16 tension-9 // so.securite +.8, op.confiance +1.5
+- Le « pôle spécialisé » est une pancarte sur la porte du même bureau. >> tension+7
+peine_fe politique 0 : Promettre la perpétuité réelle
+! Quatre sur dix se suicident ou tentent de le faire. La peine ne les arrête pas. La plainte lue, parfois.
++ Applaudi. La sœur a demandé ce que cela aurait changé, le 14, à 23 h 16. >> peine_fe tension+4 // pa.gr.relation:conservateurs +2, pm.reputation:fermete +2
+alertes:
+1s (silence_fe et non remonter) : La sœur lit les cinq plaintes devant votre porte. Cela dure onze minutes. Votre minute paraît courte. >> tension+15 h.familles_fe-12 // op.confiance -1.5, op.pop -.3*k // Onze minutes
+3s (protege_fe < 46) : La soixante-troisième. Trois plaintes. >> tension+13 // op.confiance -1.2 // La soixante-troisième
+2m (non places_fe) : Le numéro d'urgence publie un chiffre : une demande sur deux, refusée faute de place. >> tension+11 h.associations-8
+3m (protege_fe >= 66) : On cherche, dans la liste, la femme du premier soir du bracelet. Elle n'y est pas. >> tension-16
+point:
+(protege_fe < 46) Les femmes en danger ne sont pas protégées à temps.
+(protege_fe >= 46 et protege_fe < 72) La protection s'améliore.
+(protege_fe >= 72) On protège vite, et vraiment.
+(ecoute_fe < 44) Les plaintes sont mal reçues ou mal reliées.
+(ecoute_fe >= 66) Les plaintes sont évaluées sérieusement.
+(non su_fe) On ne sait pas où les plaintes se sont arrêtées.
+(non tribunal_fe) Il n'y a pas de tribunal spécialisé.
+notes:
+presse>silence_fe* (non silence_fe) Une minute de silence, dans tout le gouvernement. C'est digne.
+parlement>remonter (non remonter) Refaites son chemin, plainte par plainte. Ce ne sera pas une personne, ce sera un trou entre deux logiciels.
+politique>former_fe (non former_fe) Vingt-trois questions. L'une sur le cou. Elle prédit presque tout.
+politique>bracelets (non bracelets) Il y a des bracelets dans des cartons. Je ne sais pas comment le dire autrement.
+social>places_fe (non places_fe) On lui a dit de rappeler demain. Ouvrez des places, et acceptez le chien.
+politique>peine_fe* (non peine_fe) La perpétuité réelle. Tout le monde comprendra.
+social>eloigner_fe ((remonter ou former_fe) et non eloigner_fe) C'est elle qui part, avec les enfants, en pyjama. Et si c'était lui ?
+parlement>tribunal_fe ((su_fe et former_fe) et non tribunal_fe) L'Espagne juge en trois jours. J'ai demandé pourquoi pas nous. On m'a dit : les greffiers.
+issues:
+reussite clef (protege_fe >= 72 et ecoute_fe >= 60 et tribunal_fe et non silence_fe) Les clés sur la table :: Elle les a rendues au propriétaire. Elle a de nouvelles clés, et un hamster. || Vous avez lu les cinq plaintes, puis réparé chaque étage. >> op.pop +.5*k, op.confiance +4, so.securite +2, op.cat.employes +.5*k, en.prevention +2
+compromis moins_fe (terme et protege_fe >= 56) Moins de cartons :: Les bracelets sont posés. Le juge, lui, arrive toujours en mars. || On protège mieux. On juge aussi lentement. >> so.securite +.6, op.confiance +.8
+echec soixante (explose ou (terme et protege_fe < 40)) La liste :: On la lit en novembre, à voix haute. C'est de plus en plus long. || On savait. C'est le mot le plus lourd de la liste. >> op.pop -.6*k, op.confiance -4, so.securite -1
+pourrissement plan_fe (terme) Le cinquième plan :: Il contient quarante-six mesures. On peut en citer trois. || On a compté les mesures. >> op.confiance -1.2
+reel:
+- En France, 107 femmes ont été tuées par leur conjoint ou ex-conjoint en 2024, selon le ministère de l'Intérieur, après 96 en 2023.
+- L'inspection de la justice a établi en 2019 que, dans les affaires étudiées, la majorité des victimes connues des services avaient signalé des violences, et que la plupart des plaintes avaient été classées.
+- Depuis la loi de 2004, l'Espagne a des tribunaux spécialisés. Elle utilise des milliers de bracelets anti-rapprochement. En France, plusieurs centaines sont actifs.
+sources: fr:Féminicide en France; https://www.senat.fr/rap/r19-597/r19-597.html
+
+### narcotrafic : Le point de deal
+theme: securite
+scene: palais
+ou: ville
+de: Parquet {lieu.de}
+duree: 6
+poids: .55 + (54-so.securite)/60
+nombres: {milliards: "5", age: "15", morts: "9*k"}
+etat: {reseau_n: "68~5", quartier: "28~6"}
+titre: Un tueur de {age} ans
+enjeu: Fermer un point de deal prend une heure. Tarir un marché de {milliards} milliards prend dix ans. On vous jugera à l'heure.
+une: Il avait {age} ans et un contrat | {Lieu.nom}
+contexte:
+- Un garçon de {age} ans, recruté sur une messagerie, a tué quelqu'un {lieu.a} pour deux mille euros. Il s'est trompé de personne. {Morts} morts depuis janvier. Le trafic pèse autour de {milliards} milliards d'euros par an et ravitaille désormais les villes de vingt mille habitants.
+- Les chefs sont à Dubaï ou en prison, avec un téléphone. Un parquet national spécialisé a été créé. La police sait occuper une cage d'escalier. Il est plus difficile de saisir un appartement au nom d'un cousin.
+acteurs:
+habitants_n: les habitants | passer la porte sans être fouillés | une opération de trois jours | h=-10 touche=rester_n,quartier_a
+enqueteurs_n: les enquêteurs financiers | six mois et trois comptables | des chiffres d'interpellations | h=5 touche=argent_n
+chefs_n: les chefs du réseau | que l'on arrête des guetteurs | que l'on compte leur argent | h=-60 muet
+ports: les dockers et les douaniers du Havre | ne pas être menacés chez eux | être soupçonnés | h=0 touche=port_n
+deroules:
+recrute 1 : Une petite annonce : « cherche personne motivée ». Il y a eu cent quatorze réponses.
+corrompu .9 : Un conteneur sur cent est contrôlé. Quelqu'un savait lequel.
+prison_n 1 : Le contrat a été passé depuis une cellule, entre deux promenades.
+actions:
+coup_poing autorite 0 : Envoyer cinq cents policiers dans la cité, avec la presse
+! Le point de deal ouvre à onze heures. Prévenez-les, ils prendront leur mercredi.
++ Cent quarante interpellations, onze grammes. Le vendredi, on vend deux rues plus loin. Ils ont affiché la nouvelle adresse, avec une flèche. >> coup_poing reseau_n-4 tension-5 quartier+2 // so.ordre -1, me.exposition +2
+guerre_n politique 0 : Déclarer « la guerre » aux trafiquants
+! Vous serez le septième.
++ La guerre est déclarée. En face, on n'a pas reçu la lettre. >> guerre_n tension+4 // pm.reputation:fermete +2
+argent_n @enqueteurs_n technique 5s-9s a=.03 p=54 : Suivre l'argent : saisir voitures, appartements, commerces
+! Six mois sans une photo. C'est long, pour un ministre.
++ Un barbier sans client, onze voitures, un immeuble à Marrakech. On vend tout aux enchères. L'argent paie des éducateurs. Le barbier a demandé qui coifferait, maintenant. >> argent_n reseau_n-26 h.enqueteurs_n+20 tension-9 // so.securite +.8, bu.promesses -.03, op.injustice -1
+- Le cousin est propriétaire de bonne foi. Le cousin a onze ans. >> tension+3
+port_n @ports argent 4s-7s a=.05 p=56 : Protéger le port : scanners, primes, et une ligne pour les dockers menacés
++ (corrompu) Un docker appelle : on avait photographié sa fille devant l'école. On l'a cru, on l'a déplacé, on a ouvert le bon conteneur. Deux tonnes. >> port_n reseau_n-24 h.ports+20 tension-7 // so.securite +.6, id.infra +.2
++ Un conteneur sur dix est scanné. Le prix du gramme augmente à Limoges. C'est le seul indicateur que tout le monde comprend. >> port_n reseau_n-14 h.ports+14 // so.securite +.4
+- Le scanner est neuf. Le réseau passe par Anvers. >> tension+3
+cellule_n autorite 3s-5s a=.02 p=62 : Isoler les chefs dans des prisons sans téléphone
++ (prison_n) Cent détenus, zéro barre de réseau. Pendant neuf jours, à Marseille, personne ne savait quoi faire. On a rangé les chaises. >> cellule_n reseau_n-22 tension-8 // so.securite +.6
++ Les chefs sont isolés. Les adjoints ont été très surpris d'être promus. >> cellule_n reseau_n-12 tension-5 // so.securite +.4
+- Le Conseil d'État valide l'isolement, pas les fouilles. On a trouvé un téléphone de la taille d'un dé à coudre. >> tension+4
+rester_n @habitants_n autorite 1s-3s p=58 : Reprendre le hall et y rester un an, avec les mêmes policiers
+! Il faut des gens, et de la patience, deux choses que l'on affecte ailleurs dès le mois suivant.
++ Les mêmes six, chaque jour, un an. Au troisième mois, une dame leur a demandé de porter ses courses. Au quatrième, elle leur a dit où regarder. >> rester_n quartier+28 reseau_n-12 h.habitants_n+20 tension-7 // so.securite +.6, so.ordre -.5
+- Ils ont été rappelés pour un match. >> quartier-4 tension+5
+recrue_n technique 3s-5s a=.04 p=60 : Arracher les plus jeunes au réseau, dès la première annonce
++ (recrute) On répond aux annonces avant eux. Un éducateur a passé l'entretien d'embauche. Il a été pris. >> recrue_n quartier+14 reseau_n-14 tension-6 // en.prevention +2, so.securite +.4
++ Quatre cents garçons placés loin, en apprentissage. L'un d'eux fait des tartes à Quimper. Il a peur du beurre. >> recrue_n quartier+14 reseau_n-8 tension-6 // en.prevention +2
+- La place était à soixante kilomètres. Son recruteur, lui, passe le chercher en bas. >> tension+4
+quartier_a @habitants_n argent 2m-3m a=.12 p=56+rester_n*12 : Rouvrir ce qui a fermé : médecin, club, poste, emploi d'été
+? rester_n ou recrue_n
+! Le réseau paie des fournitures scolaires et une piscine gonflable. Il faut faire mieux qu'une piscine gonflable.
++ Un club de boxe, un médecin, huit cents emplois d'été. Le premier été, on a vu la vraie piscine rouvrir. Elle est moins drôle, elle a des lignes. >> quartier_a quartier+26 reseau_n-8 h.habitants_n+18 tension-7 // so.pauvrete -.03, op.terr.metropoles +.8, op.injustice -1
+- Le gymnase est livré sans gardien. Il a vite trouvé des occupants. >> tension+6
+clients_n politique 2s-4s p=60 : S'en prendre aux consommateurs, avec des amendes et des mots
+! Ils habitent des quartiers où l'on contrôle peu. Commencez par ceux-là, ou ne commencez pas.
++ Des contrôles à la sortie de bureaux très bien décorés. Un directeur a demandé si l'on savait qui il était. On le savait, maintenant. >> clients_n reseau_n-8 // op.injustice -1, op.cat.cadres -.4*k
+- Quatre-vingts pour cent des amendes tombent dans la même cité. >> tension+5 // op.injustice +1.5
+alertes:
+1s (non rester_n) : Un livreur est tué. Il apportait un couscous. L'adresse était la bonne, l'homme non. >> tension+14 // op.confiance -1, so.securite -.4 // Le couscous
+4s (coup_poing et non rester_n) : Le point de deal a rouvert. On y distribue une carte de fidélité. >> tension+10 quartier-6 // me.credibilite -1.5 // La carte de fidélité
+2m (argent_n et reseau_n < 50) : Une juge reçoit un cercueil de la taille d'une boîte à chaussures. Elle continue. Elle a demandé qu'on ne montre pas la photo. >> tension+13 // op.confiance -.5
+3m (quartier < 44) : Une mère de famille {lieu.de} qui témoignait à visage découvert perd un deuxième fils. Il voulait être policier. >> tension+17 // op.confiance -2, op.pop -.5*k // Le deuxième fils
+5m (reseau_n <= 34) : Dans le hall, il y a un vélo d'enfant, sans antivol. >> tension-14
+point:
+(reseau_n > 54) Le réseau est solide.
+(reseau_n <= 54 et reseau_n > 32) Le réseau est affaibli.
+(reseau_n <= 32) Le réseau est désorganisé.
+(quartier < 42) Les habitants vivent sous la loi du trafic.
+(quartier >= 66) Les habitants ont repris leur hall.
+(coup_poing et non rester_n) Vos opérations déplacent le trafic sans le réduire.
+(prison_n et non cellule_n) Des chefs commandent depuis leur cellule.
+notes:
+presse>coup_poing* (non coup_poing) Cinq cents hommes, à l'aube, avec des caméras. C'est très visuel.
+politique>guerre_n* (non guerre_n) « La guerre. » C'est un mot fort, et disponible.
+budget>argent_n (non argent_n) On arrête des guetteurs à cinquante euros par jour. J'aimerais voir les comptes du barbier.
+politique>port_n (corrompu et non port_n) Cela entre par le port, avec la complicité de gens qui ont peur. Protégez-les, ils parleront.
+politique>cellule_n (prison_n et non cellule_n) Le contrat est parti d'une cellule. Je ne parle pas du manque de places, je parle du réseau.
+social>rester_n (non rester_n) Les mêmes six policiers, un an. Pas cinq cents, un mercredi.
+social>recrue_n (non recrue_n) Ils recrutent par petites annonces. Répondons-y avant les enfants.
+social>quartier_a ((rester_n ou recrue_n) et non quartier_a) Le réseau paie les cartables. Voilà avec quoi nous sommes en concurrence.
+parlement>clients_n (non clients_n) Il n'y a pas de vendeur sans client. Commencez par les beaux quartiers, vous serez crue.
+issues:
+reussite velo (reseau_n <= 34 et quartier >= 60 et argent_n et non guerre_n) Un vélo dans le hall :: Il y est depuis trois semaines. On vérifie, le matin. || L'argent d'abord, le hall ensuite, et l'on est resté. >> op.pop +.7*k, so.securite +4, op.confiance +3, op.terr.metropoles +2, op.injustice -2
+compromis deplace (terme et reseau_n <= 52) Deux rues plus loin :: Le trafic a déménagé. La rue d'avant respire, celle d'après nous écrit. || On a affaibli. On n'a pas remplacé. >> so.securite +.8
+echec fils (explose ou (terme et quartier < 30)) Le deuxième fils :: Il y a eu une marche blanche. Des guetteurs l'ont encadrée, pour la sécurité. || On a fait la guerre le mercredi. >> op.pop -1.1*k, so.securite -3.5, op.confiance -3.5, op.terr.metropoles -1.5
+pourrissement fleche (terme) Une flèche au mur :: On la repeint. Eux aussi. || On a compté des interpellations. >> so.securite -1.2, op.confiance -1
+reel:
+- La loi du 13 juin 2025 crée un parquet national anticriminalité organisée, en fonction depuis janvier 2026, et des quartiers de haute sécurité pour les trafiquants. Le premier a ouvert à Vendin-le-Vieil en juillet 2025.
+- En octobre 2024, à Marseille, un adolescent de 14 ans, recruté en ligne, tue par erreur un chauffeur de VTC.
+- En novembre 2025, à Marseille, Mehdi Kessaci, frère du militant antidrogue Amine Kessaci, est assassiné. Un autre de ses frères avait été tué en 2020. Il voulait devenir policier.
+sources: fr:Trafic de stupéfiants en France; fr:Amine Kessaci; https://www.senat.fr/rap/r23-588-1/r23-588-1.html
+
+### enquete_services : Une enquête sur vos propres services
+theme: securite
+scene: palais
+famille: politique
+de: Une archive, transmise anonymement
+duree: 5
+poids: .35
+objets: a coulé le bateau d'une association dans un port étranger | a surveillé onze journalistes sans autorisation | a laissé livrer des armes à un pays sous embargo | a payé un informateur qui préparait un attentat
+nombres: {annees: "3", pages: "61", noms: "4"}
+etat: {su_se: "10~4", dommage: "36~7"}
+titre: Un service de l'État {objet}
+enjeu: Dire la vérité sans brûler des agents vivants, et savoir jusqu'où la vérité remonte.
+une: Secret | {Pages} pages
+contexte:
+- Un document de {pages} pages affirme qu'un service de l'État {objet}, il y a {annees} ans. Il porte {noms} noms d'agents. Un journal l'a depuis hier. Il vous laisse trois jours pour répondre.
+- Le secret de la défense est protégé par la loi. Vous seul pouvez déclassifier, après avis d'une commission indépendante. Une délégation de huit parlementaires contrôle les services, à huis clos. En 1985, il a fallu deux mois et la démission d'un ministre pour admettre une évidence.
+acteurs:
+journal_s: le journal | une réponse | un démenti | h=0 touche=verite_s,noms_s
+service_s: le directeur du service | ses agents vivants | la phrase « des éléments isolés » | h=5 touche=noms_s,savoir_s
+delegation: les huit parlementaires de la délégation | l'apprendre avant la presse | après | h=0 touche=delegue_s
+elysee_s: l'Élysée | que cela s'arrête à votre étage | une date | h=ex.president*.4 muet
+deroules:
+ordre_h 1.1 : L'ordre venait d'en haut. Il existe une note, d'une ligne, avec un « vu ».
+derive_s 1 : Personne n'a donné l'ordre. Personne n'a posé la question.
+faux_s .8 : Le document est vrai aux neuf dixièmes. Le dixième a été ajouté, dans une autre langue.
+actions:
+dementir_s politique 0 ferme=verite_s : Démentir absolument
+! Il y a {pages} pages. Vous en avez lu une.
++ Démenti. Le journal publie la page 2 le lendemain, puis une page par jour. Il lui en reste cinquante-neuf. >> dementi_s dommage+20 tension+12 // me.credibilite -5, op.confiance -2 // Une page par jour
+savoir_s @service_s autorite 0 t=1 : Convoquer le directeur, seul, et poser la question exacte
+! Une question vague reçoit une réponse vague. C'est leur métier.
++ (ordre_h) « Qui a dit oui ? » Il a posé sur la table une feuille, pliée en quatre, et a regardé la fenêtre. >> savoir_s su_se+46 note_s
++ (derive_s) « On ne m'a rien ordonné. On m'a demandé si c'était réglé. » Il a l'air soulagé. Puis non. >> savoir_s su_se+44
++ (faux_s) Il a lu les soixante et une pages en silence, puis encadré onze lignes. « Celles-ci ne sont pas de chez nous. » >> savoir_s su_se+46 truque
+noms_s @journal_s dialogue 0 t=.5 p=74-dementi_s*40 : Demander au journal de taire les noms des agents
+! Il faut dire pourquoi, sans rien confirmer. C'est un exercice.
++ Le journal retire les quatre noms. « Pas pour vous. Pour eux. » L'un était à cette heure-là dans un café de Beyrouth. >> noms_s dommage-20 h.service_s+20 tension-5
+- Trois noms sur quatre sont masqués. Le quatrième a une mère qui lit le journal. >> tension+8 dommage+8
+delegue_s @delegation politique 1j-2j ferme=dementir_s : Tout dire aux huit parlementaires, à huis clos
+? savoir_s :: Vous ne savez pas encore vous-même.
++ Deux heures, sans téléphone. Le plus dur d'entre eux a posé la seule question utile : « Est-ce que cela continue ? » >> delegue_s dommage-14 h.delegation+22 tension-7 // pa.senat +4, pa.p_censure -5
+juge_se autorite 1j-1s : Déclassifier ce que demande le juge
+? savoir_s
+! La commission du secret donne son avis. Il est public, lui.
++ Trente-quatre pages sur soixante et une. Les autres sont noires, avec une explication pour chaque noir. Cela n'avait jamais été fait. >> juge_se dommage-14 tension-7 // op.confiance +2, me.credibilite +2
+verite_s @journal_s verite 1j ferme=dementir_s : Dire ce qui a été fait, et que cela ne se fera plus
+? savoir_s :: Vous ne pouvez pas dire ce que vous ignorez.
+! Une phrase. Le Premier ministre de 1985 l'a dite un dimanche soir.
++ (note_s) « Cela a été fait. L'ordre a été donné. J'ai la date. » Vous n'avez pas dit par qui. On a regardé vers l'Élysée, très poliment. >> verite_s dommage-20 tension-9 // me.credibilite +5, op.confiance +2, ex.president -10
++ (truque) « Neuf dixièmes sont vrais. Voici le dixième qui ne l'est pas, et voici d'où il vient. » On avait rarement vu un aveu servir de preuve. >> verite_s dommage-26 tension-13 // me.credibilite +6, op.confiance +2, se.ingerence -5
++ « Cela a été fait, sans ordre, sans question. Le défaut de question est le mien. » >> verite_s dommage-20 tension-10 // me.credibilite +5, op.confiance +2
+charger_s @service_s autorite 0 : Désigner « des éléments isolés »
+! Quatre agents, trois ans de silence, un coffre.
++ On les met à la retraite d'office. L'un d'eux a ouvert un coffre, à Annecy. >> charge_se dommage+18 h.service_s-34 tension+16 // se.renseignement -6, me.credibilite -2 // Des éléments isolés
+reparer_se diplomatie 2s-4s a=.005 p=60 : Présenter des excuses et réparer
+? verite_s
+! On a tué, ou surveillé, ou armé quelqu'un. Il a un nom, lui aussi.
++ Une lettre signée, une somme, un nom écrit correctement. La veuve a corrigé un accent. Vous avez renvoyé la lettre. >> reparer_se dommage-14 tension-7 // op.confiance +1.2, pm.reputation:probite +4
+- L'indemnité est « exclusive de toute reconnaissance ». Sa famille l'a retournée. >> tension+6
+regle_se technique 5s-8s p=60 : Écrire qui peut ordonner quoi, et qui doit le savoir
+? savoir_s
++ Une page. Aucun ordre sans un nom en face. Le directeur du service a dit que c'était tout ce qu'il demandait depuis trente ans. >> regle_se dommage-10 h.service_s+14 // se.renseignement +4, op.confiance +1, pa.senat +3
+- La règle existe déjà. Elle est classifiée. >> tension+2
+alertes:
+3j (non verite_s et non dementi_s) : Le journal publie, avec une ligne en bas : « Matignon n'a pas souhaité répondre. » >> tension+14 dommage+8 // op.confiance -1.2 // Matignon n'a pas souhaité répondre
+1s (non noms_s) : L'un des quatre agents est arrêté à l'étranger, au petit déjeuner. >> tension+19 dommage+16 // se.renseignement -5, op.confiance -1 // Au petit déjeuner
+4s (note_s et non verite_s) : La feuille pliée en quatre a été photographiée, dépliée. >> tension+22 dommage+16 // ex.president -8, me.credibilite -4, op.confiance -2.5 // Vu
+5s (truque et non verite_s) : Une télévision étrangère diffuse le dixième, en boucle, avec des sous-titres impeccables. >> tension+10 // se.ingerence +4
+point:
+(non savoir_s) Vous ne savez pas si c'est vrai.
+(note_s) Vous savez qui a donné l'ordre.
+(truque) Une partie du document a été falsifiée à l'étranger.
+(non noms_s) Des agents en mission peuvent être identifiés.
+(dommage > 48) L'affaire abîme l'État, ici et ailleurs.
+(dommage <= 24) L'affaire est contenue.
+(dementi_s) Vous avez tout démenti.
+notes:
+diplomatie>noms_s (non noms_s) Il y a quatre noms, et quatre personnes. Appelez le journal avant de réfléchir au reste.
+politique>dementir_s* (non dementi_s et non verite_s) Démentez. On n'a jamais rien confirmé, dans cette maison.
+diplomatie>savoir_s (non savoir_s) Posez-lui une question à laquelle on ne peut répondre que par un nom.
+parlement>delegue_s (savoir_s et non delegue_s et non dementi_s) Les huit parlementaires de la délégation. Ils savent se taire, si on ne leur ment pas.
+parlement>juge_se (savoir_s et non juge_se) Déclassifiez ce que demande le juge, et expliquez chaque ligne noire.
+politique>verite_s (delegue_s et non verite_s et non dementi_s) Dites-le vous-même. En 1985, on a attendu deux mois pour dire une phrase.
+politique>charger_s* (non charge_se et non verite_s) « Des éléments isolés. » C'est une expression consacrée.
+social>reparer_se (verite_s et non reparer_se) Il y a quelqu'un en face. Écrivez son nom sans faute.
+parlement>regle_se (savoir_s et non regle_se) Qu'on ne puisse plus répondre « on m'a demandé si c'était réglé ».
+issues:
+reussite dimanche_s (verite_s et noms_s et (delegue_s ou juge_se) et reparer_se et non charge_se) Un dimanche soir :: Une phrase, puis une lettre. La veuve a gardé la seconde version. || Vous avez protégé les agents, et pas l'erreur. >> op.confiance +4, me.credibilite +5, se.renseignement +3, pm.reputation:probite +6, ex.capital +3
+echec coffre ((explose ou terme) et (charge_se ou dementi_s)) Le coffre d'Annecy :: Il y avait la suite. Elle fait cent dix pages. || On ne désavoue pas quatre personnes qui savent écrire. >> op.pop -.9*k, me.credibilite -7, se.renseignement -6, op.confiance -4 // // commission_enquete .4 2-6
+compromis noirs_s (terme et (verite_s ou juge_se)) Trente-quatre pages :: Le reste est en noir. On distingue, à contre-jour, une date. || On a dit l'essentiel. Quelqu'un manque sur la photo. >> op.confiance +.6, ex.president -3
+echec page_s (explose) Une page par jour :: Le journal n'a jamais autant vendu. || Le silence avait {pages} pages. >> op.pop -.8*k, op.confiance -3.5, me.credibilite -5
+pourrissement secret_s (terme) Secret :: Le dossier est refermé. Il fait maintenant soixante-deux pages. || On ne sait toujours pas, et l'on sait que vous savez. >> op.confiance -1.8, se.renseignement -1
+reel:
+- Le 10 juillet 1985, des agents français coulent le Rainbow Warrior, navire de Greenpeace, à Auckland. Un photographe meurt. Le 22 septembre, le Premier ministre Laurent Fabius reconnaît la responsabilité des services français.
+- La délégation parlementaire au renseignement compte huit membres. Une commission indépendante donne un avis sur toute demande de déclassification faite par un juge.
+sources: fr:Affaire du Rainbow Warrior; fr:Délégation parlementaire au renseignement; fr:Secret défense en France
+
+### tension_religieuse : Un lieu de culte attaqué
+theme: securite
+scene: palais
+ou: petite_ville
+famille: societe
+de: Préfecture {lieu.de}
+duree: 3.6
+poids: .45
+objets: la synagogue | la mosquée | l'église | le cimetière juif | le cimetière musulman
+nombres: {actes: "1500", hausse: "3", tombes: "90"}
+etat: {peur_r: "60~6", ensemble: "38~7"}
+titre: On a profané {objet} {lieu.de}
+enjeu: Protéger des gens parce qu'ils sont des gens, sans que chacun compte si l'on a pleuré autant pour lui.
+une: Cette nuit, {lieu.a} | Ils étaient là depuis 1870
+contexte:
+- On a attaqué {objet} {lieu.de}, dans la nuit. Personne n'a été blessé. Les actes de haine liés à la religion ont été multipliés par {hausse} en deux ans. Beaucoup de familles ne portent plus rien de visible. Certaines ont changé le nom sur la boîte aux lettres.
+- La loi punit plus lourdement un délit quand il vise une religion supposée. L'État protège tous les cultes et n'en reconnaît aucun. Trois autorités religieuses vous écrivent le même jour. Chacune a recompté vos déplacements chez les autres.
+acteurs:
+famille_r: les fidèles {lieu.de} | rouvrir samedi, vendredi ou dimanche | une bougie en ligne | h=-10 touche=venu_r2,garde_r
+autres_r2: les autres cultes de la ville | être là, sans qu'on le leur demande | qu'on les compare | h=5 touche=ensemble_r
+maire_r: le maire | parler lui-même aux siens | un défilé de ministres | h=5 touche=ensemble_r
+colporteurs: ceux qui font métier de haïr | votre indignation, en gros plan | un procès | h=-60 muet
+deroules:
+gamins_r .9 : Ils ont seize ans. Ils ont suivi une vidéo, étape par étape, jusqu'à l'étape 6.
+paye_r .9 : Des hommes ont été payés pour cela, à l'étranger, cent euros par mur. Ils ont demandé un reçu.
+convaincu 1 : L'homme habite à quatre rues. Il écrivait. On avait lu.
+actions:
+tweet politique 0 : Condamner avec la plus grande fermeté
+! C'est la quatorzième fois. On a gardé les treize autres.
++ On a superposé les quatorze messages. Seul le nom de la ville change. >> tweet tension+3 // me.credibilite -.5
+venu_r2 @famille_r presence 0 t=1 : Y aller, seul, avant l'office
+! Ne dites pas « ils ». Ne dites pas « la communauté ». Demandez-leur leurs noms.
++ Un vieil homme balayait. Il vous a donné l'autre balai. Vous avez parlé de l'hiver, de ses petits-enfants, et de l'endroit où l'on range le balai. >> venu_r2 peur_r-14 ensemble+10 h.famille_r+22 tension-6 // pm.reputation:ecoute +3
+garde_r @famille_r autorite 0 : Protéger tous les lieux de culte, à la même hauteur
+! La même hauteur. On comptera.
++ Des gardes devant tous les lieux, y compris ceux que l'on ne vous a pas demandés. Un pasteur a offert une chaise au policier. Le policier n'a pas osé, puis a osé. >> garde_r peur_r-20 tension-7 // so.securite +.3, so.ordre -.6
+trouver @maire_r autorite 1s-3s p=60 : Mettre assez d'enquêteurs pour trouver
++ (paye_r) Trois hommes, une camionnette, un virement. Le donneur d'ordre écrivait depuis un autre fuseau horaire. >> trouver peur_r-16 etranger_r tension-10 // se.ingerence -3, so.securite +.4
++ (gamins_r) Deux garçons et une fille. Ils ne savaient pas ce que voulait dire ce qu'ils avaient peint. L'un l'a demandé au juge. >> trouver peur_r-14 jeunes_r tension-9 // so.securite +.3
++ On l'arrête à quatre rues. Il avait gardé la peinture dans l'entrée. Il attendait qu'on vienne, dit-il, « pour en parler ». >> trouver peur_r-18 tension-9 // so.securite +.4
+- Un gant, une silhouette, un parking. L'affaire sera classée dans un an, avec les autres. >> tension+6 peur_r+4
+denoncer_r verite 1j-3j : Nommer publiquement le pays qui a payé
+? etranger_r
+! Il niera. Il faut les preuves, et les Européens derrière vous.
++ Le virement, l'heure, le compte. Huit pays confirment avoir eu la même camionnette. Dans la ville, on s'est regardé autrement : on nous voulait fâchés. >> denoncer_r ensemble+22 peur_r-8 tension-8 // se.ingerence -6, in.ue.credit +2, in.pays.relation:russie -4
+apprendre_r @famille_r dialogue 3s-5s p=62 : Faire réparer par ceux qui ont abîmé, avec les fidèles
+? jeunes_r
+! Il faut l'accord des victimes. Elles ont le droit de dire non.
++ Trente samedis à gratter la pierre, avec le vieil homme. Au dixième, il leur a appris à lire les noms. Au trentième, la fille est revenue seule. >> apprendre_r ensemble+22 peur_r-10 tension-8 // en.prevention +2, op.confiance +1.2
+- Une grand-mère a dit non. Elle avait ses raisons, elles avaient un numéro. >> tension+1
+ensemble_r @maire_r dialogue 3j-1s p=54+venu_r2*14-choisir_r*30 : Laisser les habitants organiser eux-mêmes leur réponse
+! Pas de tribune, pas de carré officiel. Vous serez dans la foule, ou vous ne serez pas là.
++ Mille deux cents personnes sur quatre mille. Les pompiers ont prêté l'échelle. L'imam, la rabbine et le curé ont frotté le même mur, puis se sont disputés sur le produit. >> ensemble_r ensemble+26 peur_r-10 h.autres_r2+20 h.maire_r+16 tension-10 // op.confiance +2, so.ordre +.5
+- Deux partis ont voulu la tête du cortège. Il n'y a pas eu de cortège. >> tension+5 ensemble-6
+choisir_r politique 0 : Dire qui, selon vous, est responsable « au fond »
+! Vous gagnerez une moitié. L'autre saura qu'elle est l'autre.
++ Le vieil homme a éteint la radio. Il avait des voisins, dans l'autre moitié. >> choisir_r ensemble-28 peur_r+10 tension+16 // op.confiance -2, so.ordre -1.5, op.injustice +1
+ligne_r autorite 4s-7s p=56 : Obliger les plateformes à retirer la haine et à donner les adresses
++ Neuf mille messages retirés, quatre cents auteurs identifiés. Beaucoup ont un pavillon et un chien. >> ligne_r peur_r-12 tension-4 // me.reseaux -5, so.securite +.2
+- La plateforme a retiré le message du vieil homme, qui citait celui qu'il avait reçu. >> tension+5
+ecole_r @famille_r argent 5s-8s a=.02 p=62 : Payer des rencontres dans les classes, avec ceux dont on parle
++ Le vieil homme est allé dans une classe de troisième. Un élève lui a demandé s'il avait eu peur. Il a dit : « Oui. Et vous ? » Cela a duré deux heures. >> ecole_r ensemble+16 tension-5 // en.prevention +2, so.ecole +.3
+- Un livret de quarante-huit pages. On l'a distribué avec le menu de la cantine. >>
+alertes:
+3j (non garde_r) : Un autre lieu, une autre religion, un autre département. On vous demande pourquoi vous êtes allé dans l'un et pas encore dans l'autre. >> tension+12 peur_r+8
+1s (tweet et non venu_r2) : Le vieil homme a balayé seul. Quelqu'un l'a filmé. Il ne le sait pas. >> tension+10 // op.confiance -1, op.pop -.2*k // Le balai
+5s (peur_r > 50) : Une famille part. Elle ne dit pas où. Le boulanger a gardé leur commande de vendredi. >> tension+11 // op.confiance -1.5 // La commande de vendredi
+2m (choisir_r) : Deux lycéens se battent devant le portail pour savoir qui souffre le plus. Ils étaient dans la même équipe. >> tension+10 // so.ecole -.3
+point:
+(peur_r > 50) Des familles ont peur et se cachent.
+(peur_r <= 50 et peur_r > 28) La peur recule.
+(peur_r <= 28) On se montre de nouveau.
+(ensemble < 40) La ville se divise.
+(ensemble >= 70) La ville a répondu ensemble.
+(non garde_r) Les autres lieux de culte ne sont pas protégés.
+(etranger_r et non denoncer_r) Une puissance étrangère a payé les auteurs.
+(jeunes_r) Les auteurs sont des adolescents.
+notes:
+presse>tweet* (non tweet) Condamnez, avec la plus grande fermeté. Nous avons le modèle.
+social>venu_r2 (non venu_r2) Allez-y tôt, seul. S'il balaye, prenez l'autre balai.
+politique>garde_r (non garde_r) Une garde devant tous les lieux, le même jour. J'ai bien dit tous.
+politique>trouver (non trouver) Trouvons-les. La plupart de ces affaires finissent sans nom. C'est aussi cela qu'on nous reproche.
+diplomatie>denoncer_r (etranger_r et non denoncer_r) Quelqu'un a payé pour que nous nous détestions. Disons-le avec le virement.
+social>apprendre_r (jeunes_r et non apprendre_r) Ils ne savaient pas ce qu'ils peignaient. Qu'ils l'apprennent, avec un grattoir et ceux que cela regarde.
+politique>choisir_r* (non choisir_r) Dites qui est responsable. Votre camp attend un mot.
+parlement>ensemble_r (venu_r2 et non ensemble_r) Laissez faire le maire. Et mettez-vous au milieu, pas devant.
+social>ecole_r (non ecole_r et (trouver ou ensemble_r)) Le vieil homme voudrait parler à des élèves. Il l'a dit en balayant.
+issues:
+reussite balai (peur_r <= 30 et ensemble >= 66 et garde_r et trouver et non choisir_r) L'autre balai :: Il est toujours à côté du premier. On ne sait plus à qui il est. || Vous êtes venu avant de parler. >> op.confiance +4, so.ordre +2, op.pop +.4*k, so.securite +1, pm.reputation:ecoute +3
+compromis rouvert (terme et peur_r <= 46) Rouvert :: L'office a lieu. Il y a un camion devant, et l'on dit bonjour au camion. || On protège. On n'est pas rassuré. >> so.securite +.3, op.confiance +.4
+echec boite_r (explose ou (terme et (choisir_r ou ensemble < 26))) La boîte aux lettres :: Le nom a été gratté, proprement, par la famille elle-même. || Chacun a compté ses morts, et ceux des autres. >> op.confiance -4, so.ordre -3, op.pop -.6*k, op.injustice +2
+pourrissement quinzieme (terme) La quinzième fois :: Seul le nom de la ville change. || On a condamné. >> op.confiance -1.2
+reel:
+- Le ministère de l'Intérieur a recensé 1 570 actes antisémites en 2024, contre 436 en 2022. Les actes antimusulmans et antichrétiens font aussi l'objet d'un décompte annuel ; associations et experts jugent tous ces chiffres sous-estimés.
+- En octobre 2023, des étoiles de David peintes à Paris ont été attribuées par la justice à une opération menée depuis l'étranger. En septembre 2025, des têtes de porc déposées devant des mosquées ont conduit à la même piste.
+- En mai 1990, après la profanation du cimetière juif de Carpentras, une grande manifestation réunit à Paris le président de la République et toute la gauche et la droite de gouvernement.
+sources: fr:Affaire de la profanation du cimetière juif de Carpentras; https://www.vie-publique.fr/en-bref/297239
+
+### police_fronde : Les policiers déposent les menottes
+theme: securite
+scene: cortege
+de: Direction de la police
+duree: 2.6
+poids: .4 + (60-so.ordre)/60
+nombres: {arrets: "38*k", heures: "22", suicides: "4"}
+etat: {service_po: "44~7", respect_po: "40~6"}
+titre: Un commissariat sur trois tourne au ralenti
+enjeu: Ils demandent qu'un collègue ne soit pas jugé comme les autres. Vous ne pouvez pas l'accorder. Il faut trouver ce que vous pouvez.
+une: Les menottes au sol | Service minimum
+contexte:
+- Un policier a été placé en détention provisoire pour un tir. Depuis, ses collègues se déclarent malades. {Arrets} % d'arrêts dans certaines villes. La grève leur est interdite ; la grippe, non. Leur directeur a dit qu'un policier « ne devrait pas aller en prison avant un procès ».
+- La séparation des pouvoirs vous interdit de peser sur un juge. Un policier est un citoyen, armé. Ils ont {heures} millions d'heures supplémentaires en retard et {suicides} collègues se sont tués ce mois-ci. On n'en a pas parlé.
+acteurs:
+syndicats_po: les syndicats de police | un statut à part devant le juge | la phrase « comme tout le monde » | h=0 touche=heures_po,sante_po
+magistrats_po: les magistrats | que l'on ne touche pas à une décision | une visite de ministre | h=0 touche=droit_po
+jeunes_po: les jeunes policiers en Île-de-France | dormir ailleurs que dans leur voiture | un syndicat qui parle pour eux | h=-5 touche=sante_po,nuit_po
+voisins_po: les habitants | quelqu'un qui réponde au 17 | le contraire | h=-5 touche=nuit_po
+deroules:
+fatigue_po 1.1 : Le tir n'est que l'étincelle. Ils ont dormi quatre heures par nuit depuis mars.
+politique_po .9 : Un syndicat prépare les élections. Il lui faut un ennemi, et vous convenez.
+abandon 1 : La brigade n'avait plus de chef depuis cinq mois. Celui qui a tiré avait vingt-trois ans.
+actions:
+ceder_po @syndicats_po politique 0 ferme=droit_po : Approuver le directeur : pas de prison avant un procès
+! Les magistrats vous écouteront. Puis les autres accusés.
++ Un avocat a cité votre phrase le lendemain, pour son client. C'était un banquier. >> ceder_po respect_po-22 service_po+14 tension+9 h.magistrats_po-30 h.syndicats_po+18 // op.confiance -2.5, op.injustice +2, me.credibilite -1.5
+droit_po @magistrats_po verite 0 ferme=ceder_po : Rappeler que la justice est la même pour tous
+! Il faut le dire. Et ne pas s'arrêter là, sinon ils n'entendront que cela.
++ « La loi est la même. Le métier, non. Parlons du métier. » La deuxième phrase a rempli une salle de repos. >> droit_po respect_po+22 h.magistrats_po+16 h.syndicats_po-6 tension-4 // op.confiance +1.5
+nuit_po @jeunes_po presence 0 t=1.5 : Faire une nuit de patrouille, à l'arrière
++ (fatigue_po) À quatre heures, le chauffeur a demandé si on pouvait s'arrêter deux minutes. Il a dormi deux minutes. Personne n'a ri. >> nuit_po su_po service_po+8 h.jeunes_po+20 tension-5 // pm.reputation:ecoute +3
++ (abandon) Le plus ancien de la voiture avait deux ans de métier. Il expliquait aux autres. Il se trompait un peu, avec assurance. >> nuit_po su_po service_po+8 h.jeunes_po+20 tension-5 // pm.reputation:ecoute +3
++ Onze interventions : neuf disputes, une chute, un chat. Ils en parlent comme d'une bonne nuit. >> nuit_po su_po service_po+6 h.jeunes_po+18 tension-4 // pm.reputation:ecoute +2.5
+heures_po @syndicats_po argent 1s-2s a=.18 : Payer les heures en retard
+! Vingt-deux millions d'heures. C'est une dette. Elle ne figure nulle part.
++ (politique_po) Les heures sont payées. Le syndicat perd son affiche. Il en imprime une autre, la même, avec un autre chiffre. >> heures_po service_po+20 h.syndicats_po+16 tension-10 // bu.promesses +.02, op.cat.employes +.2*k
++ Un virement, une excuse. Un brigadier a pu rembourser sa sœur. >> heures_po service_po+18 h.syndicats_po+14 tension-9 // bu.promesses +.02
+sante_po @jeunes_po argent 2s-4s a=.04 p=62+su_po*14 : S'occuper de ceux qui vont mal : psychologues, logement, repos
+! Quatre ce mois-ci. On retire l'arme de celui qui en parle : personne n'en parle.
++ (fatigue_po) On peut aller voir quelqu'un sans rendre son arme ni sa carrière. Trois mille demandes en un mois. Le directeur a compté deux fois, puis il en a pris un. >> sante_po service_po+22 respect_po+12 h.jeunes_po+24 tension-11 // so.ordre +3, so.securite +.3
++ Des logements à vingt minutes du commissariat, et des psychologues qui n'appellent pas le chef. >> sante_po service_po+16 respect_po+10 h.jeunes_po+20 tension-8 // so.ordre +2.5
+- Le numéro d'écoute aboutit au standard du commissariat. C'est son collègue qui a décroché. >> tension+8
+chefs_po technique 3s-5s a=.03 p=60 : Remettre des chefs expérimentés la nuit et des tuteurs aux jeunes
+? su_po ou droit_po
++ (abandon) Un brigadier de quarante-neuf ans revient sur la voie publique, contre une prime et l'envie. Il parle beaucoup. On dégaine moins. >> chefs_po service_po+14 respect_po+20 tension-8 // so.ordre +2, so.securite +.5
++ Chaque patrouille a désormais quelqu'un qui a déjà eu peur. >> chefs_po service_po+10 respect_po+12 tension-6 // so.ordre +1.5
+- Les brigadiers préfèrent le bureau. Ils ont aussi des enfants. >> tension+2
+sanction_po autorite 0 p=44 : Sanctionner les faux arrêts maladie
+! Un médecin a signé. Il faudra prouver que quatre mille personnes n'ont pas mal au dos.
++ Cent contrôles, onze sanctions. Le lendemain, les arrêts sont vrais. >> sanction_po service_po+6 h.syndicats_po-20 tension+10 // pm.reputation:fermete +2, so.ordre -2
+- Le médecin contrôleur a trouvé des dos abîmés. Il a prolongé. >> sanction_po tension+9 h.syndicats_po-14 // so.ordre -1.5
+militaires_po autorite 0 : Remplacer les absents par des gendarmes et des soldats
++ On répond au 17. Un soldat a dressé une contravention, très droite. >> militaires_po service_po+12 tension-3 h.syndicats_po-10 // so.ordre -1.5
+regard_po @magistrats_po technique 5s-8s p=56 : Confier les enquêtes sur la police à une autorité indépendante
+? droit_po
+! Ils ne l'aimeront pas d'abord. Celui qu'elle innocentera l'aimera beaucoup.
++ Première affaire : un policier mis hors de cause, cru par tout le monde. Il vous a écrit : « Avant, on m'aurait innocenté pour rien. » >> regard_po respect_po+22 tension-6 // op.confiance +2, so.ordre +.5, pa.gr.relation:ap -3
+- L'autorité indépendante est présidée par l'ancien directeur. >> tension+5 respect_po-6
+alertes:
+3j (service_po < 52) : Au 17, on attend onze minutes. Une épicière a tenu seule, avec un balai. >> tension+11 // so.securite -.6, op.pop -.3*k // Onze minutes
+9j (non sante_po) : Le cinquième. Il avait vingt-six ans. Ses collègues ont posé leurs menottes devant la grille, et personne n'a pris de photo. >> tension+14 // so.ordre -2.5 // Le cinquième
+2s (ceder_po) : Deux syndicats de magistrats suspendent les audiences. Les menottes sont au sol, les robes aussi. >> tension+13 // op.confiance -1.2
+4s (politique_po et non heures_po) : Le syndicat annonce une manifestation devant l'Assemblée. Sept députés veulent parler. Il n'y a qu'un camion. >> tension+8 // pa.gr.relation:ap +2
+point:
+(service_po < 46) Beaucoup d'appels au 17 restent sans réponse.
+(service_po >= 46 et service_po < 70) Le service reprend en partie.
+(service_po >= 70) Les commissariats fonctionnent.
+(respect_po < 40) On doute que la loi soit la même pour tous.
+(respect_po >= 64) La police est mieux encadrée et mieux regardée.
+(su_po et non sante_po) Ils sont épuisés. Personne ne le dit officiellement.
+(ceder_po) Vous avez critiqué la décision d'un juge.
+notes:
+politique>ceder_po* (non ceder_po et non droit_po) Dites que vous comprenez le directeur. Ils ont besoin d'un signe, et nous aussi.
+parlement>droit_po (non droit_po et non ceder_po) La loi est la même pour tous. Dites-le d'abord, et parlez du métier ensuite, le même jour.
+social>nuit_po (non nuit_po) Montez à l'arrière d'une voiture, cette nuit. Vous verrez leur âge.
+budget>heures_po (non heures_po) Vingt-deux millions d'heures impayées. Je n'aime pas beaucoup les dettes que l'on ne m'a pas montrées.
+politique>sanction_po* (non sanction_po) Quatre mille grippes en juin. Sanctionnons.
+social>sante_po ((nuit_po ou droit_po) et non sante_po) Quatre ce mois-ci. Personne ne vous en a parlé parce que personne ne s'en parle.
+politique>chefs_po ((su_po ou droit_po) et non chefs_po) Celui qui a tiré avait vingt-trois ans. Personne n'était assis à côté de lui.
+politique>militaires_po* (service_po < 46 et non militaires_po) Mettons des soldats. Cela fait propre.
+parlement>regard_po (droit_po et non regard_po) Une autorité indépendante. Le premier policier innocenté par elle sera vraiment innocent.
+issues:
+reussite deux_min (service_po >= 70 et respect_po >= 66 et sante_po et chefs_po et non ceder_po et non sanction_po et non militaires_po) Deux minutes :: On les a mises dans le règlement : deux minutes d'arrêt, à quatre heures. Avec du café. || La loi pour tous, et le sommeil pour eux. >> so.ordre +6, so.securite +1.5, op.confiance +3, op.pop +.3*k
+compromis reprise_po (terme et service_po >= 54) Le 17 répond :: On a repris le service. Les menottes sont ressorties des casiers. || On a payé les heures. On n'a pas parlé des nuits. >> so.ordre +1.5
+echec robes (explose ou (terme et ceder_po)) Les robes et les menottes :: Il n'y a eu ni patrouille, ni audience, un jeudi entier. C'était très calme, puis non. || On a voulu calmer l'un en désavouant l'autre. >> op.pop -.8*k, so.ordre -6, op.confiance -3.5, so.securite -1.5
+pourrissement dos (terme) Mal au dos :: L'épidémie est passée. Les suivantes sont prévues. || Ils sont revenus, plus fatigués. >> so.ordre -2, so.securite -.4
+reel:
+- En juillet 2023, après l'incarcération d'un policier à Marseille, des policiers se déclarent en arrêt maladie. Le directeur général de la police estime qu'un policier « n'a pas sa place en prison » avant un éventuel procès, propos critiqués par des magistrats.
+- Les policiers n'ont pas le droit de grève depuis 1948. Fin 2020, l'État leur devait encore des millions d'heures supplémentaires.
+- La police nationale compte plusieurs dizaines de suicides chaque année ; un record de 59 a été atteint en 2019.
+sources: fr:Police nationale (France); https://www.ccomptes.fr/fr/publications/la-gestion-des-heures-supplementaires-dans-la-police-nationale; fr:Inspection générale de la Police nationale
+
+### evasion : Un fourgon attaqué
+theme: securite
+scene: palais
+ou: axe
+crise: 5
+duree: 4
+repos: 260
+de: Administration pénitentiaire, 11 h 04
+poids: .35
+nombres: {agents: "2", hommes: "300", mois: "9"}
+etat: {traque: "38~7", surveillants_e: "36~6"}
+titre: Un péage, {agents} surveillants morts
+enjeu: Rattraper un homme, et empêcher que ceux qui gardent les autres ne cessent de le faire.
+une: Le péage {lieu.de} | Ils étaient cinq dans le fourgon
+contexte:
+- À 11 h 04, deux voitures bloquent un fourgon pénitentiaire à un péage {lieu.de}. {Agents} surveillants sont tués. Un détenu, classé niveau 3 sur 5, s'est évadé. Il téléphonait à sa mère quatre fois par jour, et pas seulement à sa mère.
+- Toutes les prisons bloquent leurs portes. Les surveillants demandent moins de transferts, plus d'armes et plus de monde. Neuf mois : c'est le temps qu'il a fallu, la dernière fois, pour retrouver l'évadé.
+acteurs:
+surveillants_a: les surveillants | que ces transferts s'arrêtent | une médaille posthume et rien d'autre | h=-15 touche=accord_ev,obseques
+policiers_ev: les enquêteurs | qu'on ne dise rien | qu'on annonce une arrestation « imminente » | h=10 touche=silence_ev
+magistrats_ev: les juges d'instruction | voir les gens en vrai | une justice par écran | h=0 touche=visio
+evade: l'évadé | être une légende | qu'on l'oublie | h=-60 muet
+deroules:
+planque 1 : Il n'est pas loin. Il dort à onze kilomètres, chez une cousine qui n'est la cousine de personne.
+etranger_ev 1 : Il a passé deux frontières et changé de cheveux.
+taupe .8 : L'heure du transfert n'était connue que de neuf personnes.
+actions:
+imminent politique 0 : Promettre qu'il sera arrêté dans les prochaines heures
+? crise
+! Les heures sont des unités très précises.
++ Il y en a eu six mille, la dernière fois. Un site tient le compte. >> imminent tension+7 traque-4 // me.credibilite -2
+silence_ev @policiers_ev autorite 0 : Ne rien laisser filtrer
+? crise
++ (planque) Il croit qu'on le cherche en Espagne. Il est sorti acheter des cigarettes. >> silence_ev traque+20
++ On se tait. Les chaînes font intervenir un ancien évadé, très bien habillé. >> silence_ev traque+12
+frontiere_ev diplomatie 0 : Prévenir toutes les polices d'Europe et d'Afrique du Nord
+? crise
++ (etranger_ev) Une barbière de Bucarest a reconnu l'oreille. On ne peut pas teindre une oreille. >> frontiere_ev traque+22
++ La fiche est rouge, dans cent quatre-vingt-seize pays. Il est dans la Drôme. >> frontiere_ev traque+6
+neuf_ev technique 1j-3j p=62 : Chercher qui savait l'heure du transfert
+! Neuf personnes. Huit vont mal dormir.
++ (taupe) Un greffier, une dette, un message effacé. Il pensait vendre un horaire, pas deux vies. Il l'a dit trois fois. >> neuf_ev traque+26 surveillants_e+8 tension-6
++ Personne n'a parlé. L'heure se déduisait du planning du juge, affiché à l'entrée du palais. >> neuf_ev traque+6 surveillants_e+4
+- Les neuf ont le même avocat. >> tension+4
+obseques @surveillants_a presence 1j-3j t=1 : Rester avec les familles, puis dans la cour de la prison
++ Une fillette a demandé si le portail de la prison était fermé, maintenant. Un collègue de son père est allé vérifier avec elle. >> obseques surveillants_e+14 h.surveillants_a+20 tension-7 // op.confiance +1, pm.reputation:ecoute +2
+accord_ev @surveillants_a dialogue 1j-4j t=1.5 a=.05 p=44+obseques*22 : Négocier la sécurité des transferts, avec ceux qui conduisent
+! Des fourgons blindés, moins de trajets, trois hommes au lieu de deux. Chaque ligne a un nom derrière.
++ Trente-trois mesures, signées à cinq heures du matin. La première dit qu'on ne transfère plus un homme dangereux pour une signature. >> accord_ev surveillants_e+28 h.surveillants_a+22 tension-13 // so.ordre +1, so.securite +.3
+- « On en avait déjà parlé en 2018. » Ils avaient gardé la feuille. >> tension+7
+visio @magistrats_ev technique 1s-3s p=58 : Déplacer les juges et les écrans plutôt que les détenus
++ On passe de cent mille à soixante mille trajets par an. Une juge va désormais en prison le jeudi. Elle dit qu'elle comprend mieux ses propres décisions. >> visio surveillants_e+16 tension-5 // so.securite +.3, bu.promesses -.02
+- La liaison a coupé au moment de la question. Le détenu avait répondu. On ne saura pas quoi. >> tension+3
+prendre_ev @policiers_ev autorite 1m-3m p=traque-10 encore=neuf_ev,silence_ev,frontiere_ev : Le reprendre
+? non crise :: On quadrille encore.
++ (etranger_ev) Neuf mois plus tard, dans un centre commercial de Bucarest. Il mangeait une glace. Il a demandé s'il pouvait la finir. >> pris tension-24 traque+10 // op.confiance +2, so.securite +1
++ À l'aube, chez la cousine de personne. Il était en pyjama. On ne fait pas de légende en pyjama. >> pris tension-24 traque+10 // op.confiance +2, so.securite +1
+- L'appartement était vide, le café chaud. >> tension+9 traque-10 // Le café chaud
+brouiller technique 4s-7s a=.03 p=60 : Rendre les téléphones inutilisables en prison
+? non crise
++ Les cellules ne captent plus. Les voisins non plus, dans un premier temps. On a ajusté. >> brouiller surveillants_e+10 traque+8 // so.securite +.5
+- Le brouilleur brouille surtout les surveillants. >> tension+4
+alertes:
+2j (non accord_ev) : Quatre-vingt-dix prisons bloquées. Pas de parloir, pas de douche, pas d'avocat. À l'intérieur, on tape sur les portes, en rythme. >> tension+12 surveillants_e-6 // so.ordre -1
+2s (non silence_ev) : Une chaîne décrit la planque présumée. Quelqu'un, dans la planque, a changé de chaîne. >> traque-14 tension+8
+2m (non pris) : Une chanson sur lui passe quatre millions de fois. La fillette l'a entendue dans la cour. >> tension+14 // op.confiance -1.5, me.reseaux +4 // Dans la cour de récréation
+3m (non accord_ev et surveillants_e < 50) : Au concours de surveillant, onze candidats pour deux cents places. >> surveillants_e-8 tension+7
+point:
+(traque < 40) On a perdu sa trace.
+(traque >= 40 et traque < 66) Les enquêteurs ont des pistes.
+(traque >= 66 et non pris) On sait où il est.
+(pris) Il est repris.
+(surveillants_e < 42) Les prisons sont bloquées ou près de l'être.
+(surveillants_e >= 66) Les surveillants se sentent soutenus.
+notes:
+presse>imminent* (crise et non imminent) Dites que c'est une question d'heures. Ça l'est toujours.
+politique>silence_ev (crise et non silence_ev) Pas un mot. Il a la télévision, là où il est.
+diplomatie>frontiere_ev (crise et non frontiere_ev) Prévenons Madrid, Alger, Bucarest. Envoyez aussi l'oreille : on ne la teint pas.
+politique>neuf_ev (non neuf_ev) Neuf personnes savaient l'heure. J'ai demandé la liste. Elle est courte et désagréable.
+social>obseques (non obseques) Allez voir les collègues, pas seulement les cercueils.
+social>accord_ev (obseques et non accord_ev) Demandez-leur ce qu'il fallait changer. Ils l'ont écrit en 2018.
+parlement>visio (non visio) On déplace cent mille détenus par an, parfois pour une signature. Déplaçons le stylo.
+politique>prendre_ev (non crise et traque >= 72 et non pris) On sait. Laissez-les choisir l'heure.
+budget>brouiller (non crise et non brouiller) Trois téléphones pour deux détenus. C'est un taux d'équipement que l'école envierait.
+issues:
+reussite glace (pris et accord_ev et surveillants_e >= 62 et non imminent) La glace :: Il l'a finie. C'est dans le procès-verbal. || Vous vous êtes tu sur lui, et vous avez parlé d'eux. >> op.confiance +3, so.securite +2, so.ordre +2.5, op.pop +.5*k
+compromis pris_c (terme et (pris ou accord_ev)) Une moitié :: Les fourgons sont blindés, ou lui l'est de nouveau. Pas les deux. || On a réparé un côté du péage. >> op.confiance +.4, so.ordre +.6
+echec chanson (explose) La chanson :: On la connaît par cœur, au collège. || On a compté des heures. >> op.pop -.9*k, op.confiance -3, so.ordre -4, so.securite -1.2
+pourrissement compteur (terme) Six mille heures :: Le site a ajouté un zéro au compteur, par précaution. || Il court. On n'en parle plus, sauf au péage. >> op.confiance -1.5, so.ordre -1
+reel:
+- Le 14 mai 2024, au péage d'Incarville, un commando tue deux agents pénitentiaires et libère le détenu Mohamed Amra. Il est repris en février 2025 à Bucarest.
+- Un protocole de trente-trois mesures est ensuite signé avec les syndicats pénitentiaires, dont la limitation des extractions et le recours à la visioconférence.
+sources: fr:Attaque du fourgon pénitentiaire d'Incarville; https://www.senat.fr/questions/base/2024/qSEQ240501234.html
+
+### prisons : Trois par cellule
+theme: securite
+scene: palais
+ou: ville
+famille: societe
+de: Contrôleure générale des lieux de privation de liberté
+duree: 5
+poids: .5
+nombres: {detenus: "86", places: "62", matelas: "6"}
+etat: {densite: "74~4", retour_pr: "26~6"}
+titre: Un matelas par terre, six mille fois
+enjeu: Construire prend sept ans, libérer prend une minute et vous coûte une élection. Il existe des chemins entre les deux.
+une: Neuf mètres carrés | {Matelas} 000 matelas
+contexte:
+- {Detenus} 000 détenus pour {places} 000 places. {Lieu.a}, ils sont trois dans neuf mètres carrés, dont un par terre. On se relaie pour marcher. Un surveillant garde cent vingt hommes. Un juge européen a déjà condamné la France pour cela.
+- Un détenu sur quatre attend son procès. Quinze mille places devaient ouvrir en 2027 ; un tiers existe. Six sortants sur dix sont recondamnés dans les cinq ans ; moins quand ils sortent suivis.
+acteurs:
+surveillants_p: les surveillants {lieu.de} | cinquante hommes au lieu de cent vingt | « tenir » | h=-10 touche=regul_p,numerus
+juges_p: les juges | juger sans regarder une jauge | un quota | h=0 touche=regul_p
+maires_p: les maires | une prison, mais chez le voisin | un permis de construire | h=-5 muet
+victimes_p: les victimes | que la peine existe | une sortie par la fenêtre | h=-10 touche=travail_p,dire_p
+deroules:
+courtes 1.1 : Quarante pour cent sont là pour moins d'un an. C'est assez pour perdre un emploi, pas assez pour en apprendre un.
+fous 1 : Un détenu sur trois va très mal. On l'a mis là parce qu'il n'y avait pas de lit ailleurs.
+murs .9 : Le chantier de la nouvelle prison est bloqué par une grenouille et trois recours.
+actions:
+fermete_pr politique 0 : Promettre des peines plus longues
+! Il faudra dire où.
++ Applaudi. {Lieu.a}, on a ajouté un matelas. >> fermete_pr densite+8 tension+3 // pm.reputation:fermete +3, pa.gr.relation:conservateurs +3, op.pop +.1*k
+dire_p @victimes_p verite 0 t=1 : Montrer l'intérieur d'une cellule, avec un surveillant
+! On vous dira que vous plaignez les coupables. Laissez parler le surveillant.
++ « Je suis pour les peines. Venez m'aider à les faire. » C'est tout ce qu'il a dit. Il a eu plus d'effet que votre conseiller. >> dire_p retour_pr+8 h.surveillants_p+16 tension-4 // op.confiance +1, me.credibilite +1.5
+batir_p @maires_p argent 5s-9s a=.35 p=44 : Relancer la construction de prisons, plus petites et plus vite
+! Des murs légers, pour les fins de peine. Un maire sur neuf dira oui.
++ (murs) On déplace la grenouille, avec cérémonie. Trois mille places modulaires en dix-huit mois. Le maire a négocié une gendarmerie. >> batir_p densite-16 h.surveillants_p+10 tension-6 // id.infra +.4, bu.promesses +.05
++ Deux mille places. On aurait pu en mettre quatre mille. On s'est retenu. >> batir_p densite-11 h.surveillants_p+8 // bu.promesses +.05
+- « Nous y sommes favorables sur le principe. » La commune d'à côté est aussi favorable sur le principe. >> tension+4
+regul_p @juges_p dialogue 2s-4s p=52+dire_p*16 : Organiser les sorties : une fin de peine suivie quand il n'y a plus de place
+! On l'a fait en 2020, sans le dire. La récidive n'a pas augmenté. Personne ne l'a dit non plus.
++ (courtes) Quand une prison déborde, juges et directeurs font la liste ensemble : ceux qui sortent dans trois mois, avec un logement et un bracelet. Neuf mille en tout. >> regul_p densite-24 retour_pr+12 h.surveillants_p+20 h.juges_p+14 tension-9 // pa.gr.relation:conservateurs -4, pa.gr.relation:ap -5
++ Six mille sorties anticipées, une par une, signées par un juge. Le dernier matelas {lieu.de} a été rendu à la lingerie. >> regul_p densite-18 retour_pr+10 h.surveillants_p+18 h.juges_p+12 tension-7 // pa.gr.relation:conservateurs -4, pa.gr.relation:ap -5
+- Un titre du matin : « Matignon ouvre les portes. » Les juges ont refermé le dossier. >> tension+12 // op.pop -.3*k // Matignon ouvre les portes
+numerus autorite 0 : Gracier d'un coup dix mille détenus
+! Le droit de grâce collectif a été supprimé en 2008. Il faut une loi. Et un parapluie.
++ On vous a rappelé la Constitution, puis votre circonscription. >> numerus tension+17 h.victimes_p-20 // me.credibilite -3, op.pop -.5*k
+travail_p @victimes_p argent 4s-7s a=.05 p=58 : Remplacer les courtes peines par un travail et un suivi
+! Un suivi coûte dix fois moins cher qu'une cellule. Il faut quelqu'un pour suivre.
++ (courtes) Onze mille personnes travaillent au lieu de regarder le plafond. L'un repeint l'abribus qu'il avait cassé. Il a choisi la même couleur, en mieux. >> travail_p densite-16 retour_pr+24 h.victimes_p+12 tension-7 // so.securite +.6, bu.promesses -.05
++ Un conseiller pour quarante personnes, pas pour cent trente. Il se souvient des prénoms. >> travail_p densite-10 retour_pr+20 h.victimes_p+8 // so.securite +.5
+- On a condamné trois mille personnes à un travail qui n'existait pas. >> tension+4
+soins_p argent 4s-8s a=.12 p=52 : Ouvrir des lits de psychiatrie pour ceux qui n'ont rien à faire là
+? fous ou dire_p
++ (fous) Deux mille lits. Un homme qui criait la nuit depuis trois ans ne crie plus. Son voisin de cellule vous a remercié. Il est là pour douze ans, il dort. >> soins_p densite-14 retour_pr+18 h.surveillants_p+16 tension-7 // so.sante +.8, so.securite +.4
++ Six cents lits. Les psychiatres étaient déjà en grève. Ils sont venus quand même. >> soins_p densite-6 retour_pr+10 // so.sante +.4
+- On a transféré le malade. Puis on l'a ramené, « faute de place ». >> tension+4
+metier_p argent 5s-9s a=.04 p=62 : Faire travailler et étudier en prison
+? densite < 66 :: Il n'y a pas de place pour une table.
++ Une boulangerie dans la cour B. Le pain est vendu en ville. On fait la queue, puis on demande d'où il vient, puis on continue à faire la queue. >> metier_p retour_pr+24 tension-6 // so.securite +.6, op.confiance +.6
+- L'atelier fabrique des classeurs. Pour l'administration pénitentiaire. >> retour_pr+4
+alertes:
+3s (densite > 66) : Trois hommes dans neuf mètres carrés. Le matin, ils n'étaient plus que deux. L'enquête dira. >> tension+14 // op.confiance -1 // Neuf mètres carrés
+5s (non regul_p et non batir_p) : Un juge ordonne d'améliorer « sous huit jours » la prison {lieu.de}. On y livre des ventilateurs. >> tension+8 // bu.ponctuel +.002
+2m (regul_p) : Un sortant suivi vole une voiture. Les huit mille neuf cent quatre-vingt-dix-neuf autres ne passent pas au journal. >> tension+9 // op.pop -.2*k // Le neuf millième
+3m (densite > 78) : Une mutinerie, un été, à trente-neuf degrés. On a tenu les toits deux jours. On y respirait. >> tension+17 // so.ordre -3, op.confiance -1 // On y respirait
+semaine: so.ordre -.02*k*densite/60
+point:
+(densite > 68) Les prisons débordent.
+(densite <= 68 et densite > 48) La surpopulation baisse.
+(densite <= 48) Chacun a un lit.
+(retour_pr < 40) On sort de prison comme on y est entré.
+(retour_pr >= 64) On sort avec un métier, un soin ou un suivi.
+(fermete_pr) Vous avez promis des peines plus longues, sans place pour les faire.
+notes:
+politique>fermete_pr* (non fermete_pr) Des peines plus longues. Personne ne demande jamais où.
+social>dire_p (non dire_p) Entrez dans une cellule avec un surveillant. C'est lui qu'il faut faire parler.
+parlement>regul_p (dire_p et non regul_p) Quand c'est plein, on fait sortir ceux qui sortaient dans trois mois. L'Allemagne le fait, et le dit.
+budget>batir_p (non batir_p) Une cellule coûte plus de deux cent mille euros. Faites-en des légères. J'ai trouvé des plans, sans fontaine.
+politique>numerus* (non numerus et densite > 74) Une grâce. D'un trait. Cela s'est beaucoup fait.
+social>soins_p (fous et non soins_p) Un sur trois est malade. On l'enferme parce que c'est ouvert la nuit.
+social>travail_p (non travail_p) Moins d'un an de prison, c'est assez pour tout perdre. Faites-les travailler dehors.
+budget>metier_p (densite < 66 et non metier_p) Une boulangerie. Le four coûte moins qu'un procès.
+issues:
+reussite pain (densite <= 50 et retour_pr >= 60 et regul_p et non fermete_pr et non numerus) Le pain de la cour B :: Il est meilleur le jeudi. C'est le jour d'un ancien braqueur, très soigneux. || Vous avez fait de la place, puis de quoi s'en servir. >> so.securite +3, so.ordre +3, op.confiance +2, bu.promesses -.05
+compromis lit_p (terme et densite <= 60) Un lit chacun :: On a rendu quatre mille matelas. On ne sait toujours pas quoi faire de la journée. || C'est plus digne. Ce n'est pas encore utile. >> so.ordre +1, so.securite +.4
+echec toits (explose ou (terme et numerus)) Les toits :: On les voyait de l'autoroute. Ils faisaient signe. || On a promis des années sans avoir de mètres carrés. >> op.pop -.6*k, so.ordre -5, so.securite -1.5, op.confiance -2
+pourrissement ventilo (terme) Un ventilateur pour trois :: C'est le nouveau quota. || On a déplacé l'air. >> so.ordre -1.5, op.confiance -.6
+reel:
+- Au 1er décembre 2025, la France comptait plus de 86 000 détenus pour environ 63 500 places, et plus de 6 000 matelas au sol.
+- En janvier 2020, la Cour européenne des droits de l'homme a condamné la France pour ses conditions de détention. Au printemps 2020, le nombre de détenus a baissé d'environ 13 000 en deux mois, en raison de la crise sanitaire.
+- Le plan de 15 000 places lancé en 2018 devait s'achever en 2027 ; moins d'un tiers était livré début 2025.
+sources: fr:Prison en France; https://www.ccomptes.fr/fr/publications/une-surpopulation-carcerale-persistante-une-politique-dexecution-des-peines-en-question
+
+### drones : Des lumières au-dessus des bases
+theme: securite
+scene: crise
+famille: international
+de: État-major des armées, 1 h 12
+duree: 3.6
+poids: .4 + se.ingerence/200
+nombres: {nuits: "5", aeroports: "2", prix: "300"}
+etat: {ciel_dr: "28~6", calme_dr: "46~7"}
+titre: Des drones, la nuit, au-dessus d'une base
+enjeu: Savoir ce que c'est avant de tirer, et répondre avant que ce ne soit une habitude.
+une: Des lumières | {Nuits} nuits
+contexte:
+- Depuis {nuits} nuits, des lumières survolent la base des sous-marins nucléaires et {aeroports} aéroports. Deux fois, le trafic a été arrêté. Personne n'a rien revendiqué. Un drone de {prix} euros peut immobiliser quatre-vingts avions.
+- La nuit, tout le monde voit des drones : au Danemark, en Belgique et en Allemagne, une bonne part des signalements étaient des étoiles, des avions ou un hélicoptère de police. Une petite part ne l'était pas. Abattre un engin au-dessus d'une ville est dangereux ; hors des bases, l'armée n'en a pas toujours le droit.
+acteurs:
+armees_dr: l'état-major | une règle de tir claire | un ordre donné devant une caméra | h=10 touche=regle_dr,mesure_dr
+aeroports_dr: les aéroports | savoir quand rouvrir | décider seuls | h=0 touche=mesure_dr,regle_dr
+allies_dr: les pays baltes et du Nord | un ciel surveillé ensemble | être les seuls inquiets | h=5 touche=mur_dr
+auteur_dr: celui qui envoie | que l'on ferme les aéroports à sa place | un filet | h=-60 muet
+deroules:
+vrai_dr 1.1 : Il y a un pétrolier au large, sans pavillon clair. Les lumières apparaissent quand il passe.
+fausse_dr 1 : Sur cent douze signalements, cent sept sont Jupiter, un Airbus ou les phares d'une agricultrice.
+jeune_dr .8 : C'est un garçon de dix-neuf ans. On l'a payé quatre cents euros, sur une messagerie, pour « des vues de paysage ».
+actions:
+accuser_dr politique 0 : Accuser la Russie dès ce soir
+! C'est probable. C'est un mot qui se démontre.
++ (fausse_dr) Trois jours plus tard, il s'agissait d'une agricultrice. Moscou lui a envoyé des fleurs. Elle les a plantées. >> accuser_dr calme_dr-20 tension+15 // me.credibilite -4, in.pays.relation:russie -3 // Les fleurs de Moscou
++ Moscou demande les preuves. Vous aussi, à vos services, un peu tard. >> accuser_dr calme_dr-10 tension+9 // me.credibilite -1.5, in.pays.relation:russie -3
+tirer_dr @armees_dr autorite 0 p=36 : Ordonner d'abattre tout ce qui vole sans autorisation
+! Ce qui monte redescend. Il y a une ville, dessous.
++ Un drone tombe dans un étang. On l'a repêché. Il est chinois, comme tous. >> tirer_dr ciel_dr+10 // so.ordre +0.1, pm.reputation:fermete +2
+- On a tiré sur un hélicoptère du SAMU. On l'a manqué. Le pilote demande à vous voir. >> tension+19 calme_dr-18 // op.confiance -2.5, me.credibilite -2 // Le pilote demande à vous voir
+mesure_dr @aeroports_dr technique 3j-1s a=.01 p=68 : Installer de vrais capteurs et trier les signalements
++ (fausse_dr) Radars, micros, caméras. Cent sept sur cent douze disparaissent. On a rappelé l'agricultrice. Elle avait gardé une photo de Jupiter. >> mesure_dr su_dr ciel_dr+16 calme_dr+22 tension-8 // me.credibilite +1.5
++ (vrai_dr) Cinq traces nettes, toujours de l'ouest, toujours à l'heure d'un certain pétrolier. >> mesure_dr su_dr ciel_dr+20 calme_dr+8 tension-3
++ (jeune_dr) Une trace revient chaque soir au même parking de supermarché, puis à la même camionnette. >> mesure_dr su_dr ciel_dr+20 calme_dr+10 tension-4
+- Les capteurs signalent quatre cents drones. Ce sont des chauves-souris. >> tension+3
+suivre_dr @armees_dr autorite 3j-2s p=44+su_dr*24 encore=su_dr : Remonter jusqu'à celui qui les pilote
+? su_dr :: On ne suit pas une lumière que l'on n'a pas mesurée.
++ (jeune_dr) Il a ouvert la porte en chaussettes. Il croyait vraiment aux paysages. Son client écrivait dans un français parfait, sauf l'heure : deux fuseaux de trop. >> suivre_dr preuve_dr ciel_dr+20 tension-9 // se.ingerence -5, se.renseignement +1
++ (vrai_dr) On arraisonne le pétrolier. Le capitaine n'avait pas de drapeau, mais deux passagers très polis, sans billet. >> suivre_dr preuve_dr ciel_dr+24 tension-10 // se.ingerence -6, in.pays.relation:russie -5, in.defense +.5
++ Trois passionnés et un entraîneur de pigeons. Aucun n'est un espion. L'un a tout de même un très bon zoom. >> suivre_dr preuve_dr ciel_dr+10 calme_dr+14 tension-8
+- La camionnette était louée au nom d'un certain Dupont. Il y en a beaucoup, et un seul ne répond pas. >> tension+4
+montrer_dr verite 1j : Publier les preuves, y compris les fausses alertes
+? preuve_dr ou (su_dr et fausse_dr)
++ « Cent douze signalements. Cinq vrais. Voici les cinq. » On regarde de nouveau les étoiles pour ce qu'elles sont. >> montrer_dr calme_dr+24 tension-9 // me.credibilite +5, op.confiance +2, se.ingerence -3
+regle_dr @armees_dr technique 2s-4s p=60 : Écrire qui peut neutraliser quoi, où, et avec quoi
+! Un brouilleur au-dessus d'un aéroport brouille aussi l'aéroport.
++ Trois lignes : ici on brouille, là on capture au filet, ailleurs on suit. Un gendarme a attrapé le premier au filet. Il l'a gardé une minute de plus que nécessaire. >> regle_dr ciel_dr+22 h.armees_dr+16 h.aeroports_dr+18 tension-7 // so.securite +.5, in.defense +.5
+- La règle prévoit de prévenir le propriétaire. >> tension+3
+mur_dr @allies_dr diplomatie 5s-9s a=.08 p=54+montrer_dr*12 : Construire avec le Nord une surveillance commune du ciel bas
++ Douze pays partagent leurs capteurs. La même trace est vue à Riga, à Copenhague et à Brest, en trois nuits. On n'avait jamais posé les cartes l'une sur l'autre. >> mur_dr ciel_dr+20 h.allies_dr+22 tension-6 // in.ue.credit +4, in.defense +2, se.ingerence -4
+- Chaque pays veut que le mur soit fait chez lui. Il aurait douze tronçons, sans jonction. >> tension+2
+fermer_dr autorite 0 : Fermer les aéroports à chaque signalement
+! C'est exactement ce que coûte un drone de {prix} euros : tout.
++ Quatre fermetures en cinq nuits. Quelqu'un, quelque part, fait de très bonnes affaires avec {prix} euros. >> fermer_dr calme_dr-16 tension+11 // ec.croissance -.02, op.cat.cadres -.5*k
+alertes:
+3j (non mesure_dr) : Des habitants signalent un drone immobile depuis trois soirs. C'est un lampadaire. Il a été évacué. >> tension+6 calme_dr-10 // me.reseaux +4 // Le lampadaire
+2s (non regle_dr) : Un avion de ligne freine à trente mètres. À bord, personne ne l'a su, sauf ceux qui regardaient par le hublot. >> tension+14 calme_dr-10 // op.confiance -1 // Trente mètres
+5s (ciel_dr < 46) : La base publie, malgré elle, son plan. On le trouve sur un forum de modélistes. >> tension+13 // in.defense -1, se.ingerence +3 // Vu d'en haut
+2m (calme_dr >= 74) : Une nuit entière sans signalement. Il pleuvait. La suivante aussi, et il ne pleuvait pas. >> tension-15
+point:
+(ciel_dr < 40) On ne sait ni voir ni arrêter ces drones.
+(ciel_dr >= 40 et ciel_dr < 70) On les voit, on ne les arrête pas toujours.
+(ciel_dr >= 70) Le ciel est surveillé.
+(calme_dr < 36) Tout le monde voit des drones partout.
+(calme_dr >= 68) Le pays garde son calme.
+(su_dr et fausse_dr) Presque tous les signalements étaient des erreurs.
+(preuve_dr et non montrer_dr) Vous avez des preuves. Personne ne les a vues.
+notes:
+presse>accuser_dr* (non accuser_dr et non su_dr) Tout le monde pense à Moscou. Disons-le les premiers.
+politique>mesure_dr (non mesure_dr) Mesurons. J'ai vu un drone hier, c'était Vénus. J'étais avec un témoin.
+politique>tirer_dr* (non tirer_dr et non regle_dr) Abattez-les. Il y a une ville dessous, c'est vrai.
+budget>fermer_dr* (non fermer_dr et non regle_dr) Fermons les pistes, par prudence. Deux millions l'heure. La prudence est chère, je le note.
+politique>suivre_dr (su_dr et non suivre_dr) On a une trace. Suivons-la jusqu'à quelqu'un.
+diplomatie>montrer_dr ((preuve_dr ou (su_dr et fausse_dr)) et non montrer_dr) Montrez tout, même les erreurs. C'est ce que l'autre ne fera jamais.
+politique>regle_dr (non regle_dr) Ici on brouille, là on capture. Trois lignes, sinon chacun appelle son directeur.
+diplomatie>mur_dr ((montrer_dr ou regle_dr) et non mur_dr) Les Danois ont vu la même chose que nous, un mardi. Comparons nos mardis.
+issues:
+reussite cinq_dr (ciel_dr >= 74 et calme_dr >= 58 et montrer_dr et non accuser_dr et non tirer_dr) Cinq sur cent douze :: On a gardé la carte. Les cent sept autres font un très beau ciel. || Mesurer, suivre, montrer. Dans cet ordre, et sans lever la voix. >> in.defense +3, se.ingerence -6, op.confiance +3, me.credibilite +3, op.pop +.4*k
+compromis filet (terme et ciel_dr >= 54) Au filet :: On en attrape un sur deux. L'autre filme. || On sait se défendre. On n'a pas dit contre quoi. >> in.defense +1, so.securite +.4
+echec jupiter (explose) Jupiter :: On a fermé quatre aéroports à cause d'une planète. || La peur coûte plus cher que l'appareil. C'était l'idée. >> op.pop -.6*k, me.credibilite -4, op.confiance -2, se.ingerence +5
+pourrissement lampadaire (terme) Le lampadaire :: Il a été rallumé, avec une plaque. || Ils ont cessé. On n'a pas su pourquoi, ni qui. >> se.ingerence +1.5, op.confiance -.5
+reel:
+- En septembre 2025, des vols de drones non identifiés ferment plusieurs fois l'aéroport de Copenhague. En décembre 2025, des survols sont signalés au-dessus de la base sous-marine de l'Île Longue.
+- La plupart des signalements vérifiés en Europe se sont révélés être des avions, des étoiles ou d'autres objets ; certains sont restés inexpliqués.
+- En septembre 2025, la marine française arraisonne au large de Saint-Nazaire un pétrolier de la « flotte fantôme » russe.
+sources: fr:Flotte fantôme russe; en:2025 drone sightings; https://www.vie-publique.fr/eclairage/300893
+
+### fuite_donnees : Quarante-trois millions de noms
+theme: numerique
+scene: palais
+famille: societe
+de: Commission de l'informatique et des libertés
+duree: 4.6
+poids: .4 + (60-se.cyber_resilience)/90
+objets: de l'agence pour l'emploi | des mutuelles | d'un fichier de la police | des impôts locaux
+nombres: {millions: "43", numeros: "13", prix: "400"}
+etat: {protection_d: "22~6", escroc: "56~7"}
+titre: Le fichier {objet} est en vente
+enjeu: On ne reprend pas un secret. On peut seulement empêcher que l'on s'en serve, et demander qui l'avait si mal rangé.
+une: Votre nom, votre adresse, votre mère | {Millions} millions
+contexte:
+- Le fichier {objet} est en vente pour {prix} euros : {millions} millions de noms, d'adresses et de numéros de sécurité sociale. C'est la troisième grande fuite de l'année. Avec les trois, on peut désormais tout savoir de presque chacun, y compris le prénom du premier animal.
+- La loi oblige à prévenir les gens si le risque est élevé. Un numéro de sécurité sociale ne se change pas. Les faux conseillers bancaires appellent dès le lendemain, avec votre adresse, donc votre confiance.
+acteurs:
+victimes_d: les gens du fichier | savoir quoi faire ce soir | « restez vigilants » | h=-10 touche=prevenir_d,garantie_d
+banques_d: les banques | que les clients paient leur imprudence | rembourser | h=5 muet
+agents_d: les agents qui gèrent le fichier | des moyens, et non une sanction | un bouc émissaire | h=0 touche=menage_d
+gendarme_d: le gendarme des données | appliquer l'amende à l'État aussi | être un numéro vert | h=0 touche=amende_d
+deroules:
+mot_de_passe 1.1 : Il suffisait d'un seul compte d'agent. Mot de passe : la saison, puis l'année.
+garde_tout 1 : La moitié des noms auraient dû être effacés depuis dix ans. On gardait, au cas où.
+bandes .9 : Une plateforme de faux conseillers a déjà commencé. Elle est à Limassol, avec une salle de repos.
+actions:
+vigilants politique 0 : Demander aux gens de « rester vigilants »
+! C'est leur rendre un travail que l'on n'a pas fait.
++ Une dame de quatre-vingt-un ans s'est montrée vigilante. Elle a rappelé le numéro du message. >> vigilants escroc+12 tension+9 // op.confiance -1, op.cat.inactifs -.4*k // Vigilante
+prevenir_d @victimes_d verite 1s-2s p=72 : Écrire à chacun : ce qui a fui, ce que l'on risque, quoi faire
+! Une lettre papier, sans lien. Un lien aurait l'air d'une arnaque.
++ Une page, quatre lignes utiles. « Votre banque ne vous appellera jamais. Raccrochez. Rappelez-la. C'est tout. » Elle est sur trente millions de réfrigérateurs. >> prevenir_d escroc-24 protection_d+10 h.victimes_d+20 tension-8 // op.confiance +1.5, me.credibilite +1.5
+- La lettre contenait un lien. Les escrocs ont copié la lettre dans l'heure, en corrigeant une faute. >> tension+12 escroc+10 // La faute corrigée
+garantie_d @banques_d autorite 2s-4s p=56 : Obliger les banques à rembourser les victimes d'arnaques au faux conseiller
+! Les banques diront que c'est de la négligence. La Cour de cassation a déjà dit le contraire.
++ Elles remboursent sous dix jours, et enquêtent après. Comme par miracle, leurs systèmes repèrent les virements suspects dès la semaine suivante. >> garantie_d escroc-26 h.victimes_d+22 h.banques_d-14 tension-9 // op.injustice -1.5, op.cat.inactifs +.8*k
+- « Le client a validé. » Il a validé en tremblant, à vingt et une heures. >> tension+6
+limassol technique 3s-6s p=50+bandes*14 : Démanteler les plateformes de faux conseillers
++ (bandes) Quarante salariés, des badges, un employé du mois. On leur a passé un message sur le haut-parleur : « Ici votre conseiller. » >> limassol escroc-24 tension-7 // se.cyber -4, so.securite +.5
++ Neuf arrestations à Montreuil, un appartement, trente téléphones. L'un sonnait. C'était une victime. >> limassol escroc-12 tension-4 // se.cyber -2, so.securite +.3
+- Ils ont déménagé le jeudi. Ils avaient acheté le fichier des enquêteurs. >> tension+5
+double_d @agents_d technique 2s-4s p=66 : Imposer une seconde vérification à tous les agents de l'État
+! Un code sur un téléphone. Il faudra fournir le téléphone.
++ (mot_de_passe) « Automne2026 » ne suffit plus. On a remplacé quatre cent mille saisons. >> double_d protection_d+30 h.agents_d+6 tension-6 // se.cyber_resilience +7
++ Une clé pour chaque agent. Les pertes de clés sont suivies avec attention, et un peu d'embarras. >> double_d protection_d+20 // se.cyber_resilience +6
+- Le code arrive sur le téléphone du bureau. Il est dans le tiroir du collègue. >> tension+3
+menage_d @agents_d technique 4s-7s p=58 : Effacer ce que l'on n'a plus à garder
+! On ne vole pas ce qui n'existe plus. C'est la seule protection parfaite, et la moins populaire dans les bureaux.
++ (garde_tout) Vingt-deux millions de fiches effacées. Des morts, des enfants devenus grands, un chien. Un archiviste a demandé une minute, par principe. >> menage_d protection_d+32 h.agents_d+8 tension-6 // ex.administration +1.5, se.cyber_resilience +5
++ On efface quatre millions de fiches et l'on découvre trois fichiers dont personne ne se servait. >> menage_d protection_d+16 // ex.administration +1, se.cyber_resilience +3
+- Chaque service a demandé une exception. L'exception est désormais la règle, et elle est archivée. >> tension+2
+amende_d @gendarme_d politique 1m-2m p=46 : Accepter que l'État puisse être condamné, comme une entreprise
+! L'État serait condamné à payer l'État. Il en resterait la honte, qui est utile.
++ Cinq millions d'amende, versés d'un ministère à un fonds de victimes. Le lendemain, onze ministères demandaient un audit. >> amende_d protection_d+16 h.gendarme_d+20 tension-6 // op.confiance +2, me.credibilite +2, pm.reputation:probite +2
+- « L'État ne peut se sanctionner lui-même. » C'est dommage, il a une certaine expérience. >> tension+4
+identite_d argent 2m-3m a=.05 : Créer une identité numérique unique et obligatoire
+! Très pratique. Une seule porte, donc une seule serrure.
++ Une seule porte pour tout. Trois cents ingénieurs trouvent cela élégant, dont quelques-uns à Limassol. >> identite_d protection_d+4 tension+8 // id.techno +1, op.confiance -1, se.cyber +4
+alertes:
+5j (non prevenir_d) : Un faux conseiller appelle un maçon : il connaît son adresse, sa banque, sa mutuelle et le prénom de sa fille. Neuf mille euros. >> tension+11 escroc+6 // op.cat.ouvriers -.4*k // Le prénom de sa fille
+4s (non double_d) : On apprend le mot de passe. Il faisait onze lettres et une année. >> tension+13 // me.credibilite -2.5, op.pop -.3*k // La saison, puis l'année
+2m (protection_d < 44) : Quatrième fuite. Le vendeur propose un abonnement. >> tension+14 escroc+10 // op.confiance -1.5, se.cyber +4 // Un abonnement
+3m (escroc <= 28) : La dame de quatre-vingt-un ans a gardé un escroc au téléphone une heure et demie. Elle lui a raconté sa hanche. Il a raccroché le premier. >> tension-15
+point:
+(escroc > 48) Des gens sont escroqués tous les jours.
+(escroc <= 28) Les arnaques reculent nettement.
+(protection_d < 40) Les fichiers de l'État sont toujours mal protégés.
+(protection_d >= 70) Les fichiers sont bien protégés.
+(non prevenir_d) Les personnes concernées n'ont pas reçu d'explication.
+(garde_tout et non menage_d) L'État garde des millions de fiches inutiles.
+notes:
+presse>vigilants* (non vigilants) « Nous invitons chacun à la plus grande vigilance. » C'est prêt depuis la dernière fois.
+social>prevenir_d (non prevenir_d) Une lettre. En papier. Sans lien, je vous en supplie.
+social>garantie_d (non garantie_d) Ils ont perdu neuf mille euros parce que nous avons perdu leur adresse. Que la banque rembourse, elle saura prévenir.
+politique>limassol (non limassol) Il y a des bureaux, des badges et une machine à café. Allons les voir.
+politique>double_d (non double_d) Un mot de passe et une année. Je préfère ne pas vous dire laquelle.
+budget>menage_d (non menage_d) On garde des noms depuis 1998, au cas où. Effacer est gratuit. J'ai relu ma phrase, elle est exacte.
+diplomatie>identite_d* (non identite_d) Une seule identité pour tout. L'Estonie l'a fait. Elle avait aussi commencé par la serrure.
+parlement>amende_d (non amende_d et (double_d ou menage_d)) Laissez le gendarme des données nous condamner. Une entreprise le serait.
+issues:
+reussite frigo (escroc <= 30 et protection_d >= 68 et prevenir_d et non vigilants et non identite_d) Sur le réfrigérateur :: La lettre y est encore. Entre une liste de courses et un dessin. || Vous avez dit quoi faire, fait payer les banques et jeté les vieilles fiches. >> op.confiance +3, se.cyber_resilience +6, op.pop +.4*k, op.cat.inactifs +1*k, ex.administration +2
+compromis serrure (terme et (protection_d >= 54 ou escroc <= 40)) Une serrure neuve :: La porte est solide. Les meubles sont déjà partis. || On a protégé la suite. >> se.cyber_resilience +3
+echec abonnement (explose) Par abonnement :: Le fichier est mis à jour le premier du mois. Le vendeur a de bonnes notes. || On a demandé aux volés d'être vigilants. >> op.confiance -3.5, op.pop -.7*k, me.credibilite -3, se.cyber +6
+pourrissement automne (terme) Hiver2027 :: On a changé les mots de passe. || Il y aura une prochaine fois. Elle a déjà un prix. >> op.confiance -1, se.cyber +2
+reel:
+- En mars 2024, France Travail annonce que les données d'environ 43 millions de personnes ont pu être dérobées. En janvier 2026, la CNIL lui inflige une amende de cinq millions d'euros.
+- En octobre 2024, la Cour de cassation juge qu'une banque doit rembourser un client trompé par un faux conseiller, sauf négligence grave.
+- En décembre 2025, le ministère de l'Intérieur reconnaît une intrusion ayant donné accès à des fichiers de police.
+sources: fr:Commission nationale de l'informatique et des libertés; https://www.courdecassation.fr/decision/67188e8e
+
+### reseaux_mineurs : Interdire les réseaux aux enfants
+theme: numerique
+scene: palais
+famille: societe
+de: Commission des affaires culturelles
+duree: 6
+repos: 260
+poids: .45
+nombres: {age: "15", heures: "4", chance: "9"}
+etat: {effet_m: "20~6", adhesion_m: "56~7"}
+titre: Pas de réseau avant {age} ans ?
+enjeu: Une interdiction populaire, un droit européen têtu, et des enfants qui savent déjà changer l'heure de leur téléphone.
+une: Avant {age} ans | {Heures} heures par jour
+contexte:
+- Vous pouvez soutenir une loi interdisant les réseaux sociaux avant {age} ans. Les adolescents y passent près de {heures} heures par jour. Huit parents sur dix sont pour. Neuf enfants sur dix ont un compte avant l'âge déjà requis.
+- Une loi française de 2023 n'est jamais entrée en application : elle était contraire au droit européen. Il faut vérifier l'âge sans collecter l'identité de tout le monde. L'Australie a commencé en décembre 2025. On regarde.
+acteurs:
+parents_m: les parents | ne plus se battre chaque soir | un formulaire | h=10 touche=nuit_m,exemple_m
+ados: les adolescents | qu'on leur demande | une affiche avec un pouce | h=-10 touche=ados_m
+reseaux_a: les plateformes | que ce soit le problème du voisin | vérifier l'âge | h=0 muet
+bruxelles_m: la Commission européenne | une règle à vingt-sept | une de plus, à une | h=in.ue.credit-50 touche=europe_m
+deroules:
+vide_m2 1 : Ce que les enfants cherchent là, c'est d'autres enfants. Il n'y a plus d'autre endroit.
+algo 1 : Ce n'est pas le réseau, c'est le fil sans fin, la nuit.
+politique_m .8 : Votre ministre a déjà annoncé une date. Elle tombe un dimanche.
+actions:
+annonce_m politique 0 : Annoncer l'interdiction pour la rentrée
+! La date sera tenue. L'interdiction, on verra.
++ Très applaudi. À la rentrée, dans une cour de sixième, on s'est échangé une manière de faire. Elle tenait sur un post-it. >> annonce_m adhesion_m+8 tension-6 // op.pop +.3*k
+ados_m @ados dialogue 1s-3s t=1.5 : Demander à trois cents adolescents ce qu'ils en pensent
+! Ils sont plus durs que leurs parents. Surtout avec eux-mêmes.
++ (algo) « Je n'arrive pas à m'arrêter, et c'est vous qui êtes censés être des adultes. » Elle a treize ans. On n'a pas trouvé de réponse. On a trouvé un article 1. >> ados_m effet_m+16 adhesion_m+8 h.ados+22 // pm.reputation:ecoute +2.5
++ (vide_m2) « Si vous fermez, on va où ? » On a ouvert une carte. Il y avait un centre commercial et un abribus. >> ados_m effet_m+16 adhesion_m+8 h.ados+22 // pm.reputation:ecoute +2.5
++ Ils sont pour, à une condition : que tout le monde s'arrête en même temps. C'est exactement une loi. >> ados_m effet_m+14 adhesion_m+10 h.ados+20 // pm.reputation:ecoute +2
+europe_m @bruxelles_m diplomatie 5s-8s p=40+in.ue.credit*.3 : Obtenir l'accord de la Commission, avec dix pays
+? non passer_m
+! C'est ce que la loi de 2023 avait oublié. Elle est très bien écrite. Elle n'existe pas.
++ Dix pays, un cadre, un feu vert. Le commissaire a trois enfants et une tablette cachée dans le four. >> europe_m effet_m+22 tension-8 // in.ue.credit +4
+- « Le texte est à l'examen. » Un enfant de douze ans en aura quinze. >> tension+3
+passer_m politique 1s-2s ferme=europe_m : Voter la loi sans attendre l'Europe
+! On l'a déjà fait. On a encore la photo.
++ Votée à l'unanimité ou presque. La Commission a écrit. Le Conseil d'État aussi. La loi entre dans l'histoire, sans passer par le Journal officiel. >> passer_m adhesion_m+4 effet_m+2 tension+5 // op.pop +.2*k, in.ue.credit -3 // La loi qui n'existe pas
+preuve_m technique 4s-7s a=.01 p=56 : Construire une preuve d'âge qui ne dit rien d'autre
+! « Oui » ou « non ». Pas de nom, pas de visage gardé. Il faut que cela soit vrai.
++ Un tiers répond « oui, il a l'âge », sans savoir pour quel site. Le site ne sait pas pour qui. Un chercheur a essayé de le casser pendant trois semaines, puis a offert des chocolats. >> preuve_m effet_m+26 adhesion_m+12 tension-6 // id.techno +1, op.confiance +1.5
+- L'application demande une photo du visage, puis la date, puis la confiance. >> adhesion_m-14 tension+9 // op.confiance -1
+nuit_m @reseaux_a autorite 3s-6s p=52+ados_m*12 : Interdire le fil sans fin et les alertes, la nuit, pour les mineurs
++ (algo) À vingt-deux heures, le fil s'arrête : « C'est tout pour aujourd'hui. » Un garçon de quatorze ans a dormi neuf heures. Il a cru être malade. >> nuit_m effet_m+26 adhesion_m+8 tension-8 // so.sante +.3, me.reseaux -3
++ Plus d'alertes après vingt-deux heures. C'est peu, c'est vérifié, cela marche. >> nuit_m effet_m+14 tension-5 // so.sante +.2
+- Les plateformes proposent un message : « Pense à toi. » Suivi d'une vidéo. >> tension+4
+college_m @parents_m autorite 2s-4s p=66 : Faire déposer les téléphones à l'entrée du collège
+! La loi existe depuis 2018. Il manquait des boîtes.
++ Des casiers, une clé. Le premier jour, la cour a fait un bruit que personne ne reconnaissait. C'étaient des enfants. >> college_m effet_m+14 adhesion_m+6 tension-5 // so.ecole +.8
+- Quarante mille casiers livrés. Les téléphones sont plus grands que les casiers. >> tension+2
+lieux_m @ados argent 2m-3m a=.12 p=60 : Rouvrir des lieux où l'on peut être ensemble
+! Un gymnase le soir, un local de musique, un éducateur. C'est moins cher qu'une loi et cela ne passe pas au journal.
++ (vide_m2) Neuf cents gymnases ouverts jusqu'à vingt-deux heures. On y joue mal au basket. On y tombe amoureux, d'après les rapports. >> lieux_m effet_m+26 h.ados+20 adhesion_m+8 tension-7 // en.prevention +2, so.sante +.3, op.confiance +1
++ Quatre cents locaux. Un babyfoot, une guitare à cinq cordes, un adulte qui ne dit rien. >> lieux_m effet_m+14 h.ados+14 adhesion_m+4 // en.prevention +1.5
+- Les gymnases sont ouverts, sur réservation, par une application. >> tension+4
+exemple_m @parents_m presence 0 : Poser votre propre téléphone, une semaine, devant témoins
+! Votre directeur de la communication en a eu un malaise.
++ Le premier jour, vous l'avez cherché onze fois. Le quatrième, vous avez lu une note en entier. Astruc vous a trouvé « inquiétant ». >> exemple_m adhesion_m+10 h.parents_m+14 // pm.reputation:probite +2, op.pop +.1*k
+alertes:
+4s (politique_m et non europe_m) : Le dimanche annoncé est arrivé. Il ne s'est rien passé. C'était un beau dimanche. >> tension+9 // me.credibilite -1.5
+2m (passer_m) : Le premier bilan : quatre millions de comptes supprimés, quatre millions ouverts. Les nouveaux sont tous nés en 1990. >> tension+13 adhesion_m-14 // me.credibilite -2.5 // Tous nés en 1990
+3m (non preuve_m) : Les parents trouvent l'enfant sur un autre réseau, moins connu, plus loin, sans modérateur. Il y est avec toute sa classe. >> tension+11 effet_m-6 // Toute la classe
+4m (effet_m >= 60) : On rapporte un phénomène dans plusieurs villes : des enfants sonnent à la porte pour demander si quelqu'un peut descendre. >> tension-16
+point:
+(effet_m < 36) L'interdiction n'aurait presque aucun effet réel.
+(effet_m >= 36 et effet_m < 64) Une partie des enfants est mieux protégée.
+(effet_m >= 64) Les habitudes changent vraiment.
+(adhesion_m < 48) Les familles n'y croient plus.
+(adhesion_m >= 74) Les familles suivent.
+(non europe_m et non passer_m) Sans accord européen, la loi ne s'appliquera pas.
+(passer_m) La loi est votée, mais inapplicable.
+notes:
+presse>annonce_m* (non annonce_m) Annoncez-la pour la rentrée. Huit parents sur dix. On ne voit jamais huit sur dix.
+social>ados_m (non ados_m) Demandez-leur. On parle d'eux comme d'une nappe phréatique.
+politique>passer_m* (non passer_m et non europe_m) Votons, l'Europe suivra. Elle n'avait pas suivi en 2023, c'est exact.
+diplomatie>europe_m (non europe_m et non passer_m) La loi de 2023 est très bien écrite et ne s'applique pas. Commençons par Bruxelles.
+politique>preuve_m (non preuve_m) Prouver son âge sans donner son nom. C'est possible. J'ai demandé à quelqu'un qui n'est pas à vendre.
+social>nuit_m (non nuit_m) Le pire arrive après vingt-deux heures. Commençons par la nuit.
+social>lieux_m (ados_m et non lieux_m) Ils demandent où aller. Il y a un abribus. Ouvrons les gymnases.
+parlement>college_m (non college_m) Le téléphone est interdit au collège depuis 2018. Il manquait des boîtes. J'ai la facture des boîtes.
+presse>exemple_m (non exemple_m) Posez le vôtre une semaine. Je dis cela, je tremble.
+issues:
+reussite descendre (effet_m >= 68 et adhesion_m >= 66 et europe_m et preuve_m et non passer_m et non annonce_m) « Quelqu'un peut descendre ? » :: On l'entend dans les interphones. Des gens ont fait vérifier l'interphone. || Vous avez protégé la nuit, puis rendu le jour. >> op.pop +.6*k, op.confiance +3, so.sante +1, so.ecole +1, en.prevention +2, me.reseaux -5
+compromis moins_m (terme et effet_m >= 46) Un peu moins :: Trois heures au lieu de quatre. On a rendu une heure. On cherche ce qu'ils en ont fait. || C'est mieux. C'est surtout mieux chez ceux qui allaient déjà bien. >> so.sante +.3, op.confiance +.4
+echec quatrevingtdix (explose ou (terme et passer_m)) Tous nés en 1990 :: Ils ont trente-sept ans et une récréation à dix heures. || On a voté une loi pour des adultes imaginaires. >> op.confiance -2.5, me.credibilite -3.5, op.pop -.4*k
+pourrissement rentree_m (terme) La prochaine rentrée :: C'est la nouvelle date. || Les enfants ont grandi pendant les débats. >> op.confiance -.8, me.credibilite -1
+reel:
+- La loi française du 7 juillet 2023 fixant une majorité numérique à 15 ans n'a jamais été appliquée, faute de conformité avec le droit européen.
+- L'Australie interdit les réseaux sociaux aux moins de 16 ans depuis le 10 décembre 2025.
+- En juillet 2025, la Commission européenne ouvre la voie à des règles nationales d'âge et présente un prototype de vérification qui ne révèle pas l'identité.
+sources: https://www.vie-publique.fr/loi/288274-majorite-numerique-15-ans-reseaux-sociaux-loi-7-juillet-2023; fr:Règlement sur les services numériques
+
+### erreur_judiciaire : Un innocent en prison
+theme: securite
+scene: palais
+famille: societe
+ou: ville
+de: Un avocat, quatre cents pages
+duree: 5
+poids: .4
+nombres: {annees: "15", revisions: "12", pages: "400"}
+etat: {doute_j: "44~6", reforme_j: "16~5"}
+titre: {Annees} ans, et un ADN qui n'est pas le sien
+enjeu: Vous n'avez pas le droit de le libérer. Vous avez le devoir de faire en sorte que quelqu'un relise.
+une: {Annees} ans pour un autre | L'homme {lieu.de}
+contexte:
+- Un homme est en prison depuis {annees} ans pour un meurtre commis {lieu.a}. Il l'a avoué à dix-huit ans, après trente-six heures de garde à vue. Un nouvel examen trouve un ADN sur la victime. Ce n'est pas le sien. C'est celui d'un homme déjà connu.
+- Seule la cour de révision peut annuler une condamnation définitive. Elle l'a fait pour des crimes une {revisions}aine de fois depuis 1945. Le ministre de la Justice peut la saisir. Vous, non. Vous pouvez lui demander s'il a lu.
+acteurs:
+condamne: l'homme {lieu.de} | qu'on relise | une grâce : on ne gracie que les coupables | h=-10 touche=saisir_j,indemniser_j
+famille_j: la famille de la victime | un coupable, le bon | le perdre | h=-5 touche=famille_v
+juges_j: les magistrats | que l'on respecte la chose jugée | un Premier ministre qui juge | h=0 touche=saisir_j
+garde_v: les anciens enquêteurs | que l'on comprenne le contexte | les bandes de la garde à vue | h=0 muet
+deroules:
+aveux 1.1 : À la trentième heure, on lui a dit qu'il pourrait voir sa mère s'il signait.
+science 1 : L'ADN existait depuis dix ans, dans un scellé. Il aurait fallu payer le test. On avait refusé : quatre cents euros.
+autre_j .9 : L'autre homme est en prison aussi, pour deux crimes identiques. Personne n'avait comparé.
+actions:
+innocent politique 0 : Déclarer publiquement qu'il est innocent
+! C'est peut-être vrai. Ce n'est pas à vous de le dire.
++ Les magistrats vous ont écrit, à la main. L'avocat aussi : il vous supplie de vous taire. >> innocent_j tension+9 h.juges_j-20 // op.confiance -.6, pa.senat -3
+lire_j @condamne presence 0 t=2 : Lire les quatre cents pages vous-même, cette nuit
++ (aveux) Page 212, une phrase : « Je veux bien dire que c'est moi si on m'explique comment j'ai fait. » Vous avez refermé le dossier, puis vous l'avez rouvert. >> lire_j doute_j+18
++ (science) Page 340, une demande de test, refusée. Motif : « coût ». Montant : quatre cents euros. >> lire_j doute_j+18
++ Page 88 et page 1 d'un autre dossier : le même nœud, la même corde. Personne n'avait eu les deux dossiers sur la même table. >> lire_j doute_j+18
+saisir_j @juges_j autorite 1j-1s p=62+lire_j*16 : Demander au ministre de la Justice de saisir la cour de révision
+! C'est lui qui signe. Il peut vous dire que cela ne vous regarde pas. Il aurait un peu raison.
++ La cour est saisie. Elle suspend la peine en attendant. Il est sorti un mardi. Il ne savait plus traverser une rue. Sa sœur lui a donné la main. >> saisir_j doute_j+14 h.condamne+26 tension-13 // op.confiance +2
+- « La chose est jugée. » Le ministre a refermé le dossier sans l'avoir ouvert. On voyait l'élastique. >> tension+8
+famille_v @famille_j presence 1j-3j t=1 : Aller voir d'abord la famille de la victime
+! Vous leur apprendrez que l'homme qu'ils détestent depuis {annees} ans n'a rien fait.
++ La mère est restée longtemps à la fenêtre. Elle a demandé s'il avait encore ses parents. Puis elle a demandé le nom de l'autre. >> famille_v h.famille_j+22 tension-7 // pm.reputation:ecoute +3
+comparer_j technique 2s-5s a=.01 p=58 : Faire comparer tous les vieux scellés avec le fichier
+? lire_j ou saisir_j
+! On trouvera des coupables. On trouvera aussi d'autres innocents. Êtes-vous prêt pour les seconds ?
++ (autre_j) L'autre homme est mis en examen. Il a reconnu, en deux minutes, ce que l'on avait mis trente-six heures à faire dire à un autre. >> comparer_j doute_j+20 reforme_j+14 h.famille_j+14 tension-8 // so.securite +.8
++ Neuf mille scellés, onze coupables retrouvés, deux condamnés dont le dossier vacille. On a rouvert les deux. >> comparer_j doute_j+12 reforme_j+16 tension-4 // so.securite +.6
+- Les scellés ont été détruits, faute d'étagères. >> tension+7 // Faute d'étagères
+filmer_j @garde_v technique 3s-6s p=62 : Filmer toutes les gardes à vue, du début à la fin
+! La loi le prévoit pour les crimes. La caméra est souvent en panne.
++ (aveux) Un avocat dès la première heure, une caméra qui marche, un droit de dormir. Un vieux policier dit que ses aveux tiendront enfin. >> filmer_j reforme_j+34 tension-6 // so.ordre +.5, op.confiance +1.5
++ Des caméras partout. On découvre surtout que la plupart des enquêteurs travaillent très bien. Ils ont demandé une copie. >> filmer_j reforme_j+26 tension-5 // so.ordre +1, op.confiance +1
+- La caméra tourne. La carte mémoire est pleine depuis 2024. >> tension+4
+revision_j @juges_j politique 5s-9s p=50+lire_j*8+saisir_j*10 : Créer un parquet chargé de rechercher les erreurs
+! Des procureurs dont le métier est d'avoir tort. On ne se bousculera pas, puis si.
++ Neuf magistrats, tous volontaires. Le premier dossier a été apporté par le procureur qui avait obtenu la condamnation. Il ne dormait plus. >> revision_j reforme_j+36 h.juges_j+12 tension-7 // op.confiance +2, pa.senat +3
+- « Cela créerait un précédent. » C'est l'idée. >> tension+3
+indemniser_j @condamne argent 1m-2m a=.001 p=60 : L'indemniser, et s'en occuper
+? saisir_j
+! Il a passé {annees} ans dedans. Il ne sait pas ce qu'est une carte sans contact.
++ Deux millions, un logement et quelqu'un pour l'accompagner. Il a acheté un chien. Il dort avec la porte ouverte. >> indemniser_j h.condamne+26 reforme_j+8 tension-7 // op.confiance +1, op.injustice -1.5
+- L'État conteste une ligne : « nourri, logé ». >> tension+15 // op.pop -.5*k, op.confiance -2, me.credibilite -2 // « Nourri, logé »
+patience_j politique 0 ferme=saisir_j : Laisser la justice suivre son cours
+! Elle le suit depuis {annees} ans.
++ Le cours est long. Il a une cellule. >> patience_j tension+8 h.condamne-14 // op.confiance -.6
+alertes:
+1s (non saisir_j) : Sa sœur s'installe devant la chancellerie, avec une chaise pliante et une photo de lui à dix-huit ans. >> tension+9
+4s (non famille_v) : La mère de la victime apprend la nouvelle à la radio, dans sa voiture. Elle s'est arrêtée sur le bord. On l'a klaxonnée. >> tension+13 // op.confiance -1.5, op.pop -.3*k // Sur le bord de la route
+2m (science et non comparer_j) : Le test à quatre cents euros paraît, avec le tampon du refus. >> tension+13 // op.injustice +2, me.credibilite -1.5 // Quatre cents euros
+3m (non saisir_j) : Un codétenu écrit au journal : « Il parle aux oiseaux. Ils viennent. Ça nous fait peur. » >> tension+11 // op.confiance -1
+point:
+(non saisir_j) Il est toujours en prison.
+(saisir_j) Sa peine est suspendue. La cour réexamine tout.
+(doute_j >= 66) Tout indique qu'il est innocent.
+(reforme_j < 40) Rien n'empêche que cela recommence.
+(reforme_j >= 64) La justice sait désormais chercher ses erreurs.
+(non famille_v) La famille de la victime n'a pas été prévenue.
+(innocent_j) Vous vous êtes prononcé à la place des juges.
+notes:
+presse>innocent* (non innocent_j et non saisir_j) Dites-le, qu'il est innocent. Tout le monde le pense.
+parlement>lire_j (non lire_j) Lisez. {Pages} pages. Personne, à cet étage, ne lit jamais un dossier en entier.
+social>famille_v (lire_j et non famille_v) Il y a une autre famille. Allez-y avant la presse. Ils vont le perdre une deuxième fois.
+parlement>saisir_j (lire_j et non saisir_j et non patience_j) Seul le ministre peut saisir la cour. Demandez-lui s'il a lu. Attendez qu'il baisse les yeux.
+politique>patience_j* (non saisir_j et non patience_j) La justice suit son cours. On ne nous reprochera pas de respecter la justice.
+politique>comparer_j ((lire_j ou saisir_j) et non comparer_j) Si ce n'est pas lui, c'est un autre. Il faudrait savoir ce que fait l'autre, en ce moment.
+politique>filmer_j (non filmer_j et (lire_j ou saisir_j)) Trente-six heures, sans caméra. Un aveu devrait supporter d'être regardé.
+parlement>revision_j (saisir_j et non revision_j) Douze révisions en quatre-vingts ans. Soit nous sommes excellents, soit personne ne cherche.
+budget>indemniser_j (saisir_j et non indemniser_j) Payez-le, et ne laissez personne chez moi écrire « nourri, logé ». Cela s'est fait.
+issues:
+reussite porte_j (saisir_j et famille_v et reforme_j >= 60 et indemniser_j et non innocent_j) La porte ouverte :: La cour a annulé la condamnation, en onze lignes. Il dort toujours la porte ouverte. Le chien monte la garde. || Vous avez lu, puis vous avez laissé juger. >> op.confiance +5, op.injustice -2.5, pm.reputation:probite +4, op.pop +.3*k, so.ordre +1
+compromis libre_j (terme et saisir_j) Libre :: Il a traversé la rue seul, un jeudi. On attend l'arrêt de la cour. || Lui est sorti. La machine n'a pas été ouverte. >> op.confiance +1
+echec oiseaux (explose ou (terme et (patience_j ou doute_j < 40))) Les oiseaux :: Ils viennent toujours à la fenêtre. Quelqu'un d'autre les nourrit. || On a respecté la chose jugée. Personne ne l'avait relue. >> op.confiance -4.5, op.pop -.6*k, op.injustice +2.5
+pourrissement elastique (terme) L'élastique :: Il a lâché, dans un carton, tout seul. || On n'a pas dit non. >> op.confiance -1.8, op.injustice +.8
+reel:
+- Patrick Dils, condamné à 16 ans pour le meurtre de deux enfants après des aveux en garde à vue, a été acquitté en 2002 après quinze ans de prison. Depuis 1945, la justice française n'a annulé qu'une douzaine de condamnations criminelles.
+- Marc Machin, condamné pour un meurtre au pont de Neuilly, a été innocenté en 2012 après les aveux d'un autre homme et des analyses ADN.
+- Seule la Cour de révision et de réexamen peut annuler une condamnation définitive.
+sources: fr:Affaire Patrick Dils; fr:Affaire Marc Machin; fr:Révision (droit français)
+
+### sabotage_rail : Les câbles coupés
+theme: securite
+scene: crise
+crise: 3
+duree: 3.4
+repos: 260
+de: SNCF, 5 h 15
+ou: rail
+poids: .4
+nombres: {voyageurs: "800", points: "4", heures: "11"}
+etat: {reparation_s: "20~5", piste_s: "26~7"}
+titre: {Points} incendies, la même nuit
+enjeu: Faire rouler les trains avant ce soir, trouver qui, et résister à l'envie de le savoir trop tôt.
+une: {Voyageurs} 000 voyageurs | {Points} incendies à 4 heures
+contexte:
+- À quatre heures du matin, {points} armoires de câbles ont brûlé le long des lignes à grande vitesse. {Voyageurs} 000 voyageurs sont bloqués, un jour de grand départ. Il faut souder les fibres une à une, à la main. Chaque armoire en compte huit cents.
+- Le réseau fait vingt-huit mille kilomètres. On ne peut pas le garder. Ceux qui ont fait cela connaissaient les endroits où deux lignes se croisent. Un texte anonyme circule. Il est bien écrit, ce qui ne prouve rien.
+acteurs:
+cheminots_s: les cheminots | souder, sans qu'on leur parle | la visite de quatre ministres | h=10 touche=souder
+voyageurs_s: les voyageurs | arriver | un bon d'achat | h=-10 touche=cars_s
+enqueteurs_s: les enquêteurs | trois semaines de silence | un coupable avant le journal | h=5 touche=taire_s,fouiller
+militants_s: les milieux militants | ne pas payer pour d'autres | une rafle | h=-15 muet
+deroules:
+interieur_s .9 : Le plan des armoires vient d'un ancien sous-traitant. Il a été licencié en mars, par courriel.
+etranger_s2 .9 : Les mêmes gestes ont eu lieu en Pologne et en Allemagne, à un mois d'écart. On payait en cryptomonnaie.
+ideal 1 : Cinq jeunes gens, un manifeste, deux bidons. Ils pensaient à la planète. Une femme enceinte était dans le train.
+actions:
+ultras politique 0 : Accuser « l'ultragauche »
+! Ce fut dit en 2008. Il a fallu dix ans pour s'en excuser, à voix basse.
++ (ideal) C'était à peu près cela. Ils étaient cinq, et vous venez de les prévenir. >> ultras piste_s-14 tension+5 // pa.gr.relation:riposte -4, pa.gr.relation:ecolos -3
++ Ce n'était pas cela. On a perquisitionné une épicerie, des moutons et une bibliothèque. >> ultras piste_s-10 tension+11 // me.credibilite -3, op.confiance -1.5, pa.gr.relation:riposte -5, pa.gr.relation:ecolos -4 // Des moutons et une bibliothèque
+souder @cheminots_s technique 0 a=.004 : Envoyer toutes les équipes, et les laisser travailler
+? crise
++ Ils soudent huit cents fils, à genoux, à la lampe. À quinze heures, un train passe, très lentement. Il a klaxonné. >> souder reparation_s+46 h.cheminots_s+16 tension-11 // id.infra +.1
+visite_s @cheminots_s presence 0 : Aller sur place avec trois ministres et la presse
+? crise
+! Il faut arrêter de souder pendant que l'on vous explique la soudure.
++ On a perdu cinquante minutes. Un cheminot vous a prêté son casque. Il en avait besoin. >> visite_s reparation_s-10 tension+4 // me.exposition +3
+cars_s @voyageurs_s argent 0 a=.01 p=68 : Affréter des cars et ouvrir les gares, l'eau et les hôtels
+? crise
++ Neuf cents cars. Un chauffeur a fait un détour pour déposer une mariée à l'heure. Elle a épousé quelqu'un d'autre que lui, tout de même. >> cars_s tension-9 h.voyageurs_s+20 // op.confiance +.8
+- Les cars partent de l'autre gare. >> tension+7
+taire_s @enqueteurs_s autorite 0 : Dire que l'on ne sait pas, et que l'on dira quand on saura
++ « Nous ne savons pas qui. » On vous a reposé la question onze fois. Vous avez gardé la même réponse, et le même visage. >> taire_s piste_s+16 tension-3 // me.credibilite +2.5
+fouiller @enqueteurs_s technique 1s-3s p=54+taire_s*12 : Comparer les traces, les téléphones, les autres pays
+? non crise
++ (etranger_s2) Même mélange, même minuteur, mêmes gants qu'à Łódź. Un virement de trois cents euros par armoire. On ne savait pas que cela valait si peu. >> fouiller piste_s+40 se_s tension-7 // se.ingerence -4, in.pays.relation:pologne +3, in.ue.credit +1
++ (interieur_s) Le plan n'existait qu'en trois exemplaires. Le troisième était dans la boîte à gants d'un homme licencié par courriel. >> fouiller piste_s+38 tension-6
++ (ideal) Un ticket de caisse pour deux bidons, réglés par carte de fidélité. >> fouiller piste_s+36 tension-6
+- On a borné quarante mille téléphones. Trente-neuf mille étaient ceux de voyageurs furieux. >> tension+4
+arreter_s @enqueteurs_s autorite 2s-4s p=piste_s-6 encore=fouiller : Arrêter les auteurs
+? fouiller :: On n'a personne à arrêter, à part tout le monde.
++ (ideal) Cinq arrestations, au petit déjeuner. L'une a demandé des nouvelles de la femme enceinte. C'est une fille. >> arreter_s tension-15 // so.securite +.8, op.confiance +1.5
++ (interieur_s) Il attendait dans son jardin. « J'avais écrit onze fois. » On a retrouvé les onze lettres, non ouvertes. >> arreter_s tension-15 // so.securite +.8, op.confiance +1
++ Trois hommes, à Lille, avec des billets pour Varsovie. Ils ne se connaissaient que par des surnoms de fruits. >> arreter_s tension-16 // so.securite +1, se.ingerence -4, op.confiance +1.5
+- Relâchés après quarante-huit heures. L'un d'eux a écrit un livre, très vite. >> tension+9 piste_s-10 // me.credibilite -1.5
+doubler_s argent 5s-9s a=.12 p=62 : Doubler les lignes de signalisation et surveiller les croisements
+? non crise
++ Quarante nœuds protégés sur vingt-huit mille kilomètres. Un seul incendie ne pourra plus en arrêter huit cent mille. >> doubler_s reparation_s+34 tension-6 // id.infra +1.2, en.prevention +1
+- Le marché prévoit des caméras. Elles sont reliées au même câble. >> tension+4
+drones_s autorite 1s : Mettre des soldats le long des voies
+! Un soldat tous les quatre kilomètres, si l'on prend toute l'armée.
++ On a posté mille hommes. Ils ont vu passer beaucoup de trains, et un blaireau. >> drones_s reparation_s+4 tension-4 // so.ordre -1, in.defense -.4
+alertes:
+1j (non cars_s) : Une nuit à Montparnasse. On a dormi sur les tapis à bagages. Quelqu'un les a remis en marche. >> tension+13 // op.pop -.3*k, op.cat.cadres -.4*k // Le tapis à bagages
+4j (non taire_s et non ultras) : Quatre experts, quatre coupables. L'un est un pays, l'autre une secte. >> tension+7 piste_s-6
+4s (non doubler_s et non arreter_s) : Une cinquième armoire. Même heure. Un peu plus au sud. >> tension+16 reparation_s-14 // ec.croissance -.02, id.infra -.3 // La cinquième armoire
+2m (ultras et non arreter_s) : L'épicière a gagné son procès. Les moutons étaient témoins, par photographie. >> tension+9 // me.credibilite -2, op.confiance -1
+point:
+(crise et non souder) Les lignes sont coupées.
+(reparation_s < 60 et non crise) Les trains roulent, mais le réseau reste fragile.
+(reparation_s >= 84) Le réseau est réparé et mieux protégé.
+(piste_s < 44) On ne sait pas qui a fait cela.
+(piste_s >= 44 et non arreter_s) L'enquête avance.
+(se_s) La même main a frappé en Pologne.
+(arreter_s) Les auteurs sont arrêtés.
+notes:
+politique>ultras* (non ultras et non taire_s) On sait bien qui fait cela. Une fois sur deux.
+politique>souder (crise et non souder) Laissez-les souder. Huit cents fils, à genoux. Et que personne n'y aille.
+presse>visite_s* (crise et non visite_s) Allez-y. Un casque, un gilet orange, la nuit.
+social>cars_s (crise et non cars_s) Il y a des enfants par terre à Montparnasse. De l'eau, des cars, et la bonne gare.
+parlement>taire_s (non taire_s) « Nous ne savons pas. » En 2008, on a su trop vite.
+diplomatie>fouiller (non crise et non fouiller) Demandez aux Polonais. Ils ont eu la même chose, un mois avant.
+politique>arreter_s (fouiller et piste_s >= 60 et non arreter_s) Ils sont prêts. Un procès, pas une conférence de presse.
+budget>doubler_s (non crise et non doubler_s) Quarante croisements à protéger. J'ai refusé la dépense en 2021. Je la propose.
+issues:
+reussite klaxon (arreter_s et reparation_s >= 80 et taire_s et non ultras) Il a klaxonné :: Les cheminots ont gardé une fibre brûlée, dans un cadre. Il en manque une, donc, quelque part. || Réparer, se taire, trouver. >> op.confiance +3, id.infra +1, so.securite +1.5, op.pop +.5*k, se.ingerence -2
+compromis roule (terme et (reparation_s >= 60 ou arreter_s)) Les trains roulent :: On regarde les armoires en passant. Il y en a une tous les kilomètres. || On a réparé, ou trouvé. >> op.confiance +.4
+echec cinquieme_s (explose) La sixième armoire :: On connaît maintenant l'odeur. || On accusait pendant qu'ils recommençaient. >> op.pop -.7*k, op.confiance -2.5, id.infra -1, ec.croissance -.03
+pourrissement manifeste (terme) Le manifeste :: On l'étudie en faculté de lettres. Il y a une belle anaphore. || On ne sait toujours pas. On a cessé de demander. >> op.confiance -1, so.securite -.4
+reel:
+- Dans la nuit du 25 au 26 juillet 2024, avant l'ouverture des Jeux olympiques de Paris, des incendies volontaires d'armoires de câbles perturbent les trajets d'environ 800 000 voyageurs sur trois lignes à grande vitesse.
+- Dans l'affaire de Tarnac, des militants accusés en 2008 d'avoir saboté des lignes TGV ont été relaxés de ce chef en 2018.
+- En novembre 2025, la Pologne attribue à des commanditaires russes le sabotage d'une voie ferrée reliant Varsovie à l'Ukraine.
+sources: fr:Affaire de Tarnac; en:2024 France railway arson attacks
+
+### mort_manifestant : Une grenade
+theme: securite
+scene: cortege
+ou: vallee
+famille: societe
+majeure: true
+de: Préfecture, 1 h 53
+duree: 4
+repos: 300
+poids: .25 + max(0,op.colere-50)/90
+nombres: {age: "21", grenades: "700", heures: "46"}
+etat: {verite_mm: "14~5", colere_mm: "58~7"}
+titre: Un étudiant de {age} ans est mort cette nuit
+enjeu: Dire dans l'heure ce que l'on sait. Il a fallu {heures} heures, la dernière fois.
+une: Il avait {age} ans | 1 h 53
+contexte:
+- À 1 h 53, pendant l'évacuation d'un chantier {lieu.de}, un étudiant en botanique de {age} ans a été tué par l'explosion d'une grenade tirée par un gendarme. Il était venu pour la première fois. On a tiré {grenades} grenades en trois heures.
+- Le préfet a parlé de « la découverte d'un corps ». Les échanges radio sont enregistrés. Dans une affaire semblable, en 2014, le pouvoir a gardé le silence deux jours. La France est l'un des rares pays d'Europe à avoir utilisé des grenades explosives contre des foules.
+acteurs:
+parents_mm: ses parents | qu'on leur dise comment | qu'on fouille son sac devant la presse | h=-25 touche=appel_mm,verite_mm2
+gendarmes_mm: les gendarmes | ne pas être seuls à porter l'ordre | être abandonnés | h=0 touche=radio,ordre_mm
+amis_mm: ceux du chantier | une trêve, un lieu | un communiqué | h=-25 touche=treve
+prefet_mm: le préfet | que l'on dise qu'il a exécuté | que l'on lise ses messages | h=5 muet
+deroules:
+su_haut 1.1 : À 2 h 03, un message radio dit : « Il est décédé. C'est très grave. Il ne faut pas qu'ils le sachent. »
+pression_mm 1 : À 17 heures, quelqu'un, au ministère, avait demandé « une fermeté exemplaire ».
+sac .8 : On a trouvé dans son sac un carnet, des graines et une pomme.
+actions:
+corps_mm politique 0 ferme=verite_mm2 : S'en tenir à « la découverte d'un corps »
+! Un corps ne se découvre pas là où l'on a tiré.
++ Sa sœur a lu la phrase à la télévision, sans commentaire. Elle a laissé le silence faire. >> corps_mm colere_mm+22 tension+18 // op.confiance -3.5, me.credibilite -4 // « La découverte d'un corps »
+verite_mm2 verite 0 ferme=corps_mm : Dire tout de suite qu'une grenade de l'État a tué quelqu'un
+! Vos ministres vous demanderont d'attendre. Le gendarme aussi mérite que vous le disiez bien.
++ « Cette nuit, une grenade tirée par un gendarme a tué un jeune homme. Nous vous dirons tout ce que nous saurons, à mesure. » Il était six heures. C'était tôt, et c'était tard. >> verite_mm2 verite_mm+30 colere_mm-14 tension-7 // me.credibilite +5, op.confiance +2
+appel_mm @parents_mm presence 0 t=1 : Appeler ses parents avant tout le monde
+! Ne dites pas « drame ». Dites son prénom.
++ (sac) Son père a demandé si l'on pouvait lui rendre les graines. On les a retrouvées, sous scellés, étiquetées une à une de la main de son fils. >> appel_mm h.parents_mm+22 colere_mm-8 tension-5 // pm.reputation:ecoute +3
++ Son père a demandé l'heure exacte. Vous la lui avez donnée. Il l'a répétée. >> appel_mm h.parents_mm+20 colere_mm-8 tension-5 // pm.reputation:ecoute +3
+sac_mm politique 0 : Laisser dire qu'il était « radicalisé »
+! Il avait des graines dans son sac.
++ On a trouvé des photos de lui avec des bottes et un héron. >> sac_mm colere_mm+20 tension+16 h.parents_mm-30 // op.confiance -2.5, me.credibilite -3, op.pop -.4*k // Des graines
+treve @amis_mm autorite 0 : Retirer les gendarmes et arrêter le chantier, le temps du deuil
++ Les gendarmes partent à pied, en silence. Quelqu'un, en face, a baissé sa pancarte à leur passage. On ne sait pas pour qui. >> treve colere_mm-20 h.amis_mm+20 tension-12 // so.ordre +.5
+radio @gendarmes_mm verite 3j-1s p=70 : Publier les échanges radio de la nuit
+? verite_mm2 ou appel_mm
+! Vous n'avez pas encore écouté la bande de 2 h 03.
++ (su_haut) On entend tout. Le gendarme qui pleure, l'officier qui dit de se taire, puis un troisième qui dit : « Non. On va le dire. » On a voulu savoir qui était le troisième. >> radio verite_mm+34 h.gendarmes_mm+6 tension+2 // me.credibilite +4, op.confiance +2.5
++ (pression_mm) À 17 h 04, une voix demande « de la fermeté ». L'officier répond : « Il n'y a rien à défendre, ici. Une cabane et un générateur. » >> radio verite_mm+34 ordre_vu tension+2 // me.credibilite +4, op.confiance +2.5
++ La bande est publiée, en entier, avec les silences. >> radio verite_mm+30 // me.credibilite +4, op.confiance +2
+- « Problème technique entre 1 h 50 et 2 h 10. » Le technicien a démenti. >> tension+16 // me.credibilite -3 // Problème technique
+ordre_mm @gendarmes_mm verite 1s-2s p=62 : Chercher qui a donné l'ordre de tenir une cabane vide
+? radio
+! Cela remontera. Préparez-vous à ce que cela monte jusqu'ici.
++ (pression_mm) Le chef de cabinet du ministre a dit « exemplaire ». Il a démissionné, puis il a écrit aux parents. Ils ont répondu, à lui. >> ordre_mm verite_mm+24 h.gendarmes_mm+18 h.parents_mm+12 tension-9 // op.confiance +2.5, ex.solidarite -2
++ Personne n'a ordonné, tout le monde a compris. On a écrit cette phrase dans le rapport, puis on l'a encadrée. >> ordre_mm verite_mm+18 h.gendarmes_mm+16 tension-7 // op.confiance +2
+- Chacun a reçu la consigne d'un autre. On a fait le tour, on est revenu au premier. >> tension+4
+grenades_mm autorite 3s-5s p=62 : Interdire les grenades explosives, pour toujours
+! On l'a fait modèle par modèle, un mort ou une main à la fois.
++ Retirées, toutes. Un instructeur montre comment font les Danois : avec des mots, des boucliers et du temps. >> grenades_mm verite_mm+10 colere_mm-14 tension-7 // so.ordre +1.5, op.confiance +1.5
+- Interdites, « hors situations exceptionnelles ». Il n'y a que cela, la nuit. >> tension+5
+projet_mm @amis_mm dialogue 5s-8s t=1 p=54+treve*14 : Réexaminer le chantier lui-même
+? treve
++ Le projet était trois fois trop grand. On le savait. On en construit un autre, plus petit, plus loin. Une prairie porte un nom. >> projet_mm colere_mm-16 h.amis_mm+16 h.parents_mm+8 tension-8 // en.climat -.2, op.confiance +1
+- Le conseil départemental maintient le projet « en sa mémoire ». Son père a demandé qu'on ne dise plus cela. >> tension+11
+alertes:
+2j (non verite_mm2 et non corps_mm) : Vingt-quatre heures. Vous n'avez rien dit. Une journaliste a mis une horloge à l'écran. >> tension+18 colere_mm+12 // op.confiance -2.5, op.pop -.6*k // L'horloge
+5j (colere_mm > 48) : Cent villes. On marche avec des plantes en pot. À Nantes, à Rennes, cela casse, et les plantes aussi. >> tension+12 // so.ordre -2, so.mobilisation +5
+3s (su_haut et non radio) : La bande de 2 h 03 paraît, transcrite, avec les trois points de suspension. >> tension+22 colere_mm+14 // op.confiance -3, me.credibilite -4 // 2 h 03
+2m (non grenades_mm) : À un autre endroit, une autre nuit, un homme de trente ans perd la main. C'était le même modèle. >> tension+18 // op.confiance -2, so.ordre -1.5 // Le même modèle
+point:
+(verite_mm < 36) L'État n'a pas dit ce qui s'est passé.
+(verite_mm >= 66) On sait ce qui s'est passé, minute par minute.
+(colere_mm > 52) La colère monte dans tout le pays.
+(colere_mm <= 30) Le deuil l'emporte sur la colère.
+(treve) Les gendarmes se sont retirés.
+(ordre_vu et non ordre_mm) Un ordre venu d'en haut est audible sur la bande.
+(non grenades_mm) Ces grenades sont toujours en service.
+notes:
+social>appel_mm (non appel_mm) Ses parents d'abord. Ils ne doivent pas l'apprendre par une chaîne.
+politique>verite_mm2 (non verite_mm2 et non corps_mm) Dites-le ce matin. Une grenade. Un jeune homme. Pas « un corps ».
+presse>corps_mm* (non verite_mm2 et non corps_mm) « La découverte d'un corps. » C'est factuel. En un sens.
+politique>treve (non treve) Retirez les hommes. Il y avait une cabane et un générateur.
+presse>sac_mm* (non sac_mm) On dit qu'il fréquentait des gens. Des botanistes, d'après ce que je lis.
+parlement>radio (verite_mm2 et non radio) Publiez la bande avant qu'on ne la publie. Je ne l'ai pas écoutée. Je crains 2 h 03.
+parlement>ordre_mm (radio et non ordre_mm) Le gendarme a obéi à quelqu'un, qui avait compris quelque chose. Remontez.
+politique>grenades_mm (non grenades_mm et mois > .3) Retirez-les toutes. Pas ce modèle. Toutes.
+diplomatie>projet_mm (treve et mois > .6 et non projet_mm) Regardez aussi le chantier. J'ai lu l'étude : il était trop grand.
+issues:
+reussite prairie (verite_mm >= 64 et colere_mm <= 34 et grenades_mm et appel_mm et non corps_mm et non sac_mm) La prairie :: Son père y a semé les graines, au printemps. Un gendarme est venu, en civil. Ils ne se sont pas parlé. Ils ont semé. || Vous avez dit l'heure exacte, et gardé la bande entière. >> op.confiance +4, so.ordre +2, me.credibilite +5, pm.reputation:probite +5, op.colere -2
+echec horloge ((explose ou terme) et (corps_mm ou sac_mm)) L'horloge :: Elle s'est arrêtée à {heures}. On l'a gardée à l'écran. || Il y a des silences que l'on entend de très loin. >> op.pop -1.4*k, op.confiance -5, so.ordre -3, op.colere +4, me.credibilite -5
+compromis enquete_mm (terme et (verite_mm2 ou treve)) L'enquête suit son cours :: Elle s'est conclue par un non-lieu. Les parents ont lu les quatre cents pages. || On a dit l'essentiel. On n'a pas changé le reste. >> op.confiance -.5
+echec cent_v (explose) Cent villes :: On y trouve encore des pots, devant les préfectures. Certains ont pris. || La colère a parlé, puisque personne ne parlait. >> op.pop -1.2*k, op.confiance -4, op.colere +4, so.ordre -3
+pourrissement nonlieu (terme) Un non-lieu :: Le mot est exact : on ne saura pas où. || Le pays a oublié la date. Pas l'heure. >> op.confiance -2.5
+reel:
+- Dans la nuit du 25 au 26 octobre 2014, Rémi Fraisse, étudiant en botanique de 21 ans, est tué par une grenade offensive tirée par un gendarme sur le chantier du barrage de Sivens. Le gouvernement met environ deux jours à s'exprimer. La grenade OF-F1 est ensuite interdite.
+- L'affaire s'est conclue par un non-lieu. L'État a été jugé responsable sans faute par la justice administrative.
+- La grenade GLI-F4, contenant de la TNT, a blessé plusieurs manifestants avant son retrait en janvier 2020.
+sources: fr:Mort de Rémi Fraisse; fr:Grenade offensive
+
+### occupation : L'église occupée
+theme: travail
+scene: palais
+ou: metropole
+famille: societe
+de: Préfecture de police
+duree: 4.4
+poids: .45
+nombres: {occupants: "90*k", jours: "50", ans: "11"}
+etat: {droit_o: "30~6", tension_o: "44~6"}
+titre: {Occupants} personnes dans une église {lieu.de}
+enjeu: La loi dit de les renvoyer. Leurs patrons disent de les garder. Vous signez les deux courriers.
+une: L'église {lieu.de} | Ils cuisinent pour vous
+contexte:
+- {Occupants} personnes sans papiers occupent une église {lieu.de}. Certaines vivent ici depuis {ans} ans, cotisent, et ont des enfants à l'école. Dix font une grève de la faim. Le curé a laissé la porte ouverte et prévenu l'évêque ensuite.
+- Un préfet peut régulariser au cas par cas ; une circulaire l'encadre. Un étranger peut aussi demander un titre quand il exerce un métier en tension. On expulse environ une personne sur dix parmi celles qui en reçoivent l'ordre. Vous pouvez être ferme ou ouvert. Dans les deux cas, il faudra une règle.
+acteurs:
+occupants_o: les occupants | un papier avec leur nom | « l'examen de votre situation » | h=-10 touche=cas_o,mediateur_o
+employeurs_o: leurs patrons | garder leur équipe | être poursuivis | h=5 touche=metiers_o
+riverains_o: les paroissiens {lieu.de} | la messe, et que personne ne meure | des casques dans la nef | h=0 touche=mediateur_o
+fermes_o: ceux qui veulent que la règle s'applique | la même loi pour tous | un passe-droit pour ceux qui occupent | h=-10 touche=regle_o,renvoi_o
+deroules:
+travail_o 1.1 : Quarante travaillent dans la cuisine, le bâtiment et l'aide à domicile. L'une d'elles garde la mère d'un ministre.
+dublin .9 : Un tiers relève d'un autre pays européen, qui ne répond pas aux courriers.
+filiere .8 : Un homme leur a vendu l'occupation : deux cents euros la place, matelas compris.
+actions:
+hache @riverains_o autorite 0 : Faire évacuer l'église à l'aube
+! En 1996, on a ouvert la porte à la hache. On ne se souvient plus de la loi. On se souvient de la hache.
++ La porte était ouverte. On l'a tout de même forcée. Le curé avait la clé à la main. >> hache tension_o+24 tension+17 h.riverains_o-20 // op.confiance -1.5, so.ordre -1, pa.gr.relation:conservateurs +3, pa.gr.relation:ap +3, pa.gr.relation:riposte -6, pa.gr.relation:ptp -4 // La clé à la main
+medecin_o @occupants_o technique 0 : Envoyer des médecins auprès des grévistes de la faim
++ Une infirmière passe trois fois par jour. Au dixième jour, elle a apporté du bouillon et n'a rien dit. Deux ont bu. >> medecin_o tension_o-13 tension-6 // op.confiance +.5
+tous_o politique 1j ferme=regle_o : Régulariser tout le monde
+! Dans une semaine, il y aura une autre église.
++ {Occupants} papiers, une fête, un gâteau. Le jeudi suivant, on occupe la mairie annexe, un théâtre et une piscine. >> tous_o tension_o-24 droit_o-14 tension-9 // pa.gr.relation:conservateurs -7, pa.gr.relation:ap -7, pa.gr.relation:riposte +4, op.injustice +1
+regle_o @fermes_o technique 1s-2s p=66 ferme=tous_o : Publier des critères clairs, les mêmes partout, occupant ou non
+! Tant d'années, un travail, une école. Il faudra dire non à ceux qui sont juste en dessous.
++ Une page. Cinq ans, un emploi déclaré ou un enfant scolarisé, aucun crime. Certains ont trouvé cela trop dur, d'autres trop doux. Tous ont compris. >> regle_o droit_o+34 tension_o-6 h.fermes_o+12 tension-7 // op.confiance +1.5, me.credibilite +1.5
+- La circulaire dit « notamment », « le cas échéant » et « sauf exception ». Chaque préfet a choisi son mot préféré. >> droit_o+4 tension+5
+cas_o @occupants_o technique 2s-4s p=52+regle_o*26 encore=regle_o : Examiner chaque dossier, en trois semaines, sur place
+! Il faut douze agents, des interprètes et une table. Et du courage pour les deux réponses.
++ (travail_o) Soixante et un pour cent de oui. La dame qui garde la mère du ministre a eu le sien. Le ministre l'a appris par sa mère. >> cas_o droit_o+22 tension_o-26 h.occupants_o+18 tension-14 // op.confiance +1.2
++ Un peu plus de la moitié de oui. Les non sont expliqués, assis, dans la bonne langue. L'un d'eux a dit merci. Il est parti le lundi. >> cas_o droit_o+22 tension_o-22 h.occupants_o+12 tension-12 // op.confiance +1.2
+- On a convoqué tout le monde à la préfecture, sur un site internet, saturé. >> tension+6 tension_o+4
+mediateur_o @riverains_o dialogue 1j-3j p=62 : Nommer un médiateur que les deux côtés respectent
++ Un ancien préfet et la sœur cuisinière. Il parle du droit, elle demande si l'on a mangé. Ils se complètent. >> mediateur_o tension_o-16 h.occupants_o+14 h.riverains_o+16 tension-7
+- Le médiateur a commencé par une minute de silence. Eux par une question. >> tension+3
+metiers_o @employeurs_o argent 3s-6s p=54+regle_o*10 : Obliger les patrons à les déclarer, et leur donner le papier avec le contrat
+? travail_o ou regle_o
+! Le patron profite de l'absence de papier. Il sera donc très attaché à son équipe, puis moins.
++ (travail_o) Neuf cents cuisines, chantiers et maisons de retraite. Le papier dépend du travail, plus du patron. Trois restaurants étoilés ont soudain augmenté leurs salaires. >> metiers_o droit_o+18 tension_o-8 h.employeurs_o+8 tension-6 // id.emploi +.05, bu.promesses -.03, op.injustice -1
++ La régularisation passe par le contrat. Des patrons ont découvert que leurs employés avaient un nom de famille. >> metiers_o droit_o+12 tension_o-6 // id.emploi +.03, op.injustice -.6
+- Les employeurs « ignoraient totalement ». L'un d'eux tutoyait son chef depuis neuf ans. >> tension+5 // Depuis neuf ans
+renvoi_o @fermes_o autorite 3s-6s p=48+regle_o*10 : Exécuter vraiment les refus, avec un billet et un accord
+? regle_o :: Renvoyer sans règle, c'est tirer au sort.
+! Il faut que le pays d'origine accepte. Il a ses propres sujets.
++ Un sur deux repart, avec une aide et un contact à l'arrivée. L'ambassadeur a obtenu un visa pour sa nièce. >> renvoi_o droit_o+18 h.fermes_o+18 tension-5 // pa.gr.relation:conservateurs +4, op.confiance +.5
+- Le consulat ne le reconnaît pas. Lui non plus, d'ailleurs. >> tension+4
+passeur_o autorite 1s-3s p=56 : Arrêter ceux qui vendent la détresse
+? filiere ou mediateur_o
++ (filiere) Deux cents euros la place. On l'a trouvé à la terrasse d'en face, avec un carnet. Il avait aussi vendu la terrasse. >> passeur_o droit_o+16 tension_o-10 tension-7 // so.securite +.4
++ Pas de filière. Une association, des thermos, un vieux militant sourd. Il a entendu l'essentiel. >> passeur_o tension_o+2
+- On a arrêté le sacristain. On l'a relâché avant les vêpres. >> tension+8
+alertes:
+1s (non medecin_o) : Un gréviste de la faim tombe pendant la messe. Le curé a interrompu l'offertoire. Personne n'a su quoi offrir. >> tension+13 tension_o+8 // Pendant l'offertoire
+3s (tous_o) : Neuf autres occupations. Dans l'une, on a réservé une place à votre nom. >> tension+15 // op.confiance -1, op.pop -.4*k
+5s (non regle_o et non tous_o) : Deux frères, deux préfectures : l'un a son papier, l'autre un arrêté d'expulsion. Même dossier, même faute à leur nom. >> tension+11 droit_o-6 // op.injustice +1.2 // Deux frères
+2m (tension_o <= 22) : La messe a repris. On a gardé la marmite. Elle sert le vendredi, pour qui veut. >> tension-15
+point:
+(droit_o < 44) Personne ne comprend la règle.
+(droit_o >= 70) La règle est claire, et la même pour tous.
+(tension_o > 46) L'occupation se durcit.
+(tension_o <= 24) L'occupation prend fin.
+(non medecin_o) Des grévistes de la faim s'affaiblissent.
+(regle_o et non cas_o) La règle existe. Les dossiers ne sont pas examinés.
+(tous_o) Tout le monde a été régularisé, sans critère.
+notes:
+social>medecin_o (non medecin_o) Quoi que vous décidiez, dix personnes ne mangent plus. Commencez par là.
+politique>hache* (non hache) À l'aube, en vingt minutes. Comme en 1996. Enfin, mieux.
+politique>tous_o* (non tous_o et non regle_o) Donnez-leur les papiers. Ils sont {occupants}, ce n'est pas la mer.
+parlement>regle_o (non regle_o et non tous_o) Une page de critères. Que vous soyez sévère ou généreux, soyez-le pour tout le monde.
+diplomatie>mediateur_o (non mediateur_o) Un ancien préfet et la sœur cuisinière. Je ne plaisante pas.
+parlement>cas_o (regle_o et non cas_o) Une table, douze agents, trois semaines. Oui ou non, mais assis.
+budget>metiers_o ((travail_o et regle_o) et non metiers_o) Quarante d'entre eux travaillent, ici, pour des gens que nous connaissons. J'aimerais voir les cotisations.
+politique>renvoi_o (regle_o et cas_o et non renvoi_o) Si l'on dit non, il faut que ce soit non. Sinon, nos oui ne valent rien.
+politique>passeur_o (filiere et non passeur_o) Quelqu'un encaisse deux cents euros par matelas. Il est en terrasse.
+issues:
+reussite marmite (droit_o >= 72 et tension_o <= 26 et cas_o et non hache et non tous_o) La marmite du vendredi :: On y trouve d'anciens occupants, des paroissiens et un ministre, avec sa mère. || Une règle, une table, deux réponses possibles. >> op.confiance +3.5, op.injustice -1.5, so.ordre +1, id.emploi +.05, op.pop +.2*k
+compromis evacuee (terme et tension_o <= 36) L'église est rendue :: On a recousu la nappe de l'autel. La question est partie avec les matelas. || L'occupation est finie. La règle attend la suivante. >> op.confiance +.3
+echec hache_e (explose ou (terme et (hache ou tous_o))) La porte :: On l'a remplacée. L'ancienne est exposée, ou célébrée, selon le journal. || Tout forcer ou tout donner : dans les deux cas, on n'a pas répondu à la question. >> op.pop -.7*k, op.confiance -3, so.ordre -1.5, op.injustice +1.5
+pourrissement examen (terme) L'examen de votre situation :: La lettre est datée. Pas la réponse. || Ils sont toujours là. Ils font la cuisine, chez vous. >> op.injustice +1, op.confiance -1
+reel:
+- Le 23 août 1996, la police évacue l'église Saint-Bernard, à Paris, occupée par environ trois cents étrangers sans papiers ; la porte est ouverte à la hache.
+- La loi du 26 janvier 2024 crée une régularisation au cas par cas pour des salariés de métiers en tension. Une circulaire de janvier 2025 durcit l'admission exceptionnelle au séjour.
+- La Cour des comptes a relevé en janvier 2024 qu'environ une obligation de quitter le territoire sur dix est exécutée.
+sources: fr:Occupation de l'église Saint-Bernard; https://www.ccomptes.fr/fr/publications/la-politique-de-lutte-contre-limmigration-irreguliere
+
+### loup : Le loup
+theme: agriculture
+scene: inondation
+ou: elevage
+de: Préfecture, louveterie
+duree: 5
+poids: .4
+nombres: {betes: "140*k", loups: "1000", tirs: "190"}
+etat: {paix_l: "26~6", troupeaux: "40~6"}
+titre: {Betes} brebis en une semaine
+enjeu: Une espèce protégée et un métier qui ne l'est pas. Les deux dorment mal.
+une: Cette nuit, {lieu.a} | {Betes} brebis
+contexte:
+- Des loups ont tué {betes} brebis {lieu.a} en une semaine. Un berger dort dans sa voiture depuis onze nuits. On a retrouvé un loup pendu devant une sous-préfecture. On compte environ {loups} loups en France, {tirs} tirs autorisés par an.
+- Le loup est revenu d'Italie en 1992, à pied. Le droit européen le protège, moins strictement depuis 2025 : on peut en tuer si l'espèce reste en bon état. Des chiens, des clôtures et des bergers réduisent les attaques, sans les supprimer. L'État paie les brebis mortes, pas les nuits.
+acteurs:
+bergers: les bergers {lieu.de} | dormir | un guide de cohabitation | h=-20 touche=nuits_l,tir_l
+naturalistes: les naturalistes | que l'on compte les loups avant de les tuer | un quota politique | h=-10 touche=compter_l
+louvetiers: les lieutenants de louveterie | un tir qui vise le bon | tirer pour la photo | h=5 touche=tir_l
+randonneurs: les randonneurs | un sentier sans chien de protection | un sentier | h=0 muet
+deroules:
+meute_l 1 : Une seule meute, douze bêtes, a appris à passer sous la clôture. Les autres mangent du sanglier.
+seul_l 1.1 : Le berger est seul pour huit cents brebis. Le voisin est parti l'an dernier.
+chiens_l .8 : Ce n'est pas le loup, deux fois sur cinq. C'est un labrador, très gentil le reste du temps.
+actions:
+eradiquer politique 0 : Promettre que le loup sera « éradiqué »
+! L'Europe l'interdit, et le loup n'est pas prévenu.
++ Très applaudi {lieu.a}. Le loup, lui, a passé la nuit dans le canton d'à côté, ce qui a beaucoup étonné le canton d'à côté. >> eradiquer paix_l-14 tension+7 h.naturalistes-20 // in.ue.credit -2, me.credibilite -1.5, op.cat.agriculteurs +.4*k
+nuits_l @bergers presence 1j-3j t=1.5 : Passer une nuit dans la bergerie
+! Il fait froid, cela sent la laine, et il ne se passera peut-être rien. C'est cela, le problème.
++ À trois heures, les chiens ont aboyé. Il s'est levé, vous aussi. Il n'y avait rien. Il a dit : « Ça, onze nuits. » >> nuits_l paix_l+16 h.bergers+20 tension-6 // pm.reputation:ecoute +3, op.cat.agriculteurs +.4*k
+compter_l @naturalistes technique 2s-4s p=68 : Compter les loups et analyser les morsures, avec les deux camps
++ (chiens_l) Deux attaques sur cinq portent de l'ADN de chien. Un propriétaire a regardé son labrador autrement. Le labrador a remué la queue. >> compter_l su_l paix_l+14 h.naturalistes+16 tension-4
++ (meute_l) Une seule meute fait les trois quarts des dégâts. On a son itinéraire. Elle est très ponctuelle. >> compter_l su_l paix_l+12 h.naturalistes+14 h.bergers+6 tension-4
++ Mille treize loups. Les deux camps ont compté ensemble, et contesté le treizième. >> compter_l su_l paix_l+10 h.naturalistes+14 tension-3
+- Chacun a apporté son chiffre. Le loup, selon les versions, est quatre cents ou deux mille. >> tension+3
+tir_l @louvetiers autorite 1s-3s p=44+su_l*24 : Autoriser des tirs, contre les loups qui attaquent
+? non eradiquer
+! Tuer au hasard casse une meute. Deux jeunes loups seuls mangent plus de brebis qu'une famille.
++ (meute_l) Trois tirs, les bons. La meute a changé de vallée et de régime. Elle est au sanglier. >> tir_l troupeaux+26 paix_l+12 h.bergers+18 h.naturalistes-4 tension-10 // op.cat.agriculteurs +.8*k
++ Deux loups abattus, près du troupeau, de nuit. Le berger est allé voir. Il n'a rien dit. Il est resté un moment. >> tir_l troupeaux+16 paix_l+6 h.bergers+14 h.naturalistes-8 tension-7 // op.cat.agriculteurs +.6*k
+- Le louvetier a manqué. Il a touché un panneau « Nature préservée ». >> tension+6 // Nature préservée
+aide_l @bergers argent 2s-4s a=.02 p=66 : Payer un second berger, des chiens et des remplaçants pour dormir
++ (seul_l) Ils sont deux. Le premier soir, il a dormi quatorze heures. Le second berger est une seconde bergère, elle a vingt-six ans et une guitare. >> aide_l troupeaux+26 paix_l+12 h.bergers+22 tension-9 // op.cat.agriculteurs +.8*k, id.agriculture +.5, op.terr.periurbain +.5
++ Quatre cents aides-bergers et des chiens de protection. Les attaques baissent d'un tiers. Les mollets des randonneurs aussi ont payé. >> aide_l troupeaux+18 paix_l+4 h.bergers+16 h.randonneurs-10 tension-6 // op.cat.agriculteurs +.6*k, id.agriculture +.4
+- Le dossier demande de prévoir les attaques, par trimestre. >> tension+4
+chiens_p technique 2s-4s p=64 : Obliger à attacher les chiens, et former les chiens de protection
+? su_l ou aide_l
++ (chiens_l) Le labrador dort chez lui. Il a l'air vexé. Les brebis, non. >> chiens_p troupeaux+20 paix_l+8 h.randonneurs+10 tension-5
++ Les chiens de protection apprennent à distinguer un loup d'un retraité en bermuda. Il y a des cas limites. >> chiens_p troupeaux+8 paix_l+8 h.randonneurs+14 tension-3
+- La formation est ouverte aux chiens de race. Il fallait une photo de face. >>
+payer_l @bergers argent 1s : Mieux rembourser les brebis tuées
+! C'est nécessaire. Ce n'est pas ce qu'ils élèvent des brebis pour faire.
++ Deux cents euros par bête. Il a dit merci. Il a aussi dit leurs noms. >> payer_l troupeaux+4 h.bergers+6 tension-3 // op.cat.agriculteurs +.3*k
+comite_l @naturalistes dialogue 5s-8s t=1 p=34+su_l*14+h.bergers*.2+h.naturalistes*.2 encore=compter_l,nuits_l : Réunir bergers et naturalistes, une fois par mois, sur un alpage
+? nuits_l ou compter_l
+! Pas à la préfecture. Là-haut, avec du fromage. Le fromage compte.
++ La première fois, on s'est insulté. La troisième, une naturaliste a gardé le troupeau un week-end, pour qu'il aille au mariage de sa sœur. Elle n'a pas dormi non plus. >> comite_l paix_l+34 tension-10 // op.confiance +1.5, en.climat -.1
+- On a parlé du loup trois heures. Il écoutait, d'après les empreintes. >> tension+2 paix_l+3
+alertes:
+6j (non aide_l et non tir_l) : Le troupeau a paniqué et sauté dans le ravin. Deux cents d'un coup. Le loup n'en a mangé qu'une. >> tension+8 troupeaux-10 // op.cat.agriculteurs -.8*k // Deux cents d'un coup
+4s (eradiquer) : Un loup est aperçu devant un lycée, à quarante kilomètres. C'était un husky. On a tiré. >> tension+12 paix_l-10 // so.ordre -.5 // C'était un husky
+2m (paix_l < 40) : Une naturaliste trouve ses pneus crevés, un berger ses chiens empoisonnés. Aucun loup n'est soupçonné. >> tension+8 paix_l-6 // so.ordre -.8
+3m (troupeaux >= 74) : On a revu la meute, au loin, sur une crête. Les deux camps l'ont regardée avec la même paire de jumelles. >> tension-14
+point:
+(troupeaux < 44) Les attaques continuent.
+(troupeaux >= 44 et troupeaux < 72) Les attaques diminuent.
+(troupeaux >= 72) Les troupeaux sont protégés.
+(paix_l < 40) Éleveurs et défenseurs du loup se haïssent.
+(paix_l >= 66) Ils travaillent ensemble.
+(su_l) On sait qui attaque.
+(eradiquer) Vous avez promis ce que vous ne pouvez pas faire.
+notes:
+politique>eradiquer* (non eradiquer) Promettez l'éradication. Le loup ne vote pas. L'Europe un peu.
+social>nuits_l (non nuits_l) Passez une nuit là-haut. Ce n'est pas la brebis qu'il ne supporte plus, c'est le bruit.
+diplomatie>compter_l (non compter_l) Comptons les loups, et regardons les morsures. J'ai un doute sur les labradors.
+politique>tir_l (su_l et meute_l et non tir_l) Une seule meute fait les dégâts. Visez celle-là, pas « le loup ».
+politique>tir_l* (non su_l et non tir_l) Tirons, on verra lesquels.
+budget>payer_l* (non payer_l) Deux cents euros par bête. C'est simple, et cela se met dans un tableau.
+social>aide_l (non aide_l) Il est seul avec huit cents brebis. Même sans loup, c'est trop.
+politique>chiens_p (su_l et chiens_l et non chiens_p) Deux fois sur cinq, c'est un chien. Il va falloir le dire à quelqu'un qui l'appelle Pépite.
+social>comite_l (su_l et nuits_l et non comite_l) Mettez-les ensemble, là-haut, avec du fromage. Pas à la préfecture.
+issues:
+reussite jumelles (troupeaux >= 70 et paix_l >= 62 et non eradiquer) La même paire de jumelles :: Elle est restée à l'alpage. On se la passe. || Quelqu'un pour dormir, quelqu'un pour compter, un tir au bon endroit. >> op.cat.agriculteurs +2*k, op.confiance +2, id.agriculture +1.5, en.climat -.2, op.terr.periurbain +1.5
+compromis cloture (terme et troupeaux >= 58) Des clôtures :: On dort une nuit sur deux. C'est une moyenne. || Les brebis vont mieux. On ne se parle pas. >> op.cat.agriculteurs +.5*k
+echec husky (explose ou (terme et eradiquer)) Le husky :: Il s'appelait Nanouk. Il avait un collier. || On a promis la mort d'un animal à des gens qui demandaient le sommeil. >> op.cat.agriculteurs -1.5*k, op.confiance -1.5, op.pop -.3*k, id.agriculture -1
+pourrissement douze_n (terme) Douze nuits :: Puis treize. Il a changé la voiture. || On a remboursé des brebis. >> op.cat.agriculteurs -.8*k, id.agriculture -.5
+reel:
+- Le loup, disparu de France dans les années 1930, revient d'Italie en 1992 dans le Mercantour. En 2024, l'Office français de la biodiversité estime la population à environ 1 000 loups.
+- En 2025, l'Union européenne abaisse son statut de « strictement protégé » à « protégé ». Le nombre de tirs autorisés est fixé chaque année par l'État, à un peu moins de 20 % de la population.
+- Des analyses montrent qu'une partie des attaques attribuées au loup peut être due à des chiens divagants.
+sources: fr:Loup gris en France; https://www.vie-publique.fr/en-bref/298455
