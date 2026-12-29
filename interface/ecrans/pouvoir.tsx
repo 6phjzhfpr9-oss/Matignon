@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'preact/hooks'
-import { aDecider, C, candidats, dateFr, demandesOuvertes, estimer, evaluer, financable, GESTES_CAMPAGNE, GROUPES, INITIATIVES, LIEUX, maj, MINISTRABLES, modele, moyens, nombre, PERSONNES, reglage, seuilCensure, sieges, statutTexte, temps, typo } from '../../moteur/index.ts'
-import type { Etat, Texte } from '../../moteur/index.ts'
+import { aDecider, C, candidats, dateFr, demandesOuvertes, enNegociation, estimer, evaluer, financable, GESTES_CAMPAGNE, GROUPES, INITIATIVES, LIEUX, maj, MINISTRABLES, modele, moyens, negociation, nombre, PERSONNES, reglage, seuilCensure, sieges, statutTexte, temps, typo, voixCensure } from '../../moteur/index.ts'
+import type { Etat, Texte, Vent } from '../../moteur/index.ts'
 import { Bloc, blocDe, Feuille, Fil, Hemi, Lien, Portrait, Puces, Rang, suiteSieges } from '../composants.tsx'
-import { campagne, dire, faire } from '../magasin.ts'
+import { campagne, dire, faire, M } from '../magasin.ts'
 import { duree, euros, loyaute, relation } from '../mots.ts'
 import { Parole } from './parole.tsx'
 import { LigneStatut } from './reperes.tsx'
@@ -13,6 +13,9 @@ const ETAPES: Record<Texte['etape'], (t: Texte) => string> = {
   arbitrage: t => `En préparation. Dépôt la semaine du ${dateFr(t.echeance, 0, false, false)}.`, an: t => `À l’Assemblée. Vote la semaine du ${dateFr(t.echeance, 0, false, false)}.`, senat: () => 'Au Sénat.', cmp: () => 'En commission mixte : sept députés, sept sénateurs, une porte fermée.',
   final: t => `Dernière lecture. Vote la semaine du ${dateFr(t.echeance, 0, false, false)}.`, fait: () => 'Adopté.', rejete: () => 'Rejeté.',
 }
+// Ce que la conseillère parlementaire pense de chaque façon de passer le texte (Doux et Moyen).
+const AVIS_VOTE: Record<Vent, string> = { passe: 'Le texte serait adopté.', juste: 'À quelques voix près.', tombe: 'Le texte serait rejeté.' }, AVIS_493: Record<Vent, string> = { passe: 'La censure échouerait.', juste: 'Vous jouez votre poste à quelques voix.', tombe: 'La censure passerait. Vous tomberiez.' }
+const MANQUE: Record<Vent, string> = { passe: 'Le texte passerait. Vous pouvez encore vous donner de l’air.', juste: 'Le texte se joue à quelques voix. Vous pouvez en gagner.', tombe: 'Il manque des voix. Sans geste, un 49.3 vous ferait tomber et un vote serait perdu.' }
 const SENS = { pour: 'plutôt pour', contre: 'plutôt contre', partage: 'partagé' }
 export function Parlement({ e, arg }: { e: Etat; arg: string }) {
   const socle = GROUPES.filter(g => blocDe(g) === 'socle').reduce((s, g) => s + sieges(e, g), 0), actifs = e.textes.filter(t => t.etape !== 'rejete' && t.etape !== 'fait'), finis = e.textes.filter(t => t.etape === 'rejete' || t.etape === 'fait'), ordre = [...actifs].sort((a, b) => +(b.id === arg) - +(a.id === arg) || a.echeance - b.echeance)
@@ -26,14 +29,20 @@ export function Parlement({ e, arg }: { e: Etat; arg: string }) {
 function FicheTexte({ e, t }: { e: Etat; t: Texte }) {
   const cle = 'texte:' + t.id, vote = aDecider(e).includes(t), enVote = t.etape === 'an' || t.etape === 'final', d = demandesOuvertes(e, t), [quoi, choisir] = useState<string | undefined>(undefined), choisie = d.find(x => x.id === quoi)
   const x = useMemo(() => (enVote ? estimer(e, t) : null), [t.id, t.etape, t.demandes.length, e.semaine, e.pactes.length])
+  const ouvert = enNegociation(e, t), aide = reglage(e).prevision, N = useMemo(() => (ouvert ? negociation(e, t) : null), [ouvert, t.id, t.etape, t.demandes.length, e.semaine, e.pactes.length, e.usages.appels?.length])
+  const retenir = (id: string) => { const avant = voixCensure(e, t), r = faire({ type: 'demande', texte: t.id, id }); choisir(undefined); if (r.refus) { dire(cle, { c: 'n', t: r.refus }); return } const u = M.e!.textes.find(x => x.id === t.id), apres = u && enVote ? voixCensure(M.e!, u) : avant; dire(cle, { c: '', t: r.retour!.paras.join(' ') }, ...(enVote ? [{ c: 'c' as const, t: apres < avant ? `Odile Fabrègues : « La censure perd environ ${avant - apres} voix. »` : 'Odile Fabrègues : « Cela ne change presque rien au compte. »' }] : [])) }
   return <section class="texte"><h3>{typo(t.nom)}</h3><LigneStatut s={statutTexte(e, t)} />{!vote && <p>{ETAPES[t.etape](t)}</p>}{t.etape === 'arbitrage' && <div class="actes"><Lien class="act" vers="budget">{e.copie ? 'Revoir la copie' : 'Préparer la copie'}</Lien></div>}
     {x && <><p>Odile Fabrègues, votre conseillère parlementaire, compte entre {x.pour[0]} et {x.pour[1]} voix pour, entre {x.contre[0]} et {x.contre[1]} contre. Avec un 49.3, la censure réunirait entre {x.motion[0]} et {x.motion[1]} voix. Il en faudrait {x.seuil}.</p>
       <details><summary>Position des groupes</summary><ul class="colonnes">{GROUPES.map(g => <li key={g}><Bloc g={g} />{C.groupes[g]!.court} : {SENS[x.groupes[g]!]}</li>)}</ul></details></>}
+    {N && (N.vent !== 'passe' || vote) && <div class="voix"><h4>Trouver des voix</h4><p>{MANQUE[N.vent]}</p>
+      {aide && N.demandes.length > 0 && <><p class="note9">Ce qui en rapporte le plus, une demi-journée chacun :</p><div class="puces">{N.demandes.slice(0, 3).map(({ d }) => <button key={d.id} disabled={temps(e) < .5} onClick={() => retenir(d.id)}>{typo(maj(d.nom))}{d.cout > 0 ? `, ${nombre(d.cout, 1)} Md€` : ''}</button>)}</div></>}
+      {N.chefs.length > 0 && <p class="appels">Ceux qui peuvent encore changer d’avis : {N.chefs.map((g, i) => <span key={g}>{i > 0 && ', '}<Lien vers="appel" arg={'chef:' + g}>{PERSONNES.get(C.groupes[g]!.chef!)!.nom}</Lien> ({C.groupes[g]!.court})</span>)}.</p>}
+      {!vote && <div class="actes"><button class="act sec" onClick={() => faire({ type: 'laisser_texte', texte: t.id })}>{t.revu === e.semaine ? 'Reprendre la négociation' : 'Laisser ce texte jusqu’à lundi'}</button></div>}</div>}
     {t.demandes.length > 0 && <p>Vous avez retenu : {t.demandes.map(i => typo(C.demandes.find(d => d.id === i)!.nom)).join(' ; ')}.</p>}
     {d.length > 0 && t.type !== 'loi' && <details open={vote}><summary>Ce que les groupes demandent</summary><Puces nom="Demandes" valeur={quoi} choix={d.map(x => ({ id: x.id, nom: typo(x.nom) }))} change={choisir} />
-      {choisie && <div class="retour"><p>{typo(`Demandé par ${choisie.de.map(g => C.groupes[g]!.court).join(', ')}. ${choisie.cout > 0 ? `Coût : ${nombre(choisie.cout, 1)} milliards d'euros par an.` : `Rendement : ${nombre(-choisie.cout, 1)} milliards d'euros par an.`}`)}</p><div class="actes"><button class="act" disabled={temps(e) < .5} onClick={() => { const r = faire({ type: 'demande', texte: t.id, id: choisie.id }); choisir(undefined); dire(cle, r.refus ? { c: 'n', t: r.refus } : { c: '', t: r.retour!.paras.join(' ') }) }}>Retenir cette demande</button></div></div>}</details>}
+      {choisie && <div class="retour"><p>{typo(`Demandé par ${choisie.de.map(g => C.groupes[g]!.court).join(', ')}. ${choisie.cout > 0 ? `Coût : ${nombre(choisie.cout, 1)} milliards d'euros par an.` : `Rendement : ${nombre(-choisie.cout, 1)} milliards d'euros par an.`}`)}</p><div class="actes"><button class="act" disabled={temps(e) < .5} onClick={() => retenir(choisie.id)}>Retenir cette demande</button></div></div>}</details>}
     <Fil cle={cle} />
-    {vote && <div class="moyens">{moyens(e, t).map(m => <button key={m.id} class="choix" onClick={() => { const r = faire({ type: 'texte', texte: t.id, moyen: m.id }); dire(cle, r.refus ? { c: 'n', t: r.refus } : { c: '', t: r.decision!.retour }, ...(r.decision?.scrutin ? [{ c: 'c' as const, t: `${r.decision.scrutin.pour} voix pour, ${r.decision.scrutin.contre} contre, ${r.decision.scrutin.abstention} abstentions.` }] : [])) }}><h3>{typo(m.nom)}</h3><p>{typo(m.note)}</p></button>)}</div>}</section>
+    {vote && <div class="moyens">{moyens(e, t).map(m => <button key={m.id} class="choix" onClick={() => { const r = faire({ type: 'texte', texte: t.id, moyen: m.id }); dire(cle, r.refus ? { c: 'n', t: r.refus } : { c: '', t: r.decision!.retour }, ...(r.decision?.scrutin ? [{ c: 'c' as const, t: `${r.decision.scrutin.pour} voix pour, ${r.decision.scrutin.contre} contre, ${r.decision.scrutin.abstention} abstentions.` }] : [])) }}><h3>{typo(m.nom)}</h3><p>{typo(m.note)}</p>{aide && N && (m.id === 'vote' || m.id === '493') && <p class={'avis-vote ' + (m.id === 'vote' ? N.vote : N.censure)}>{m.id === 'vote' ? AVIS_VOTE[N.vote] : AVIS_493[N.censure]}</p>}{aide && m.id === 'delai' && <p class="avis-vote passe">Ni vote ni censure cette semaine. Le texte reviendra.</p>}</button>)}</div>}</section>
 }
 export function Lancer({ e }: { e: Etat }) {
   const R = C.reformes, [x, setX] = useState({ id: R.reformes[0]!.id, orientation: R.reformes[0]!.orientations[0]!.id, portee: 'nette', voie: 'loi' }), r = R.reformes.find(y => y.id === x.id)!, o = r.orientations.find(y => y.id === x.orientation) ?? r.orientations[0]!, v = R.voies.find(y => y.id === x.voie)!, p = R.portees.find(y => y.id === x.portee)!

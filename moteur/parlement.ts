@@ -336,3 +336,23 @@ export function estimer(e: Etat, t: Texte): Estimation {
   const p = pointer(copie, m)
   return { pour: autour(s.pour), contre: autour(s.contre), motion: [p.total - p.marge, p.total + p.marge], seuil: seuilCensure(e), groupes: Object.fromEntries(GROUPES.map(g => { const [a, b] = s.groupes[g]!; return [g, a > sieges(e, g) * .6 ? 'pour' : b > sieges(e, g) * .6 ? 'contre' : 'partage'] })) }
 }
+
+// ——— Négocier un texte financier avant le vote ———
+export type Vent = 'passe' | 'juste' | 'tombe'
+export interface Negociation { vote: Vent; censure: Vent; vent: Vent; x: Estimation; demandes: { d: Demande; gain: number }[]; chefs: string[] }
+export const enNegociation = (e: Etat, t: Texte): boolean => t.type !== 'loi' && (t.etape === 'an' || t.etape === 'final') && t.echeance - e.semaine <= 4
+// Le texte passe s'il a une majorité, ou si la censure échoue. La conseillère compte ; elle se trompe parfois.
+export function vents(x: Estimation): Pick<Negociation, 'vote' | 'censure' | 'vent'> {
+  const censure: Vent = x.motion[1] < x.seuil ? 'passe' : x.motion[0] >= x.seuil ? 'tombe' : 'juste', vote: Vent = x.pour[0] > x.contre[1] ? 'passe' : x.pour[1] < x.contre[0] ? 'tombe' : 'juste'
+  return { censure, vote, vent: [censure, vote].includes('passe') ? 'passe' : [censure, vote].includes('juste') ? 'juste' : 'tombe' }
+}
+const milieu = (x: Estimation): number => (x.motion[0] + x.motion[1]) / 2
+// Chaque concession est essayée sur une copie de la partie : on classe selon les voix retirées à la censure.
+export function negociation(e: Etat, t: Texte): Negociation {
+  const x = estimer(e, t), motion: Motion = { camp: 'gauche', auteur: 'riposte', motif: '', texte: t.id, appels: 0, discours: '', joues: [], pointage: { total: 0, marge: 0, groupes: {}, hesitants: [], deputes: {} } }
+  const compte = (id?: string): number => { const c = structuredClone(e), u = c.textes.find(y => y.id === t.id)!; if (id) retenir(c, u, C.demandes.find(d => d.id === id)!); c.alea = empreinte(t.id + e.semaine) | 0; c.usages = { ...c.usages, 493: [...(c.usages['493'] ?? []), e.semaine] }; return pointer(c, motion).total }
+  const base = compte(), demandes = demandesOuvertes(e, t).map(d => ({ d, gain: base - compte(d.id) })).filter(y => y.gain > 0).sort((a, b) => b.gain - a.gain || a.d.cout - b.d.cout)
+  const chefs = GROUPES.filter(g => C.groupes[g]!.chef && C.groupes[g]!.bloc !== 'socle' && !e.pactes.some(p => p.ref === 'chef:' + g && p.jusqua > t.echeance)).map(g => ({ g, y: envie(e, g, motion) })).filter(z => z.y > -12 && z.y < 45).sort((a, b) => a.y - b.y).slice(0, 3).map(z => z.g)
+  return { ...vents(x), x, demandes, chefs }
+}
+export const voixCensure = (e: Etat, t: Texte): number => Math.round(milieu(estimer(e, t)))

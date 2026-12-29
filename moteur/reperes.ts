@@ -5,7 +5,7 @@ import { dateFr, lire } from './etat.ts'
 import type { Etat, Situation, Texte } from './etat.ts'
 import { memeBudget, phaseBudget } from './budget.ts'
 import { gestesFaits, GESTES_MAX } from './leviers.ts'
-import { aDecider, seuilCensure, voixMotion } from './parlement.ts'
+import { aDecider, enNegociation, estimer, seuilCensure, vents, voixMotion } from './parlement.ts'
 import { temps } from './partie.ts'
 import { maj, typo } from './texte.ts'
 
@@ -29,6 +29,10 @@ export function statutTexte(e: Etat, t: Texte): Statut {
   if (t.etape === 'rejete') return statut('termine', 'Rejeté.')
   if (aDecider(e).includes(t)) return statut('a_traiter', 'Le vote est cette semaine. À vous de décider.')
   if (t.etape === 'arbitrage') { const b = statutBudget(e); return b.id === 'en_attente' ? statut('en_attente', `Copie validée. Dépôt la semaine du ${dateFr(t.echeance, 0, false, false)}.`) : b }
+  if (enNegociation(e, t)) { const v = vents(estimer(e, t)).vent, quand = `Vote la semaine du ${dateFr(t.echeance, 0, false, false)}.`
+    if (v !== 'passe' && t.revu !== e.semaine && temps(e) >= .5) return statut('a_traiter', `${v === 'juste' ? 'Le texte se joue à quelques voix.' : 'Il manque des voix.'} ${quand}`)
+    if (v !== 'passe') return statut('en_cours', `${v === 'juste' ? 'Encore à quelques voix près.' : 'Il manque encore des voix.'} ${quand}`)
+    return statut('en_attente', `Le texte passerait. ${quand}`) }
   return statut('en_attente', t.etape === 'senat' ? 'Au Sénat. Rien à faire pour le moment.' : `Vote la semaine du ${dateFr(t.echeance, 0, false, false)}. Vous pouvez encore négocier.`)
 }
 // Le budget : une copie validée est en attente ; un brouillon qui a changé est à traiter.
@@ -54,6 +58,7 @@ export function taches(e: Etat): Tache[] {
   for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= e.semaine + 2) l.push({ titre: 'Une promesse arrive à terme', sous: maj(p.texte) + '.', vers: 'carnet', statut: temps(e) >= .5 ? 'a_traiter' : 'en_attente', urgent: p.echeance <= e.semaine, bouton: 'Tenir ou renoncer' })
   const budget: Tache = { titre: t0 ? t0.nom.replace(/ de l'État| de la Sécurité sociale/, '') : 'Votre copie du budget', sous: b.phrase, vers: 'budget', statut: b.id === 'en_cours' ? 'a_traiter' : b.id, urgent: presse && b.id !== 'en_attente', bouton: e.copie || b.id === 'en_cours' ? 'Valider la copie du budget' : 'Préparer le budget' }
   if ((t0 || b.id === 'en_cours') && presse && b.id !== 'en_attente') l.push(budget)
+  for (const t of e.textes) if (enNegociation(e, t) && !aDecider(e).includes(t)) { const x = statutTexte(e, t); if (x.id === 'a_traiter') l.push({ titre: t.nom, sous: x.phrase, vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: t.echeance - e.semaine <= 2, bouton: 'Négocier le texte' }) }
   for (const s of parUrgence(e)) if (!(e.crise && s.no === e.crise.no)) { const x = statutDossier(e, s); l.push({ titre: s.titre, sous: x.phrase, vers: 'dossier', arg: s.no, statut: x.id, urgent: (!s.lu && s.k > 1) || s.tension > 70, bouton: s.lu ? 'Ouvrir ce dossier' : 'Lire la note' }) }
   if ((t0 || b.id === 'en_cours') && !l.includes(budget)) l.push(budget)
   if (e.courrier) l.push({ titre: 'Courrier du jour', sous: maj(e.courrier.de) + '.', vers: 'courrier', statut: 'a_traiter', bouton: 'Ouvrir le courrier' })

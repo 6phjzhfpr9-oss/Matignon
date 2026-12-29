@@ -1,6 +1,6 @@
 // Les repères affichés partout : statut, objectifs, ce qu'une action a changé, bilan, marges, et la suite proposée.
 import { useEffect } from 'preact/hooks'
-import { closDe, enMots, marges, maj, suivante, taches, temps, typo } from '../../moteur/index.ts'
+import { closDe, enMots, marges, maj, SITUATIONS, suivante, taches, temps, typo } from '../../moteur/index.ts'
 import type { Clos, Etat, Marge, Objectif, Statut as TStatut, StatutId, Suite } from '../../moteur/index.ts'
 import { Demis, Feuille, Lien } from '../composants.tsx'
 import { aller, faire, M, passer } from '../magasin.ts'
@@ -39,6 +39,7 @@ export function Bilan({ e, c }: { e: Etat; c: Clos }) {
     {c.objectifs.length > 0 && <div class="deux-col"><div><h3>Obtenu</h3>{eus.length ? <ul>{eus.map(o => <li key={o.nom}>{o.nom}</li>)}</ul> : <p>Rien de complet.</p>}</div><div><h3>Manqué</h3>{rates.length ? <ul>{rates.map(o => <li key={o.nom}>{o.nom}{o.part >= .3 ? ', en partie' : ''}</li>)}</ul> : <p>Rien.</p>}</div></div>}
     <h3>Ce que cela vous a coûté</h3><p>{typo([c.jours ? `${c.jours} ${c.jours > 1 ? 'jours' : 'jour'} de crise` : n > 0 ? `${n} ${n > 1 ? 'semaines' : 'semaine'}` : 'moins d’une semaine', c.gestes ? `${c.gestes} ${c.gestes > 1 ? 'gestes' : 'geste'}` : 'aucun geste', argent || 'pas d’argent'].join(', '))}.</p>
     {effets.length > 0 && <><h3>Ce qui a changé pendant ce temps</h3><ul class="lignes">{effets.map(x => <li key={x.id} class={x.bon ? 'bon' : 'mauvais'}><b>{x.nom}</b> {x.mot}.</li>)}</ul></>}
+    {c.crise && SITUATIONS.get(c.id)?.drame && <p class="note9">Les premiers jours, le pays fait bloc derrière son gouvernement. Cet élan ne compte pas ici : il retombe seul.</p>}
     {c.suites.length > 0 && <><h3>À surveiller</h3><ul class="lignes">{c.suites.map(t => <li key={t}>{t}</li>)}</ul></>}
     <div class="actes"><Continuer e={e} />{e.mode === 'semaine' && <Lien class="act sec" vers="dossiers">Tous les dossiers</Lien>}</div></section>
 }

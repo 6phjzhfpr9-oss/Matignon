@@ -32,6 +32,7 @@ export interface Texte {
   id: string; type: 'plf' | 'plfss' | 'loi'; nom: string; etape: 'arbitrage' | 'an' | 'senat' | 'cmp' | 'final' | 'fait' | 'rejete'
   echeance: number; depot: number; demandes: string[]; bonus: number; annee: number; cmp?: boolean; relance?: boolean
   reforme?: { id: string; orientation: string; portee: string; voie: string }
+  revu?: number // la semaine où le joueur a négocié ce texte, ou choisi de le laisser
 }
 export interface ArbitrageBudget { recettes: Record<string, number>; secu: Record<string, number>; missions: Record<string, number> }
 export interface Differe { semaine: number; effet: string; famille: string; k: number; q: number; r: number }

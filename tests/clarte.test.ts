@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { agir, avancer, C, closDe, compter, budgetNeutre, demandeDe, enMots, financable, GESTES_MAX, lire, marges, memeBudget, NIVEAUX, objectifs, phaseBudget, prevoir, facons, refusGeste, repondreSansIA, statutBudget, statutDossier, suivante, taches, temps, verbesPour, ciblesPour, offresPour } from '../moteur/index.ts'
+import { agir, avancer, C, closDe, compter, budgetNeutre, demandeDe, enMots, enNegociation, negociation, voixCensure, financable, GESTES_MAX, lire, marges, memeBudget, NIVEAUX, objectifs, phaseBudget, prevoir, facons, refusGeste, repondreSansIA, statutBudget, statutDossier, suivante, taches, temps, verbesPour, ciblesPour, offresPour } from '../moteur/index.ts'
 import type { Etat, GesteDemande, NiveauId, Situation } from '../moteur/index.ts'
 import { commencerCrise, completer } from '../moteur/partie.ts'
 import { creer } from '../moteur/situations.ts'
@@ -92,3 +92,13 @@ describe('Entretiens avec les ministres', () => {
   test('sans IA, une phrase libre reçoit une réponse et ne change rien', () => { const e = etatNeuf(5), t = JSON.stringify(e); for (const m of ['Bonjour', 'Il faut réduire vos crédits', 'Que pense votre parti ?', 'azerty', '', 'Avez-vous parlé à la presse ?']) for (const p of C.postes) { const r = repondreSansIA(e, p.id, m); expect(r).toMatch(/^«/); expect(r).not.toMatch(/[{}]|undefined/) } expect(JSON.stringify(e)).toBe(t) })
 })
 test('une copie neutre ne coûte ni ne rapporte', () => { const e = etatNeuf(5); expect(compter(e, budgetNeutre(), []).effortMd).toBe(0) })
+describe('Trouver des voix', () => {
+  test('avant le vote, le jeu propose de négocier ; une concession fait bouger le compte ; laisser le texte clôt la tâche', () => {
+    for (const n of NIV) { let e = etatNeuf(7, n); agir(e, { type: 'valider_budget' }); for (let i = 0; i < 40 && !e.textes.some(t => enNegociation(e, t)); i++) { e.situations = []; avancer(e) }
+      const t = e.textes.find(t => enNegociation(e, t) && negociation(e, t).vent !== 'passe')!; expect(t, n).toBeDefined()
+      expect(taches(e).some(x => x.vers === 'parlement' && x.arg === t.id && x.statut === 'a_traiter'), n).toBe(true)
+      const N = negociation(e, t), avant = voixCensure(e, t), pop = e.v['op.pop']; expect(N.demandes.length).toBeGreaterThan(0); expect(N.demandes[0]!.gain).toBeGreaterThanOrEqual(N.demandes.at(-1)!.gain); expect(e.v['op.pop']).toBe(pop)
+      agir(e, { type: 'laisser_texte', texte: t.id }); expect(taches(e).some(x => x.arg === t.id && x.statut === 'a_traiter')).toBe(false); agir(e, { type: 'laisser_texte', texte: t.id }); expect(taches(e).some(x => x.arg === t.id && x.statut === 'a_traiter')).toBe(true)
+      agir(e, { type: 'demande', texte: t.id, id: N.demandes[0]!.d.id }); expect(voixCensure(e, t), n).toBeLessThan(avant); expect(taches(e).some(x => x.arg === t.id && x.statut === 'a_traiter')).toBe(false) }
+  })
+})

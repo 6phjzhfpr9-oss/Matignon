@@ -90,6 +90,7 @@ export type Action =
   | { type: 'lever' }
   | { type: 'demande'; texte: string; id: string }
   | { type: 'texte'; texte: string; moyen: string }
+  | { type: 'laisser_texte'; texte: string }
   | { type: 'remanier'; poste: string; ministre: string }
   | { type: 'promesse'; id: number; tenir: boolean }
   | { type: 'courrier'; geste: string }
@@ -176,11 +177,12 @@ function executer(e: Etat, x: Action): Suite {
     case 'entretien': { const r = entretenir(e, x.poste, x.quoi, true); return { retour: { titre: '', paras: [r.texte] } } }
     case 'ranger': { const s = e.situations.find(s => s.no === x.no); if (s) { s.range = s.range === e.semaine ? undefined : e.semaine; s.lu = true } return {} }
     case 'lever': { if (!e.crise) return { refus: 'La cellule est déjà levée.' }; const s = e.situations.find(s => s.no === e.crise!.no); if (s) conclure(e, s); else cloreCrise(e, true); return {} }
+    case 'laisser_texte': { const t = e.textes.find(t => t.id === x.texte); if (t) t.revu = t.revu === e.semaine ? undefined : e.semaine; return {} }
     case 'demande': {
       const t = e.textes.find(t => t.id === x.texte), d = t && demandesOuvertes(e, t).find(d => d.id === x.id)
       if (!t || !d) return { refus: 'Cette demande n’est plus d’actualité.' }
       if (e.mode === 'semaine' && !depenser(e, .5)) return { refus: TROP_TARD }
-      retenir(e, t, d); recalculerPop(e)
+      retenir(e, t, d); recalculerPop(e); t.revu = e.semaine
       if (e.motion) e.motion.pointage = pointer(e, e.motion)
       return { retour: { titre: t.nom, paras: [typo(`Vous retenez ${d.nom}. ${d.cout > 0 ? `Coût : ${nombre(d.cout, 1)} milliards d'euros par an.` : d.cout < 0 ? `Rendement attendu : ${nombre(-d.cout, 1)} milliards d'euros par an.` : ''} Ceux qui l'ont obtenu le savent déjà. Les autres aussi.`)] } }
     }

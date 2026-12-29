@@ -1,13 +1,14 @@
 // Ce qu'une action a changé, pour qui, et à quel point. On photographie quelques grandeurs avant et après, et on répond avec des mots.
 import { GROUPES } from './contenu.ts'
 import { lire } from './etat.ts'
+import { fondPop } from './monde.ts'
 import type { Clos, Etat } from './etat.ts'
 
 interface Temoin { id: string; nom: string; adj: string; lire: (e: Etat) => number; pas: [number, number, number]; inverse?: boolean }
 const v = (n: string) => (e: Etat) => lire(e, n)
 // adj : « un peu plus … », « bien moins … ». pas : seuils d'un changement petit, net, fort.
 export const TEMOINS: Temoin[] = [
-  { id: 'opinion', nom: "L'opinion", adj: 'favorable', lire: v('op.pop'), pas: [.12, .7, 1.8] },
+  { id: 'opinion', nom: "L'opinion", adj: 'favorable', lire: e => fondPop(e), pas: [.12, .7, 1.8] },
   { id: 'colere', nom: 'La colère du pays', adj: 'forte', lire: v('op.colere'), pas: [.7, 2.4, 6], inverse: true },
   { id: 'president', nom: 'Le président', adj: 'favorable', lire: v('ex.president'), pas: [.8, 3, 8] },
   { id: 'gouvernement', nom: 'Votre gouvernement', adj: 'uni', lire: v('ex.solidarite'), pas: [.7, 2.4, 6] },

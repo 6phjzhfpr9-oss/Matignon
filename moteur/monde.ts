@@ -155,7 +155,9 @@ export function opinion(e: Etat): void {
   vers(e, 'op.confiance', 27 + (L('me.credibilite') - 50) * .16 + (e.v['pm.reputation:probite']! - 50) * .1, .03, .25)
   for (const t of ['metropoles', 'periurbain', 'outremer']) vers(e, 'op.terr.' + t, { metropoles: 3, periurbain: -4 - (L('ec.carburant') - 1.92) * 8, outremer: -8 + (L('se.outremer') - 50) * .1 }[t]!, .03, .15)
 }
-export function recalculerPop(e: Etat): void { ecrire(e, 'op.pop', CATEGORIES.reduce((s, c) => s + e.v['op.cat.' + c]! * poidsCat[c]!, 0) + lire(e, 'op.ralliement') * .6) }
+// L'opinion de fond, sans l'élan d'union qui suit un drame : c'est elle qui juge les actes.
+export const fondPop = (e: Etat): number => CATEGORIES.reduce((s, c) => s + e.v['op.cat.' + c]! * poidsCat[c]!, 0)
+export function recalculerPop(e: Etat): void { ecrire(e, 'op.pop', fondPop(e) + lire(e, 'op.ralliement') * .6) }
 
 export function premierMinistre(e: Etat): void {
   const L = (n: string) => lire(e, n)
