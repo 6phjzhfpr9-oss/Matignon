@@ -10,7 +10,7 @@ function condition(t) {
 const net = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)))
 const liste = t => (t ?? '').split(/,\s*(?=[a-z]+\.[a-z])/).map(x => x.trim()).filter(Boolean)
 // « texte >> faits // registre // une // secret »
-function effets(t) { const [texte, r = ''] = t.split(' >> '), [e, g, une, secret] = r.split('//').map(x => x.trim()); return net({ t: texte.trim(), e, g: liste(g), une, secret }) }
+function effets(brut) { const t = brut.replace(/ >>$/, ''); const [texte, r = ''] = t.split(' >> '), [e, g, une, secret] = r.split('//').map(x => x.trim()); return net({ t: texte.trim(), e, g: liste(g), une, secret }) }
 function reaction(t) { const [si, r] = condition(t); return net({ si, ...effets(r) }) }
 const coupe = (t, sep) => { const i = t.indexOf(sep); if (i < 0) throw new Error(`« ${sep.trim()} » attendu : ${t.slice(0, 70)}`); return [t.slice(0, i).trim(), t.slice(i + sep.length).trim()] }
 const options = l => { const o = { mots: [] }; for (const x of l) { const m = /^(\w+)=(.*)$/.exec(x); if (m) o[m[1]] = m[2]; else o.mots.push(x) } return o }

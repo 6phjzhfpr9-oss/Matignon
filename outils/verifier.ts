@@ -30,6 +30,7 @@ export function verifier(): string[] {
   const scenes = new Set(['raffinerie', 'cortege', 'hopital', 'palais', 'hemicycle', 'sommet', 'inondation', 'crise', 'marche', 'usine'])
   const R = (x?: Reaction | Reaction[]) => (x ? (Array.isArray(x) ? x : [x]) : []), ids = new Set(C.conseillers.map(c => c.id))
   for (const m of C.situations) {
+    for (const n in m.etat) locaux[n] = 50
     const ou = 'dossier ' + m.id, faits = faitsPossibles(m), actes = new Set(m.actions.map(a => a.id)), q = Object.keys(m.acteurs), D = new Set(m.deroules.map(d => d.id))
     existe(ou, actes.size === m.actions.length, 'deux actions portent le même nom'); existe(ou, m.deroules.length >= 2, 'un seul déroulé')
     // Un nom employé dans une condition doit être un fait établi quelque part, une grandeur, une action ou une variable du registre.

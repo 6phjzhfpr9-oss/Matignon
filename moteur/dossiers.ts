@@ -120,7 +120,7 @@ export function creer(e: Etat, id: string, o: Options = {}): Situation {
   e.situations.push(s)
   return s
 }
-export const contexte = (s: Situation) => ({ famille: modele(s).famille, k: s.k, tension: s.tension, subst: mots(s) })
+export const contexte = (s: Situation) => ({ famille: modele(s).famille, k: s.k, tension: s.tension, subst: mots(s), locaux: s.etat })
 export function noter(e: Etat, f: Omit<Etat['faits'][number], 'semaine'>): void { e.faits.push({ semaine: e.semaine, ...f }) }
 
 // ——— Faits et humeurs ———

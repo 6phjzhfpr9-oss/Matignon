@@ -649,14 +649,16 @@ nucleaire politique 1s : Annoncer deux réacteurs de plus
 ? non crise et non reacteurs
 ! Ils serviront dans quinze ans. La prochaine panne, non.
 + L'annonce plaît. Un ingénieur calcule l'âge qu'il aura à la mise en service. Il sera à la retraite. >> reacteurs // pa.gr.relation:conservateurs +2, pa.gr.relation:ecolos -4, bu.promesses +.8, id.energie +.3
-stabiliser @reseau_op argent 3m-4m a=.35 : Payer les machines qui stabilisent le réseau
+stabiliser @reseau_op argent 3m-4m a=.35 p=56+h.reseau_op*.5 : Payer les machines qui stabilisent le réseau
 ? cause_sue :: Personne ne sait encore ce qu'il faut stabiliser.
 + (tension_reseau) De gros volants d'acier tournent à vide, jour et nuit. C'est exactement ce qui manquait. >> solide reseau+35 // id.energie +5
 + De gros volants d'acier tournent à vide, jour et nuit. Cela aurait servi à éviter une autre panne. >> reseau+10 // id.energie +2
-elaguer @reseau_op technique 2m-4m a=.12 : Rattraper dix ans d'entretien des lignes
+- Un seul fabricant, dix-huit mois de commandes d'avance. Vous êtes le neuvième client. >> tension+3
+elaguer @reseau_op technique 2m-4m a=.12 p=56+h.reseau_op*.5 : Rattraper dix ans d'entretien des lignes
 ? cause_sue :: On vous demandera lesquelles.
 + (ligne) On coupe sept mille arbres, et on répare le reste. Le voisin du hêtre a gardé une planche. >> solide reseau+35 // id.infra +2, id.energie +3
 + On élague partout. C'est utile, et ce n'était pas le sujet. >> reseau+10 // id.infra +1.5
+- Neuf mille propriétaires, neuf mille recommandés. On a commencé par ceux qui habitent près de la poste. >> tension+3
 marge @industriels dialogue 2m-4m p=36+cause_sue*18+h.industriels*.3 : Payer les usines pour s'arrêter les soirs de pointe
 ? non crise
 + (froid) Trois cents usines acceptent de s'éteindre sur un message. Leur silence vaut deux centrales. >> solide contrat_eff reseau+35 // id.energie +5, bu.promesses +.05
