@@ -2,10 +2,10 @@
 import { chance, empreinte, entre, gauss, hasard, pondere } from './alea.ts'
 import { C, DEMANDES, GROUPES, REFORMES } from './contenu.ts'
 import type { AxesPolitiques, Demande } from './contenu.ts'
-import { borne, bouger, dateDe, ecrire, lire, semaineDe } from './etat.ts'
+import { borne, bouger, dateDe, ecrire, lire, reglage, semaineDe } from './etat.ts'
 import type { Etat, Motion, Pointage, ResultatMotion, Scrutin, Texte } from './etat.ts'
 import { appliquer, chocCategorie } from './effets.ts'
-import { avisHautConseil, budgetNeutre, compter, presenter, promulguer } from './budget.ts'
+import { avisHautConseil, budgetNeutre, compter, copierBudget, presenter, promulguer } from './budget.ts'
 import { noter, titreDePresse } from './situations.ts'
 import { dire, maj, nombre } from './texte.ts'
 
@@ -54,7 +54,7 @@ export function voter(e: Etat, t: Texte, simule = false): Scrutin {
 export function envie(e: Etat, g: string, m: Pick<Motion, 'camp' | 'texte' | 'discours'>): number {
   const G = C.groupes[g]!
   if (m.camp === 'patriote' && G.bloc === 'gauche') return -90
-  let x = G.principe - e.v['pa.gr.relation:' + g]! * .45 + (22 - lire(e, 'op.pop')) * .9 + (lire(e, 'op.colere') - 50) * .35 + e.v['pa.gr.interet_elections:' + g]! * .22
+  let x = G.principe - reglage(e).clemence - e.v['pa.gr.relation:' + g]! * .45 + (22 - lire(e, 'op.pop')) * .9 + (lire(e, 'op.colere') - 50) * .35 + e.v['pa.gr.interet_elections:' + g]! * .22
   const t = m.texte ? e.textes.find(t => t.id === m.texte) : undefined
   if (t) {
     x -= produit(axesTexte(e, t), G.axes) * 22
@@ -153,7 +153,9 @@ export const calendrier = (annee: number) => ({ plf: semaineDe(annee, 10, 3), pl
 export const texte = (e: Etat, id: string) => e.textes.find(t => t.id === id)
 export function ouvrirAutomne(e: Etat, annee: number): void {
   const c = calendrier(annee)
-  e.budget = budgetNeutre()
+  // Une copie validée pour cette année-là est reprise telle quelle ; sinon la feuille est blanche.
+  if (e.copie?.annee !== annee + 1) { e.budget = budgetNeutre(); e.brouillon = budgetNeutre(); e.copie = null }
+  e.entretiens = {}
   e.textes = e.textes.filter(t => t.type === 'loi' && t.etape !== 'fait' && t.etape !== 'rejete')
   e.textes.push({ id: 'plf' + annee, type: 'plf', nom: `Budget de l'État pour ${annee + 1}`, etape: 'arbitrage', echeance: c.plf, depot: c.plf, demandes: [], bonus: 0, annee: annee + 1 })
   e.textes.push({ id: 'plfss' + annee, type: 'plfss', nom: `Budget de la Sécurité sociale pour ${annee + 1}`, etape: 'arbitrage', echeance: c.plfss, depot: c.plfss, demandes: [], bonus: 0, annee: annee + 1 })
@@ -277,6 +279,9 @@ export function demandesOuvertes(e: Etat, t: Texte): Demande[] { return t.type =
 export function semaineParlement(e: Etat): void {
   for (const t of [...e.textes]) {
     if (t.etape === 'arbitrage' && t.echeance <= e.semaine) {
+      // Sans copie validée, le brouillon part tel quel.
+      if (!e.copie) { e.budget = copierBudget(e.brouillon); e.resume?.lignes.push({ titre: t.nom, texte: 'Le texte est déposé. Personne n’avait validé la copie : le brouillon est parti tel quel.', ton: 'neutre' }) }
+      else e.resume?.lignes.push({ titre: t.nom, texte: 'Votre copie validée est déposée au Parlement. Vous pouvez encore la changer, par amendement.', ton: 'neutre' })
       presenter(e, t)
       t.etape = 'an'; const k = calendrier(t.annee - 1); t.echeance = t.type === 'plf' ? k.anP : k.anS
       if (t.type === 'plf') { const P = C.presse.budget.depot!, tout = compter(e, e.budget, e.textes); titreDePresse(e, dire(e, P.titres, { mots: { effort: nombre(Math.max(0, tout.effortMd), 0) } }), dire(e, [P.chapo], { mots: { deficit: nombre(tout.deficit, 1), avis: avisHautConseil(e, tout) } }), 'hemicycle', 11) }

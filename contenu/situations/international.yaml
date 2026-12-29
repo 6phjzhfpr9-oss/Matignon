@@ -187,7 +187,7 @@
   note:
     - ["Réunion à cinq heures à l'Élysée. Le président a parlé quarante minutes. Vous, quatre."]
     - ["L'événement : {cause}."]
-    - ["Les armées relèvent du président. Les Français qui font des réserves de pâtes relèvent de vous.", "L'Alliance patriote demande un vote. L'article 35 le prévoit après quatre mois. Elle le sait."]
+    - ["Les armées relèvent du président. Les Français qui font des réserves de pâtes relèvent de vous.", "Le Rassemblement pour la nation demande un vote. L'article 35 le prévoit après quatre mois. Elle le sait."]
   semaine: ["ec.confiance_marches -.5*k", "op.priorite:international +2"]
   regle: ["op.ralliement +2.5*k*q", "ex.president +4*q", "op.pop +.4*k*q"]
   pourrit: ["op.pop -.8*k", "ex.president -6", "ec.confiance_marches -4"]
@@ -198,12 +198,15 @@
 
 - id: migrants_mer
   nom: Naufrage dans la Manche
+  crise: true
+  drame: true
+  k_min: 2
   theme: international
   famille: catastrophe
   scene: inondation
   de: [prefet, depeche]
-  ou: port_peche
-  pays: allie
+  ou: manche
+  pays: manche
   poids: ".2"
   repos: 40
   prix: .06

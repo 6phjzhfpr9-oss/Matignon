@@ -1,0 +1,116 @@
+# Ce qu'il faut obtenir. Chaque besoin d'un dossier devient un objectif lisible.
+# axes : intitulé général d'un objectif, et ce qui aggraverait les choses quand le besoin est négatif.
+axes:
+  dialogue: {nom: "Parler avec les intéressés", contre: "ouvrir une négociation"}
+  argent: {nom: "Trouver des moyens", contre: "promettre de l'argent"}
+  autorite: {nom: "Montrer que l'État tient", contre: "employer la force"}
+  verite: {nom: "Dire ce qui s'est passé", contre: "tout dire en public"}
+  presence: {nom: "Être présent", contre: "se montrer"}
+  expertise: {nom: "Établir les faits", contre: "multiplier les rapports"}
+  diplomatie: {nom: "S'entendre avec les partenaires", contre: "attendre les alliés"}
+  regle: {nom: "Fixer une règle claire", contre: "ajouter une règle"}
+  temps: {nom: "Laisser retomber", contre: "attendre"}
+
+# familles : le but d'un dossier, en une phrase, quand il n'a pas le sien.
+familles:
+  catastrophe: "Secourir, dire ce qui s'est passé, éviter que cela recommence."
+  territoires: "Trouver un accord que les élus locaux puissent défendre."
+  social: "Obtenir un accord avant que le conflit s'étende."
+  economie: "Rassurer, et montrer que l'État suit les prix et les comptes."
+  sante: "Garantir les soins et dire clairement ce que l'on sait."
+  international: "Protéger les intérêts du pays sans aggraver la tension."
+  medias: "Couper court à l'affaire sans mentir."
+  politique: "Garder votre majorité relative unie."
+  numerique: "Rétablir le service et protéger les données."
+  securite: "Ramener le calme sans blesser."
+
+# dossiers : but et intitulés propres à certains dossiers. Un axe absent garde l'intitulé général.
+dossiers:
+  migrants_mer:
+    but: "Rendre leur nom aux victimes, établir ce qui a manqué dans la nuit, et s'accorder avec Londres."
+    presence: "Aller vers les familles et les pêcheurs"
+    verite: "Faire la lumière sur les appels au secours"
+    diplomatie: "S'accorder avec Londres sur les secours"
+    regle: "Écrire qui répond aux appels en mer"
+    autorite: "Poursuivre les passeurs"
+    expertise: "Coordonner les secours et les recherches"
+    argent: "Payer les secours et l'accueil"
+    dialogue: "Parler avec les élus et les associations"
+  inondation:
+    but: "Mettre les habitants à l'abri, les reloger, et dire si la digue était sûre."
+    presence: "Être auprès des sinistrés"
+    argent: "Débloquer l'aide d'urgence"
+    expertise: "Organiser les secours et les pompages"
+    autorite: "Faire évacuer à temps"
+    verite: "Dire si l'alerte et la digue ont tenu"
+    regle: "Revoir les zones et les alertes"
+    dialogue: "Écouter les maires et les habitants"
+  canicule:
+    but: "Protéger les plus fragiles jusqu'à la fin de la vague de chaleur."
+    expertise: "Organiser les urgences et les maisons de retraite"
+    autorite: "Imposer les horaires et les fermetures"
+    presence: "Être auprès des équipes"
+    argent: "Payer les renforts"
+    verite: "Publier le nombre réel de morts"
+    regle: "Imposer des pièces fraîches"
+  incendie_foret:
+    but: "Arrêter les feux, protéger les villages, et dire où étaient les avions."
+    presence: "Être auprès des habitants et des pompiers"
+    autorite: "Faire évacuer et surveiller les massifs"
+    argent: "Aider les sinistrés"
+    expertise: "Coordonner la lutte contre le feu"
+    diplomatie: "Obtenir des avions des pays voisins"
+    verite: "Dire combien d'avions volaient"
+  accident_industriel:
+    but: "Protéger les riverains et leur dire ce qu'ils ont respiré."
+    verite: "Publier les analyses de l'air et de l'eau"
+    expertise: "Faire mesurer par des experts indépendants"
+    presence: "Aller voir les riverains"
+    autorite: "Tenir l'exploitant pour responsable"
+    regle: "Durcir les règles d'inspection"
+  panne_electrique:
+    but: "Rétablir le courant et dire d'où vient la panne."
+    expertise: "Rétablir le réseau, région par région"
+    autorite: "Protéger les hôpitaux et l'ordre public"
+    verite: "Donner des horaires de retour exacts"
+    diplomatie: "Obtenir du courant des voisins"
+    presence: "Rassurer le pays"
+  accident_train:
+    but: "Être auprès des familles, puis leur dire la cause de l'accident."
+    presence: "Être auprès des familles"
+    verite: "Dire la cause, même gênante"
+    expertise: "Faire inspecter la ligne"
+    argent: "Payer les travaux et l'aide aux familles"
+    autorite: "Protéger le réseau"
+  cyclone:
+    but: "Apporter l'eau, le courant et un toit, et rester après les caméras."
+    presence: "Être sur l'île"
+    argent: "Financer l'aide et la reconstruction"
+    expertise: "Rétablir l'eau et le courant"
+    autorite: "Assurer la sécurité et les distributions"
+    regle: "Décider où et comment reconstruire"
+    verite: "Dire le bilan réel, quartiers informels compris"
+    dialogue: "Décider avec les élus de l'île"
+  frontiere_guerre:
+    but: "Tenir la ligne avec les alliés sans provoquer l'escalade."
+    diplomatie: "Fixer une position commune avec les alliés"
+    verite: "Dire au pays ce que l'on sait"
+    autorite: "Renforcer la défense visible"
+    dialogue: "Informer le Parlement et les groupes"
+    expertise: "Identifier l'origine de l'attaque"
+    argent: "Payer l'effort militaire"
+    presence: "Montrer que Paris reste sur place"
+  attentat:
+    but: "Protéger, honorer les victimes, et dire ce que les services savaient."
+    presence: "Être auprès des victimes et de leurs proches"
+    autorite: "Arrêter les complices et protéger les lieux"
+    verite: "Dire ce que les services savaient"
+    expertise: "Faire avancer l'enquête"
+    diplomatie: "Échanger avec les services alliés"
+  emeutes:
+    but: "Ramener le calme, et que la justice dise ce qui s'est passé."
+    presence: "Aller dans les quartiers touchés"
+    dialogue: "Parler avec les familles et les maires"
+    autorite: "Protéger les habitants et les bâtiments"
+    verite: "Dire ce qui s'est passé, vidéo comprise"
+    argent: "Aider les communes à réparer"

@@ -12,7 +12,7 @@ export interface Complication { texte: string; besoins?: Vecteur; effets?: strin
 export interface Suite { id: string; p: number; dans: [number, number]; quand?: 'regle' | 'pourrit' }
 export interface Modele {
   id: string; nom: string; theme: string; famille: string; scene: string; de: string[]; ou?: string; pays?: string
-  poids: string; repos: number; prix: number; duree: [number, number]; mesure?: boolean; majeure?: boolean; crise?: boolean; drame?: boolean
+  poids: string; repos: number; prix: number; duree: [number, number]; mesure?: boolean; majeure?: boolean; crise?: boolean; drame?: boolean; k_min?: number
   site?: boolean; cible_ministre?: boolean; gaffe?: boolean
   acteurs: Record<string, number>; besoins: Vecteur; nombres?: Record<string, string | number>; objets?: string[]
   causes: Cause[]; complications?: Complication[]; titre: string; titres?: string[]; note: Textes[]; effets?: string[]
@@ -45,7 +45,20 @@ export interface Courrier { id: string; de: string; texte: string; gestes: Recor
 export interface UneModele { si?: string; titres: string[]; chapo: string; scene: string; poids?: number }
 export interface Poste { id: string; nom: string; ministre: string; demande: string[] }
 
+// Un niveau de difficulté : des réglages, rien d'autre. Voir contenu/niveaux.yaml.
+export type NiveauId = 'doux' | 'moyen' | 'complet'
+export interface Niveau {
+  id: NiveauId; nom: string; ligne: string; dossiers: number; pression: number; tension: number; choc: number; usure: number; clemence: number; exigence: number; surprises: number; complications: number
+  verbes?: string[]; offres?: string[]; tons: boolean; besoins: 'clairs' | 'caches'; prevision: boolean; facons: boolean; budget: 'essentiel' | 'tout'
+}
+export interface Objectifs { axes: Record<Axe, { nom: string; contre: string }>; familles: Record<string, string>; dossiers: Record<string, Partial<Record<Axe | 'but', string>>> }
+export type EtatService = 'bas' | 'moyen' | 'haut'
+export interface Dotation { essentiel?: boolean; appetit: number; sert: string; manque: Record<EtatService, string>; plus: string; moins: string; demande: string; argument: string; economie: string }
+export interface NoteCurseur { essentiel?: boolean; sert: string; plus: string; moins: string }
+export interface Entretiens { moments: Record<string, Record<Caractere, Textes>>; economie: Record<'demande' | 'argument' | 'moins' | 'economie', string>; libre: ({ mots: string[] } & Record<Caractere, Textes>)[] }
+
 export interface Contenu {
+  niveaux: Niveau[]; objectifs: Objectifs; dotations: { missions: Record<string, Dotation>; recettes: Record<string, NoteCurseur>; secu: Record<string, NoteCurseur> }; entretiens: Entretiens
   registre: VariableDef[]; situations: Modele[]; themes: Record<string, Theme>
   categories: Record<string, { nom: string; court: string; poids: number; eco: number; services: number }>
   groupes: Record<string, Groupe>; missions: Record<string, Mission>; recettes: Curseur[]; secu: Curseur[]; demandes: Demande[]
@@ -75,4 +88,4 @@ export const PERSONNES = index(C.personnes), MINISTRABLES = index(C.ministrables
 export const VERBES = index(C.leviers.verbes), OFFRES = index(C.leviers.offres), TONS = index(C.leviers.tons)
 export const REFORMES = index(C.reformes.reformes), INITIATIVES = index(C.initiatives.initiatives), DEMANDES = index(C.demandes)
 export const GROUPES = Object.keys(C.groupes), CATEGORIES = Object.keys(C.categories), THEMES = Object.keys(C.themes)
-export const VARS = index(C.registre)
+export const VARS = index(C.registre), NIVEAUX = index(C.niveaux)

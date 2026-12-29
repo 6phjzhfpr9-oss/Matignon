@@ -2,8 +2,9 @@
 import { chance, choix, entier, entre, gauss, hasard, melange, pondere } from './alea.ts'
 import { AXES, C, LIEUX, PAYS, SITUATIONS, MINISTRABLES, POSTES } from './contenu.ts'
 import type { Axe, Modele, Vecteur } from './contenu.ts'
-import { ajouter, borne, dateDe, JOURS, lire, moisFr } from './etat.ts'
-import type { Etat, Situation, TitreCandidat } from './etat.ts'
+import { ajouter, borne, dateDe, dateFr, JOURS, lire, moisFr, reglage } from './etat.ts'
+import type { Etat, IssueId, Situation, TitreCandidat } from './etat.ts'
+import { objectifs } from './objectifs.ts'
 import { appliquer, evaluer } from './effets.ts'
 import { a, choisir, de, dire, maj, nombre, rediger, typo } from './texte.ts'
 import type { ContexteTexte, Mots } from './texte.ts'
@@ -58,10 +59,11 @@ export const SOURCES_CONNUES = Object.keys(SOURCES)
 export interface Options { k?: number; lieu?: string; pays?: string; poste?: string; surprise?: boolean; cause?: string; rappel?: string }
 export function creer(e: Etat, id: string, o: Options = {}): Situation {
   const m = SITUATIONS.get(id)!
-  const k = o.k ?? (m.id === 'incident_diplomatique' || m.gaffe ? pondere(e, [1, 2], x => (x === 1 ? 3 : 1))! : pondere(e, [1, 2, 3], x => [0, 4.2, 3, 1.1 + lire(e, 'op.colere') / 90][x]!)!)
+  const R = reglage(e)
+  const k = Math.max(m.k_min ?? 1, o.k ?? (m.id === 'incident_diplomatique' || m.gaffe ? pondere(e, [1, 2], x => (x === 1 ? 3 : 1))! : pondere(e, [1, 2, 3], x => [0, 4.2, 3, 1.1 + lire(e, 'op.colere') / 90][x]!)!))
   const causes = m.causes.filter(c => !c.si || evaluer(e, c.si, { famille: m.famille }))
   const c = o.cause ? m.causes.find(x => x.id === o.cause)! : choix(e, causes.length ? causes : m.causes)
-  const compl = m.complications && chance(e, .55) ? Math.floor(hasard(e) * m.complications.length) : -1
+  const compl = m.complications && chance(e, .55 * R.complications) ? Math.floor(hasard(e) * m.complications.length) : -1
   const tagL = m.ou, tagP = m.pays
   const pris = new Set(e.situations.map(s => s.lieu))
   const lieux = tagL ? C.lieux.filter(l => l.t.includes(tagL)) : []
@@ -73,13 +75,14 @@ export function creer(e: Etat, id: string, o: Options = {}): Situation {
     no: ++e.compteur, id, k, cause: c.id, compl, complVue: false, lieu, pays, objet: m.objets ? choix(e, m.objets) : undefined, poste,
     depute: m.acteurs.depute ? choix(e, C.deputes.filter(d => ['cap', 'conservateurs', 'elan', 'humanistes', 'tl'].includes(d.groupe))).id : undefined,
     n: {}, titre: '', note: [], source: SOURCES[choix(e, m.de)]!, avis: { conseiller: '', texte: '', juste: true }, debut: e.semaine, fin: e.semaine + entier(e, m.duree[0], m.duree[1]), avance: 0,
-    tension: borne(26 + k * 9 + entre(e, -7, 7) + lire(e, 'op.colere') / 9, 15, 85), besoins: {}, faits: {}, gestes: [], lu: false, suivi: [], crise: false, surprise: !!o.surprise, popDebut: lire(e, 'op.pop'),
+    tension: borne(26 + k * 9 + entre(e, -7, 7) + lire(e, 'op.colere') / 9, 15, 85), besoins: {}, faits: {}, gestes: [], lu: false, suivi: [], crise: false, surprise: !!o.surprise, popDebut: lire(e, 'op.pop'), cumul: {}, temps: 0, argent: 0,
   }
   for (const n in m.nombres) s.n[n] = arrondir(e, evaluer(e, String(m.nombres[n]), { famille: m.famille, k }))
   const b: Vecteur = ajouter(ajouter({}, m.besoins), c.besoins)
   // Chaque situation tire un peu d'un côté : deux grèves ne se règlent pas pareil.
   for (const x of AXES) if (b[x] !== undefined) b[x]! += gauss(e) * .13
   if (compteCessions(e, m.famille) > 0 && (b.argent ?? 0) > 0) b.argent! += .12 * compteCessions(e, m.famille)
+  for (const x of AXES) if ((b[x] ?? 0) > 0) b[x]! *= R.exigence
   s.besoins = b
   const ctx = motsSituation(e, s)
   s.titre = maj(dire(e, [m.titre, ...(m.titres ?? [])].filter(Boolean), ctx))
@@ -150,7 +153,8 @@ export function passer(e: Etat, s: Situation, jour = false): 'reste' | 'finie' {
     const poids = .45 + s.tension / 110
     appliquer(e, m.semaine, { ...c, k: s.k * poids })
     const calme = Math.max(0, s.besoins.temps ?? 0)
-    s.tension = borne(s.tension + 3.5 + 2.6 * s.k - calme * 9 - (agi ? 7 : 0) - s.avance * .06 + gauss(e) * 4 + (lire(e, 'op.colere') - 50) * .05, 0, 110)
+    const monte = (3.5 + 2.6 * s.k) * reglage(e).tension
+    s.tension = borne(s.tension + monte - calme * 9 - (agi ? 7 : 0) - s.avance * .06 + gauss(e) * 4 + (lire(e, 'op.colere') - 50) * .05, 0, 110)
     if (s.compl >= 0 && !s.complVue && (e.semaine - s.debut >= 1 || chance(e, .3))) reveler(e, s)
     conseiller(e, s)
   }
@@ -171,7 +175,7 @@ export function reveler(e: Etat, s: Situation): void {
   s.tension = borne(s.tension + 6, 0, 110)
   appliquer(e, x.effets, { famille: modele(s).famille, k: s.k, subst: subst(s) })
 }
-export type Issue = 'reglee' | 'reglee_faible' | 'eteinte' | 'enlisee' | 'degenere'
+export type Issue = IssueId
 const MOTS_ISSUE: Record<Issue, string> = { reglee: 'un accord', reglee_faible: 'un accord bancal', eteinte: "l'affaire s'est éteinte d'elle-même", enlisee: "rien, pendant des semaines", degenere: 'cela a mal fini' }
 export const REGLE = 90
 export function finir(e: Etat, s: Situation, issue: Issue): void {
@@ -181,6 +185,7 @@ export function finir(e: Etat, s: Situation, issue: Issue): void {
   else if (issue === 'degenere') { appliquer(e, m.pourrit, c); appliquer(e, ['ex.capital -1.5*k', 'pm.reputation:competence -.8*k', 'op.colere +.6*k'], c) }
   else if (issue === 'enlisee') appliquer(e, m.pourrit, { ...c, k: s.k * .45 })
   else appliquer(e, m.eteint ?? [], c)
+  const prevues = e.prevues.length
   for (const x of m.suites ?? []) {
     const ok = !x.quand || (x.quand === 'pourrit' ? issue === 'degenere' || issue === 'enlisee' : issue === 'reglee')
     if (ok && chance(e, x.p * (issue === 'enlisee' ? .5 : 1))) e.prevues.push({ id: x.id, semaine: e.semaine + entier(e, x.dans[0], x.dans[1]), k: Math.min(3, s.k + (chance(e, .3) ? 1 : 0)), lieu: m.site ? s.lieu : undefined, pays: s.pays })
@@ -192,6 +197,13 @@ export function finir(e: Etat, s: Situation, issue: Issue): void {
   e.resume?.lignes.push({ titre: s.titre, texte: l.texte, ton: issue.startsWith('reglee') ? 'bon' : issue === 'degenere' ? 'mauvais' : 'neutre' })
   const presse = issue.startsWith('reglee') ? m.presse.fin : issue === 'degenere' ? m.presse.pire : null
   if (presse) titreDePresse(e, dire(e, presse, mots), chapoDe(e, s, issue), m.scene, 4 + s.k * 2 + (issue === 'degenere' ? 3 : 0), s.lieu, s.no)
+  // Le bilan : ce qui était demandé, ce qui a été obtenu, ce que cela a coûté.
+  const promis = e.promesses.filter(p => p.etat === 'ouverte' && p.situation === s.id && p.semaine >= s.debut)
+  e.clos = [...e.clos, {
+    no: s.no, id: s.id, titre: s.titre, issue, texte: l.texte, k: s.k, crise: s.jours !== undefined || e.crise?.no === s.no, debut: s.debut, fin: e.semaine, jours: e.crise?.no === s.no ? e.crise.jour : s.jours,
+    gestes: s.gestes.length, temps: s.temps, argent: s.argent, objectifs: objectifs(e, s).map(o => ({ nom: o.nom, part: Math.round(o.part * 100) / 100 })), cumul: s.cumul, lu: false,
+    suites: [...promis.map(p => typo(`Vous avez donné votre parole ${a(p.a)}. À tenir avant le ${dateFr(p.echeance)}.`)), ...(e.prevues.length > prevues ? [typo("Votre cabinet s'attend à des suites dans les prochaines semaines.")] : [])],
+  }].slice(-40)
   e.situations = e.situations.filter(x => x !== s)
   e.repos[s.id] = e.semaine
   if (e.crise?.no === s.no) e.crise.max = e.crise.jour
@@ -213,22 +225,22 @@ export const prendreTitres = (e: Etat): TitreCandidat[] => { const l = e.titres;
 
 // Le hasard maîtrisé : combien de dossiers nouveaux, et lesquels.
 export function naissances(e: Etat): Situation[] {
-  const nees: Situation[] = [], actives = e.situations.length
+  const nees: Situation[] = [], actives = e.situations.length, R = reglage(e)
   for (const p of e.prevues.filter(p => p.semaine <= e.semaine)) {
     if (e.situations.some(s => s.id === p.id)) continue
-    if (e.situations.length < 8) nees.push(creer(e, p.id, { k: p.k, lieu: p.lieu && LIEUX.get(p.lieu)!.t.includes(SITUATIONS.get(p.id)!.ou ?? '') ? p.lieu : undefined, pays: p.pays && SITUATIONS.get(p.id)!.pays ? p.pays : undefined, poste: p.poste, rappel: 'promesse' }))
+    if (e.situations.length <= R.dossiers) nees.push(creer(e, p.id, { k: p.k, lieu: p.lieu && LIEUX.get(p.lieu)!.t.includes(SITUATIONS.get(p.id)!.ou ?? '') ? p.lieu : undefined, pays: p.pays && SITUATIONS.get(p.id)!.pays ? p.pays : undefined, poste: p.poste, rappel: 'promesse' }))
   }
   e.prevues = e.prevues.filter(p => p.semaine > e.semaine)
-  const pression = 1.35 + (lire(e, 'op.colere') - 48) / 70 + (e.semaine < 3 ? .5 : 0) + e.semaine / 520 - Math.max(0, actives - 4) * .45
+  const pression = R.pression * (1.35 + (lire(e, 'op.colere') - 48) / 70 + (e.semaine < 3 ? .5 : 0) + e.semaine / 520) - Math.max(0, actives - 4) * .45
   let n = Math.floor(pression) + (chance(e, pression - Math.floor(pression)) ? 1 : 0)
-  n = Math.min(n, 7 - e.situations.length)
+  n = Math.min(n, R.dossiers - e.situations.length)
   const pris = new Set<string>(e.situations.slice(-3).map(s => modele(s).theme))
   while (n-- > 0) {
     const m = tirer(e, x => (pris.has(x.theme) ? .35 : 1) * (x.crise && e.semaine - e.derniereCrise < 6 ? .15 : 1))
     if (!m) break
     pris.add(m.theme)
     // Un dossier sur cinq n'attend pas le lundi : il surgit pendant la semaine.
-    if (e.semaine > 1 && chance(e, m.crise ? .55 : .2)) e.surprises.push({ seuil: entier(e, 2, 7), id: m.id, k: pondere(e, [1, 2, 3], k => [0, 3, 3, 1.5][k]!)! })
+    if (e.semaine > 1 && chance(e, (m.crise ? .55 : .2) * R.surprises)) e.surprises.push({ seuil: entier(e, 2, 7), id: m.id, k: pondere(e, [1, 2, 3], k => [0, 3, 3, 1.5][k]!)! })
     else nees.push(creer(e, m.id))
   }
   return nees

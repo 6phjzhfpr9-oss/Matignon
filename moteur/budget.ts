@@ -9,6 +9,26 @@ export const budgetNeutre = (): ArbitrageBudget => ({
   recettes: Object.fromEntries(C.recettes.map(r => [r.id, 0])), secu: Object.fromEntries(C.secu.map(r => [r.id, 0])),
   missions: Object.fromEntries(Object.keys(C.missions).map(m => [m, 0])),
 })
+export const copierBudget = (b: ArbitrageBudget): ArbitrageBudget => ({ recettes: { ...b.recettes }, secu: { ...b.secu }, missions: { ...b.missions } })
+export const memeBudget = (a: ArbitrageBudget, b: ArbitrageBudget): boolean => (['recettes', 'secu', 'missions'] as const).every(v => Object.keys(b[v]).every(k => Math.abs((a[v][k] ?? 0) - b[v][k]!) < .01))
+export type Volet = 'recettes' | 'secu' | 'missions'
+// preparation : le texte n'est pas parti. debat : il est au Parlement, vos changements passent par des amendements. suivante : on prépare l'année d'après.
+export type PhaseBudget = 'preparation' | 'debat' | 'suivante'
+export function phaseBudget(e: Etat, volet: Volet): PhaseBudget {
+  const t = e.textes.find(t => t.type === (volet === 'secu' ? 'plfss' : 'plf'))
+  return !t || t.etape === 'fait' || t.etape === 'rejete' ? 'suivante' : t.etape === 'arbitrage' ? 'preparation' : 'debat'
+}
+// Vos changements en cours de débat pèsent sur l'opinion comme ils l'auraient fait au dépôt.
+export function amender(e: Etat, avant: ArbitrageBudget): void {
+  for (const type of ['plf', 'plfss'] as const) {
+    if (phaseBudget(e, type === 'plf' ? 'missions' : 'secu') !== 'debat') continue
+    const a = compter(e, avant, e.textes, type), b = compter(e, e.budget, e.textes, type)
+    for (const k in b.cats) chocCategorie(e, k, (b.cats[k]! - (a.cats[k] ?? 0)) * .42, 'budget')
+    bouger(e, 'op.colere', borne((b.colere - a.colere) * .32, -4, 7)); bouger(e, 'so.patronat', (b.patronat - a.patronat) * .4)
+    if (type === 'plf') { bouger(e, 'ec.confiance_marches', borne((b.effortMd - a.effortMd) * .3, -6, 5)); bouger(e, 'in.ue.credit', borne((b.effortMd - a.effortMd) * .35, -6, 5)) }
+  }
+  ecrire(e, 'bu.effort', compter(e, e.budget, e.textes).effort)
+}
 export interface Compte { nouvelles: number; economies: number; effort: number; effortMd: number; deficit: number; deficitSansRien: number; recettes: number; depenses: number; menages: number; croissance: number; axes: AxesPolitiques; cats: Record<string, number>; patronat: number; colere: number }
 
 // type : 'plf' (impôts et missions), 'plfss' (Sécurité sociale) ou les deux.
@@ -76,4 +96,7 @@ export function promulguer(e: Etat, t: Texte): void {
     bouger(e, 'so.pauvrete', (e.budget.secu.franchises ?? 0) * .08)
   }
   for (const id of t.demandes) appliquer(e, DEMANDES.get(id)!.plus, { famille: 'budget' })
+  // Le budget est voté : les crédits de base ont changé, la feuille de l'année suivante repart de zéro.
+  const neuf = budgetNeutre()
+  for (const b of [e.budget, e.brouillon]) if (t.type === 'plf') { b.recettes = { ...neuf.recettes }; b.missions = { ...neuf.missions } } else b.secu = { ...neuf.secu }
 }

@@ -18,6 +18,7 @@ if (doublon) throw new Error('Deux situations portent le nom ' + doublon)
 const contenu = {
   registre, situations, ...yaml('monde.yaml'), lieux: yaml('lieux.yaml'), pays: yaml('pays.yaml'),
   leviers: yaml('leviers.yaml'), retours: yaml('retours.yaml'), conversation: yaml('conversation.yaml'),
+  niveaux: yaml('niveaux.yaml'), objectifs: yaml('objectifs.yaml'), dotations: yaml('budget.yaml'), entretiens: yaml('entretiens.yaml'),
   reformes: yaml('reformes.yaml'), initiatives: yaml('initiatives.yaml'), crise: yaml('crise.yaml'),
   presse: yaml('presse.yaml'), courriers: yaml('courriers.yaml'), creation: yaml('creation.yaml'), recit: yaml('recit.yaml'),
   deputes: lignes('deputes.txt', ['nom', 'genre', 'age', 'groupe', 'dep', 'caractere', 'enjeux', 'bio']).map((d, i) => ({ ...nombre(d, 'age'), id: 'd' + i, enjeux: d.enjeux.split(';').map(x => x.trim()) })),

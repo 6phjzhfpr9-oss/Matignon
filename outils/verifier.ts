@@ -48,7 +48,7 @@ export function verifier(): string[] {
         const tous = [m.titre, ...(m.titres ?? []), ...m.note.flat(), ...m.presse.debut, ...m.presse.pire, ...m.presse.fin, ...(m.complications ?? []).map(c => c.texte), ...Object.values(C.retours.issues).flat(), ...C.crise.depeches.map(d => d.texte)]
         for (const t of tous) if (t) { const r = rediger(e, t, x); if (/[{}|<>[\]]|undefined|NaN/.test(r)) throw new Error('gabarit mal rendu : ' + r) }
         const V = verbesPour(e, s); if (V.length < 9) throw new Error('trop peu de gestes possibles : ' + V.length)
-        for (const v of V) for (const cible of v.cibles ? ciblesPour(s, v) : [undefined]) { const o = offresPour(s, v, cible); for (const offre of o.length ? o.map(o => o.id) : [undefined]) phraseGeste(e, s, { verbe: v.id, cible, offre, ton: 'franc' }) }
+        for (const v of V) for (const cible of v.cibles ? ciblesPour(s, v) : [undefined]) { const o = offresPour(e, s, v, cible); for (const offre of o.length ? o.map(o => o.id) : [undefined]) phraseGeste(e, s, { verbe: v.id, cible, offre, ton: 'franc' }) }
         e.situations = []
       }
     })

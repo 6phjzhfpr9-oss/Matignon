@@ -1,0 +1,62 @@
+# Les trois niveaux de difficulté et de réalisme. Le moteur lit ces réglages ; aucun n'est écrit dans le code.
+# dossiers : nombre de dossiers ouverts en même temps, au plus. pression : rythme des arrivées.
+# tension : vitesse à laquelle un problème s'aggrave. choc : poids des mauvaises nouvelles sur l'opinion. usure : usure du pouvoir.
+# exigence : ampleur de ce qu'il faut réunir pour régler un dossier.
+# clemence : points d'envie de censurer retirés à chaque groupe. surprises, complications : fréquence relative.
+# verbes, offres : liste limitée (absente : tout est ouvert). tons : le joueur choisit le ton. besoins : clairs, cabinet ou caches.
+# prevision : le cabinet annonce l'effet attendu d'un geste. facons : gestes conseillés pour chaque objectif.
+# budget : lignes affichées (essentiel ou tout). seuil des 10 % : le même partout, au baromètre mensuel.
+- id: doux
+  nom: Doux
+  ligne: "Trois dossiers à la fois au plus, les gestes essentiels, un conseil à chaque étape. L'opinion pardonne plus."
+  dossiers: 3
+  pression: .62
+  tension: .62
+  choc: .62
+  usure: .45
+  clemence: 11
+  exigence: .74
+  surprises: .35
+  complications: .2
+  verbes: [recevoir, appeler, reunir, consulter, debloquer, renforts, forces, demeure, deplacer, allocution, reconnaitre, attendre, deleguer, decret, mission, juge]
+  offres: [rien, enveloppe, calendrier, mediateur, ecrit]
+  tons: false
+  besoins: clairs
+  prevision: true
+  facons: true
+  budget: essentiel
+- id: moyen
+  nom: Moyen
+  ligne: "Cinq dossiers au plus, presque tous les leviers. Les besoins restent affichés. L'opinion pardonne un peu."
+  dossiers: 5
+  pression: .85
+  tension: .82
+  choc: .82
+  usure: .75
+  clemence: 5
+  exigence: .88
+  surprises: .7
+  complications: .6
+  verbes: [recevoir, appeler, emissaire, reunir, consulter, debloquer, renforts, ceder, requisitionner, forces, demeure, sanctionner, rappeler, deplacer, allocution, communique, reconnaitre, attendre, dementir, deleguer, decret, mission, cellule, juge, loi]
+  tons: true
+  besoins: clairs
+  prevision: true
+  facons: false
+  budget: tout
+- id: complet
+  nom: Complet
+  ligne: "Tout est ouvert : 27 leviers, besoins à découvrir, conseillers faillibles. C'est la version d'origine."
+  dossiers: 7
+  pression: 1
+  tension: 1
+  choc: 1
+  usure: 1
+  clemence: 0
+  exigence: 1
+  surprises: 1
+  complications: 1
+  tons: true
+  besoins: caches
+  prevision: false
+  facons: false
+  budget: tout

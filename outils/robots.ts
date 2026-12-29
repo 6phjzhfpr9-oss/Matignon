@@ -16,7 +16,7 @@ import { compter } from '../moteur/budget.ts'
 export type Style = 'hasard' | 'absent' | 'prudent' | 'autoritaire' | 'depensier' | 'tacticien'
 export const STYLES: Style[] = ['hasard', 'absent', 'prudent', 'autoritaire', 'depensier', 'tacticien']
 const debut = (() => { const m = new Map<string, string>(); return (t: string, n: number) => { let r = m.get(t); if (r === undefined) m.set(t, r = typo(t).slice(0, n)); return r } })()
-const gestes = (e: Etat, s: Situation): GesteDemande[] => verbesPour(e, s).flatMap(v => { const c = ciblesPour(s, v); return (c.length ? c : [undefined]).flatMap(cible => { const o = offresPour(s, v, cible); return (o.length ? o.map(x => x.id) : [undefined]).flatMap(offre => C.leviers.tons.map(t => ({ verbe: v.id, cible, offre, ton: t.id }))) }) })
+const gestes = (e: Etat, s: Situation): GesteDemande[] => verbesPour(e, s).flatMap(v => { const c = ciblesPour(s, v); return (c.length ? c : [undefined]).flatMap(cible => { const o = offresPour(e, s, v, cible); return (o.length ? o.map(x => x.id) : [undefined]).flatMap(offre => C.leviers.tons.map(t => ({ verbe: v.id, cible, offre, ton: t.id }))) }) })
 // Ce qu'un joueur devine en lisant : le conseil reçu, la famille du dossier, le dernier indice.
 function devine(s: Situation): Partial<Record<Axe, number>> {
   const o: Partial<Record<Axe, number>> = {}

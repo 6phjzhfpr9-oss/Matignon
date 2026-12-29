@@ -2,7 +2,7 @@
 import { compiler } from './expr.ts'
 import { entier } from './alea.ts'
 import { CATEGORIES } from './contenu.ts'
-import { bouger, ecrire, lire, poidsCat, borne } from './etat.ts'
+import { bouger, ecrire, lire, poidsCat, borne, reglage } from './etat.ts'
 import type { Etat } from './etat.ts'
 
 export interface Contexte { famille: string; k?: number; q?: number; r?: number; tension?: number; subst?: Record<string, string>; locaux?: Record<string, number> }
@@ -35,6 +35,8 @@ export function chocCategorie(e: Etat, cat: string, x: number, famille: string):
   const n = 'op.cat.' + cat, avant = e.v[n]!
   // Plus on est haut, plus on tombe vite ; plus on est bas, plus il reste d'irréductibles.
   const amorti = x < 0 ? borne(avant / 30, .25, 1.35) : borne((66 - avant) / 40, .12, 1.1)
+  // Aux niveaux plus doux, une mauvaise nouvelle pèse moins.
+  if (x < 0) x *= reglage(e).choc
   ecrire(e, n, avant + x * amorti)
   e.ancres[cat] = borne(e.ancres[cat]! + x * amorti * .36, 2, 85)
   e.causes[famille] = (e.causes[famille] ?? 0) + (e.v[n]! - avant) * poidsCat[cat]!

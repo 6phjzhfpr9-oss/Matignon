@@ -8,7 +8,7 @@
 - {id: lyon, nom: Lyon, a: à Lyon, de: de Lyon, dep: Rhône, t: [ville, metropole], terr: metropoles}
 - {id: strasbourg, nom: Strasbourg, a: à Strasbourg, de: de Strasbourg, dep: Bas-Rhin, t: [ville, metropole], terr: metropoles}
 - {id: havre, nom: Le Havre, a: au Havre, de: du Havre, dep: Seine-Maritime, t: [ville, port, raffinerie, usine], terr: periurbain}
-- {id: dunkerque, nom: Dunkerque, a: à Dunkerque, de: de Dunkerque, dep: Nord, t: [port, usine, raffinerie, petite_ville], terr: periurbain}
+- {id: dunkerque, nom: Dunkerque, a: à Dunkerque, de: de Dunkerque, dep: Nord, t: [port, usine, raffinerie, petite_ville, manche], terr: periurbain}
 - {id: montlucon, nom: Montluçon, a: à Montluçon, de: de Montluçon, dep: Allier, t: [usine, petite_ville], terr: periurbain}
 - {id: belfort, nom: Belfort, a: à Belfort, de: de Belfort, dep: Territoire de Belfort, t: [usine, petite_ville], terr: periurbain}
 - {id: florange, nom: Florange, a: à Florange, de: de Florange, dep: Moselle, t: [usine], terr: periurbain}
@@ -16,7 +16,7 @@
 - {id: vierzon, nom: Vierzon, a: à Vierzon, de: de Vierzon, dep: Cher, t: [usine, petite_ville], terr: periurbain}
 - {id: aurillac, nom: Aurillac, a: à Aurillac, de: d'Aurillac, dep: Cantal, t: [petite_ville, montagne], terr: periurbain}
 - {id: douarnenez, nom: Douarnenez, a: à Douarnenez, de: de Douarnenez, dep: Finistère, t: [petite_ville, port_peche], terr: periurbain}
-- {id: boulogne, nom: Boulogne-sur-Mer, a: à Boulogne-sur-Mer, de: de Boulogne-sur-Mer, dep: Pas-de-Calais, t: [petite_ville, port_peche, port], terr: periurbain}
+- {id: boulogne, nom: Boulogne-sur-Mer, a: à Boulogne-sur-Mer, de: de Boulogne-sur-Mer, dep: Pas-de-Calais, t: [petite_ville, port_peche, port, manche], terr: periurbain}
 - {id: gap, nom: Gap, a: à Gap, de: de Gap, dep: Hautes-Alpes, t: [petite_ville, montagne], terr: periurbain}
 - {id: laval, nom: Laval, a: à Laval, de: de Laval, dep: Mayenne, t: [petite_ville], terr: periurbain}
 - {id: chaumont, nom: Chaumont, a: à Chaumont, de: de Chaumont, dep: Haute-Marne, t: [petite_ville], terr: periurbain}
