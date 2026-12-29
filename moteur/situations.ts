@@ -191,7 +191,7 @@ export function finir(e: Etat, s: Situation, issue: Issue): void {
   const l = e.faits.at(-1)!
   e.resume?.lignes.push({ titre: s.titre, texte: l.texte, ton: issue.startsWith('reglee') ? 'bon' : issue === 'degenere' ? 'mauvais' : 'neutre' })
   const presse = issue.startsWith('reglee') ? m.presse.fin : issue === 'degenere' ? m.presse.pire : null
-  if (presse) titreDePresse(e, dire(e, presse, mots), chapoDe(e, s, issue), m.scene, 4 + s.k * 2 + (issue === 'degenere' ? 3 : 0), s.lieu)
+  if (presse) titreDePresse(e, dire(e, presse, mots), chapoDe(e, s, issue), m.scene, 4 + s.k * 2 + (issue === 'degenere' ? 3 : 0), s.lieu, s.no)
   e.situations = e.situations.filter(x => x !== s)
   e.repos[s.id] = e.semaine
   if (e.crise?.no === s.no) e.crise.max = e.crise.jour
@@ -204,8 +204,10 @@ const PARTICIPES: Record<string, string> = {
 export const participe = (v: string) => PARTICIPES[v] ?? 'agi'
 
 // Candidats à la une de la semaine : le plus lourd l'emporte.
-export function titreDePresse(e: Etat, titre: string, chapo: string, scene: string, poids: number, lieu?: string): void {
-  e.titres.push({ titre, chapo, scene, poids: poids + entre(e, 0, 1.5), lieu })
+export function titreDePresse(e: Etat, titre: string, chapo: string, scene: string, poids: number, lieu?: string, no?: number): void {
+  // Un seul titre par dossier et par semaine : le plus récent.
+  if (no !== undefined) e.titres = e.titres.filter(t => t.no !== no)
+  e.titres.push({ titre, chapo, scene, poids: poids + entre(e, 0, 1.5), lieu, no })
 }
 export const prendreTitres = (e: Etat): TitreCandidat[] => { const l = e.titres; e.titres = []; return l.sort((x, y) => y.poids - x.poids) }
 

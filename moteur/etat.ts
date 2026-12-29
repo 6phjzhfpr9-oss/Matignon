@@ -17,7 +17,7 @@ export interface Situation {
 }
 export interface Promesse { id: number; texte: string; a: string; echeance: number; semaine: number; cout: number; etat: 'ouverte' | 'tenue' | 'trahie'; situation?: string; lieu?: string; demande?: string; ref?: string }
 export interface Rancune { ref: string; texte: string; poids: number; semaine: number }
-export interface Secret { id: number; texte: string; semaine: number; gravite: number; etat: 'cache' | 'sorti' }
+export interface Secret { id: number; texte: string; presse?: string; semaine: number; gravite: number; etat: 'cache' | 'sorti' }
 export interface Fait { semaine: number; type: string; titre: string; texte: string; poids: number; famille: string; modele?: string; lieu?: string; geste?: string; issue?: string }
 export interface Texte {
   id: string; type: 'plf' | 'plfss' | 'loi'; nom: string; etape: 'arbitrage' | 'an' | 'senat' | 'cmp' | 'final' | 'fait' | 'rejete'
@@ -33,7 +33,7 @@ export interface Scrutin { pour: number; contre: number; abstention: number; gro
 export interface Crise { no: number; jour: number; max: number; temps: number; fil: { jour: number; h: string; texte: string }[]; vus: number[]; semaineTemps: number }
 export interface Barometre { semaine: number; pop: number; president: number; cats: Record<string, number>; marge: number; interet: string }
 export interface Une { titre: string; chapo: string; scene: string; media: string; autres: { titre: string; media: string }[]; breves: string[]; reseau: string[]; lieu?: string }
-export interface TitreCandidat { titre: string; chapo: string; scene: string; poids: number; lieu?: string }
+export interface TitreCandidat { titre: string; chapo: string; scene: string; poids: number; lieu?: string; no?: number }
 export interface Ligne { titre: string; texte: string; ton: 'bon' | 'neutre' | 'mauvais' }
 export interface Resume { semaine: number; lignes: Ligne[]; barometre?: Barometre; bilan?: string[]; scrutins: { nom: string; scrutin: Scrutin }[] }
 export interface Enquete { cible: string; semaine: number }

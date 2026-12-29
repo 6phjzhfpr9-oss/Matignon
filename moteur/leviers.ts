@@ -5,7 +5,7 @@ import type { Axe, Offre, Vecteur, Verbe } from './contenu.ts'
 import { ajouter, borne, bouger, lire, sommeAxes } from './etat.ts'
 import type { Classe, Etat, Situation } from './etat.ts'
 import { appliquer } from './effets.ts'
-import { ampleur, causeDe, conseiller, finir, modele, motsSituation, noter, REGLE, plusFort, reste, reveler, subst, titreDePresse } from './situations.ts'
+import { ampleur, causeDe, conseiller, finir, modele, motsSituation, noter, participe, REGLE, plusFort, reste, reveler, subst, titreDePresse } from './situations.ts'
 import { a, de, dire, maj, rediger, typo } from './texte.ts'
 
 export interface GesteDemande { verbe: string; cible?: string; offre?: string; ton: string }
@@ -120,7 +120,7 @@ export function agirSituation(e: Etat, s: Situation, g: GesteDemande): Retour {
   if (g.cible === 'elus' || g.cible === 'prefet') bouger(e, 'pm.reseau:elus', .8 + r)
   if (v.precedent) { noter(e, { type: 'cession', titre: s.titre, texte: phrase, poids: 1, famille: m.famille, modele: s.id, lieu: s.lieu, geste: 'donné raison à la partie adverse', issue: 'une concession' }); if (o?.id !== 'rien') bouger(e, 'ex.administration', -.3) }
   if (o?.promesse) promettre(e, s, g, o.promesse)
-  if (v.secret || o?.secret) e.secrets.push({ id: ++e.compteur, texte: typo(`${phrase} C'était en marge du dossier « ${s.titre} ».`), semaine: e.semaine, gravite: v.risque === 'manoeuvre' ? 1.3 : .8, etat: 'cache' })
+  if (v.secret || o?.secret) e.secrets.push({ id: ++e.compteur, texte: typo(`${phrase} C'était en marge du dossier « ${s.titre} ».`), presse: typo(`Sur le dossier « ${s.titre} », Matignon a ${participe(v.id)}${g.offre === 'silence' ? ' et promis de se taire en échange' : g.offre === 'contrat' ? ', un contrat dans la balance' : ''}, sans le dire.`), semaine: e.semaine, gravite: v.risque === 'manoeuvre' ? 1.3 : .8, etat: 'cache' })
 
   const paras = [phrase]
   const ton3 = r > 0 ? 'bon' : r === 0 ? 'neutre' : 'mauvais'
@@ -152,7 +152,7 @@ export function agirSituation(e: Etat, s: Situation, g: GesteDemande): Retour {
   if (s.avance < REGLE && (s.indice !== cle || (cle !== 'complet' && chance(e, .3)))) paras.push(dire(e, C.retours.manques[cle]!, ctx))
   s.indice = cle
   s.suivi.push({ semaine: e.semaine, texte: paras.slice(0, 2).join(' ') })
-  if (classe === 'percee' || classe === 'rupture') titreDePresse(e, dire(e, classe === 'percee' ? m.presse.fin : m.presse.pire, ctx), paras[1]!, m.scene, 2 + s.k * 1.5, s.lieu)
+  if (classe === 'percee' || classe === 'rupture') titreDePresse(e, dire(e, classe === 'percee' ? m.presse.fin : m.presse.pire, ctx), paras[1]!, m.scene, 2 + s.k * 1.5, s.lieu, s.no)
   if (v.annonce) e.differes.push({ semaine: e.semaine + 14, effet: 'me.credibilite - 1.5', famille: 'parole', k: 1, q: 1, r: 1 })
   conseiller(e, s)
   if (s.avance >= REGLE) { finir(e, s, 'reglee'); paras.push(e.faits.at(-1)!.texte) }

@@ -58,8 +58,10 @@ function Barre({ e, actif }: { e: Etat; actif: string }) {
 // Le temps que la trame couvre l'écran, le vote ou la veille gardent l'état qu'ils montraient.
 const montrable = (nom: string, e: Etat | null) => nom === 'vote' ? !!e?.motion?.resultat : nom === 'veille' ? !!e?.motion : nom === 'fin' ? !!e?.fin : true
 let fige: Etat | null = null
+// Hors saison budgétaire, la page du budget est une simple feuille : le bureau réapparaît à côté.
+const ecranDe = (nom: string): Ecran => { const x = ECRANS[nom] ?? ECRANS.titre!; return nom === 'budget' && !M.e?.textes.some(t => t.type !== 'loi' && t.etape === 'arbitrage') ? { ...x, decor: 'jour', decal: .3 } : x }
 function App() {
-  const m = useMagasin(), r = m.route, x = ECRANS[r.nom] ?? ECRANS.titre!, toile = useRef<HTMLCanvasElement>(null), zone = useRef<HTMLElement>(null), e = montrable(r.nom, m.e) ? (fige = m.e) : fige
+  const m = useMagasin(), r = m.route, x = ecranDe(r.nom), toile = useRef<HTMLCanvasElement>(null), zone = useRef<HTMLElement>(null), e = montrable(r.nom, m.e) ? (fige = m.e) : fige
   useEffect(() => { decorer(toile.current!, x, e) })
   useEffect(() => { zone.current!.scrollTop = 0; zone.current!.focus({ preventScroll: true }) }, [r.nom, r.arg])
   const projeter = (f: ((p: (n: string) => [number, number] | null) => void) | null) => { requestAnimationFrame(() => { if (!scene) return; scene.apres = f && ((pr: any) => f(n => (scene.d?.ancres?.[n] ? pr(scene.d.ancres[n]) : null))); scene.demande() }) }
@@ -75,7 +77,7 @@ function naviguer(): void {
   const r = garder(lireRoute())
   if ('#' + r.nom !== location.hash.split('/')[0]) { history.replaceState(null, '', '#' + r.nom + (r.arg ? '/' + r.arg : '')) }
   if (r.nom === M.route.nom && r.arg === M.route.arg) { prevenir(); return }
-  const a = ECRANS[M.route.nom] ?? ECRANS.titre!, b = ECRANS[r.nom] ?? ECRANS.titre!
+  const a = ecranDe(M.route.nom), b = ecranDe(r.nom)
   if (a.decor === b.decor && !!a.sombre === !!b.sombre && r.nom !== 'lundi') poserRoute(r)
   else (transition as any)(document.getElementById('voile'), a.sombre || b.sombre || b.decor === 'nuit' ? '#0A1A31' : '#14243A', () => poserRoute(r))
 }

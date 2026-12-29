@@ -133,7 +133,7 @@ export function voteMotion(e: Etat): ResultatMotion {
   const m = e.motion!, r = scruterMotion(e, m)
   m.resultat = r; e.mode = 'vote'
   const marge = r.seuil - r.voix, P = C.presse.vote[r.tombe ? 'tombe' : marge < 16 ? 'juste' : 'large']!
-  titreDePresse(e, dire(e, P.titres, { mots: { voix: r.voix, seuil: r.seuil, marge } }), dire(e, [P.chapo], { mots: { voix: r.voix, seuil: r.seuil, marge } }), 'hemicycle', 20)
+  titreDePresse(e, dire(e, P.titres, { mots: { voix: r.voix, seuil: r.seuil, marge } }), dire(e, P.chapo, { mots: { voix: r.voix, seuil: r.seuil, marge } }), 'hemicycle', 20)
   noter(e, { type: 'motion', titre: r.tombe ? 'Motion adoptée' : 'Motion rejetée', texte: `${m.motif} : ${r.voix} voix sur ${r.seuil} nécessaires.`, poids: r.tombe ? 12 : 5, famille: 'politique' })
   return r
 }

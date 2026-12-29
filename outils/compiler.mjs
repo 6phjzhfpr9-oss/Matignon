@@ -24,6 +24,13 @@ const contenu = {
   personnes: lignes('personnes.txt', ['id', 'nom', 'genre', 'age', 'role', 'caractere', 'bio']).map(p => nombre(p, 'age')),
   ministrables: lignes('ministrables.txt', ['nom', 'genre', 'age', 'parti', 'postes', 'competence', 'loyaute', 'ambition', 'dossier', 'bio', 'note']).map((m, i) => ({ ...nombre(m, 'age', 'competence', 'loyaute', 'ambition', 'dossier'), id: 'm' + i, postes: m.postes.split(',') })),
 }
+// Les variantes s'ajoutent aux listes désignées par leur chemin.
+for (const [chemin, ajouts] of Object.entries(yaml('variantes.yaml'))) {
+  let o = contenu
+  for (const p of chemin.split('.')) o = Array.isArray(o) ? o.find(x => x.id === p) : o?.[p]
+  if (!Array.isArray(o)) throw new Error('variantes.yaml : liste introuvable, ' + chemin)
+  for (const x of ajouts) { if (o.includes(x)) throw new Error(`variantes.yaml : phrase en double dans ${chemin}, « ${x} »`); o.push(x) }
+}
 mkdirSync(new URL('../moteur/genere/', import.meta.url), { recursive: true })
 writeFileSync(new URL('../moteur/genere/contenu.json', import.meta.url), JSON.stringify(contenu))
 console.log(`Contenu : ${registre.length} variables, ${situations.length} situations, ${contenu.reformes.reformes.length} réformes, ${contenu.deputes.length} députés.`)

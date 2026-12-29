@@ -320,13 +320,14 @@ export function avancer(e: Etat): void {
 }
 function soldes(e: Etat): void {
   const S = e.semaine
-  for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= S) { trahir(e, p); e.resume!.lignes.push({ titre: 'Promesse non tenue', texte: typo(`${maj(p.a)} rappelle votre engagement de ${moisFr(p.semaine)} : ${p.texte.toLowerCase()}.`), ton: 'mauvais' }) }
+  for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= S) { trahir(e, p); e.resume!.lignes.push({ titre: 'Promesse non tenue', texte: typo(`${maj(p.a)} rappelle votre engagement ${de(moisFr(p.semaine))} : ${p.texte.charAt(0).toLowerCase() + p.texte.slice(1)}.`), ton: 'mauvais' }) }
   e.promesses = e.promesses.filter(p => p.etat === 'ouverte' || p.semaine > S - 60)
-  for (const s of e.secrets) if (s.etat === 'cache' && S > s.semaine && chance(e, .011 * s.gravite * (lire(e, 'me.fuites') / 35) * (S - s.semaine > 50 ? .3 : 1))) {
-    s.etat = 'sorti'
+  let sorti = false
+  for (const s of e.secrets) if (!sorti && s.etat === 'cache' && S > s.semaine && chance(e, .011 * s.gravite * (lire(e, 'me.fuites') / 35) * (S - s.semaine > 50 ? .3 : 1))) {
+    s.etat = 'sorti'; sorti = true
     appliquer(e, ['me.credibilite -4*k', 'pm.reputation:probite -4*k', 'op.confiance -1*k', 'op.pop -.9*k', 'me.reseaux +8'], { famille: 'affaires', k: s.gravite })
     noter(e, { type: 'revelation', titre: 'Une manœuvre révélée', texte: s.texte, poids: 4, famille: 'affaires' })
-    titreDePresse(e, choix(e, ['Ce que Matignon ne disait pas', 'Matignon : la manœuvre dévoilée', 'Les messages de Matignon']), s.texte, 'palais', 10)
+    titreDePresse(e, dire(e, C.presse.secret.titres, { mots: {} }), rediger(e, C.presse.secret.chapo, { mots: { fait: s.presse ?? s.texte } }), 'palais', 10)
     e.resume!.lignes.push({ titre: 'Un secret est sorti', texte: s.texte, ton: 'mauvais' })
   }
   for (const q of e.enquetes.filter(q => q.semaine <= S)) if (!e.situations.some(s => s.id === 'affaire_ministre')) { creer(e, 'affaire_ministre', { poste: q.cible, k: e.v['ex.min.dossier:' + q.cible]! >= 2 ? 3 : 2 }); e.v['ex.min.dossier:' + q.cible] = .3; e.causes.affaires! -= .1 }
@@ -370,7 +371,7 @@ function courrier(e: Etat): void {
 // La une : le fait le plus lourd, sinon l'humeur du pays.
 function presser(e: Etat): void {
   const l = prendreTitres(e), mots = { mots: { pop: Math.round(e.barometres.at(-1)?.pop ?? lire(e, 'op.pop')), taux: nombre(lire(e, 'ec.taux'), 1), inflation: nombre(lire(e, 'ec.inflation'), 1), chomage: nombre(lire(e, 'ec.chomage'), 1), croissance: nombre(lire(e, 'ec.croissance'), 1), deficit: nombre(lire(e, 'bu.deficit'), 1) } }
-  for (const s of e.situations) if (s.debut === e.semaine || (s.tension > 72 && chance(e, .5))) l.push({ titre: dire(e, s.tension > 72 ? modele(s).presse.pire : modele(s).presse.debut, motsSituation(e, s)), chapo: s.tension > 72 && s.suivi.length ? s.suivi.at(-1)!.texte : s.note[0]!, scene: modele(s).scene, poids: 3 + s.k * 2 + s.tension / 25 + entre(e, 0, 2), lieu: s.lieu })
+  for (const s of e.situations) if (!l.some(t => t.no === s.no) && (s.debut === e.semaine || (s.tension > 72 && chance(e, .5)))) l.push({ no: s.no, titre: dire(e, s.tension > 72 ? modele(s).presse.pire : modele(s).presse.debut, motsSituation(e, s)), chapo: s.tension > 72 && s.suivi.length ? s.suivi.at(-1)!.texte : s.note[0]!, scene: modele(s).scene, poids: 3 + s.k * 2 + s.tension / 25 + entre(e, 0, 2), lieu: s.lieu })
   const fond = C.presse.unes.filter(u => !u.si || evaluer(e, u.si, { famille: 'medias' })), u = pondere(e, fond, u => (u.poids ?? 1.4) * (u.titres.some(t => (e.vus[clef(t)] ?? -99) > e.semaine - 14) ? .06 : 1))!
   l.push({ titre: dire(e, u.titres, mots), chapo: rediger(e, u.chapo, mots), scene: u.scene, poids: u.si ? 5 : 2 })
   l.sort((a, b) => b.poids - a.poids)

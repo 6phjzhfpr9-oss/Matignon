@@ -40,7 +40,7 @@
   scene: sommet
   de: [ambassade, depeche]
   pays: tension
-  poids: ".5"
+  poids: ".38"
   repos: 14
   prix: .02
   duree: [2, 6]

@@ -32,7 +32,7 @@ unes:
   - {titres: ["Le dîner des patrons", "Les entreprises veulent « de la lisibilité »"], chapo: "Le mot est revenu onze fois en deux heures. Personne ne l'a défini, tout le monde a applaudi.", scene: usine, poids: .4}
 # Brèves : la vie du pays continue. Jamais d'effet, seulement du monde.
 breves:
-  - "Une commune {lieu.de} vote l'interdiction de mourir le dimanche, faute de médecin pour le constater."
+  - "Une commune proche {lieu.de} vote l'interdiction de mourir le dimanche, faute de médecin pour le constater."
   - "Le Sénat débat jusqu'à deux heures du matin de la définition du mot « pâté »."
   - "Un buste de la République volé {lieu.a} est retrouvé dans une boulangerie."
   - "La ligne de train {lieu.de} fête ses cent ans et sa dernière semaine."
@@ -43,10 +43,10 @@ breves:
   - "Un facteur {lieu.de} prend sa retraite. La commune lui offre un vélo."
   - "Le championnat de France de pétanque est interrompu par un drone, puis par la pluie."
   - "Une question écrite de 2019 reçoit sa réponse. Le député ne l'est plus."
-  - "La cathédrale {lieu.de} sonne treize coups à midi. Le campanologue plaide l'usure."
-  - "Une ville {lieu.de} débaptise une rue, puis la rebaptise sous le même nom."
+  - "L'église {lieu.de} sonne treize coups à midi. Le campanologue plaide l'usure."
+  - "La ville {lieu.de} débaptise une rue, puis la rebaptise sous le même nom."
   - "Les archives nationales retrouvent un discours jamais prononcé. Il est meilleur que l'autre."
-  - "Un agriculteur {lieu.de} moissonne une fresque visible depuis l'espace. C'est une vache."
+  - "Un agriculteur, près {lieu.de}, moissonne une fresque visible depuis l'espace. C'est une vache."
   - "Le Conseil constitutionnel précise en onze pages qu'il n'a rien à préciser."
   - "Une mairie {lieu.de} reçoit une carte postale envoyée en 1974. Il faisait beau."
   - "Le tournage d'un film sur Matignon est refusé à Matignon. Il aura lieu en Belgique."
@@ -58,8 +58,8 @@ breves:
   - "Un conseiller municipal {lieu.de} démissionne par haïku."
   - "Grève des arbitres : un match amateur se joue sur l'honneur. Il dure trois heures."
   - "Une horloge publique {lieu.de}, arrêtée depuis 1998, redonne l'heure. Personne n'avait demandé."
-  - "Le dernier phare habité {lieu.a} cherche un gardien. Huit mille candidatures."
-  - "Un village {lieu.de} élit le même maire pour la neuvième fois. Il avait oublié de se présenter."
+  - "Le dernier phare habité du pays cherche un gardien. Huit mille candidatures."
+  - "Un village, près {lieu.de}, élit le même maire pour la neuvième fois. Il avait oublié de se présenter."
   - "Le thermomètre de la mairie {lieu.de} est mis sous scellés, après une plainte."
   - "Une chorale de policiers reprend un chant de grève. La hiérarchie parle d'une « erreur de partition »."
   - "Les sangliers traversent le centre {lieu.de} au feu vert, selon un témoin."
@@ -76,9 +76,9 @@ reseau:
   neutre: ["« Qui est à Matignon en ce moment ? C'est pour un mots croisés. »", "« Réveillez-moi quand il y aura un budget. »", "« On a changé cinq fois de Premier ministre et une fois d'imprimante. »", "« Franchement je confonds avec le précédent. »", "« Est-ce que quelqu'un sait si la poste est ouverte lundi ? »", "« Matignon, c'est avec un g ou deux ? »", "« J'ai croisé un ministre dans le train. Je ne sais pas lequel, lui non plus. »", "« Le pays va mal, le melon est bon cette année. »", "« On a refait le rond-point. Encore. »", "« Sondage : qui a regardé les questions au gouvernement jusqu'au bout ? Un vote, le mien. »", "« Mon chat s'appelle Quarante-neuf-trois. Il ne demande jamais l'avis de personne. »", "« Il pleut sur la moitié du pays. L'autre moitié se plaint aussi. »"]
 
 vote:
-  tombe: {titres: ["Censuré", "Matignon tombe", "La chute"], chapo: "Par {voix} voix, l'Assemblée a renversé le gouvernement de {pm.nom}. Il en fallait {seuil}."}
-  juste: {titres: ["À {marge} voix près", "Sauvé, à peine", "Le gouvernement tient à un fil, et le fil se voit"], chapo: "La motion a réuni {voix} voix. Il en fallait {seuil}. {pm.nom} dormira à Matignon, mal."}
-  large: {titres: ["La motion échoue", "Censure rejetée", "Le gouvernement tient"], chapo: "{voix} voix seulement, sur {seuil} nécessaires. L'opposition promet de recommencer."}
+  tombe: {titres: ["Censuré", "Matignon tombe", "La chute"], chapo: ["Par {voix} voix, l'Assemblée a renversé le gouvernement de {pm.nom}. Il en fallait {seuil}."]}
+  juste: {titres: ["À {marge} voix près", "Sauvé, à peine", "Le gouvernement tient à un fil, et le fil se voit"], chapo: ["La motion a réuni {voix} voix. Il en fallait {seuil}. {pm.nom} dormira à Matignon, mal."]}
+  large: {titres: ["La motion échoue", "Censure rejetée", "Le gouvernement tient"], chapo: ["{voix} voix seulement, sur {seuil} nécessaires. L'opposition promet de recommencer."]}
 sondage:
   hausse: ["{pm.nom} remonte à {pop} %", "Baromètre : le souffle retrouvé de Matignon"]
   baisse: ["{pm.nom} tombe à {pop} %", "Baromètre : Matignon perd {ecart} points"]
@@ -92,3 +92,8 @@ reforme:
   annonce: {titres: ["{reforme} : la réforme qui vient", "{reforme} : Matignon ouvre le chantier"], chapo: "Le projet, {portee}, sera mené {voie}. Les premiers opposants l'ont lu, les premiers partisans non."}
   adoptee: {titres: ["{reforme} : la loi est votée", "{reforme} : adopté"], chapo: "Pour : {pour}. Contre : {contre}. Les décrets d'application sont attendus."}
   rejetee: {titres: ["{reforme} : le revers", "L'Assemblée dit non"], chapo: "Pour : {pour}. Contre : {contre}. {pm.Le} « prend acte »."}
+
+# Une manœuvre cachée finit par sortir.
+secret:
+  titres: ["Ce que Matignon ne disait pas", "Matignon : la manœuvre dévoilée", "Les messages de Matignon", "« On ne l'écrit pas, on s'appelle »", "Matignon : l'envers du dossier", "Un rendez-vous qui n'était pas à l'agenda", "La proposition que personne ne devait connaître", "Matignon pris de vitesse par ses archives"]
+  chapo: "{fait} Deux témoins le confirment. Votre entourage ne dément pas la date."

@@ -61,7 +61,7 @@ export interface Contenu {
   reformes: { portees: Portee[]; voies: Voie[]; reformes: Reforme[] }
   initiatives: { initiatives: Initiative[]; resultats: Record<'fort' | 'moyen' | 'faible', Textes>; chahut: Textes }
   crise: { depeches: { h: string; texte: string; besoin: Axe | null; effets: string[] }[]; ouvertures: Textes; clotures: { bonne: Textes; mauvaise: Textes } }
-  presse: { unes: UneModele[]; breves: Textes; reseau: Record<'negatif' | 'positif' | 'neutre', Textes>; vote: Record<string, { titres: Textes; chapo: string }>; sondage: Record<string, Textes>; budget: Record<string, { titres: Textes; chapo: string }>; reforme: Record<string, { titres: Textes; chapo: string }> }
+  presse: { secret: { titres: Textes; chapo: string }; unes: UneModele[]; breves: Textes; reseau: Record<'negatif' | 'positif' | 'neutre', Textes>; vote: Record<string, { titres: Textes; chapo: Textes }>; sondage: Record<string, Textes>; budget: Record<string, { titres: Textes; chapo: string }>; reforme: Record<string, { titres: Textes; chapo: string }> }
   courriers: Courrier[]
   creation: Record<'parcours' | 'partis' | 'forces' | 'faiblesses', { id: string; nom: string; texte?: string; effets: string[] }[]>
   recit: { bilan: Record<string, Record<string, Textes>>; fin: Record<string, { titre: string; ouverture: Textes }>; duree: Record<string, Textes>; causes: Record<string, string> }

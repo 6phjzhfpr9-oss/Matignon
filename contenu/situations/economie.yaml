@@ -155,7 +155,7 @@
     - {id: exportation, texte: "des grossistes qui revendent à l'étranger", besoins: {autorite: .5, regle: .4}}
   titre: "Rupture de stock dans les pharmacies"
   note:
-    - ["{r} références sont en rupture. La plus sensible : {objet}. Les pharmaciens {lieu.a} découpent les boîtes."]
+    - ["{r} références sont en rupture. La plus sensible : {objet}. {lieu.A}, les pharmaciens découpent les boîtes."]
     - ["Origine : {cause}."]
     - ["Un père a fait quatre cents kilomètres pour deux flacons. Il a gardé les tickets de péage.", "Relocaliser prend cinq ans. Les ordonnances durent un mois."]
   semaine: ["so.sante -.4*k", "op.cat.inactifs -.15*k"]
