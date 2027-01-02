@@ -110,25 +110,14 @@ postes:
   - {id: ecologie, nom: "Écologie, Énergie, Transports", ministre: de l'Écologie, demande: [elan, humanistes]}
   - {id: agriculture, nom: "Agriculture, Territoires, Outre-mer", ministre: de l'Agriculture et des Territoires, demande: [tl, conservateurs]}
 
-# Conseillers. penchant : ce vers quoi leurs avis dérivent quand ils se trompent.
+# Conseillers. Leurs penchants sont dans moteur/dossiers.ts.
 conseillers:
-  - {id: politique, nom: Hortense Vial, role: directrice de cabinet, penchant: dialogue, ton: sec}
-  - {id: budget, nom: Lucien Astruc, role: conseiller budget, penchant: temps, ton: prudent}
-  - {id: social, nom: Mariam Delvaux, role: conseillère sociale, penchant: argent, ton: direct}
-  - {id: diplomatie, nom: Côme Ravanel, role: conseiller diplomatique, penchant: diplomatie, ton: prudent}
-  - {id: parlement, nom: Odile Fabrègues, role: conseillère parlementaire, penchant: dialogue, ton: ironique}
-  - {id: presse, nom: Tristan Boisseau, role: conseiller presse, penchant: presence, ton: chaleureux}
-
-axes_action:
-  dialogue: {avis: ["Ils veulent d'abord être reçus.", "Personne ne leur a parlé depuis des semaines. Commencez par là.", "Une chaise et deux heures. Le reste viendra après.", "Ils ont préparé des chaises pour vous. Ce n'est pas un détail.", "Le mot qui les fâche, c'est « concertation ». Remplacez-le par un rendez-vous.", "Ne négociez pas encore. Écoutez, et qu'on le sache.", "Ils n'attendent pas un oui. Ils attendent d'être deux dans la pièce.", "Un appel ce soir vaut mieux qu'une réunion vendredi.", "On leur a parlé par communiqué. Parlez-leur."], nom: dialogue}
-  argent: {avis: ["Sans argent, ils repartiront plus en colère qu'en arrivant.", "Il faudra payer. Autant choisir combien.", "Les mots ont déjà servi. Il faut des moyens.", "Le chiffre est déjà dans leur dossier. Il est raisonnable, c'est agaçant.", "Tout le reste a été essayé. C'est une affaire de caisse.", "Bercy dira non. Bercy dit toujours non, puis un montant.", "Une petite somme maintenant, ou une grande au printemps.", "On ne calme pas une facture avec une phrase.", "Ils ont besoin d'une ligne budgétaire. Le reste, ils l'ont."], nom: moyens}
-  autorite: {avis: ["Il faut trancher, et que cela se voie.", "L'État est attendu, pas le débat.", "Si personne ne fixe de limite aujourd'hui, elle coûtera double demain.", "Tout le monde regarde qui bouge le premier.", "La patience a une date de péremption. C'était hier.", "Ils testent. Répondez une fois, nettement.", "Dites non. Il faudra ensuite s'y tenir.", "Une décision moyenne aujourd'hui vaut mieux qu'une bonne jeudi.", "Fixez une heure limite. Les gens s'organisent autour d'une heure."], nom: autorité}
-  verite: {avis: ["Dites ce que vous savez, y compris le pire.", "Tout sortira. Autant que ce soit par vous.", "Une enquête sérieuse, et vite.", "Trois personnes savent déjà. Donc quarante.", "Ils pardonneront l'erreur. Le silence, non.", "Publiez la note. Elle est moins grave que ce qu'on imagine.", "Il y a un document. Il vaut mieux que ce soit nous qui le montrions.", "Un ministre a déjà dit le contraire. Corrigez avant ce soir.", "Nommez quelqu'un d'indépendant, et laissez-le travailler."], nom: vérité}
-  presence: {avis: ["Allez-y. Pas demain.", "Ils ne demandent pas une mesure. Ils demandent qu'on vienne.", "Il faut un visage, pas un communiqué.", "Le train de 7 h 12 a encore des places.", "Ils ont compté les visites. Le compte est vite fait.", "Un sous-préfet y est déjà. Ce n'est pas ce qu'ils demandaient.", "Mettez des bottes. Pas neuves.", "À la télévision, on voit surtout que vous n'y êtes pas.", "Ils se souviendront de qui est venu, pas de ce qu'il a dit."], nom: présence}
-  expertise: {avis: ["Personne ne sait vraiment ce qui se passe. Envoyez des gens qui savent regarder.", "Le problème est technique. Laissez les techniciens travailler.", "Avant de décider, faites vérifier les chiffres.", "Deux rapports existent. Ils disent l'inverse l'un de l'autre.", "Le sujet a l'air simple. C'est mauvais signe.", "Demandez à ceux qui font le travail, pas à ceux qui le dirigent.", "Nous décidons sur une estimation. Je voudrais mieux.", "Un inspecteur sur place en saura plus que nous tous demain.", "Mettez les bonnes personnes dans la même salle et fermez la porte."], nom: expertise}
-  diplomatie: {avis: ["Pas de micro. Un appel, une ligne sûre, un délai.", "Il nous faut des alliés avant une position.", "Laissez une porte de sortie à l'autre camp.", "Personne ne peut céder en public. Trouvez un couloir.", "Leur chef a besoin d'une phrase à rapporter chez lui.", "Appelez d'abord un ami commun.", "L'autre camp cherche une sortie. Il ne le dira pas.", "Un émissaire discret. Quelqu'un qui n'écrit pas de livre.", "Le mot juste compte plus que la mesure. Prenez le temps du mot."], nom: diplomatie}
-  regle: {avis: ["Il manque une règle. Écrivez-la.", "Un décret vaut mieux qu'un discours.", "Le droit actuel ne suffit pas.", "Chaque préfet applique sa version. Il en faut une seule.", "On a promis cinq fois. Cette fois, il faut un article et un alinéa.", "Le texte date de 1987. Le problème aussi, mais il a grandi.", "Sans base légale, le premier juge arrêtera tout.", "Qu'on sache enfin qui fait quoi. Par écrit.", "Ils ne croient plus aux annonces. Ils lisent le Journal officiel."], nom: règle}
-  temps: {avis: ["Ne touchez à rien. Cela retombera.", "Plus vous en parlez, plus cela existe.", "Attendez. Ils se diviseront sans nous.", "Le sujet a trois jours de vie. N'en faites pas une semaine.", "Laissez-les se fatiguer de leur propre colère.", "Si vous intervenez, cela devient votre problème.", "Rien. Je sais que c'est difficile à entendre.", "Le week-end arrive. C'est notre meilleur allié.", "On m'a demandé une réaction. J'ai répondu que vous travailliez."], nom: temps}
+  - {id: politique, nom: Hortense Vial, role: directrice de cabinet, ton: sec}
+  - {id: budget, nom: Lucien Astruc, role: conseiller budget, ton: prudent}
+  - {id: social, nom: Mariam Delvaux, role: conseillère sociale, ton: direct}
+  - {id: diplomatie, nom: Côme Ravanel, role: conseiller diplomatique, ton: prudent}
+  - {id: parlement, nom: Odile Fabrègues, role: conseillère parlementaire, ton: ironique}
+  - {id: presse, nom: Tristan Boisseau, role: conseiller presse, ton: chaleureux}
 
 medias:
   - {id: heure, nom: L'Heure publique, pente: 0}

@@ -1,12 +1,12 @@
 // Un appel : on propose quelque chose, on demande quelque chose, sur un ton. En face, quelqu'un veut autre chose.
 import { empreinte, gauss } from './alea.ts'
-import { C, DEMANDES, DEPUTES, MINISTRABLES, PAYS, PERSONNES, POSTES } from './contenu.ts'
+import { C, DEMANDES, DEPUTES, MINISTRABLES, PAYS, PERSONNES, POSTES, SITUATIONS } from './contenu.ts'
 import type { Caractere } from './contenu.ts'
 import { bouger, borne, lire } from './etat.ts'
 import type { Etat } from './etat.ts'
 import { appliquer } from './effets.ts'
 import { a, de, dire, rediger, typo } from './texte.ts'
-import { noter, titreDePresse } from './situations.ts'
+import { noter, titreDePresse } from './dossiers.ts'
 
 export interface Interlocuteur { ref: string; nom: string; genre: 'm' | 'f'; age: number; role: string; caractere: Caractere; bio: string; sujets: string[]; relation: number; groupe?: string; ordre: number[] }
 const CARACTERES: Caractere[] = ['sec', 'ironique', 'chaleureux', 'prudent', 'direct']
@@ -46,15 +46,56 @@ export const phraseAppel = (e: Etat, ref: string, x: Appel): string => {
   const i = interlocuteur(e, ref), v = C.conversation.verbes.find(v => v.id === x.verbe)!
   return rediger(e, v.phrase, { mots: { sujet: i.sujets[x.sujet]! } }) + typo(', ' + nomDemande(ref, x.demande).phrase) + '.'
 }
+// Ce qu'un échange change à la relation.
+function froisser(e: Etat, ref: string, n: number): void {
+  const [type, id] = ref.split(':') as [string, string]
+  if (type === 'dep') bouger(e, 'pa.dep.loyaute:' + id, n)
+  else if (type === 'chef') bouger(e, 'pa.gr.relation:' + id, n * .7)
+  else if (type === 'min') bouger(e, 'ex.min.loyaute:' + id, n * .8)
+  else if (type === 'syn') { bouger(e, 'so.syndicats.relation:' + id, n * .8); if (n > 4) bouger(e, 'op.colere', -.5) }
+  else if (type === 'pays') bouger(e, 'in.pays.relation:' + id, n * .8)
+  else if (id === 'president') bouger(e, 'ex.president', n * .6)
+  else if (id === 'patronat') bouger(e, 'so.patronat', n * .7)
+  else if (id === 'maires') bouger(e, 'pm.reseau:elus', n * .5)
+  else if (id === 'agriculteurs') bouger(e, 'op.cat.agriculteurs', n * .25)
+}
 export interface RetourAppel { decroche: string; replique: string; apres: string; issue: string }
 
+// Rappeler ne sert que s'il y a du nouveau : un texte qui avance, une promesse tenue, un dossier clos, une visite, une motion, ou six mois.
+export function signeContact(e: Etat, ref: string): string {
+  const [type, id] = ref.split(':') as [string, string], l: (string | number)[] = []
+  l.push(e.promesses.filter(p => p.ref === ref && p.etat !== 'ouverte').length, e.rancunes.filter(r => r.ref === ref && r.texte.startsWith('se souvient')).length)
+  if (type === 'dep' || type === 'chef' || type === 'min' || id === 'president' || id === 'maires') l.push(e.motion ? 'm' + e.semaine : '', ...e.textes.filter(t => t.etape !== 'fait' && t.etape !== 'rejete').map(t => t.id + t.etape))
+  if (type === 'syn' || id === 'patronat') l.push(...e.textes.filter(t => t.type === 'loi').map(t => t.id + t.etape), ...e.clos.filter(c => c.fin > e.semaine - 30 && SITUATIONS.get(c.id)?.famille === 'social').map(c => c.no))
+  if (type === 'pays') l.push(...(e.usages['ini:sommet'] ?? []), ...e.faits.filter(f => f.modele && SITUATIONS.get(f.modele)?.famille === 'international').map(f => f.semaine))
+  if (id === 'agriculteurs') l.push(...e.clos.filter(c => SITUATIONS.get(c.id)?.theme === 'agriculture').map(c => c.no))
+  if (id === 'president') l.push(...(e.usages['ini:president'] ?? []), Object.values(e.ministres).join())
+  if (type === 'min') l.push(e.entretiens[id]?.accord ?? '', e.copie?.no ?? 0)
+  return l.join('|')
+}
+export interface Contact { neuf: boolean; dernier?: number; ferme: boolean }
+export function contact(e: Etat, ref: string): Contact {
+  const c = e.contacts[ref]; if (!c) return { neuf: true, ferme: false }
+  const neuf = c.signe !== signeContact(e, ref) || e.semaine - c.semaine >= 26
+  return { neuf, dernier: c.semaine, ferme: !neuf && c.lasse >= 2 && e.mode !== 'veille' }
+}
+const LASSE = ['On vous passe la communication. Rien n’a changé depuis votre dernier appel, et {il} vous le fait remarquer.', 'Vous reposez la même question. {Il} répond la même chose, plus vite.']
 export function appeler(e: Etat, ref: string, x: Appel): RetourAppel {
   const i = interlocuteur(e, ref), K = C.conversation, v = K.verbes.find(y => y.id === x.verbe)!, d = K.demandes.find(y => y.id === x.demande)!, t = K.tons.find(y => y.id === x.ton)!
-  const [type, id] = ref.split(':') as [string, string], cle = 'appel:' + ref, recents = (e.usages[cle] ?? []).filter(w => w >= e.semaine - 1).length
+  const [type, id] = ref.split(':') as [string, string], cle = 'appel:' + ref
+  const lien = contact(e, ref)
+  if (!lien.neuf) {
+    // Insister sans rien de neuf : aucun effet utile, et la relation se dégrade.
+    const c = e.contacts[ref]!, n = Math.min(2, ++c.lasse), il = i.genre === 'f' ? 'elle' : 'il'
+    froisser(e, ref, -4 - 4 * n); bouger(e, 'me.fuites', n)
+    if (e.motion) { e.motion.joues.push(ref); e.motion.appels-- }
+    return { decroche: '', replique: '', issue: 'lasse', apres: typo(LASSE[n - 1]!.replace('{il}', il).replace('{Il}', il.charAt(0).toUpperCase() + il.slice(1)) + ' La relation se dégrade.' + (n > 1 ? ' Inutile de rappeler sans rien de nouveau.' : '')) }
+  }
+  e.contacts[ref] = { semaine: e.semaine, signe: signeContact(e, ref), lasse: 0 }
   const interet = [2.2, 1.05, .35][x.sujet]!, r = (n: string) => e.v['pm.reputation:' + n]!
   const dette = e.rancunes.filter(y => y.ref === ref).reduce((s, y) => s + y.poids, 0)
   const trahi = e.promesses.filter(p => p.etat === 'trahie' && p.semaine > e.semaine - 40).length
-  let s = v.force * interet + (v.bonus?.[i.caractere] ?? 0) + t.gout[i.caractere]! + i.relation / 85 - d.prix * (type === 'chef' ? 2.3 : 1.65) * (e.mode === 'veille' ? 1.12 : 1) - recents * .75 + gauss(e) * .33
+  let s = v.force * interet + (v.bonus?.[i.caractere] ?? 0) + t.gout[i.caractere]! + i.relation / 85 - d.prix * (type === 'chef' ? 2.3 : 1.65) * (e.mode === 'veille' ? 1.12 : 1) + gauss(e) * .33
   if (v.dette) s += dette > 0 ? dette * 1.2 : -1.1
   else s += Math.min(.5, dette * .25)
   if (v.promesse) s += (r('probite') - 50) / 110 - trahi * .28
@@ -63,18 +104,7 @@ export function appeler(e: Etat, ref: string, x: Appel): RetourAppel {
   const besoin = d.id === 'rien' ? -.15 : .3
   const issue = v.dette && s >= besoin ? 'dette' : d.id === 'rien' && s >= besoin ? 'sans_demande' : s >= besoin ? 'accord' : s >= -.35 ? 'demi' : x.sujet > 0 && s >= -1.35 ? 'esquive' : (v.pression && s < -.7) || s < -2.6 ? 'rupture' : 'refus'
   ;(e.usages[cle] ??= []).push(e.semaine)
-  const ok = issue === 'accord' || issue === 'dette', f = { famille: 'politique' }
-  const aime = (n: number) => {
-    if (type === 'dep') bouger(e, 'pa.dep.loyaute:' + id, n)
-    else if (type === 'chef') bouger(e, 'pa.gr.relation:' + id, n * .7)
-    else if (type === 'min') bouger(e, 'ex.min.loyaute:' + id, n * .8)
-    else if (type === 'syn') { bouger(e, 'so.syndicats.relation:' + id, n * .8); if (n > 4) bouger(e, 'op.colere', -.5) }
-    else if (type === 'pays') bouger(e, 'in.pays.relation:' + id, n * .8)
-    else if (id === 'president') bouger(e, 'ex.president', n * .6)
-    else if (id === 'patronat') bouger(e, 'so.patronat', n * .7)
-    else if (id === 'maires') bouger(e, 'pm.reseau:elus', n * .5)
-    else if (id === 'agriculteurs') bouger(e, 'op.cat.agriculteurs', n * .25)
-  }
+  const ok = issue === 'accord' || issue === 'dette', f = { famille: 'politique' }, aime = (n: number) => froisser(e, ref, n)
   aime({ accord: 7, dette: 2, sans_demande: 9, demi: 2, esquive: -1, refus: -3, rupture: -15 }[issue]!)
   if (issue === 'dette' || (issue === 'accord' && v.dette)) e.rancunes = e.rancunes.filter(y => !(y.ref === ref && y.poids > 0))
   if (issue === 'sans_demande' && v.id === 'agir') e.rancunes.push({ ref, texte: `se souvient de votre geste sur ${i.sujets[x.sujet]}`, poids: 1, semaine: e.semaine })

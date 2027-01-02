@@ -41,7 +41,7 @@ export function faire(a: Action): Suite {
   const avant = M.e?.mode, r = essayer(e => agir(e, a)) ?? { refus: M.erreur ?? 'Rien n’a changé.' }
   if (M.e && M.e.mode !== avant) {
     if (M.e.mode === 'crise') { M.irruption = true; prevenir() } // on laisse lire la réponse en cours ; un huissier attend à la porte
-    else if (M.e.mode !== 'semaine') suivreMode()
+    else if (M.e.mode !== 'mois') suivreMode()
   }
   return r
 }
@@ -50,9 +50,9 @@ export function passer(): void {
   const avant = M.e?.semaine, mode = M.e?.mode
   if (essayer(e => { avancer(e); return true }) === null || !M.e) return
   if (M.e.semaine !== avant) { void S.photographier(M.id, M.e); M.fils.clear() }
-  if (mode === 'crise' && M.e.mode === 'semaine') { if (M.route.nom !== 'crise') aller('bilan', [...M.e.clos].reverse().find(c => c.crise)?.no ?? ''); return } // l'écran de crise montre le bilan
+  if (mode === 'crise' && M.e.mode === 'mois') { if (M.route.nom !== 'crise') prevenir(); return } // l'écran de crise montre le bilan
   if (mode === 'crise' && M.e.mode === 'crise') M.fils.clear() // un nouveau jour : les ordres d'hier restent dans la liste
-  if (M.e.mode === 'semaine') aller(M.e.semaine !== avant ? 'lundi' : 'parlement'); else suivreMode()
+  if (M.e.mode === 'mois') aller(M.e.semaine !== avant ? 'lundi' : 'parlement'); else suivreMode()
 }
 export function suivreMode(): void { M.irruption = false; const m = M.e?.mode; aller(m === 'crise' || m === 'veille' || m === 'vote' || m === 'fin' ? m : 'bureau') }
 const ouvrir = (id: string, e: Etat) => { M.id = id; M.fils.clear(); M.irruption = false; M.erreur = null; M.tue = null; poser(completer(e)) }

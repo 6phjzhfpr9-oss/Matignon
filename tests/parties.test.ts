@@ -17,11 +17,10 @@ test('même graine, mêmes gestes : même partie', () => { const a = partieRobot
 test('une partie reprise après sauvegarde continue à l’identique', () => {
   const a = etatNeuf(21); for (let i = 0; i < 3; i++) avancer(a)
   const b = JSON.parse(JSON.stringify(a)) as Etat
-  for (let i = 0; i < 6; i++) { const s = a.situations[0]; if (s && a.mode === 'semaine') for (const e of [a, b]) agir(e, { type: 'geste', no: s.no, geste: { verbe: 'mission', ton: 'franc' } }); avancer(a); avancer(b) }
+  for (let i = 0; i < 6; i++) { const s = a.situations[0]; if (s && a.mode === 'mois') for (const e of [a, b]) agir(e, { type: 'dossier', no: s.no, act: C.situations.find(m => m.id === s.id)!.actions[0]!.id }); avancer(a); avancer(b) }
   expect(JSON.stringify(b)).toBe(JSON.stringify(a))
 })
 test('une sauvegarde reste légère', () => { expect(JSON.stringify(partieRobot(5, 'tacticien', 100)).length).toBeLessThan(400_000) })
 test('des parties de graines différentes ne se ressemblent pas', () => {
-  const vues = [1, 2, 3, 4, 5].map(g => { const e = etatNeuf(g); return e.situations.map(s => s.id + s.lieu + s.cause).join() }); expect(new Set(vues).size).toBe(5)
+  const vues = [1, 2, 3, 4, 5].map(g => { const e = etatNeuf(g); return e.situations.map(s => s.id + s.lieu + s.pays + s.deroule).join() }); expect(new Set(vues).size).toBe(5)
 })
-void C

@@ -4,7 +4,7 @@ const echelle = (x: number, l: [number, string][], dernier: string) => l.find(([
 export const relation = (x: number) => echelle(x, [[-60, 'hostile'], [-28, 'mauvaise'], [-5, 'froide'], [22, 'correcte'], [60, 'bonne']], 'excellente')
 export const loyaute = (x: number) => echelle(x, [[25, 'sur le départ'], [42, 'loyauté fragile'], [58, 'loyauté correcte'], [74, 'loyauté solide']], 'loyauté entière')
 export const fermete = (x: number) => echelle(x, [[25, 'calme'], [50, 'à surveiller'], [72, 'tendu']], 'au bord')
-export const avancee = (x: number) => echelle(x, [[4, 'rien n’est réglé'], [34, 'un début'], [62, 'à mi-chemin']], 'presque réglé')
+export const humeur = (x: number) => echelle(x, [[-45, 'rompue ou presque'], [-18, 'mauvaise'], [8, 'réservée'], [35, 'correcte']], 'bonne')
 export const forme = (f: number, s: number) => (s < 35 ? 'Votre médecin a laissé deux messages.' : f > 75 ? 'Vous tenez au café. Cela se voit.' : f > 55 ? 'Vous dormez mal et vous le savez.' : f > 35 ? 'La fatigue commence à se voir.' : 'Vous avez dormi.')
 export const duree = (n: number) => (n === 0 ? 'aucun temps' : n === .5 ? 'deux heures' : n === 1 ? 'une demi-journée' : n === 1.5 ? 'une matinée et deux heures' : n === 2 ? 'une journée' : n === 2.5 ? 'une journée et deux heures' : `${nombre(n, n % 1 ? 1 : 0)} demi-journées`)
 export function euros(md: number): string {

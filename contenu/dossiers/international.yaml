@@ -1,0 +1,195 @@
+# Dossiers internationaux. La grammaire est expliquée dans docs/ajouter-du-contenu.md.
+- id: contrat
+  nom: Grand contrat à l'étranger
+  theme: international
+  scene: sommet
+  de: Note de l'ambassade et de Bercy
+  pays: contrat
+  duree: 9
+  poids: ".9"
+  objets: ["quatre frégates", "un métro de trente kilomètres", "soixante hélicoptères", "deux satellites et leur station", "une ligne à grande vitesse"]
+  nombres: {prix: "3 + k", emplois: "1400*k"}
+  etat: {offre: "38~8", rival: "44~12", contre: 0}
+  titre: "{Pays} : un contrat à {prix} milliards"
+  enjeu: "Faire choisir l'offre française, sans payer le contrat plus cher qu'il ne vaut."
+  une: ["{Pays} hésite, Paris retient son souffle", "Contrat {pays.de} : la France n'est plus seule en lice"]
+  contexte:
+    - "{Pays} veut acheter {objet}. La France est en finale, face à un concurrent moins cher. L'industriel annonce {emplois} emplois sur dix ans."
+    - "Un contrat de cette taille se négocie des mois : un comité technique, un financement, des contreparties, puis une décision politique. Aucun coup de téléphone ne le remplace."
+  acteurs:
+    client: {nom: "{pays.titre}", veut: "un bon prix, et que cet achat serve son pays", refuse: "qu'on lui force la main en public", h: "in.pays.relation:{pays} * .6", touche: [garantie, concession, geste, visite_faite, appui], ref: "pays"}
+    comite: {nom: "le comité d'achat {pays.de}", veut: "une offre qui répond ligne à ligne au cahier des charges", refuse: "les promesses non écrites", h: 0, touche: [concession, garantie]}
+    industriel: {nom: "le groupe Arsenal Delmas", veut: "vendre sans perdre sa marge ni ses secrets", refuse: "livrer ses plans", h: 20, touche: [besoin_su, garantie]}
+    tresor: {nom: "Bercy", veut: "que l'État ne garantisse pas un mauvais payeur", refuse: "une garantie sans étude", h: -5, touche: [besoin_su]}
+    elysee: {nom: "le président", veut: "signer lui-même, devant les caméras", refuse: "être associé à un échec", h: "ex.president * .5", touche: [retenu, geste], ref: "pers:president"}
+  deroules:
+    - {id: prix, p: 1, e: "", t: "Le premier tour s'est joué sur le prix. Le concurrent est subventionné par son propre État."}
+    - {id: atelier, p: 1, t: "Leur presse parle beaucoup d'usines et d'ingénieurs formés sur place. Le comité pose les mêmes questions."}
+    - {id: brouille, p: 1.1, si: "in.pays.relation:{pays} < 30", e: "h.client-15", t: "Les réunions sont annulées une par une, sans motif. Les techniciens s'excusent. La politique est passée par là."}
+    - {id: allie, p: .8, si: "in.pays.relation:{pays} > -20", e: "rival+8", t: "Une délégation américaine a été reçue deux fois ce mois-ci. Elle n'était pas à l'ordre du jour."}
+  actions:
+    - {id: mission, nom: "Envoyer une mission d'ingénieurs et de juristes", qui: comite, art: technique, d: 2s-4s, p: 72, risque: "Lent. Sans cela, vous négociez à l'aveugle.",
+       oui: [{si: prix, t: "La mission rentre avec une réponse claire : tout se joue sur le prix et sur le crédit. Le reste est de la conversation.", e: "besoin_su offre+6"}, {si: atelier, t: "La mission rentre avec une liste de quarante questions. Trente portent sur la fabrication sur place.", e: "besoin_su offre+6"}, {si: brouille, t: "Le comité est favorable à votre offre. Il dit aussi que la décision ne lui appartient plus.", e: "besoin_su offre+8"}, {t: "Le comité préfère votre matériel. On lui a demandé, plus haut, de rouvrir le dossier américain.", e: "besoin_su offre+6"}],
+       non: {t: "La mission a été reçue par un adjoint, dans une salle sans café. Elle a laissé des brochures.", e: "offre+1"}}
+    - {id: president, nom: "Demander au président d'appeler son homologue", qui: elysee, art: politique, temps: .5, d: 1s-2s, p: "58 + ex.president*.3", risque: "Il ouvre une porte. Il ne signe pas un contrat. Et il voudra sa part de la photo.",
+       oui: {t: "Il a appelé. Vingt minutes, cordiales. On n'a rien promis, mais on accepte de recevoir la France au bon niveau.", e: "appui h.client+8"}, non: {t: "L'Élysée répond que le président appellera « au moment utile ». Il ne précise pas lequel.", e: "h.elysee-5"}}
+    - {id: garantie, nom: "Obtenir la garantie de l'État sur le crédit", qui: tresor, art: argent, d: 3s-5s, p: "52 + besoin_su*14 - max(0, bu.deficit-5)*8", encore: [besoin_su], risque: "Si {pays} ne paie pas, le contribuable paiera.",
+       oui: {t: "Bercy accepte, avec onze réserves. L'offre comporte maintenant un crédit que le concurrent n'égale pas facilement.", e: "garantie offre+9", g: ["bu.promesses +.3*k"]}, non: {t: "Bercy refuse pour l'instant. La note parle d'« exposition » et cite un précédent malheureux.", e: "h.tresor-5"}}
+    - {id: rabais, nom: "Faire baisser le prix par l'industriel", qui: industriel, art: autorite, d: 2s-3s, si: "non usine et non plans", p: "48 + garantie*14", ferme: [usine], risque: "Une marge abandonnée ne revient pas. Le client en demandera une autre.",
+       oui: [{si: prix, t: "Le groupe consent six pour cent. {Pays.titre} l'a appris avec un intérêt visible.", e: "concession prix_baisse offre+20 h.client+6"}, {t: "Le groupe consent six pour cent. En face, on empoche le rabais et on parle d'autre chose.", e: "concession prix_baisse offre+4"}],
+       non: {t: "Le groupe refuse. Son président rappelle qu'il a des actionnaires et vous demande si vous en avez.", e: "h.industriel-12"}}
+    - {id: usine, nom: "Proposer une usine d'assemblage sur place", qui: industriel, art: technique, d: 3s-5s, p: 66, ferme: [rabais], risque: "Des emplois là-bas, une explication à donner ici.",
+       oui: [{si: atelier, t: "Le groupe accepte une usine d'assemblage. Le comité rouvre son carnet : c'est ce qu'il attendait.", e: "concession delocalise offre+22 h.client+8"}, {t: "Le groupe accepte une usine d'assemblage. {Pays.titre} remercie poliment. Ce n'était pas sa question.", e: "concession delocalise offre+5"}],
+       non: {t: "Le groupe juge le site choisi inconstructible. Il a envoyé des photos.", e: "h.industriel-6"}}
+    - {id: plans, nom: "Autoriser le transfert des plans", art: autorite, d: 3s-4s, si: "besoin_su", sinon: "Personne ne sait encore si c'est ce qu'ils veulent.", risque: "Dans dix ans, ils vendront le même matériel, moins cher.",
+       oui: [{si: atelier, t: "L'autorisation est signée. Le comité en réclame déjà la version complète. Vos ingénieurs ne vous saluent plus.", e: "concession secrets offre+26 h.industriel-25", g: ["id.techno -1.5*k", "in.defense -.6*k"]}, {t: "L'autorisation est signée. En face, on ne l'avait pas demandée. On la garde.", e: "concession secrets offre+7 h.industriel-25", g: ["id.techno -1.5*k"]}]}
+    - {id: geste, nom: "Faire un geste diplomatique attendu {pays.a}", qui: client, art: diplomatie, temps: 1.5, d: 2s-4s, si: "besoin_su ou appui", sinon: "Encore faut-il savoir ce qui le fâche.", p: 64, risque: "Il sera commenté ici avant d'être apprécié là-bas.",
+       oui: [{si: brouille, t: "Un communiqué commun, quelques mots choisis à la virgule. Les réunions techniques reprennent le lendemain.", e: "geste h.client+28 offre+8", g: ["in.pays.relation:{pays} +8", "op.pop -.4*k", "pa.gr.relation:conservateurs -1"]}, {t: "Le geste a fait plaisir. Il n'a pas changé le cahier des charges.", e: "geste h.client+9", g: ["in.pays.relation:{pays} +4", "op.pop -.3*k"]}],
+       non: {t: "Le geste a été jugé tardif. Votre opposition, elle, l'a jugé trop rapide.", e: "h.client-4", g: ["op.pop -.4*k"]}}
+    - {id: washington, nom: "Parler franchement à Washington", art: diplomatie, d: 2s-3s, si: "allie et besoin_su", p: "34 + in.pays.relation:etats_unis*.4", risque: "Un allié n'aime pas qu'on lui rappelle qu'il en est un.",
+       oui: {t: "Washington assure n'avoir exercé aucune pression, et cesse d'en exercer.", e: "rival-20"}, non: {t: "Washington répond que la concurrence est une belle chose.", e: "rival+4", g: ["in.pays.relation:etats_unis -4"]}}
+    - {id: menace, nom: "Rappeler {pays.a} les services rendus par la France", qui: client, art: autorite, temps: .5, d: 0, p: "16 + in.pays.dependance:{pays}*.3", risque: "On s'en souviendra des deux côtés de la mer.",
+       oui: {t: "Un long silence, puis une phrase aimable. Le concurrent a été reçu un peu moins longtemps cette semaine.", e: "rival-10 h.client-14"}, non: {t: "La conversation a duré quatre minutes. Leur version est dans la presse du soir.", e: "h.client-34 offre-8", g: ["in.pays.relation:{pays} -12"]}}
+    - {id: visite, nom: "Partir avec trois ministres et le patron du groupe", qui: client, art: presence, temps: 3, d: 0, si: "appui ou h.client > 25", sinon: "On ne vous a pas invité.", p: "40 + h.client*.3 + (offre-rival)*.4", risque: "On n'y va qu'une fois. Trop tôt, vous rentrez les mains vides devant les caméras.",
+       oui: {t: "Trois heures d'entretien, dont une sans interprète. Le mot « confiance » figure dans les deux communiqués.", e: "visite_faite h.client+16 offre+10", g: ["in.pays.relation:{pays} +5", "me.exposition +5"]}, non: {t: "L'accueil a été parfait et le contrat n'a pas été évoqué. La presse, elle, l'a évoqué.", e: "visite_faite h.client+2", g: ["op.pop -.3*k", "me.exposition +7"], une: "{Pays} : le voyage sans contrat"}}
+    - {id: finale, nom: "Déposer l'offre finale", qui: comite, art: technique, d: 4s-7s, si: "besoin_su et (garantie ou concession ou geste)", sinon: "L'offre ne contient rien de neuf depuis le premier tour.", p: "44 + (offre-rival)*1.1 + (h.client)*.25", risque: "Une seule fois. Après, on ne corrige plus.",
+       oui: {t: "L'offre française est retenue. On vous demande maintenant un dernier effort, « pour la forme » : une livraison un an plus tôt.", e: "retenu contre=1", une: "{Pays} retient l'offre française"}, non: {t: "Le concurrent l'emporte. Le comité remercie la France pour la qualité de son dossier.", e: "perdu"}}
+    - {id: accepter, nom: "Accepter la livraison avancée et signer", si: "retenu", d: 2s-3s, risque: "Le calendrier est intenable. Les pénalités ne se verront que dans trois ans.", oui: {t: "La signature a eu lieu dans une salle dorée. Le calendrier était en annexe.", e: "signe penalites"}}
+    - {id: tenir, nom: "Refuser et tenir le calendrier", qui: client, art: autorite, si: "retenu", d: 2s-5s, p: "62 + h.client*.3", encore: [], risque: "Le contrat peut encore tomber.",
+       oui: {t: "Trois semaines de silence, puis une date. Le calendrier initial est maintenu.", e: "signe propre"}, non: {t: "Le concurrent a été rappelé dans la nuit. Il avait gardé ses valises prêtes.", e: "perdu"}}
+    - {id: retirer, nom: "Retirer l'offre française", si: "besoin_su et mois > 2", temps: .5, d: 0, risque: "On vous reprochera les emplois. Personne ne parlera des pertes évitées.", oui: {t: "Vous retirez l'offre. L'industriel publie un communiqué où votre nom n'apparaît pas.", e: "retrait"}}
+  alertes:
+    - {j: 2m, si: "non besoin_su", t: "Le concurrent a envoyé quarante personnes sur place. Elles y louent un étage.", e: "rival+8"}
+    - {j: 3m, p: .35, t: "Une association publie un rapport sur les libertés {pays.a}. Elle demande la suspension des discussions.", e: "h.client-4", g: ["op.confiance -.4"], une: "Faut-il vendre à {pays} ?"}
+    - {si: "delocalise", p: .3, t: "Les syndicats du site français ont compté les postes de l'usine d'assemblage. Ils ne sont pas nombreux, mais ils ne sont pas ici.", e: "h.industriel-5", g: ["op.cat.ouvriers -.8*k", "op.colere +.6"]}
+    - {j: 5m, si: "non retenu", p: .5, t: "Le concurrent baisse son prix d'un dixième. Son gouvernement a trouvé la différence.", e: "rival+9"}
+    - {si: "secrets", p: .2, t: "Un ancien ingénieur raconte dans un journal ce que contiennent les plans livrés.", g: ["me.credibilite -1.5", "pa.gr.relation:conservateurs -2"]}
+  point:
+    - {si: "retenu", t: "L'offre est retenue. Une dernière exigence sépare encore l'annonce de la signature."}
+    - {si: "non besoin_su", t: "Vous ne savez pas encore ce que le client veut vraiment."}
+    - {si: "besoin_su et prix", t: "Le client regarde le prix et le crédit."}
+    - {si: "besoin_su et atelier", t: "Le client veut fabriquer chez lui."}
+    - {si: "besoin_su et brouille", t: "L'obstacle est politique, pas technique."}
+    - {si: "besoin_su et allie", t: "Le vrai concurrent est une pression alliée."}
+    - {si: "non retenu et offre > rival + 8", t: "Votre cabinet vous croit devant."}
+    - {si: "non retenu et offre < rival - 8", t: "Votre cabinet vous croit derrière."}
+  notes:
+    - {de: diplomatie, si: "non besoin_su", v: mission, t: "Nous ne savons pas ce qu'ils veulent. Envoyez des techniciens avant d'envoyer des ministres. Comptez trois semaines."}
+    - {de: politique, si: "non appui", v: president, piege: true, t: "Que le président appelle, et l'affaire est faite. C'est ainsi que cela se passe."}
+    - {de: budget, si: "besoin_su et prix et non garantie", v: garantie, t: "Je n'aime pas cette garantie. Mais ici, c'est le crédit qui décide. Une chance sur deux que Bercy accepte."}
+    - {de: diplomatie, si: "besoin_su et brouille et non geste", v: geste, t: "Baisser le prix ne servira à rien. Ils attendent un geste. Il vous coûtera ici."}
+    - {de: social, si: "besoin_su et atelier et non concession", v: usine, t: "Une usine là-bas suffit sans doute. Ne donnez pas les plans : on ne les reprend jamais."}
+    - {de: diplomatie, si: "allie et besoin_su et rival > 40", v: washington, t: "Tant que Washington insiste, votre offre peut être la meilleure et perdre."}
+    - {de: budget, si: "besoin_su et offre < rival - 12", v: retirer, t: "À ce prix, le contrat coûterait plus qu'il ne rapporte. Se retirer est aussi une décision."}
+    - {de: politique, si: "besoin_su et offre > rival + 4 et non finale", v: finale, t: "Vous êtes probablement devant. Déposez l'offre avant que le concurrent ne se réveille."}
+    - {de: presse, si: "appui et non visite_faite", v: visite, piege: true, t: "Partez maintenant. Les images seront belles, contrat ou pas."}
+    - {de: budget, si: "retenu", v: tenir, t: "Refusez la livraison avancée. Les pénalités effaceraient la marge."}
+    - {de: politique, si: "retenu", v: accepter, piege: true, t: "Signez. Personne ne lit les annexes."}
+  issues:
+    - {id: net, type: reussite, nom: "Contrat signé", si: "signe et propre et non secrets", t: "Le contrat est signé au prix et au calendrier prévus. Il fera vivre {emplois} personnes.", lecon: "Vous avez cherché ce que le client voulait avant de donner quelque chose.", une: "{Prix} milliards : la France signe {pays.a}", g: ["op.pop +.9*k", "in.pays.relation:{pays} +10", "ec.confiance_marches +.8*k", "op.cat.ouvriers +1*k", "id.emploi +.7*k", "so.patronat +4"]}
+    - {id: cher, type: compromis, nom: "Contrat signé, chèrement", si: "signe", t: "Le contrat est signé. Ce qu'il contient en annexe occupera vos successeurs.", lecon: "Le dernier effort demandé « pour la forme » coûte souvent plus que les autres.", une: "{Pays} signe avec la France", g: ["op.pop +.5*k", "in.pays.relation:{pays} +7", "id.emploi +.5*k", "bu.promesses +.15*k dans 40..90"]}
+    - {id: retrait, type: compromis, nom: "Offre retirée", si: "retrait", t: "La France s'est retirée. Le concurrent a signé à perte, et le sait.", lecon: "Un contrat perdu coûte moins qu'un mauvais contrat. C'est difficile à raconter.", g: ["op.cat.ouvriers -.6*k", "so.patronat -4", "ec.confiance_marches +.5"]}
+    - {id: perdu, type: echec, nom: "Contrat perdu", si: "perdu", t: "Le contrat est perdu. Le groupe annonce une réunion exceptionnelle de son conseil.", lecon: "Le client n'a pas choisi contre vous. Il a choisi celui qui avait répondu à sa question.", une: "Contrat {pays.de} : Paris battu en finale", g: ["op.pop -.7*k", "op.cat.ouvriers -1.2*k", "id.emploi -.5*k", "so.patronat -4", "in.pays.relation:{pays} -4"], suites: [{id: fermeture_usine, p: .35, mois: [3, 8]}]}
+    - {id: enlise, type: pourrissement, nom: "Appel d'offres reporté", si: "terme", t: "{Pays} reporte sa décision à une date qui n'est pas indiquée. Personne n'a gagné, et l'usine attend.", lecon: "Sans offre finale, aucune négociation ne se termine toute seule.", g: ["op.cat.ouvriers -.6*k", "so.patronat -3"]}
+  reel: ["En septembre 2021, l'Australie annule un contrat de sous-marins français et se tourne vers Washington et Londres. Un règlement de 555 millions d'euros est versé en 2022.", "L'Inde choisit le Rafale en 2012 pour 126 avions. Trois ans de discussions butent sur la fabrication sur place. Elle en achète 36 en 2016.", "La France garantit une partie des grands crédits à l'exportation pour le compte de l'État. Les ventes d'armes passent devant une commission rattachée au Premier ministre."]
+  sources: ["fr:AUKUS", "fr:Dassault Rafale", "fr:Coface", "fr:Commission interministérielle pour l'étude des exportations de matériels de guerre", "fr:Centrale nucléaire de Barakah"]
+
+- id: migrants_mer
+  nom: Naufrage dans la Manche
+  theme: international
+  famille: catastrophe
+  scene: crise
+  de: Message du préfet maritime
+  ou: manche
+  crise: 5
+  duree: 6
+  majeure: true
+  drame: true
+  repos: 156
+  poids: ".8"
+  nombres: {morts: "9*k", rescapes: 14, appels: 15}
+  etat: {verite: 0, familles_vues: 0, reseau: 0, anglais: 0}
+  titre: "Naufrage au large {lieu.de}"
+  enjeu: "Sauver ceux qui peuvent l'être, dire ce qui s'est passé, puis changer ce qui l'a permis."
+  une: ["{Lieu.nom} : un canot, {morts} morts", "Manche : la nuit où personne n'est venu"]
+  contexte:
+    - "Un canot a sombré avant l'aube au large {lieu.de}. Bilan provisoire : {morts} morts, {rescapes} rescapés, des disparus. L'eau est à onze degrés."
+    - "Les secours en mer dépendent du préfet maritime et du centre de surveillance. L'enquête dépend de la justice, pas de vous. Le sort des passages se négocie avec Londres."
+  acteurs:
+    prefet: {nom: "le préfet maritime", veut: "des moyens et aucune visite pendant les recherches", refuse: "qu'on désigne ses équipes avant l'enquête", h: 15, touche: [moyens, enquete]}
+    familles: {nom: "les familles des disparus", veut: "des noms, des corps, une réponse", refuse: "d'apprendre les choses par la presse", h: -10, touche: [enquete, bandes, identifies]}
+    londres: {nom: "{pays.titre}", veut: "moins d'arrivées avant ses prochaines élections", refuse: "des demandes d'asile déposées sur le sol français", h: 0, touche: [chiffrage, mandat], ref: "pays:royaume_uni"}
+    maires: {nom: "les maires du littoral", veut: "ne plus être seuls avec les campements", refuse: "un centre décidé sans eux", h: -15, touche: [abri, moyens]}
+    parquet: {nom: "le parquet de Paris", veut: "travailler sans commentaire", refuse: "toute instruction", h: 0, muet: true}
+  pays: royaume_uni
+  deroules:
+    - {id: passeurs, p: 1.2, t: "Le canot était prévu pour vingt personnes. Il en portait plus du double. Les passeurs sont restés sur la plage."}
+    - {id: appels, p: 1, t: "Une radio annonce qu'elle détient des enregistrements : le canot aurait appelé les secours plusieurs fois dans la nuit."}
+    - {id: poursuite, p: .7, t: "Des rescapés disent qu'un bateau français suivait le canot de près avant qu'il ne chavire."}
+  actions:
+    - {id: recherches, nom: "Donner au préfet tous les moyens qu'il demande", qui: prefet, art: autorite, si: "crise", d: 1j, argent: .004, oui: {t: "Deux hélicoptères et trois bateaux de plus. Sept personnes sont retrouvées vivantes avant midi.", e: "moyens h.prefet+12 tension-10", g: ["op.ralliement +1.5"]}, risque: "Chaque heure compte. Après deux jours, plus personne ne survit."}
+    - {id: attendre_h, nom: "Laisser le préfet conduire, sans vous montrer", si: "crise", d: 1j, ferme: [plage], oui: {t: "Vous n'êtes sur aucune image. Les sauveteurs l'ont remarqué, les chaînes aussi.", e: "h.prefet+8", g: ["me.couverture -2"]}}
+    - {id: plage, nom: "Vous rendre {lieu.a} dès aujourd'hui", qui: prefet, art: presence, temps: 2, si: "crise", ferme: [attendre_h], p: "50 + moyens*18", risque: "Votre cortège mobilise des hommes dont les secours ont besoin.",
+       oui: {t: "Vous avez attendu la fin des recherches du jour pour descendre sur le quai. Vous n'avez pas parlé aux caméras. Elles l'ont dit.", e: "venu tension-6", g: ["op.pop +.5*k", "pm.reputation:ecoute +2"]}, non: {t: "Une route a été fermée pour votre convoi. L'ambulance a fait un détour.", e: "venu h.prefet-12 tension+6", g: ["op.pop -.5*k"]}}
+    - {id: silence, nom: "Déclarer que tout a été fait", art: autorite, temps: .5, d: 0, ferme: [bandes], risque: "Une phrase définitive, avant l'enquête.",
+       oui: [{si: "passeurs", t: "La phrase est reprise partout. Pour l'instant, rien ne la contredit.", e: "silence h.prefet+8 tension-5"}, {t: "La phrase est reprise partout. Quelqu'un, quelque part, a écouté la bande.", e: "silence h.prefet+8", secret: "Vous avez dit que tout avait été fait, sans avoir écouté les appels."}]}
+    - {id: familles, nom: "Recevoir les familles", qui: familles, art: dialogue, temps: 1.5, d: 0, encore: [identifies, bandes, enquete], p: "46 + identifies*22 + verite*.3", risque: "Elles poseront une question à laquelle vous ne savez pas encore répondre.",
+       oui: {t: "Elles étaient dix-neuf. Elles ont parlé, vous avez pris des notes vous-même. Vous leur devez maintenant des nouvelles.", e: "vues h.familles+20 tension-8", g: ["pm.reputation:ecoute +2.5", "op.pop +.2*k"]}, non: {t: "Vous n'aviez aucun nom à leur donner. Une femme est sortie la première.", e: "vues h.familles-10"}}
+    - {id: demanteler, nom: "Évacuer les campements", art: autorite, d: 1s, p: 70, argent: .006, risque: "Ils reviendront, un peu plus loin. Le lendemain, la photo aura fait le tour.", oui: {t: "Huit cents personnes évacuées en une matinée. Le soir, trois cents sont revenues à pied.", e: "tension-6 h.familles-8 evacue h.maires+6", g: ["op.cat.independants +.4", "pm.reputation:fermete +1.5"]}, non: {t: "L'évacuation a mal tourné. Une vidéo montre une couverture qu'on arrache.", e: "evacue tension+10 h.familles-12", g: ["op.pop -.4*k"]}}
+    - {id: noms, nom: "Mettre en place l'identification des corps", art: technique, d: 2j-4j, argent: .002, oui: {t: "Des policiers, un médecin et quatre interprètes. Les premiers noms sont confirmés aux familles avant d'être publics.", e: "identifies h.familles+14"}}
+    - {id: bandes, nom: "Publier les appels reçus cette nuit-là", qui: prefet, art: verite, d: 1j-3j, si: "non silence", ferme: [silence], risque: "Si les secours ont tardé, vous l'aurez dit vous-même.",
+       oui: [{si: appels, t: "{Appels} appels en trois heures. Sur l'un d'eux, on entend un opérateur dire que le canot est « côté anglais ». Vous l'avez rendu public avant la presse.", e: "bandes verite+45 h.prefet-22 h.familles+15 tension+6", g: ["me.credibilite +4", "op.confiance +1.5", "op.pop -.4*k"], une: "Le gouvernement publie les appels du canot"}, {t: "Les enregistrements ne montrent aucun retard. L'opérateur a passé la nuit à chercher une position. On l'entend épeler un prénom.", e: "bandes verite+35 h.prefet+4 tension-10", g: ["me.credibilite +4", "op.confiance +1"]}]}
+    - {id: enquete, nom: "Ouvrir une enquête administrative sur les secours", qui: prefet, art: verite, d: 3s-6s, risque: "Elle dira ce qu'elle trouvera.",
+       oui: [{si: passeurs, t: "L'inspection conclut que les équipes ont fait ce qu'elles pouvaient, avec deux bateaux pour cent vingt kilomètres de côte.", e: "enquete verite+20", g: ["en.prevention +1.5"]}, {t: "L'inspection relève des consignes confuses et une veille assurée par une personne seule. Elle propose neuf mesures.", e: "enquete verite+30 h.prefet-8", g: ["en.prevention +2"]}]}
+    - {id: veille, nom: "Doubler les équipes de veille et de sauvetage", qui: prefet, art: technique, d: 4s-7s, argent: .02, si: "enquete ou bandes", sinon: "On ne sait pas encore ce qui a manqué.", oui: {t: "Deux bateaux, quarante postes, une ligne en cinq langues. Le premier appel est pris en vingt secondes.", e: "secours h.prefet+20 tension-8", g: ["en.prevention +3"]}}
+    - {id: filiere, nom: "Créer une équipe d'enquête commune contre les passeurs", art: autorite, d: 5s-9s, p: "50 + se.renseignement*.2", risque: "On arrête des chauffeurs. Les chefs sont rarement en France.",
+       oui: {t: "Vingt-deux arrestations dans quatre pays. Les tarifs ont doublé sur la plage, ce que tout le monde interprète à sa façon.", e: "reseau+45 coup h.londres+10", g: ["so.securite +.8"]}, non: {t: "Six arrestations, tous des guetteurs. Les canots partent maintenant d'une autre plage.", e: "reseau+12"}}
+    - {id: londres_argent, nom: "Négocier avec Londres : plus d'argent pour garder la côte", qui: londres, art: diplomatie, d: 3s-5s, si: "chiffrage", sinon: "Londres demandera des chiffres. Vous n'en avez pas.", ferme: [londres_visas], p: "40 + coup*20", encore: [coup], risque: "Vous serez payé pour garder une frontière. On vous le dira.",
+       oui: {t: "Londres finance trois ans de patrouilles. Les départs se déplacent vers le sud, plus loin, plus dangereux.", e: "gardien anglais+30", g: ["bu.ponctuel -.15", "in.pays.relation:royaume_uni +5", "pa.gr.relation:ecolos -3", "pa.gr.relation:riposte -2"]}, non: {t: "Londres trouve le chiffre élevé et la plage mal gardée.", e: "h.londres-6"}}
+    - {id: chiffrer, nom: "Faire chiffrer ce que coûte la surveillance de la côte", d: 2s-3s, temps: .5, oui: {t: "La note arrive : effectifs, bateaux, nuits, soins. La part payée par Londres tient en une ligne.", e: "chiffrage"}}
+    - {id: europe, nom: "Obtenir un mandat des voisins européens", art: diplomatie, temps: 1.5, d: 3s-6s, p: "44 + in.ue.credit*.4", oui: {t: "La Belgique, les Pays-Bas et l'Allemagne vous laissent parler pour eux. Londres n'aime pas beaucoup cette idée.", e: "mandat h.londres-4"}, non: {t: "Chacun vous souhaite bonne chance. Séparément."}}
+    - {id: londres_visas, nom: "Négocier avec Londres : une voie légale contre des retours", qui: londres, art: diplomatie, temps: 2, d: 5s-9s, si: "chiffrage", sinon: "Londres demandera des chiffres. Vous n'en avez pas.", ferme: [londres_argent], p: "12 + mandat*34 + coup*22", encore: [mandat, coup], risque: "La gauche et la droite nationale la contesteront pour des raisons opposées.",
+       oui: {t: "Un accord : pour chaque personne reprise, une personne admise légalement. Peu de monde au début. C'est la première porte ouverte depuis vingt ans.", e: "accord anglais+60", g: ["in.pays.relation:royaume_uni +8", "pa.gr.relation:conservateurs -4", "pa.gr.relation:ecolos +2"], une: "Paris et Londres ouvrent une voie légale"}, non: {t: "Londres veut les retours et réfléchira aux visas. L'entretien a duré exactement le temps prévu.", e: "h.londres-6"}}
+    - {id: abri, nom: "Ouvrir des lieux d'accueil avec les maires", qui: maires, art: dialogue, d: 4s-7s, argent: .03, p: "44 + moyens*8", encore: [secours, accord], risque: "On parlera d'appel d'air le jour même.",
+       oui: {t: "Trois sites, mille lits, à l'intérieur des terres. Deux maires sont venus à l'ouverture, un troisième a envoyé un mot.", e: "abri h.maires+20 h.familles+5 tension-8", g: ["op.terr.periurbain -.5", "pa.gr.relation:conservateurs -2"]}, non: {t: "Les maires refusent d'en discuter avant d'avoir vu un calendrier. Vous n'aviez pas de calendrier.", e: "h.maires-6"}}
+  alertes:
+    - {id: a_presse, j: 2j, si: "appels et non bandes", t: "La radio diffuse un premier enregistrement. On y entend un enfant, puis une consigne.", e: "tension+14 fuite_bande h.familles-12", g: ["me.credibilite -2.5", "op.confiance -1"], une: "« Vous êtes dans les eaux anglaises »"}
+    - {id: a_video, j: 3j, si: "poursuite et non enquete et non bandes", t: "Une vidéo de rescapé montre une vedette à trente mètres du canot. Votre ministre la découvre en direct.", e: "tension+12", g: ["me.credibilite -2"]}
+    - {j: 3j, si: "crise", t: "Deux pêcheurs ramènent un corps. Ils ont coupé leur radio pour ne pas l'annoncer sur la fréquence commune.", e: "tension+4"}
+    - {j: 6s, si: "non secours", p: .5, t: "Un autre canot est secouru de justesse, au même endroit, avec la même équipe de veille.", e: "tension+12"}
+    - {j: 9s, si: "vues et non identifies", t: "Un père a reconnu son fils sur une photo de presse. Personne ne l'avait appelé.", e: "tension+14 h.familles-25", g: ["op.confiance -.8"]}
+    - {j: 7s, si: "silence et non enquete", t: "Des juges demandent les enregistrements. Le mot « non-assistance » apparaît dans leur ordonnance.", e: "tension+12", g: ["me.credibilite -3"]}
+    - {si: "gardien", p: .25, t: "Les départs reprennent quarante kilomètres plus au sud. La traversée dure maintenant deux nuits.", e: "tension+8"}
+  semaine: ["op.pop -.03*k*tension/50", "op.confiance -.05*k*tension/50"]
+  point:
+    - {si: "crise et non moyens", t: "On cherche encore des survivants. Le préfet attend une réponse sur les moyens."}
+    - {si: "crise et moyens", t: "Les recherches continuent, avec les moyens demandés."}
+    - {si: "fuite_bande", t: "Un enregistrement est public. Il contredit la version officielle."}
+    - {si: "non bandes et non enquete", t: "Vous ne savez pas ce que les secours ont fait cette nuit-là."}
+    - {si: "non identifies", t: "Les corps n'ont pas de nom."}
+    - {si: "secours", t: "La veille en mer est renforcée."}
+    - {si: "accord", t: "Une voie légale existe avec Londres."}
+    - {si: "gardien", t: "Londres paie la surveillance."}
+    - {si: "non crise et non accord et non gardien", t: "Rien n'a changé avec Londres."}
+  notes:
+    - {de: politique, si: "crise et non moyens", v: recherches, t: "Avant tout le reste, les moyens. Le reste peut attendre une heure, eux non."}
+    - {de: presse, si: "crise et non venu", v: plage, piege: true, t: "Il faut une image de vous sur la plage avant treize heures."}
+    - {de: social, si: "non identifies", v: noms, t: "Les familles appellent un standard qui ne sait rien. Donnez des noms avant de donner des condoléances."}
+    - {de: politique, si: "appels et non bandes et non silence", v: bandes, t: "Cette bande sortira. Autant que ce soit par nous. Le préfet vous en voudra, probablement longtemps."}
+    - {de: presse, si: "non bandes et non silence et non enquete", v: silence, piege: true, t: "Dites que tout a été fait. C'est probablement vrai."}
+    - {de: diplomatie, si: "non crise et non chiffrage", v: chiffrer, t: "N'appelez pas Londres pour l'instant. Arrivez avec le coût de la surveillance, ils n'écoutent que cela."}
+    - {de: diplomatie, si: "chiffrage et non mandat et non accord et non gardien", v: europe, t: "Seul, vous obtiendrez de l'argent. À quatre, vous pouvez obtenir une voie légale."}
+    - {de: budget, si: "chiffrage et non accord et non gardien et mois > 3.2", v: londres_argent, t: "Prenez leur argent. Une voie légale est plus noble et beaucoup moins probable."}
+    - {de: politique, si: "non crise et non coup", v: filiere, t: "Allez chercher ceux qui sont restés sur la plage, et ceux qui les paient. Londres vous écoutera mieux ensuite."}
+    - {de: parlement, si: "chiffrage et mandat", v: londres_visas, t: "Essayez l'accord complet. Il fâchera les deux bords, donc personne n'ira jusqu'à la censure là-dessus."}
+    - {de: politique, si: "non crise et non enquete", v: enquete, t: "Faites écrire par l'inspection ce qui a manqué. Sans cela, personne ne signera de nouveaux bateaux."}
+    - {de: social, si: "non crise et gardien et non abri", v: abri, t: "Une côte gardée sans lieux d'accueil, ce sont des campements dans les dunes. Voyez les maires, avec un calendrier."}
+    - {de: social, si: "(enquete ou bandes) et non secours", v: veille, t: "Vous savez maintenant ce qui a manqué. Si cela recommence, on ne parlera plus de fatalité."}
+  issues:
+    - {id: refonde, type: reussite, nom: "Une nuit qui a changé quelque chose", si: "non crise et secours et identifies et (accord ou (gardien et abri)) et enquete et (bandes ou coup) et non silence", t: "Les morts ont un nom, les secours ont des bateaux, et Londres a signé. Les traversées n'ont pas cessé. Elles tuent moins.", lecon: "Vous avez d'abord sauvé, puis dit ce qui s'était passé, puis négocié. L'ordre comptait.", g: ["op.pop +.6*k", "op.confiance +2", "en.prevention +2", "pm.reputation:probite +2"]}
+    - {id: verite, type: compromis, nom: "La vérité, sans la suite", si: "terme et verite > 30 et non fuite_bande", t: "On sait ce qui s'est passé cette nuit-là. Sur la côte, presque rien n'a changé.", lecon: "La vérité répare la confiance. Elle ne surveille pas la mer.", g: ["op.confiance +.6"], suites: [{id: navire_migrants, p: .3, mois: [5, 14]}]}
+    - {id: verrou, type: compromis, nom: "Une côte mieux gardée", si: "terme et (gardien ou accord)", t: "L'accord avec Londres tient. Ce que les secours ont fait cette nuit-là reste une question pour les juges.", lecon: "Vous avez traité la frontière. Les familles attendaient autre chose.", g: ["op.confiance -.6"]}
+    - {id: scandale, type: echec, nom: "Le scandale des appels", si: "(explose ou terme) et (fuite_bande ou silence)", t: "Des opérateurs sont mis en examen. On retient surtout la phrase où vous assuriez que tout avait été fait.", lecon: "Une version officielle donnée avant l'enquête finit toujours par être comparée à l'enquête.", une: "Manche : l'enquête rattrape Matignon", g: ["op.pop -1*k", "op.confiance -2", "me.credibilite -4"]}
+    - {id: oubli, type: pourrissement, nom: "Oublié, jusqu'au prochain", si: "terme", t: "Une plaque a été posée sur la digue. Les départs ont repris le premier jour de beau temps.", lecon: "Sans enquête ni accord, un drame ne laisse que des fleurs.", g: ["op.confiance -1", "op.pop -.4*k"], suites: [{id: migrants_mer, p: .3, mois: [10, 20]}]}
+  reel: ["Dans la nuit du 23 au 24 novembre 2021, un canot fait naufrage dans la Manche : au moins 27 morts. L'enquête révélera une quinzaine d'appels aux secours français. Des militaires ont été mis en examen.", "Le traité du Touquet, signé en 2003, place les contrôles britanniques sur le sol français.", "Les centres de surveillance et de sauvetage agissent sous l'autorité du préfet maritime. L'enquête pénale échappe au gouvernement."]
+  sources: ["fr:Traité du Touquet", "fr:Centre régional opérationnel de surveillance et de sauvetage"]

@@ -6,7 +6,7 @@ import { borne, bouger, dateDe, ecrire, lire, reglage, semaineDe } from './etat.
 import type { Etat, Motion, Pointage, ResultatMotion, Scrutin, Texte } from './etat.ts'
 import { appliquer, chocCategorie } from './effets.ts'
 import { avisHautConseil, budgetNeutre, compter, copierBudget, presenter, promulguer } from './budget.ts'
-import { noter, titreDePresse } from './situations.ts'
+import { noter, titreDePresse } from './dossiers.ts'
 import { dire, maj, nombre } from './texte.ts'
 
 const logi = (x: number) => 1 / (1 + Math.exp(-x))
@@ -144,7 +144,7 @@ export function apresMotion(e: Etat): void {
   bouger(e, 'pa.gr.relation:ptp', r.groupes.ptp! > sieges(e, 'ptp') / 2 ? -2 : 1)
   for (const p of e.pactes) if (p.ref.startsWith('dep:') && r.deputes[p.ref.slice(4)] === true) { bouger(e, 'pa.dep.loyaute:' + p.ref.slice(4), -10); e.rancunes.push({ ref: p.ref, texte: 'a voté la censure après vous avoir donné sa parole', poids: -2, semaine: e.semaine }) }
   const t = m.texte ? e.textes.find(t => t.id === m.texte) : undefined
-  e.motion = null; e.mode = 'semaine'
+  e.motion = null; e.mode = 'mois'
   if (t) passerEtape(e, t, true)
 }
 
@@ -308,7 +308,7 @@ export function voixMotion(e: Etat, camp: Motion['camp'], texte?: string): numbe
 }
 // Une motion spontanée : rare tant qu'elle n'a aucune chance, probable quand elle en a.
 export function motionSpontanee(e: Etat): boolean {
-  if (!ouverte(e) || e.mode !== 'semaine' || e.motion || lire(e, 'pa.motions_restantes') <= 0 || e.semaine < 5) return false
+  if (!ouverte(e) || e.mode !== 'mois' || e.motion || lire(e, 'pa.motions_restantes') <= 0 || e.semaine < 5) return false
   if ((e.usages.motion ?? []).some(w => w > e.semaine - 6)) return false
   let mieux: { camp: Motion['camp']; voix: number } | null = null
   for (const camp of ['gauche', 'patriote'] as const) {
@@ -340,7 +340,7 @@ export function estimer(e: Etat, t: Texte): Estimation {
 // ——— Négocier un texte financier avant le vote ———
 export type Vent = 'passe' | 'juste' | 'tombe'
 export interface Negociation { vote: Vent; censure: Vent; vent: Vent; x: Estimation; demandes: { d: Demande; gain: number }[]; chefs: string[] }
-export const enNegociation = (e: Etat, t: Texte): boolean => t.type !== 'loi' && (t.etape === 'an' || t.etape === 'final') && t.echeance - e.semaine <= 4
+export const enNegociation = (e: Etat, t: Texte): boolean => t.type !== 'loi' && (t.etape === 'an' || t.etape === 'final') && t.echeance - e.semaine <= 5
 // Le texte passe s'il a une majorité, ou si la censure échoue. La conseillère compte ; elle se trompe parfois.
 export function vents(x: Estimation): Pick<Negociation, 'vote' | 'censure' | 'vent'> {
   const censure: Vent = x.motion[1] < x.seuil ? 'passe' : x.motion[0] >= x.seuil ? 'tombe' : 'juste', vote: Vent = x.pour[0] > x.contre[1] ? 'passe' : x.pour[1] < x.contre[0] ? 'tombe' : 'juste'

@@ -4,9 +4,9 @@ import { C, MINISTRABLES } from './contenu.ts'
 import { dateFr, lire } from './etat.ts'
 import type { Etat, Situation, Texte } from './etat.ts'
 import { memeBudget, phaseBudget } from './budget.ts'
-import { gestesFaits, GESTES_MAX } from './leviers.ts'
+import { actionsDe, debutMois, gestesDuMois, GESTES_MAX, porte, quandFr, visible } from './dossiers.ts'
 import { aDecider, enNegociation, estimer, seuilCensure, vents, voixMotion } from './parlement.ts'
-import { temps } from './partie.ts'
+import { estRange, temps } from './partie.ts'
 import { maj, typo } from './texte.ts'
 
 // ——— Statuts ———
@@ -16,29 +16,32 @@ export interface Statut { id: StatutId; nom: string; phrase: string }
 const statut = (id: StatutId, phrase: string): Statut => ({ id, nom: STATUTS[id], phrase: typo(phrase) })
 export function statutDossier(e: Etat, s: Situation): Statut {
   if (!e.situations.includes(s) && !e.situations.some(x => x.no === s.no)) return statut('termine', 'Le dossier est refermé.')
-  if (s.crise && e.crise) return e.crise.temps >= 1 ? statut('en_cours', `Jour ${e.crise.jour} sur ${e.crise.max}. La cellule attend vos ordres.`) : statut('en_attente', 'La journée est finie. Passez au lendemain.')
-  const n = gestesFaits(e, s).length
-  if (s.range === e.semaine) return statut('en_attente', 'Mis de côté. Il revient lundi.')
-  if (n >= GESTES_MAX) return statut('en_attente', 'Trois gestes cette semaine. Les réponses arrivent lundi.')
-  if (temps(e) < .5) return statut('en_attente', n ? 'Votre semaine est pleine. Les réponses arrivent lundi.' : 'Votre semaine est pleine. Il attendra lundi.')
-  if (n) return statut('en_cours', `${n > 1 ? 'Deux gestes' : 'Un geste'} cette semaine. Vous pouvez aller plus loin, ou attendre lundi.`)
-  return statut('a_traiter', s.lu ? 'Aucun geste cette semaine.' : 'Note non lue.')
+  if (s.crise && e.crise) return e.crise.temps >= 1 ? statut('en_cours', `Jour ${e.crise.jour} sur ${e.crise.max}. La cellule attend vos décisions.`) : statut('en_attente', 'La journée est finie. Passez au lendemain.')
+  const att = [...s.attente].sort((a, b) => a.j - b.j)[0], reponse = att ? `Réponse attendue ${quandFr(e, s, att.j)}.` : ''
+  if (estRange(e, s)) return statut('en_attente', 'Mis de côté jusqu’au mois prochain.')
+  if (!s.lu) return statut('a_traiter', s.fil.length ? 'Du nouveau, pas encore lu.' : 'Note non lue.')
+  if (gestesDuMois(e, s) >= GESTES_MAX) return statut('en_attente', reponse || 'Trois démarches ce mois-ci. La suite le mois prochain.')
+  const libres = actionsDe(s).filter(x => !x.id.startsWith('sonder:') && visible(e, s, x) && porte(e, s, x).id === 'libre').length
+  if (!libres) return statut('en_attente', reponse || 'Rien d’utile à tenter pour l’instant. Attendez du nouveau.')
+  if (temps(e) < .5) return statut('en_attente', reponse || 'Votre mois est plein.')
+  if (att) return statut('en_cours', reponse + ' D’autres démarches sont possibles.')
+  return statut('a_traiter', s.mois.some(j => j >= debutMois(e)) ? 'Le dossier attend votre prochaine décision.' : 'Aucune démarche ce mois-ci.')
 }
 export function statutTexte(e: Etat, t: Texte): Statut {
   if (t.etape === 'fait') return statut('termine', 'Adopté.')
   if (t.etape === 'rejete') return statut('termine', 'Rejeté.')
-  if (aDecider(e).includes(t)) return statut('a_traiter', 'Le vote est cette semaine. À vous de décider.')
-  if (t.etape === 'arbitrage') { const b = statutBudget(e); return b.id === 'en_attente' ? statut('en_attente', `Copie validée. Dépôt la semaine du ${dateFr(t.echeance, 0, false, false)}.`) : b }
-  if (enNegociation(e, t)) { const v = vents(estimer(e, t)).vent, quand = `Vote la semaine du ${dateFr(t.echeance, 0, false, false)}.`
+  if (aDecider(e).includes(t)) return statut('a_traiter', 'Le vote est imminent. À vous de décider.')
+  if (t.etape === 'arbitrage') { const b = statutBudget(e); return b.id === 'en_attente' ? statut('en_attente', `Copie validée. Dépôt vers le ${dateFr(t.echeance, 0, false, false)}.`) : b }
+  if (enNegociation(e, t)) { const v = vents(estimer(e, t)).vent, quand = `Vote vers le ${dateFr(t.echeance, 0, false, false)}.`
     if (v !== 'passe' && t.revu !== e.semaine && temps(e) >= .5) return statut('a_traiter', `${v === 'juste' ? 'Le texte se joue à quelques voix.' : 'Il manque des voix.'} ${quand}`)
     if (v !== 'passe') return statut('en_cours', `${v === 'juste' ? 'Encore à quelques voix près.' : 'Il manque encore des voix.'} ${quand}`)
     return statut('en_attente', `Le texte passerait. ${quand}`) }
-  return statut('en_attente', t.etape === 'senat' ? 'Au Sénat. Rien à faire pour le moment.' : `Vote la semaine du ${dateFr(t.echeance, 0, false, false)}. Vous pouvez encore négocier.`)
+  return statut('en_attente', t.etape === 'senat' ? 'Au Sénat. Rien à faire pour le moment.' : `Vote vers le ${dateFr(t.echeance, 0, false, false)}. Vous pouvez encore négocier.`)
 }
 // Le budget : une copie validée est en attente ; un brouillon qui a changé est à traiter.
 export function statutBudget(e: Etat): Statut {
   const change = !memeBudget(e.budget, e.brouillon), t = e.textes.find(t => t.type !== 'loi' && t.etape === 'arbitrage'), prep = !!t
-  if (prep && !e.copie) return statut(change ? 'en_cours' : 'a_traiter', change ? `Copie commencée, pas encore validée. Dépôt la semaine du ${dateFr(t!.echeance, 0, false, false)}.` : `Aucune copie validée. Dépôt la semaine du ${dateFr(t!.echeance, 0, false, false)}.`)
+  if (prep && !e.copie) return statut(change ? 'en_cours' : 'a_traiter', change ? `Copie commencée, pas encore validée. Dépôt vers le ${dateFr(t!.echeance, 0, false, false)}.` : `Aucune copie validée. Dépôt vers le ${dateFr(t!.echeance, 0, false, false)}.`)
   if (change) return statut('en_cours', 'Vous avez changé la copie sans la valider.')
   if (e.copie) return statut('en_attente', `Copie n° ${e.copie.no} validée. Elle reste modifiable.`)
   return statut('en_attente', phaseBudget(e, 'missions') === 'suivante' ? "Rien ne presse. Vous pouvez préparer l'année suivante." : 'Le budget est au Parlement.')
@@ -46,19 +49,19 @@ export function statutBudget(e: Etat): Statut {
 
 // ——— Et maintenant ———
 export interface Tache { titre: string; sous: string; vers: string; arg?: string | number; statut: StatutId; urgent?: boolean; bouton: string }
-const urgence = (s: Situation) => s.tension + s.k * 14 + (s.lu ? 0 : 30) - s.avance * .4
+const urgence = (s: Situation) => s.tension + s.k * 14 + (s.lu ? 0 : 30)
 export const parUrgence = (e: Etat): Situation[] => [...e.situations].sort((a, b) => urgence(b) - urgence(a))
-// Les tâches de la semaine, dans l'ordre où il est raisonnable de les prendre.
+// Les tâches du mois, dans l'ordre où il est raisonnable de les prendre.
 export function taches(e: Etat): Tache[] {
-  const l: Tache[] = [], b = statutBudget(e), t0 = e.textes.find(t => t.type !== 'loi' && t.etape === 'arbitrage'), presse = !!t0 && t0.echeance - e.semaine <= 1
+  const l: Tache[] = [], b = statutBudget(e), t0 = e.textes.find(t => t.type !== 'loi' && t.etape === 'arbitrage'), presse = !!t0 && t0.echeance - e.semaine <= 5
   if (e.crise) { const s = e.situations.find(s => s.no === e.crise!.no); if (s) l.push({ titre: s.titre, sous: statutDossier(e, s).phrase, vers: 'crise', statut: 'en_cours', urgent: true, bouton: 'Revenir à la cellule de crise' }) }
-  if (!e.crise) for (const c of e.clos) if (c.crise && !c.lu && c.fin >= e.semaine - 1) l.push({ titre: 'Fin de la crise', sous: c.titre + '. Le bilan est prêt.', vers: 'bilan', arg: c.no, statut: 'a_traiter', urgent: true, bouton: 'Lire le bilan' })
-  for (const t of aDecider(e)) l.push({ titre: t.nom, sous: 'Le vote est cette semaine. Décidez, sinon il part aux voix sans vous.', vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: true, bouton: 'Décider du vote' })
+  if (!e.crise) for (const c of e.clos) if (!c.lu && c.fin >= e.semaine - 5) l.push({ titre: c.titre, sous: c.nom ? c.nom + '. Le bilan est prêt.' : 'Le bilan est prêt.', vers: 'bilan', arg: c.no, statut: 'a_traiter', urgent: c.crise, bouton: 'Lire le bilan' })
+  for (const t of aDecider(e)) l.push({ titre: t.nom, sous: 'Le vote est imminent. Décidez, sinon il part aux voix sans vous.', vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: true, bouton: 'Décider du vote' })
   if (e.campagne) l.push({ titre: 'Campagne législative', sous: `Vote dans ${e.campagne.semaines} ${e.campagne.semaines > 1 ? 'semaines' : 'semaine'}.`, vers: 'agir', statut: temps(e) >= 1.5 ? 'a_traiter' : 'en_attente', urgent: true, bouton: 'Faire campagne' })
-  for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= e.semaine + 2) l.push({ titre: 'Une promesse arrive à terme', sous: maj(p.texte) + '.', vers: 'carnet', statut: temps(e) >= .5 ? 'a_traiter' : 'en_attente', urgent: p.echeance <= e.semaine, bouton: 'Tenir ou renoncer' })
+  for (const p of e.promesses) if (p.etat === 'ouverte' && p.echeance <= e.semaine + 5) l.push({ titre: 'Une promesse arrive à terme', sous: maj(p.texte) + '.', vers: 'carnet', statut: temps(e) >= .5 ? 'a_traiter' : 'en_attente', urgent: p.echeance <= e.semaine + 4, bouton: 'Tenir ou renoncer' })
   const budget: Tache = { titre: t0 ? t0.nom.replace(/ de l'État| de la Sécurité sociale/, '') : 'Votre copie du budget', sous: b.phrase, vers: 'budget', statut: b.id === 'en_cours' ? 'a_traiter' : b.id, urgent: presse && b.id !== 'en_attente', bouton: e.copie || b.id === 'en_cours' ? 'Valider la copie du budget' : 'Préparer le budget' }
   if ((t0 || b.id === 'en_cours') && presse && b.id !== 'en_attente') l.push(budget)
-  for (const t of e.textes) if (enNegociation(e, t) && !aDecider(e).includes(t)) { const x = statutTexte(e, t); if (x.id === 'a_traiter') l.push({ titre: t.nom, sous: x.phrase, vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: t.echeance - e.semaine <= 2, bouton: 'Négocier le texte' }) }
+  for (const t of e.textes) if (enNegociation(e, t) && !aDecider(e).includes(t)) { const x = statutTexte(e, t); if (x.id === 'a_traiter') l.push({ titre: t.nom, sous: x.phrase, vers: 'parlement', arg: t.id, statut: 'a_traiter', urgent: t.echeance - e.semaine <= 5, bouton: 'Négocier le texte' }) }
   for (const s of parUrgence(e)) if (!(e.crise && s.no === e.crise.no)) { const x = statutDossier(e, s); l.push({ titre: s.titre, sous: x.phrase, vers: 'dossier', arg: s.no, statut: x.id, urgent: (!s.lu && s.k > 1) || s.tension > 70, bouton: s.lu ? 'Ouvrir ce dossier' : 'Lire la note' }) }
   if ((t0 || b.id === 'en_cours') && !l.includes(budget)) l.push(budget)
   if (e.courrier) l.push({ titre: 'Courrier du jour', sous: maj(e.courrier.de) + '.', vers: 'courrier', statut: 'a_traiter', bouton: 'Ouvrir le courrier' })

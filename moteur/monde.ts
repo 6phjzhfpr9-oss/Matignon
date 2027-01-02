@@ -1,4 +1,4 @@
-// Ce que fait le pays quand vous ne faites rien : économie, société, médias, monde, exécutif, opinion. Un pas par semaine.
+// Ce que fait le pays quand vous ne faites rien : économie, société, médias, monde, exécutif, opinion. Le calcul avance par semaine ; un tour de jeu en compte quatre ou cinq.
 import { chance, gauss } from './alea.ts'
 import { C, CATEGORIES, THEMES } from './contenu.ts'
 import { borne, bouger, dateDe, ecrire, lire, poidsCat, reglage } from './etat.ts'
@@ -161,7 +161,7 @@ export function recalculerPop(e: Etat): void { ecrire(e, 'op.pop', fondPop(e) + 
 
 export function premierMinistre(e: Etat): void {
   const L = (n: string) => lire(e, n)
-  const libre = L('pm.temps')
+  const libre = L('pm.temps') / 4.35
   bouger(e, 'pm.fatigue', 2.6 - libre * 1.35 - (e.pm.forces.includes('autorite') ? 1.6 : 0) + (L('pm.sante') < 60 ? 1 : 0) - L('pm.fatigue') * .045)
   bouger(e, 'pm.sante', L('pm.fatigue') > 72 ? -1.7 : L('pm.fatigue') > 55 ? -.3 : .35)
   for (const t in C.traits) { const n = 'pm.reputation:' + t; ecrire(e, n, e.v[n]! + (50 - e.v[n]!) * .022) }

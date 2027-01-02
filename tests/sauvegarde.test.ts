@@ -24,6 +24,6 @@ test('estimer un vote ne change rien à la partie', () => {
 test('une partie plus ancienne que le contenu se complète et continue', () => {
   const e = partieRobot(8, 'tacticien', 12)
   for (const n of ['in.pays.relation:djibouti', 'in.pays.dependance:djibouti', 'bu.ponctuel']) delete e.v[n]
-  completer(e); for (let i = 0; i < 3 && e.mode === 'semaine'; i++) avancer(e)
+  completer(e); for (let i = 0; i < 3 && e.mode === 'mois'; i++) avancer(e)
   expect(Object.values(e.v).every(Number.isFinite)).toBe(true)
 })
